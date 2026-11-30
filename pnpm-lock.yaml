@@ -185,8 +185,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(debug@4.4.3(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
       '@lab-anssi/ui-kit':
-        specifier: 1.63.3
-        version: 1.63.3(svelte@5.57.3(@typescript-eslint/types@8.72.0))
+        specifier: 2.0.0
+        version: 2.0.0(svelte@5.57.3(@typescript-eslint/types@8.72.0))
       '@myriaddreamin/typst-ts-node-compiler':
         specifier: 0.7.0
         version: 0.7.0
@@ -777,11 +777,11 @@ packages:
     peerDependencies:
       express: ~5.2.1
 
-  '@lab-anssi/ui-kit@1.63.3':
-    resolution: {integrity: sha512-VaWIuC7vYVXf3h9N5OXPXBqYlUlk/7cxsTQo4ZQkBsmQyv/BNoDLX5fh2WR2jLGfgZwvjukwh+/MBhGGet9vWQ==}
-    engines: {node: '>=24.21.0'}
+  '@lab-anssi/ui-kit@2.0.0':
+    resolution: {integrity: sha512-6ASYAwxaaKsrrTnA6Tz2B/7QInTeB6snNAfh5cJTIi6y9VEn0t0H99VMRcHrbe+jrS+tQdi9SAVwmshyGVIS5A==}
+    engines: {node: '>=24.22.1'}
     peerDependencies:
-      svelte: ^5.57.0
+      svelte: ^5.57.2
 
   '@myriaddreamin/typst-ts-node-compiler-android-arm-eabi@0.7.0':
     resolution: {integrity: sha512-25gKyErQai/u/EWBOSSZvV0rFfSL4tqHgYEyd4rZPXSHMpkvvgPmfA/Ees8InB1nnPV9Jlu9r0sftV6oiccprg==}
@@ -4738,7 +4738,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@lab-anssi/ui-kit@1.63.3(svelte@5.57.3(@typescript-eslint/types@8.72.0))':
+  '@lab-anssi/ui-kit@2.0.0(svelte@5.57.3(@typescript-eslint/types@8.72.0))':
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.0)
 
