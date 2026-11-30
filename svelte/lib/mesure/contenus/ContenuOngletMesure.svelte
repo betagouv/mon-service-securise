@@ -5,6 +5,7 @@
   import { rechercheTextuelle } from '../../tableauDesMesures/stores/rechercheTextuelle.store';
   import type { ReferentielStatut } from '../../ui/types';
   import DescriptionLongueMesure from '../../ui/DescriptionLongueMesure.svelte';
+  import { echappePourRegExp } from '../../outils/string';
 
   interface Props {
     estLectureSeule: boolean;
@@ -28,8 +29,10 @@
 
   let texteSurligne = $derived(
     $store.mesureEditee.mesure.descriptionLongue
-      ?.replace(new RegExp($rechercheTextuelle, 'ig'), (texte: string) =>
-        $rechercheTextuelle ? `<mark>${texte}</mark>` : texte
+      ?.replace(
+        new RegExp(echappePourRegExp($rechercheTextuelle), 'ig'),
+        (texte: string) =>
+          $rechercheTextuelle ? `<mark>${texte}</mark>` : texte
       )
       .replace(
         new RegExp(/<a.*(<mark>(.*)<\/mark>).*\/a>/gi),
