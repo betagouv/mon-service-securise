@@ -31,6 +31,7 @@
   import { ciblage, cibleDeVisiteGuidee } from '../../visiteGuideeSPA/ciblage';
   import EncartReferentielsExternes from '../../referentielsExternesDeMesures/EncartReferentielsExternes.svelte';
   import CartouchesMesure from '../../ui/CartouchesMesure.svelte';
+  import { echappePourRegExp } from '../../outils/string';
 
   type IdDom = string;
 
@@ -74,7 +75,7 @@
 
   let texteSurligne = $derived.by(() => {
     const rechercheEncapsuleAvecMarqueur = nom.replace(
-      new RegExp($rechercheTextuelle, 'ig'),
+      new RegExp(echappePourRegExp($rechercheTextuelle), 'ig'),
       (texte: string) => ($rechercheTextuelle ? `_%%${texte}%%_` : texte)
     );
     const nomCompletEncodeAvecMarqueur = encode(rechercheEncapsuleAvecMarqueur);

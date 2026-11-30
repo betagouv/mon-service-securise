@@ -9,3 +9,6 @@ export const chaineNormalisee = (chaine: string) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '');
+
+export const echappePourRegExp = (chaine: string) =>
+  chaine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
