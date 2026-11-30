@@ -68,7 +68,7 @@
   }
 
   .aucun-service {
-    padding: 36px 0;
+    padding: 50px 0;
     text-align: center;
     align-items: center;
     display: flex;
