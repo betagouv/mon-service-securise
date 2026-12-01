@@ -112,39 +112,62 @@
   }
 
   .conteneur-gravite:has(:global(select.nonConcerne)) {
-    --couleur-claire: var(--background-contrast-green-emeraude);
-    --couleur-foncee: var(--text-label-green-emeraude);
+    --couleur-claire: var(--background-action-low-green-emeraude);
+    --couleur-foncee: var(--text-action-high-green-emeraude);
+    --couleur-survol: var(--background-action-low-green-emeraude-hover);
+    --couleur-clic: var(--background-action-low-green-emeraude-active);
+    --couleur-texte-survol: var(--texte-action-fonce-green-emeraude);
   }
 
   .conteneur-gravite:has(:global(select.minime)) {
-    --couleur-claire: var(--background-contrast-green-menthe);
-    --couleur-foncee: var(--text-label-green-menthe);
+    --couleur-claire: var(--background-action-low-green-menthe);
+    --couleur-foncee: var(--text-action-high-green-menthe);
+    --couleur-survol: var(--background-action-low-green-menthe-hover);
+    --couleur-clic: var(--background-action-low-green-menthe-active);
+    --couleur-texte-survol: var(--texte-action-fonce-green-menthe);
   }
 
   .conteneur-gravite:has(:global(select.significatif)) {
-    --couleur-claire: var(--background-contrast-blue-cumulus);
-    --couleur-foncee: var(--text-label-blue-cumulus);
+    --couleur-claire: var(--background-action-low-blue-cumulus);
+    --couleur-foncee: var(--text-action-high-blue-cumulus);
+    --couleur-survol: var(--background-action-low-blue-cumulus-hover);
+    --couleur-clic: var(--background-action-low-blue-cumulus-active);
+    --couleur-texte-survol: var(--texte-action-fonce-blue-cumulus);
   }
 
   .conteneur-gravite:has(:global(select.grave)) {
-    --couleur-claire: var(--background-contrast-brown-caramel);
-    --couleur-foncee: var(--text-label-brown-caramel);
+    --couleur-claire: var(--background-action-low-brown-caramel);
+    --couleur-foncee: var(--text-action-high-brown-caramel);
+    --couleur-survol: var(--background-action-low-brown-caramel-hover);
+    --couleur-clic: var(--background-action-low-brown-caramel-active);
+    --couleur-texte-survol: var(--texte-action-fonce-brown-caramel);
   }
 
   .conteneur-gravite:has(:global(select.critique)) {
-    --couleur-claire: var(--background-contrast-pink-tuile);
-    --couleur-foncee: var(--text-label-pink-tuile);
+    --couleur-claire: var(--background-action-low-pink-tuile);
+    --couleur-foncee: var(--text-action-high-pink-tuile);
+    --couleur-survol: var(--background-action-low-pink-tuile-hover);
+    --couleur-clic: var(--background-action-low-pink-tuile-active);
+    --couleur-texte-survol: var(--texte-action-fonce-pink-tuile);
   }
 
   .conteneur-gravite:has(:global(select.vide)) {
-    --couleur-claire: var(--beige-gris-galet-950-100);
-    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
+    --couleur-claire: var(--background-action-low-beige-gris-galet);
+    --couleur-foncee: var(--text-action-high-beige-gris-galet);
+    --couleur-survol: var(--background-action-low-beige-gris-galet-hover);
+    --couleur-clic: var(--background-action-low-beige-gris-galet-active);
+    --couleur-texte-survol: var(--texte-action-fonce-beige-gris-galet);
   }
 
   .niveau-gravite:hover {
     cursor: pointer;
-    color: white;
-    background: var(--couleur-foncee);
+    color: var(--couleur-texte-survol);
+    background: var(--couleur-survol);
+  }
+
+  .niveau-gravite:active {
+    color: var(--couleur-texte-survol);
+    background: var(--couleur-clic);
   }
 
   .conteneur-gravite:has(:global(select.avecLibelleOption)) {
@@ -152,6 +175,6 @@
   }
 
   .conteneur-gravite:has(:global(select.avecLibelleOption:hover)) {
-    --couleur-option: white;
+    --couleur-option: var(--couleur-texte-survol);
   }
 </style>

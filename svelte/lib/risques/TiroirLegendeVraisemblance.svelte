@@ -46,28 +46,28 @@
   }
 
   .niveau-vraisemblance.invraisemblable {
-    background: var(--background-contrast-green-emeraude);
-    color: var(--text-label-green-emeraude);
+    background: var(--background-action-low-green-emeraude);
+    color: var(--text-action-high-green-emeraude);
   }
 
   .niveau-vraisemblance.peuVraisemblable {
-    background: var(--background-contrast-green-menthe);
-    color: var(--text-label-green-menthe);
+    background: var(--background-action-low-green-menthe);
+    color: var(--text-action-high-green-menthe);
   }
 
   .niveau-vraisemblance.vraisemblable {
-    background: var(--background-contrast-blue-cumulus);
-    color: var(--text-label-blue-cumulus);
+    background: var(--background-action-low-blue-cumulus);
+    color: var(--text-action-high-blue-cumulus);
   }
 
   .niveau-vraisemblance.tresVraisemblable {
-    background: var(--background-contrast-brown-caramel);
-    color: var(--text-label-brown-caramel);
+    background: var(--background-action-low-brown-caramel);
+    color: var(--text-action-high-brown-caramel);
   }
 
   .niveau-vraisemblance.quasiCertain {
-    background: var(--background-contrast-pink-tuile);
-    color: var(--text-label-pink-tuile);
+    background: var(--background-action-low-pink-tuile);
+    color: var(--text-action-high-pink-tuile);
   }
 
   h4 {

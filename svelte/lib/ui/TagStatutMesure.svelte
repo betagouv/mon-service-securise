@@ -41,27 +41,27 @@
   }
 
   span.fait {
-    --couleur-fond: var(--green-emeraude-950-100);
-    --couleur-texte: var(--green-emeraude-sun-425-moon-753);
+    --couleur-fond: var(--background-action-low-green-emeraude);
+    --couleur-texte: var(--text-action-high-green-emeraude);
   }
 
   span.enCours {
-    --couleur-fond: var(--green-archipel-950-100);
-    --couleur-texte: var(--green-archipel-sun-391-moon-716);
+    --couleur-fond: var(--background-action-low-green-archipel);
+    --couleur-texte: var(--text-action-high-green-archipel);
   }
 
   span.nonFait {
-    --couleur-fond: var(--purple-glycine-950-100);
-    --couleur-texte: var(--purple-glycine-sun-319-moon-630);
+    --couleur-fond: var(--background-action-low-purple-glycine);
+    --couleur-texte: var(--text-action-high-purple-glycine);
   }
 
   span.aLancer {
-    --couleur-fond: var(--blue-ecume-950-100);
-    --couleur-texte: var(--blue-ecume-sun-247-moon-675);
+    --couleur-fond: var(--background-action-low-blue-ecume);
+    --couleur-texte: var(--text-action-high-blue-ecume);
   }
 
   span.aDefinir {
-    --couleur-fond: var(--beige-gris-galet-950-100);
-    --couleur-texte: var(--beige-gris-galet-sun-407-moon-821);
+    --couleur-fond: var(--background-action-low-beige-gris-galet);
+    --couleur-texte: var(--text-action-high-beige-gris-galet);
   }
 </style>
