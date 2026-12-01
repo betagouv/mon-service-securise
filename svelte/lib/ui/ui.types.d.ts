@@ -11,5 +11,3 @@ export type OptionsListeDeroulanteRiche<T> = {
     (filtreSelectionne: T[], donnee: object) => boolean
   >;
 };
-
-export type ItemFilAriane = { label: string; lien?: string };
