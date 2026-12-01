@@ -62,7 +62,8 @@
     align-items: center;
     gap: 4px;
     border-radius: 4px;
-    color: white;
+    background: var(--couleur-claire);
+    color: var(--couleur-foncee);
     font-size: 14px;
     font-weight: 700;
     line-height: 22px;
@@ -72,48 +73,7 @@
     border: none;
   }
 
-  .conteneur-gravite:has(:global(select.avecLibelleOption)) {
-    --couleur-option: white;
-  }
-
-  .conteneur-gravite:has(:global(select.avecLibelleOption.vide)) {
-    --couleur-option: var(--liseres-fonce);
-  }
-
-  .niveau-gravite.nonConcerne {
-    background: var(--liseres-fonce);
-  }
-
-  .niveau-gravite.minime {
-    background: var(--bleu-mise-en-avant);
-  }
-
-  .niveau-gravite.significatif {
-    background: var(--bleu-survol);
-  }
-
-  .niveau-gravite.grave {
-    background: var(--bleu-anssi);
-  }
-
-  .niveau-gravite.critique {
-    background: black;
-  }
-
-  .niveau-gravite:hover {
-    opacity: 50%;
-    cursor: pointer;
-  }
-
-  .niveau-gravite.vide:hover {
-    opacity: 100%;
-    color: white;
-    background-color: var(--texte-clair);
-  }
-
   .niveau-gravite.vide {
-    background: var(--fond-gris-pale);
-    color: var(--texte-clair);
     padding: 0 3px 3px;
   }
 
@@ -149,5 +109,49 @@
     right: 16px;
     position: absolute;
     top: 14px;
+  }
+
+  .conteneur-gravite:has(:global(select.nonConcerne)) {
+    --couleur-claire: var(--background-contrast-green-emeraude);
+    --couleur-foncee: var(--text-label-green-emeraude);
+  }
+
+  .conteneur-gravite:has(:global(select.minime)) {
+    --couleur-claire: var(--background-contrast-green-menthe);
+    --couleur-foncee: var(--text-label-green-menthe);
+  }
+
+  .conteneur-gravite:has(:global(select.significatif)) {
+    --couleur-claire: var(--background-contrast-blue-cumulus);
+    --couleur-foncee: var(--text-label-blue-cumulus);
+  }
+
+  .conteneur-gravite:has(:global(select.grave)) {
+    --couleur-claire: var(--background-contrast-brown-caramel);
+    --couleur-foncee: var(--text-label-brown-caramel);
+  }
+
+  .conteneur-gravite:has(:global(select.critique)) {
+    --couleur-claire: var(--background-contrast-pink-tuile);
+    --couleur-foncee: var(--text-label-pink-tuile);
+  }
+
+  .conteneur-gravite:has(:global(select.vide)) {
+    --couleur-claire: var(--beige-gris-galet-950-100);
+    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
+  }
+
+  .niveau-gravite:hover {
+    cursor: pointer;
+    color: white;
+    background: var(--couleur-foncee);
+  }
+
+  .conteneur-gravite:has(:global(select.avecLibelleOption)) {
+    --couleur-option: var(--couleur-foncee);
+  }
+
+  .conteneur-gravite:has(:global(select.avecLibelleOption:hover)) {
+    --couleur-option: white;
   }
 </style>

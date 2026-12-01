@@ -65,7 +65,8 @@
     align-items: center;
     gap: 4px;
     border-radius: 4px;
-    color: white;
+    background: var(--couleur-claire);
+    color: var(--couleur-foncee);
     font-size: 14px;
     font-weight: 700;
     line-height: 22px;
@@ -75,40 +76,7 @@
     border: none;
   }
 
-  .niveau-vraisemblance.invraisemblable {
-    background: var(--liseres-fonce);
-  }
-
-  .niveau-vraisemblance:hover {
-    opacity: 50%;
-    cursor: pointer;
-  }
-
-  .niveau-vraisemblance.vide:hover {
-    opacity: 100%;
-    color: white;
-    background-color: var(--texte-clair);
-  }
-
-  .niveau-vraisemblance.peuVraisemblable {
-    background: var(--bleu-mise-en-avant);
-  }
-
-  .niveau-vraisemblance.vraisemblable {
-    background: var(--bleu-survol);
-  }
-
-  .niveau-vraisemblance.tresVraisemblable {
-    background: var(--bleu-anssi);
-  }
-
-  .niveau-vraisemblance.quasiCertain {
-    background: black;
-  }
-
   .niveau-vraisemblance.vide {
-    background: var(--fond-gris-pale);
-    color: var(--texte-clair);
     padding: 0 3px 3px;
   }
 
@@ -129,14 +97,6 @@
     position: relative;
   }
 
-  .conteneur-vraisemblance:has(:global(select.avecLibelleOption)) {
-    --couleur-option: white;
-  }
-
-  .conteneur-vraisemblance:has(:global(select.avecLibelleOption.vide)) {
-    --couleur-option: var(--liseres-fonce);
-  }
-
   .conteneur-vraisemblance::after {
     content: '';
     display: inline-block;
@@ -152,5 +112,49 @@
     right: 16px;
     position: absolute;
     top: 14px;
+  }
+
+  .conteneur-vraisemblance:has(:global(select.invraisemblable)) {
+    --couleur-claire: var(--background-contrast-green-emeraude);
+    --couleur-foncee: var(--text-label-green-emeraude);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.peuVraisemblable)) {
+    --couleur-claire: var(--background-contrast-green-menthe);
+    --couleur-foncee: var(--text-label-green-menthe);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.vraisemblable)) {
+    --couleur-claire: var(--background-contrast-blue-cumulus);
+    --couleur-foncee: var(--text-label-blue-cumulus);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.tresVraisemblable)) {
+    --couleur-claire: var(--background-contrast-brown-caramel);
+    --couleur-foncee: var(--text-label-brown-caramel);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.quasiCertain)) {
+    --couleur-claire: var(--background-contrast-pink-tuile);
+    --couleur-foncee: var(--text-label-pink-tuile);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.vide)) {
+    --couleur-claire: var(--beige-gris-galet-950-100);
+    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
+  }
+
+  .niveau-vraisemblance:hover {
+    cursor: pointer;
+    color: white;
+    background: var(--couleur-foncee);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.avecLibelleOption)) {
+    --couleur-option: var(--couleur-foncee);
+  }
+
+  .conteneur-vraisemblance:has(:global(select.avecLibelleOption:hover)) {
+    --couleur-option: white;
   }
 </style>

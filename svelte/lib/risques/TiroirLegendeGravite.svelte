@@ -37,7 +37,6 @@
   .badge-niveau {
     margin-right: 8px;
     display: inline-block;
-    color: white;
     border-radius: 4px;
     width: 24px;
     height: 24px;
@@ -47,23 +46,28 @@
   }
 
   .niveau-gravite.nonConcerne {
-    background: var(--liseres-fonce);
+    background: var(--background-contrast-green-emeraude);
+    color: var(--text-label-green-emeraude);
   }
 
   .niveau-gravite.minime {
-    background: var(--bleu-mise-en-avant);
+    background: var(--background-contrast-green-menthe);
+    color: var(--text-label-green-menthe);
   }
 
   .niveau-gravite.significatif {
-    background: var(--bleu-survol);
+    background: var(--background-contrast-blue-cumulus);
+    color: var(--text-label-blue-cumulus);
   }
 
   .niveau-gravite.grave {
-    background: var(--bleu-anssi);
+    background: var(--background-contrast-brown-caramel);
+    color: var(--text-label-brown-caramel);
   }
 
   .niveau-gravite.critique {
-    background: black;
+    background: var(--background-contrast-pink-tuile);
+    color: var(--text-label-pink-tuile);
   }
 
   h4 {

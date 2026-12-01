@@ -76,13 +76,11 @@
   select {
     appearance: none;
     margin: 0;
-    --couleur-fond: transparent;
-    --couleur-texte: transparent;
+    --couleur-claire: transparent;
+    --couleur-foncee: transparent;
     border: none;
-    background: var(--couleur-fond-normal);
-    color: var(--couleur-texte-normal);
-    --couleur-texte-normal: var(--couleur-fond-survol);
-    --couleur-fond-normal: var(--couleur-texte-survol);
+    background: var(--couleur-claire);
+    color: var(--couleur-foncee);
     padding: 2px 6px 4px 6px;
     border-radius: 4px;
     font-size: 0.9rem;
@@ -110,8 +108,8 @@
   }
 
   select:not(:disabled):hover {
-    color: var(--couleur-texte-survol);
-    background: var(--couleur-fond-survol);
+    color: white;
+    background: var(--couleur-foncee);
   }
 
   select option {
@@ -119,25 +117,23 @@
   }
 
   select.p1 {
-    --couleur-texte-survol: #ffe9e6;
-    --couleur-fond-survol: #ff6584;
+    --couleur-claire: var(--pink-tuile-950-100);
+    --couleur-foncee: var(--pink-tuile-sun-425-moon-750);
   }
 
   select.p2 {
-    --couleur-texte-survol: #fff2de;
-    --couleur-fond-survol: #faa72c;
+    --couleur-claire: var(--yellow-tournesol-950-100);
+    --couleur-foncee: var(--yellow-tournesol-sun-407-moon-922);
   }
 
   select.p3 {
-    --couleur-texte-survol: #d4f4db;
-    --couleur-fond-survol: #0c8626;
+    --couleur-claire: var(--green-bourgeon-950-100);
+    --couleur-foncee: var(--green-bourgeon-sun-425-moon-759);
   }
 
   select.vide {
-    --couleur-texte-normal: var(--texte-clair);
-    --couleur-fond-normal: var(--fond-gris-pale);
-    --couleur-texte-survol: white;
-    --couleur-fond-survol: var(--texte-clair);
+    --couleur-claire: var(--beige-gris-galet-950-100);
+    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
 
     font-size: 18px;
     line-height: 20px;
@@ -146,10 +142,8 @@
   }
 
   select.avecLibelleOption.vide {
-    --couleur-texte-normal: var(--texte-clair);
-    --couleur-fond-normal: white;
-    --couleur-texte-survol: var(--texte-clair);
-    --couleur-fond-survol: white;
+    --couleur-claire: white;
+    --couleur-foncee: var(--texte-clair);
 
     font-size: 0.9rem;
     line-height: 20px;
@@ -157,6 +151,11 @@
 
   select:not(:disabled).avecLibelleOption.vide {
     border: 1px solid var(--liseres-fonce);
+  }
+
+  select:not(:disabled).avecLibelleOption.vide:hover {
+    color: var(--couleur-foncee);
+    background: var(--couleur-claire);
   }
 
   select.avecLibelleOption {

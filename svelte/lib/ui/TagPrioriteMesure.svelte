@@ -15,38 +15,36 @@
 <style>
   span {
     margin: 0;
-    --couleur-fond: transparent;
-    --couleur-texte: transparent;
+    --couleur-claire: transparent;
+    --couleur-foncee: transparent;
     border: none;
-    background: var(--couleur-fond-normal);
-    color: var(--couleur-texte-normal);
+    background: var(--couleur-claire);
+    color: var(--couleur-foncee);
     padding: 4px 6px 5px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: bold;
     text-transform: uppercase;
     width: fit-content;
-    --couleur-texte-normal: var(--couleur-fond-survol);
-    --couleur-fond-normal: var(--couleur-texte-survol);
   }
 
   span.actif {
     color: white;
-    background: var(--couleur-texte);
+    background: var(--couleur-foncee);
   }
 
   span.p1 {
-    --couleur-texte-survol: #ffe9e6;
-    --couleur-fond-survol: #ff6584;
+    --couleur-claire: var(--pink-tuile-950-100);
+    --couleur-foncee: var(--pink-tuile-sun-425-moon-750);
   }
 
   span.p2 {
-    --couleur-texte-survol: #fff2de;
-    --couleur-fond-survol: #faa72c;
+    --couleur-claire: var(--yellow-tournesol-950-100);
+    --couleur-foncee: var(--yellow-tournesol-sun-407-moon-922);
   }
 
   span.p3 {
-    --couleur-texte-survol: #d4f4db;
-    --couleur-fond-survol: #0c8626;
+    --couleur-claire: var(--green-bourgeon-950-100);
+    --couleur-foncee: var(--green-bourgeon-sun-425-moon-759);
   }
 </style>
