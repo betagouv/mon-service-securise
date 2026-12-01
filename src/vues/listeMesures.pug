@@ -29,11 +29,12 @@ block bandeau-titre
       {label: "Liste de mesures"}
     ]
 
-  lab-anssi-bandeau-titre(
-    titre="Liste de mesures"
-    description=`Retrouvez ici le référentiel de l'ANSSI et de la CNIL regroupant l’ensemble des mesures de sécurité. L’ajout de mesures spécifiques est limité à ${nombreMaximumDeModelesMesureSpecifiqueParUtilisateur} pour favoriser une mise en œuvre efficace. `
-    fil-ariane=JSON.stringify(filAriane)
-  )
+  div(role="region" aria-label="Titre de la page")
+    lab-anssi-bandeau-titre(
+      titre="Liste de mesures"
+      description=`Retrouvez ici le référentiel de l'ANSSI et de la CNIL regroupant l’ensemble des mesures de sécurité. L’ajout de mesures spécifiques est limité à ${nombreMaximumDeModelesMesureSpecifiqueParUtilisateur} pour favoriser une mise en œuvre efficace. `
+      fil-ariane=JSON.stringify(filAriane)
+    )
 
 block main
   #liste-mesures

@@ -26,8 +26,9 @@ block append scripts
   +donneesPartagees('donnees-indice-cyber-personnalise', { indiceCyberPersonnalise: service.indiceCyberPersonnalise().total })
 
 block header-complementaire
-  #conteneur-bandeau-referentiel-v2
-  #entete-page-service
+  div(role="region" aria-label="En-tête du service")
+    #conteneur-bandeau-referentiel-v2
+    #entete-page-service
 
 block main
   #menu-navigation-service
