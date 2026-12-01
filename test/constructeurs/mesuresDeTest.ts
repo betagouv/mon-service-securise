@@ -1,3 +1,5 @@
+import { DonneesMesureGenerale } from '../../src/modeles/mesureGenerale.type.js';
+import { IdMesure } from '../../src/modeles/service.types.js';
 import { MesuresPersonnalisees } from '../../src/modeles/mesures.js';
 import { DonneesMesureSpecifique } from '../../src/modeles/mesureSpecifique.js';
 
@@ -17,3 +19,13 @@ export const mesuresPersonnaliseesDeTest = (
 export const mesuresSpecifiquesDeTest = (
   mesures: MesureSpecifiqueDeTest[]
 ): DonneesMesureSpecifique[] => mesures as DonneesMesureSpecifique[];
+
+type MesureGeneraleDeTest = { id: string; statut?: string } & Record<
+  string,
+  unknown
+>;
+
+export const mesuresGeneralesDeTest = (
+  mesures: MesureGeneraleDeTest[]
+): Array<Partial<DonneesMesureGenerale<IdMesure>>> =>
+  mesures as Array<Partial<DonneesMesureGenerale<IdMesure>>>;

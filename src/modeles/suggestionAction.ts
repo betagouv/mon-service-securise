@@ -7,9 +7,9 @@ export type DonneesSuggestionAction = {
 };
 
 class SuggestionAction {
-  private readonly nature: IdNatureSuggestionAction;
+  readonly nature: IdNatureSuggestionAction;
   readonly lien: string;
-  private readonly priorite: number;
+  readonly priorite: number;
   private permissionRequise: { rubrique: Rubrique; niveau: NiveauPermission };
 
   constructor(donnees: DonneesSuggestionAction, referentiel: TousReferentiels) {

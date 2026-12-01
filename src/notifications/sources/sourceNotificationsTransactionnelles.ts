@@ -103,9 +103,9 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
         )
       : 0;
 
-    const contributeur: Contributeur = service.contributeurParId(
+    const contributeur = service.contributeurParId(
       n.donnees().idActeur
-    );
+    ) as Contributeur;
     const nomActeur = contributeur.prenomNom();
 
     const { titre, sousTitre, lien } =

@@ -8,7 +8,7 @@ import DonneesSensiblesSpecifiques from './donneesSensiblesSpecifiques.js';
 import FonctionnalitesSpecifiques from './fonctionnalitesSpecifiques.js';
 import InformationsService from './informationsService.js';
 import PointsAcces from './pointsAcces.js';
-import Entite from './entite.js';
+import Entite, { DonneesEntite } from './entite.js';
 import { Referentiel } from '../referentiel.interface.js';
 import { creeReferentielVide } from '../referentiel.js';
 import { NiveauSecurite } from '../../donneesReferentielMesuresV2.js';
@@ -108,10 +108,13 @@ class DescriptionService extends InformationsService {
     return this.toJSON();
   }
 
-  toJSON() {
+  toJSON(): Partial<DonneesDescriptionService> & {
+    organisationResponsable: DonneesEntite;
+  } {
     return {
       ...super.toJSON(),
-      organisationResponsable: this.organisationResponsable.toJSON(),
+      organisationResponsable:
+        this.organisationResponsable.toJSON() as DonneesEntite,
     };
   }
 

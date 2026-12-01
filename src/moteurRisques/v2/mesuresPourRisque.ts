@@ -5,7 +5,10 @@ import type { StatutMesure } from '../../modeles/mesure.js';
 
 export class MesuresPourRisque {
   constructor(
-    private readonly mesures: Record<IdMesureV2, MesureGenerale<IdMesureV2>>
+    private readonly mesures: Record<
+      IdMesureV2,
+      Partial<Pick<MesureGenerale<IdMesureV2>, 'statut'>>
+    >
   ) {}
 
   avecStatutReel(): Record<IdMesureV2, MesureAvecStatut> {

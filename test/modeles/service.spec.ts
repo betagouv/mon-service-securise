@@ -1,8 +1,13 @@
 import uneDescriptionValide from '../constructeurs/constructeurDescriptionService.js';
 import { unDossier } from '../constructeurs/constructeurDossier.js';
 import * as Referentiel from '../../src/referentiel.js';
+import {
+  Referentiel as TypeReferentiel,
+  ReferentielV2,
+} from '../../src/referentiel.interface.js';
 import InformationsService from '../../src/modeles/informationsService.js';
 import Service from '../../src/modeles/service.js';
+import DescriptionService from '../../src/modeles/descriptionService.js';
 import MesureGenerale from '../../src/modeles/mesureGenerale.js';
 import VueAnnexePDFDescription from '../../src/modeles/objetsPDF/objetPDFAnnexeDescription.js';
 import VueAnnexePDFMesures from '../../src/modeles/objetsPDF/objetPDFAnnexeMesures.js';
@@ -19,31 +24,47 @@ import { uneAutorisation } from '../constructeurs/constructeurAutorisation.js';
 import { unUtilisateur } from '../constructeurs/constructeurUtilisateur.js';
 import Mesures from '../../src/modeles/mesures.js';
 import MesureSpecifique from '../../src/modeles/mesureSpecifique.js';
+import RisqueSpecifique from '../../src/modeles/risqueSpecifique.js';
+import { DonneesIndiceCyber } from '../../src/modeles/indiceCyber.type.js';
 import { Contributeur } from '../../src/modeles/contributeur.js';
-import { DescriptionServiceV2 } from '../../src/modeles/descriptionServiceV2.js';
+import {
+  DescriptionServiceV2,
+  DonneesDescriptionServiceV2,
+} from '../../src/modeles/descriptionServiceV2.js';
 import { VersionService } from '../../src/modeles/versionService.js';
 import { uneDescriptionV2Valide } from '../constructeurs/constructeurDescriptionServiceV2.js';
 import { creeReferentielV2 } from '../../src/referentielV2.js';
 import { unUUID } from '../constructeurs/UUID.js';
 import { ObjetPDFAnnexeRisquesV2 } from '../../src/modeles/objetsPDF/objetPDFAnnexeRisquesV2.js';
 import { fabriqueReferentiel } from '../../src/fabriqueReferentiel.js';
+import { donneesServiceDeTest } from '../constructeurs/serviceDeTest.js';
+import { donneesReferentielDeTest } from '../constructeurs/referentielDeTest.js';
+import {
+  mesuresGeneralesDeTest,
+  mesuresPersonnaliseesDeTest,
+  mesuresSpecifiquesDeTest,
+} from '../constructeurs/mesuresDeTest.js';
 
 const { DECRIRE, SECURISER, RISQUES, HOMOLOGUER } = Rubriques;
 const { LECTURE } = Permissions;
 
 describe('Un service', () => {
   it('connaît son nom', () => {
-    const service = new Service({
-      id: '123',
-      idUtilisateur: '456',
-      descriptionService: { nomService: 'Super Service' },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        idUtilisateur: '456',
+        descriptionService: { nomService: 'Super Service' },
+      })
+    );
 
     expect(service.nomService()).toEqual('Super Service');
   });
 
   it('connaît sa version', () => {
-    const serviceV1 = new Service({ versionService: 'v1' });
+    const serviceV1 = new Service(
+      donneesServiceDeTest({ versionService: 'v1' })
+    );
 
     expect(serviceV1.version()).toBe('v1');
   });
@@ -69,9 +90,11 @@ describe('Un service', () => {
 
   describe("concernant les suggestions d'actions", () => {
     it("sait quand il a une suggestion d'action", () => {
-      const referentiel = Referentiel.creeReferentiel({
-        naturesSuggestionsActions: { 'siret-a-renseigner': { lien: '' } },
-      });
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          naturesSuggestionsActions: { 'siret-a-renseigner': { lien: '' } },
+        })
+      );
 
       const service = unService(referentiel)
         .avecSuggestionAction({ nature: 'siret-a-renseigner' })
@@ -81,9 +104,11 @@ describe('Un service', () => {
     });
 
     it("sait quand il n'a pas de suggestion d'action", () => {
-      const referentiel = Referentiel.creeReferentiel({
-        naturesSuggestionsActions: { 'siret-a-renseigner': { lien: '' } },
-      });
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          naturesSuggestionsActions: { 'siret-a-renseigner': { lien: '' } },
+        })
+      );
 
       const service = unService(referentiel).construis();
 
@@ -91,14 +116,16 @@ describe('Un service', () => {
     });
 
     it("sait obtenir les routes MSS des suggestions d'actions", () => {
-      const referentiel = Referentiel.creeReferentiel({
-        naturesSuggestionsActions: {
-          'siret-a-renseigner': {
-            lien: '/descriptionService',
-            permissionRequise: { rubrique: 'SECURISER', niveau: 2 },
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          naturesSuggestionsActions: {
+            'siret-a-renseigner': {
+              lien: '/descriptionService',
+              permissionRequise: { rubrique: 'SECURISER', niveau: 2 },
+            },
           },
-        },
-      });
+        })
+      );
 
       const service = unService(referentiel)
         .avecId('S1')
@@ -107,7 +134,7 @@ describe('Un service', () => {
 
       const routes = service.routesDesSuggestionsActions();
 
-      expect(routes).to.eql([
+      expect(routes).toEqual([
         {
           rubrique: Rubriques.SECURISER,
           niveau: Permissions.ECRITURE,
@@ -117,12 +144,14 @@ describe('Un service', () => {
     });
 
     it("retourne la route des suggestions d'actions la plus prioritaire en premier", () => {
-      const referentiel = Referentiel.creeReferentiel({
-        naturesSuggestionsActions: {
-          a: { lien: '/a', permissionRequise: {}, priorite: 10 },
-          b: { lien: '/b', permissionRequise: {}, priorite: 20 },
-        },
-      });
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          naturesSuggestionsActions: {
+            a: { lien: '/a', permissionRequise: {}, priorite: 10 },
+            b: { lien: '/b', permissionRequise: {}, priorite: 20 },
+          },
+        })
+      );
 
       const service = unService(referentiel)
         .avecId('S1')
@@ -132,7 +161,7 @@ describe('Un service', () => {
 
       const routes = service.routesDesSuggestionsActions();
 
-      expect(routes[0].route).to.eql('/a');
+      expect(routes[0].route).toEqual('/a');
     });
 
     it('sait si une action n’est pas suggérée', () => {
@@ -144,9 +173,11 @@ describe('Un service', () => {
     });
 
     it('sait si une action fait partie des suggestions', () => {
-      const referentiel = Referentiel.creeReferentiel({
-        naturesSuggestionsActions: { miseAJourSiret: { lien: '' } },
-      });
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          naturesSuggestionsActions: { miseAJourSiret: { lien: '' } },
+        })
+      );
       const service = unService(referentiel)
         .avecSuggestionAction({ nature: 'miseAJourSiret' })
         .construis();
@@ -158,34 +189,44 @@ describe('Un service', () => {
   });
 
   describe('concernant les données de complétude', () => {
-    let referentiel;
+    let referentiel: TypeReferentiel;
 
     beforeEach(() => {
-      referentiel = Referentiel.creeReferentiel({
-        categoriesMesures: { gouvernance: {}, protection: {}, resilience: {} },
-        indiceCyber: { noteMax: 5 },
-        mesures: { mesureA: {}, mesureB: {} },
-        prioritesMesures: { p1: {} },
-        statutsMesures: { fait: {}, enCours: {} },
-      });
+      referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          categoriesMesures: {
+            gouvernance: '',
+            protection: '',
+            resilience: '',
+          },
+          indiceCyber: { noteMax: 5 },
+          mesures: { mesureA: {}, mesureB: {} },
+          prioritesMesures: { p1: {} },
+          statutsMesures: { fait: '', enCours: '' },
+        })
+      );
     });
 
     it("inclue le détail de l'indice cyber : l'indice de chaque catégorie ainsi que le total", () => {
       const uneGouvernanceFaite = new Mesures(
-        { mesuresGenerales: [{ id: 'mesureA', statut: 'fait' }] },
-        referentiel,
         {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'mesureA', statut: 'fait' },
+          ]),
+        },
+        referentiel,
+        mesuresPersonnaliseesDeTest({
           mesureA: { categorie: 'gouvernance' },
           mesureB: { categorie: 'gouvernance' },
           mesureC: { categorie: 'protection' },
           mesureD: { categorie: 'resilience' },
-        }
+        })
       );
       const s = unService().avecMesures(uneGouvernanceFaite).construis();
 
       const completudeMesures = s.completudeMesures();
 
-      expect(completudeMesures.indiceCyber).to.eql({
+      expect(completudeMesures.indiceCyber).toEqual({
         gouvernance: 2.5,
         protection: 0,
         resilience: 0,
@@ -195,14 +236,18 @@ describe('Un service', () => {
 
     it('inclue le nombre total de mesures et le nombre qui sont « faites »', () => {
       const uneGouvernanceFaite = new Mesures(
-        { mesuresGenerales: [{ id: 'mesureA', statut: 'fait' }] },
-        referentiel,
         {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'mesureA', statut: 'fait' },
+          ]),
+        },
+        referentiel,
+        mesuresPersonnaliseesDeTest({
           mesureA: { categorie: 'gouvernance' },
           mesureB: { categorie: 'gouvernance' },
           mesureC: { categorie: 'protection' },
           mesureD: { categorie: 'resilience' },
-        }
+        })
       );
       const s = unService().avecMesures(uneGouvernanceFaite).construis();
 
@@ -216,7 +261,7 @@ describe('Un service', () => {
       it('avec les données pertinentes', () => {
         const uneGouvernanceFaite = new Mesures(
           {
-            mesuresGenerales: [
+            mesuresGenerales: mesuresGeneralesDeTest([
               {
                 id: 'mesureA',
                 statut: 'fait',
@@ -224,21 +269,21 @@ describe('Un service', () => {
                 echeance: '2024-08-28',
                 responsables: ['unIdUtilisateur'],
               },
-            ],
+            ]),
           },
           referentiel,
-          {
+          mesuresPersonnaliseesDeTest({
             mesureA: { categorie: 'gouvernance' },
             mesureB: { categorie: 'gouvernance' },
             mesureC: { categorie: 'protection' },
             mesureD: { categorie: 'resilience' },
-          }
+          })
         );
         const s = unService().avecMesures(uneGouvernanceFaite).construis();
 
         const completudeMesures = s.completudeMesures();
 
-        expect(completudeMesures.detailMesures).to.eql([
+        expect(completudeMesures.detailMesures).toEqual([
           {
             idMesure: 'mesureA',
             statut: 'fait',
@@ -250,11 +295,13 @@ describe('Un service', () => {
       });
 
       it('en ignorant les mesures générales qui ne sont pas des mesures personnalisées', () => {
-        const uneSeulePersonnalisee = { mesureA: { categorie: 'gouvernance' } };
-        const deuxGenerales = [
+        const uneSeulePersonnalisee = mesuresPersonnaliseesDeTest({
+          mesureA: { categorie: 'gouvernance' },
+        });
+        const deuxGenerales = mesuresGeneralesDeTest([
           { id: 'mesureA', statut: 'fait' },
           { id: 'mesureB', statut: 'fait' },
-        ];
+        ]);
         const uneGeneraleEnTrop = new Mesures(
           { mesuresGenerales: deuxGenerales },
           referentiel,
@@ -271,9 +318,13 @@ describe('Un service', () => {
 
     it("en ignorant les mesures dont le statut n'est pas renseigné", () => {
       const sansStatut = new Mesures(
-        { mesuresGenerales: [{ id: 'mesureA', statut: '' }] },
+        {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'mesureA', statut: '' },
+          ]),
+        },
         referentiel,
-        { mesureA: { categorie: 'gouvernance' } }
+        mesuresPersonnaliseesDeTest({ mesureA: { categorie: 'gouvernance' } })
       );
       const s = unService().avecMesures(sansStatut).construis();
 
@@ -285,11 +336,13 @@ describe('Un service', () => {
     it('en ignorant complètement les mesures spécifiques, car elles ne sont pas considérées quand on parle de complétude', () => {
       const avecDesSpecifiques = new Mesures(
         {
-          mesuresGenerales: [],
-          mesuresSpecifiques: [{ statut: 'fait', categorie: 'gouvernance' }],
+          mesuresGenerales: mesuresGeneralesDeTest([]),
+          mesuresSpecifiques: mesuresSpecifiquesDeTest([
+            { statut: 'fait', categorie: 'gouvernance' },
+          ]),
         },
         referentiel,
-        { mesureA: { categorie: 'gouvernance' } }
+        mesuresPersonnaliseesDeTest({ mesureA: { categorie: 'gouvernance' } })
       );
       const s = unService().avecMesures(avecDesSpecifiques).construis();
 
@@ -300,20 +353,26 @@ describe('Un service', () => {
   });
 
   it('sait donner le taux de complétude de ses mesures', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      categoriesMesures: { gouvernance: {} },
-      mesures: { mesureA: {} },
-      statutsMesures: { fait: {} },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        categoriesMesures: { gouvernance: '' },
+        mesures: { mesureA: {} },
+        statutsMesures: { fait: '' },
+      })
+    );
     const uneMesureCompleteSurQuatre = new Mesures(
-      { mesuresGenerales: [{ id: 'mesureA', statut: 'fait' }] },
-      referentiel,
       {
+        mesuresGenerales: mesuresGeneralesDeTest([
+          { id: 'mesureA', statut: 'fait' },
+        ]),
+      },
+      referentiel,
+      mesuresPersonnaliseesDeTest({
         mesureA: { categorie: 'gouvernance' },
         mesureB: { categorie: 'gouvernance' },
         mesureC: { categorie: 'gouvernance' },
         mesureD: { categorie: 'gouvernance' },
-      }
+      })
     );
     const s = unService().avecMesures(uneMesureCompleteSurQuatre).construis();
 
@@ -321,21 +380,23 @@ describe('Un service', () => {
   });
 
   it('sait décrire le type service', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      typesService: {
-        unType: { description: 'Un type' },
-        unAutre: { description: 'Un autre' },
-      },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        typesService: {
+          unType: { description: 'Un type' },
+          unAutre: { description: 'Un autre' },
+        },
+      })
+    );
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         idUtilisateur: '456',
         descriptionService: {
           nomService: 'nom',
           typeService: ['unType', 'unAutre'],
         },
-      },
+      }),
       referentiel
     );
 
@@ -343,27 +404,29 @@ describe('Un service', () => {
   });
 
   it("se comporte correctement si le type service n'est pas présente", () => {
-    const service = new Service({ id: '123' });
+    const service = new Service(donneesServiceDeTest({ id: '123' }));
     expect(service.descriptionTypeService()).toEqual(
       'Type de service non renseignée'
     );
   });
 
   it('connaît les rôles et responsabilités de ses acteurs et parties prenantes', () => {
-    const service = new Service({
-      id: '123',
-      rolesResponsabilites: {
-        autoriteHomologation: 'Jean Dupont',
-        fonctionAutoriteHomologation: 'Maire',
-        delegueProtectionDonnees: 'Rémi Fassol',
-        piloteProjet: 'Sylvie Martin',
-        expertCybersecurite: 'Anna Dubreuil',
-        partiesPrenantes: [
-          { type: 'Hebergement', nom: 'Hébergeur' },
-          { type: 'DeveloppementFourniture', nom: 'Une structure' },
-        ],
-      },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        rolesResponsabilites: {
+          autoriteHomologation: 'Jean Dupont',
+          fonctionAutoriteHomologation: 'Maire',
+          delegueProtectionDonnees: 'Rémi Fassol',
+          piloteProjet: 'Sylvie Martin',
+          expertCybersecurite: 'Anna Dubreuil',
+          partiesPrenantes: [
+            { type: 'Hebergement', nom: 'Hébergeur' },
+            { type: 'DeveloppementFourniture', nom: 'Une structure' },
+          ],
+        },
+      })
+    );
 
     expect(service.autoriteHomologation()).toEqual('Jean Dupont');
     expect(service.fonctionAutoriteHomologation()).toEqual('Maire');
@@ -377,7 +440,10 @@ describe('Un service', () => {
   it('transmet son référentiel à ses rôles et responsabilités', () => {
     const referentiel = Referentiel.creeReferentielVide();
 
-    const service = new Service({ id: '123' }, referentiel);
+    const service = new Service(
+      donneesServiceDeTest({ id: '123' }),
+      referentiel
+    );
 
     const { acteursHomologation, partiesPrenantes } =
       service.rolesResponsabilites;
@@ -386,11 +452,13 @@ describe('Un service', () => {
   });
 
   it('connaît ses dossiers', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      echeancesRenouvellement: { unAn: {} },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        echeancesRenouvellement: { unAn: {} },
+      })
+    );
     const service = new Service(
-      { id: '123', dossiers: [{ id: '999' }] },
+      donneesServiceDeTest({ id: '123', dossiers: [{ id: '999' }] }),
       referentiel
     );
 
@@ -398,11 +466,13 @@ describe('Un service', () => {
   });
 
   it('connaît le dossier courant', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      echeancesRenouvellement: { unAn: {} },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        echeancesRenouvellement: { unAn: {} },
+      })
+    );
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         dossiers: [
           {
@@ -413,7 +483,7 @@ describe('Un service', () => {
           },
           { id: '999' },
         ],
-      },
+      }),
       referentiel
     );
 
@@ -421,13 +491,15 @@ describe('Un service', () => {
   });
 
   describe('sur demande des documents PDF disponibles', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      etapesParcoursHomologation: [
-        { id: 'autorite', numero: 1 },
-        { id: 'avis', numero: 2 },
-      ],
-      etapeNecessairePourDossierDecision: 'avis',
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        etapesParcoursHomologation: [
+          { id: 'autorite', numero: 1 },
+          { id: 'avis', numero: 2 },
+        ],
+        etapeNecessairePourDossierDecision: 'avis',
+      })
+    );
     const referentielV2 = fabriqueReferentiel().v2();
 
     const droitsPourAnnexe = {
@@ -441,32 +513,26 @@ describe('Un service', () => {
     };
 
     const casDeTests = [
-      {
-        droits: droitsPourAnnexe,
-        methodeComparaison: 'contain',
-        valeurAttendue: 'annexes',
-      },
-      {
-        droits: droitsPourSynthese,
-        methodeComparaison: 'contain',
-        valeurAttendue: 'syntheseSecurite',
-      },
-      {
-        droits: {},
-        methodeComparaison: 'eql',
-        valeurAttendue: [],
-      },
+      { droits: droitsPourAnnexe, valeurAttendue: 'annexes' },
+      { droits: droitsPourSynthese, valeurAttendue: 'syntheseSecurite' },
     ];
 
-    casDeTests.forEach(({ droits, methodeComparaison, valeurAttendue }) => {
+    casDeTests.forEach(({ droits, valeurAttendue }) => {
       it(`contient la valeur \`${valeurAttendue}\` avec les droits correspondant`, () => {
         const service = unService().construis();
         const autorisation = uneAutorisation().avecDroits(droits).construis();
 
-        expect(service.documentsDisponibles(autorisation)).to[
-          methodeComparaison
-        ](valeurAttendue);
+        expect(service.documentsDisponibles(autorisation)).toContain(
+          valeurAttendue
+        );
       });
+    });
+
+    it('ne contient aucun document sans droits', () => {
+      const service = unService().construis();
+      const autorisation = uneAutorisation().avecDroits({}).construis();
+
+      expect(service.documentsDisponibles(autorisation)).toEqual([]);
     });
 
     it("inclut le dossier de décision et le support d'homologation lorsqu'elle a un dossier d'homologation courant à une étape suffisante et les droits suffisants", () => {
@@ -483,19 +549,19 @@ describe('Un service', () => {
 
       expect(
         serviceAvecDossier.documentsDisponibles(autorisationPourDossierDecision)
-      ).to.eql(['dossierDecision', 'supportHomologation']);
+      ).toEqual(['dossierDecision', 'supportHomologation']);
     });
 
     it("exclut le support d'homologation lorsque la version du service est v1", () => {
       const serviceAvecDossier = new Service(
-        {
+        donneesServiceDeTest({
           id: '123',
           versionService: VersionService.v1,
           dossiers: [
             unDossier(referentiel).avecAutorite('Jean Dujardin', 'RSSI')
               .donnees,
           ],
-        },
+        }),
         referentiel
       );
       const autorisationPourDossierDecision = uneAutorisation()
@@ -506,7 +572,7 @@ describe('Un service', () => {
 
       expect(
         serviceAvecDossier.documentsDisponibles(autorisationPourDossierDecision)
-      ).to.eql(['dossierDecision']);
+      ).toEqual(['dossierDecision']);
     });
 
     it("exclut le dossier de décision et le support d'homologation en cas d'absence de dossier d'homologation courant", () => {
@@ -521,7 +587,7 @@ describe('Un service', () => {
 
       expect(
         serviceSansDossier.documentsDisponibles(autorisationPourDossierDecision)
-      ).to.eql([]);
+      ).toEqual([]);
     });
 
     it("exclut le dossier de décision et le support d'homologation si l'étape courante du dossier d'homologation n'est pas suffisante", () => {
@@ -536,27 +602,31 @@ describe('Un service', () => {
 
       expect(
         serviceSansDossier.documentsDisponibles(autorisationPourDossierDecision)
-      ).to.eql([]);
+      ).toEqual([]);
     });
   });
 
   it('connaît ses risques spécifiques', () => {
-    const service = new Service({
-      id: '123',
-      risquesSpecifiques: [{ description: 'Un risque' }],
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        risquesSpecifiques: [{ description: 'Un risque' }],
+      })
+    );
 
     expect(service.risquesSpecifiques().nombre()).toEqual(1);
   });
 
   describe('sur ajout de risque spécifique', () => {
     it('assigne le premier identifiant numérique de risque spécifique', () => {
-      const service = new Service({
-        id: '123',
-        risquesSpecifiques: [],
-      });
+      const service = new Service(
+        donneesServiceDeTest({
+          id: '123',
+          risquesSpecifiques: [],
+        })
+      );
 
-      service.ajouteRisqueSpecifique({});
+      service.ajouteRisqueSpecifique({} as RisqueSpecifique);
 
       expect(service.risquesSpecifiques().item(0).identifiantNumerique).toBe(
         'RS1'
@@ -565,13 +635,15 @@ describe('Un service', () => {
     });
 
     it('assigne le prochain identifiant numérique de risque spécifique', () => {
-      const service = new Service({
-        id: '123',
-        prochainIdNumeriqueDeRisqueSpecifique: 42,
-        risquesSpecifiques: [],
-      });
+      const service = new Service(
+        donneesServiceDeTest({
+          id: '123',
+          prochainIdNumeriqueDeRisqueSpecifique: 42,
+          risquesSpecifiques: [],
+        })
+      );
 
-      service.ajouteRisqueSpecifique({});
+      service.ajouteRisqueSpecifique({} as RisqueSpecifique);
 
       expect(service.risquesSpecifiques().item(0).identifiantNumerique).toBe(
         'RS42'
@@ -581,14 +653,19 @@ describe('Un service', () => {
   });
 
   it('se construit en renseignant le caractère indispensable des mesures générales grâce aux mesures personnalisées', () => {
-    const moteur = { mesures: () => ({ m1: { indispensable: true } }) };
-    const referentiel = Referentiel.creeReferentiel({ mesures: { m1: {} } });
+    const moteur = {
+      mesures: () =>
+        mesuresPersonnaliseesDeTest({ m1: { indispensable: true } }),
+    };
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({ mesures: { m1: {} } })
+    );
 
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         mesuresGenerales: [{ id: 'm1' }],
-      },
+      }),
       referentiel,
       moteur
     );
@@ -596,30 +673,36 @@ describe('Un service', () => {
     expect(
       service.mesures.mesuresGenerales
         .toutes()
-        .find((mesure) => mesure.id === 'm1').rendueIndispensable
+        .find((mesure) => mesure.id === 'm1')?.rendueIndispensable
     ).toBe(true);
   });
 
   it('connaît ses mesures spécifiques', () => {
-    const service = new Service({
-      id: '123',
-      mesuresSpecifiques: [{ description: 'Une mesure spécifique' }],
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        mesuresSpecifiques: [{ description: 'Une mesure spécifique' }],
+      })
+    );
 
     expect(service.mesuresSpecifiques().nombre()).toEqual(1);
   });
 
   describe('sur évaluation du statut de saisie des mesures', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      mesures: { m1: {}, m2: {} },
-    });
-    const moteur = { mesures: () => ({ m1: {}, m2: {} }) };
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        mesures: { m1: {}, m2: {} },
+      })
+    );
+    const moteur = {
+      mesures: () => mesuresPersonnaliseesDeTest({ m1: {}, m2: {} }),
+    };
 
     it('détecte que la liste des mesures est à compléter', () => {
       const service = new Service(
-        {
+        donneesServiceDeTest({
           mesuresGenerales: [{ id: 'm1', statut: MesureGenerale.STATUT_FAIT }],
-        },
+        }),
         referentiel,
         moteur
       );
@@ -631,12 +714,12 @@ describe('Un service', () => {
 
     it('détecte que la liste des mesures est complète', () => {
       const service = new Service(
-        {
+        donneesServiceDeTest({
           mesuresGenerales: [
             { id: 'm1', statut: MesureGenerale.STATUT_FAIT },
             { id: 'm2', statut: MesureGenerale.STATUT_FAIT },
           ],
-        },
+        }),
         referentiel,
         moteur
       );
@@ -649,7 +732,7 @@ describe('Un service', () => {
 
   describe('sur évaluation du statut de saisie des risques', () => {
     it('détecte que la liste des risques reste à vérifier', () => {
-      const service = new Service({ id: '123' });
+      const service = new Service(donneesServiceDeTest({ id: '123' }));
       expect(service.statutSaisie('risques')).toEqual(
         InformationsService.A_SAISIR
       );
@@ -658,28 +741,35 @@ describe('Un service', () => {
 
   it('connaît son indice cyber', () => {
     const service = unService().construis();
-    service.mesures.indiceCyber = () => 3.7;
+    service.mesures.indiceCyber = () => ({ total: 3.7 }) as DonneesIndiceCyber;
 
-    expect(service.indiceCyber()).toEqual(3.7);
+    expect(service.indiceCyber()).toEqual({ total: 3.7 });
   });
 
   it('connaît son indice cyber personnalisé', () => {
     const service = unService().construis();
-    service.mesures.indiceCyberPersonnalise = () => 4.8;
+    service.mesures.indiceCyberPersonnalise = () =>
+      ({ total: 4.8 }) as DonneesIndiceCyber;
 
-    expect(service.indiceCyberPersonnalise()).toEqual(4.8);
+    expect(service.indiceCyberPersonnalise()).toEqual({ total: 4.8 });
   });
 
   it('nomme les référentiels de ses mesures générales, sans doublon', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      mesures: { A: {}, B: {}, C: {} },
-      articlesDefinisReferentielsMesure: { ANSSI: "l'", CNIL: 'la ' },
-    });
-    const mesures = new Mesures({ mesuresGenerales: [] }, referentiel, {
-      A: { referentiel: 'ANSSI' },
-      B: { referentiel: 'CNIL' },
-      C: { referentiel: 'ANSSI' },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        mesures: { A: {}, B: {}, C: {} },
+        articlesDefinisReferentielsMesure: { ANSSI: "l'", CNIL: 'la ' },
+      })
+    );
+    const mesures = new Mesures(
+      { mesuresGenerales: mesuresGeneralesDeTest([]) },
+      referentiel,
+      mesuresPersonnaliseesDeTest({
+        A: { referentiel: 'ANSSI' },
+        B: { referentiel: 'CNIL' },
+        C: { referentiel: 'ANSSI' },
+      })
+    );
     const service = unService(referentiel).avecMesures(mesures).construis();
 
     expect(service.referentielsDesMesuresGenerales()).toBe(
@@ -692,14 +782,20 @@ describe('Un service', () => {
     // Donc, s'il n'y a QUE du « non faite », on pourrait avoir des divisions par 0.
     // C'est un bug qui est arrivé en PROD en septembre 2025.
     // On le teste au niveau du service, car c'est le plus "réel" pour reproduire.
-    const r = Referentiel.creeReferentiel({
-      mesures: { consignesSecurite: { categorie: 'gouvernance' } },
-      categoriesMesures: { gouvernance: {} },
-      statutsMesures: { fait: '', enCours: '', nonFait: '', aLancer: '' },
-    });
+    const r = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        mesures: { consignesSecurite: { categorie: 'gouvernance' } },
+        categoriesMesures: { gouvernance: '' },
+        statutsMesures: { fait: '', enCours: '', nonFait: '', aLancer: '' },
+      })
+    );
 
     const queDuNonFait = new Mesures(
-      { mesuresGenerales: [{ id: 'consignesSecurite', statut: 'nonFait' }] },
+      {
+        mesuresGenerales: mesuresGeneralesDeTest([
+          { id: 'consignesSecurite', statut: 'nonFait' },
+        ]),
+      },
       r
     );
     const indicePersonnalise = unService(r)
@@ -707,53 +803,62 @@ describe('Un service', () => {
       .construis()
       .indiceCyberPersonnalise();
 
-    expect(indicePersonnalise).to.eql({ total: 0, gouvernance: 0 });
+    expect(indicePersonnalise).toEqual({ total: 0, gouvernance: 0 });
   });
 
   it('délègue aux mesures le calcul du nombre total de mesures générales', () => {
-    const service = new Service({ mesuresGenerales: [] });
+    const service = new Service(donneesServiceDeTest({ mesuresGenerales: [] }));
     service.mesures.nombreTotalMesuresGenerales = () => 42;
 
     expect(service.nombreTotalMesuresGenerales()).toEqual(42);
   });
 
   it('délègue aux mesures le calcul du nombre de mesures spécifiques', () => {
-    const service = new Service({ mesuresGenerales: [] });
+    const service = new Service(donneesServiceDeTest({ mesuresGenerales: [] }));
     service.mesures.nombreMesuresSpecifiques = () => 42;
 
     expect(service.nombreMesuresSpecifiques()).toEqual(42);
   });
 
   it('délègue aux mesures la récupération des mesures par statut et par catégorie', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      mesures: { m1: {} },
-    });
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        mesures: { m1: {} },
+      })
+    );
     const service = new Service(
-      { mesuresGenerales: [{ id: 'm1', statut: 'enCours' }] },
+      donneesServiceDeTest({
+        mesuresGenerales: [{ id: 'm1', statut: 'enCours' }],
+      }),
       referentiel
     );
-    service.mesures.parStatutEtCategorie = () => ({ unStatut: {} });
+    service.mesures.parStatutEtCategorie = () =>
+      ({ unStatut: {} }) as unknown as ReturnType<
+        Mesures['parStatutEtCategorie']
+      >;
 
     const parStatutEtCategorie = service.mesuresParStatutEtCategorie();
 
-    expect(parStatutEtCategorie).to.eql({ unStatut: {} });
+    expect(parStatutEtCategorie).toEqual({ unStatut: {} });
   });
 
   it('sait décrire le statut de déploiement', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      statutsDeploiement: {
-        enLigne: {
-          description: 'En ligne',
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        statutsDeploiement: {
+          enLigne: {
+            description: 'En ligne',
+          },
         },
-      },
-    });
+      })
+    );
 
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         idUtilisateur: '456',
         descriptionService: { nomService: 'nom', statutDeploiement: 'enLigne' },
-      },
+      }),
       referentiel
     );
 
@@ -761,23 +866,25 @@ describe('Un service', () => {
   });
 
   it('connaît la localisation des données', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      localisationsDonnees: {
-        france: {
-          description: 'France',
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        localisationsDonnees: {
+          france: {
+            description: 'France',
+          },
         },
-      },
-    });
+      })
+    );
 
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         idUtilisateur: '456',
         descriptionService: {
           nomService: 'nom',
           localisationDonnees: 'france',
         },
-      },
+      }),
       referentiel
     );
 
@@ -785,23 +892,25 @@ describe('Un service', () => {
   });
 
   it('sait décrire la localisation des données', () => {
-    const referentiel = Referentiel.creeReferentiel({
-      localisationsDonnees: {
-        france: {
-          description: 'France',
+    const referentiel = Referentiel.creeReferentiel(
+      donneesReferentielDeTest({
+        localisationsDonnees: {
+          france: {
+            description: 'France',
+          },
         },
-      },
-    });
+      })
+    );
 
     const service = new Service(
-      {
+      donneesServiceDeTest({
         id: '123',
         idUtilisateur: '456',
         descriptionService: {
           nomService: 'nom',
           localisationDonnees: 'france',
         },
-      },
+      }),
       referentiel
     );
 
@@ -809,12 +918,14 @@ describe('Un service', () => {
   });
 
   it("récupère un objet de vue pour le pdf de l'annexe de la description", () => {
-    const service = new Service({
-      id: '123',
-      versionService: VersionService.v1,
-      idUtilisateur: '456',
-      descriptionService: { nomService: 'nom' },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        versionService: VersionService.v1,
+        idUtilisateur: '456',
+        descriptionService: { nomService: 'nom' },
+      })
+    );
 
     expect(service.vueAnnexePDFDescription()).toBeInstanceOf(
       VueAnnexePDFDescription
@@ -822,11 +933,13 @@ describe('Un service', () => {
   });
 
   it("récupère un objet de vue pour le pdf de l'annexe des risques", () => {
-    const service = new Service({
-      id: '123',
-      idUtilisateur: '456',
-      descriptionService: { nomService: 'nom' },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        idUtilisateur: '456',
+        descriptionService: { nomService: 'nom' },
+      })
+    );
 
     expect(service.vueAnnexePDFRisques('v1')).toBeInstanceOf(
       VueAnnexePDFRisques
@@ -834,11 +947,13 @@ describe('Un service', () => {
   });
 
   it("récupère un objet de vue v2 pour le pdf de l'annexe des risques v2", () => {
-    const service = new Service({
-      id: '123',
-      idUtilisateur: '456',
-      descriptionService: { nomService: 'nom' },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        idUtilisateur: '456',
+        descriptionService: { nomService: 'nom' },
+      })
+    );
 
     expect(service.vueAnnexePDFRisques('v2')).toBeInstanceOf(
       ObjetPDFAnnexeRisquesV2
@@ -846,32 +961,35 @@ describe('Un service', () => {
   });
 
   it("récupère un objet de vue pour le pdf de l'annexe des mesures", () => {
-    const service = new Service({
-      id: '123',
-      idUtilisateur: '456',
-      descriptionService: { nomService: 'nom' },
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        idUtilisateur: '456',
+        descriptionService: { nomService: 'nom' },
+      })
+    );
 
     expect(service.vueAnnexePDFMesures()).toBeInstanceOf(VueAnnexePDFMesures);
   });
 
   describe('sur requête des données à persister', () => {
     it("retourne une représentation correcte de l'ensemble du service", () => {
-      const referentiel = Referentiel.creeReferentiel({
-        categoriesMesures: {},
-        documentsHomologation: { decision: {} },
-        echeancesRenouvellement: { unAn: {} },
-        localisationsDonnees: { uneLocalisation: {} },
-        mesures: { uneMesure: {} },
-        reglesPersonnalisation: { mesuresBase: ['uneMesure'] },
-        risques: { unRisque: {} },
-        statutsDeploiement: { unStatutDeploiement: {} },
-        statutsAvisDossierHomologation: { favorable: {} },
-      });
+      const referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          categoriesMesures: {},
+          echeancesRenouvellement: { unAn: {} },
+          localisationsDonnees: { uneLocalisation: {} },
+          mesures: { uneMesure: {} },
+          reglesPersonnalisation: { mesuresBase: ['uneMesure'] },
+          risques: { unRisque: {} },
+          statutsDeploiement: { unStatutDeploiement: {} },
+          statutsAvisDossierHomologation: { favorable: {} },
+        })
+      );
 
       const aujourdhui = new Date();
       const service = new Service(
-        {
+        donneesServiceDeTest({
           id: 'id-service',
           versionService: VersionService.v1,
           prochainIdNumeriqueDeRisqueSpecifique: 42,
@@ -904,11 +1022,11 @@ describe('Un service', () => {
             autoriteHomologation: 'Jean Dupont',
             partiesPrenantes: [{ nom: 'Un hébergeur', type: 'Hebergement' }],
           },
-        },
+        }),
         referentiel
       );
 
-      expect(service.donneesAPersister().toutes()).to.eql({
+      expect(service.donneesAPersister().toutes()).toEqual({
         id: 'id-service',
         versionService: VersionService.v1,
         prochainIdNumeriqueDeRisqueSpecifique: 42,
@@ -990,22 +1108,22 @@ describe('Un service', () => {
 
     it('retourne les données sans identifiant', () => {
       const service = new Service(
-        { id: 'id-service', descriptionService },
+        donneesServiceDeTest({ id: 'id-service', descriptionService }),
         referentiel
       );
 
-      const duplicata = service.donneesADupliquer();
+      const duplicata = service.donneesADupliquer('Nom', 'siret');
 
-      expect(duplicata.id).toBe(undefined);
+      expect(duplicata).not.toHaveProperty('id');
     });
 
     it('utilise le nom de service passé en paramètre', () => {
       const service = new Service(
-        { id: 'id-service', descriptionService },
+        donneesServiceDeTest({ id: 'id-service', descriptionService }),
         referentiel
       );
 
-      const duplicata = service.donneesADupliquer('Nouveau service');
+      const duplicata = service.donneesADupliquer('Nouveau service', 'siret');
 
       expect(duplicata.descriptionService.nomService).toEqual(
         'Nouveau service'
@@ -1014,7 +1132,7 @@ describe('Un service', () => {
 
     it('utilise le siret passé en paramètre', () => {
       const service = new Service(
-        { id: 'id-service', descriptionService },
+        donneesServiceDeTest({ id: 'id-service', descriptionService }),
         referentiel
       );
 
@@ -1030,17 +1148,17 @@ describe('Un service', () => {
 
     it("ne duplique pas les dossiers de l'homologation", () => {
       const service = new Service(
-        {
+        donneesServiceDeTest({
           id: 'id-service',
           descriptionService,
           dossiers: [{ id: '999' }],
-        },
+        }),
         referentiel
       );
 
-      const duplicata = service.donneesADupliquer();
+      const duplicata = service.donneesADupliquer('Nom', 'siret');
 
-      expect(duplicata.dossiers).toBe(undefined);
+      expect(duplicata).not.toHaveProperty('dossiers');
     });
   });
 
@@ -1050,15 +1168,16 @@ describe('Un service', () => {
       const service = Service.creePourUnUtilisateur(utilisateur);
 
       expect(
-        service.descriptionService.nombreOrganisationsUtilisatrices
-      ).to.eql({ borneBasse: 0, borneHaute: 0 });
+        (service.descriptionService as DescriptionService)
+          .nombreOrganisationsUtilisatrices
+      ).toEqual({ borneBasse: 0, borneHaute: 0 });
     });
 
     it("ajoute le nom de l'entité si l'utilisateur en a une", () => {
       const utilisateur = unUtilisateur().avecNomEntite('ANSSI').construis();
       const service = Service.creePourUnUtilisateur(utilisateur);
 
-      expect(service.descriptionService.organisationResponsable.nom).to.eql(
+      expect(service.descriptionService.organisationResponsable.nom).toEqual(
         'ANSSI'
       );
     });
@@ -1077,13 +1196,15 @@ describe('Un service', () => {
   });
 
   describe("sur demande de mise à jour d'une mesure générale", () => {
-    let referentiel;
+    let referentiel: TypeReferentiel;
     beforeEach(() => {
-      referentiel = Referentiel.creeReferentiel({
-        mesures: {
-          identifiantMesure: {},
-        },
-      });
+      referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          mesures: {
+            identifiantMesure: {},
+          },
+        })
+      );
     });
     it('ignore les responsables de la mesure qui ne font pas partie des contributeurs', async () => {
       const utilisateur = unUtilisateur()
@@ -1102,8 +1223,8 @@ describe('Un service', () => {
       await service.metsAJourMesureGenerale(mesure);
 
       expect(
-        service.mesuresGenerales().avecId('identifiantMesure').responsables
-      ).to.eql(['unIdDeContributeur']);
+        service.mesuresGenerales().avecId('identifiantMesure')?.responsables
+      ).toEqual(['unIdDeContributeur']);
     });
 
     it('mets à jour la mesure', async () => {
@@ -1123,7 +1244,7 @@ describe('Un service', () => {
       await service.metsAJourMesureGenerale(mesure);
 
       expect(service.mesuresGenerales().toutes().length).toBe(1);
-      expect(service.mesuresGenerales().toutes()[0].toJSON()).to.eql({
+      expect(service.mesuresGenerales().toutes()[0].toJSON()).toEqual({
         id: 'identifiantMesure',
         statut: 'fait',
         responsables: ['unIdDeContributeur'],
@@ -1132,45 +1253,45 @@ describe('Un service', () => {
   });
 
   describe("sur demande de mise à jour d'une mesure spécifique", () => {
-    let referentiel;
+    let referentiel: TypeReferentiel;
     beforeEach(() => {
-      referentiel = Referentiel.creeReferentiel({
-        categoriesMesures: { gouvernance: '' },
-      });
+      referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          categoriesMesures: { gouvernance: '' },
+        })
+      );
     });
 
     it('ignore les responsables de la mesure qui ne font pas partie des contributeurs', async () => {
-      const utilisateur = unUtilisateur()
-        .avecId('unIdDeContributeur')
-        .construis();
+      const utilisateur = unUtilisateur().avecId(unUUID('c')).construis();
       const mesure = new MesureSpecifique(
         {
-          id: 'M1',
+          id: unUUID('1'),
           statut: 'fait',
-          responsables: ['unIdDeContributeur', 'pasUnIdDeContributeur'],
+          responsables: [unUUID('c'), unUUID('d')],
         },
         referentiel
       );
       const service = unService().ajouteUnContributeur(utilisateur).construis();
-      let donneesRecues;
+      let donneesRecues: MesureSpecifique | undefined;
       service.mesures.mesuresSpecifiques.metsAJourMesure = (mesureRecu) => {
         donneesRecues = mesureRecu;
       };
 
       await service.metsAJourMesureSpecifique(mesure);
 
-      expect(donneesRecues.responsables).to.eql(['unIdDeContributeur']);
+      expect(donneesRecues?.responsables).toEqual([unUUID('c')]);
     });
 
     it('mets à jour la mesure', async () => {
       const service = unService().construis();
-      let donneesRecues;
+      let donneesRecues: MesureSpecifique | undefined;
       service.mesures.mesuresSpecifiques.metsAJourMesure = (mesureRecu) => {
         donneesRecues = mesureRecu;
       };
       const mesure = new MesureSpecifique(
         {
-          id: 'M1',
+          id: unUUID('1'),
           statut: 'fait',
           responsables: [],
         },
@@ -1179,56 +1300,68 @@ describe('Un service', () => {
 
       await service.metsAJourMesureSpecifique(mesure);
 
-      expect(donneesRecues.id).toBe('M1');
+      expect(donneesRecues?.id).toBe(unUUID('1'));
     });
 
     it('peut ajouter un responsable', async () => {
       const service = unService()
-        .ajouteUnContributeur(
-          unUtilisateur().avecId('id-utilisateur').construis()
-        )
+        .ajouteUnContributeur(unUtilisateur().avecId(unUUID('u')).construis())
         .construis();
-      let donneesRecues;
+      let donneesRecues: MesureSpecifique | undefined;
       service.mesures.mesuresSpecifiques.metsAJourMesure = (mesureRecu) => {
         donneesRecues = mesureRecu;
       };
       const mesure = new MesureSpecifique(
         {
-          id: 'M1',
+          id: unUUID('1'),
           statut: 'fait',
-          responsables: ['id-utilisateur'],
+          responsables: [unUUID('u')],
         },
         referentiel
       );
 
       await service.metsAJourMesureSpecifique(mesure);
 
-      expect(donneesRecues.responsables).to.eql(['id-utilisateur']);
+      expect(donneesRecues?.responsables).toEqual([unUUID('u')]);
     });
   });
 
   describe("sur demande de l'action recommandée", () => {
-    let referentielV2;
-    let mesuresToutesFaites;
-    let mesuresNonFaites;
-    let mesuresNonRemplies;
+    let referentielV2: ReferentielV2;
+    let mesuresToutesFaites: Mesures;
+    let mesuresNonFaites: Mesures;
+    let mesuresNonRemplies: Mesures;
 
     beforeEach(() => {
       referentielV2 = creeReferentielV2();
       mesuresToutesFaites = new Mesures(
-        { mesuresGenerales: [{ id: 'RECENSEMENT.1', statut: 'fait' }] },
+        {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'RECENSEMENT.1', statut: 'fait' },
+          ]),
+        },
         referentielV2,
-        { 'RECENSEMENT.1': { categorie: 'gouvernance' } }
+        mesuresPersonnaliseesDeTest({
+          'RECENSEMENT.1': { categorie: 'gouvernance' },
+        })
       );
       mesuresNonFaites = new Mesures(
-        { mesuresGenerales: [{ id: 'RECENSEMENT.1', statut: 'enCours' }] },
+        {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'RECENSEMENT.1', statut: 'enCours' },
+          ]),
+        },
         referentielV2,
-        { 'RECENSEMENT.1': { categorie: 'gouvernance' } }
+        mesuresPersonnaliseesDeTest({
+          'RECENSEMENT.1': { categorie: 'gouvernance' },
+        })
       );
       mesuresNonRemplies = new Mesures(
-        { mesuresGenerales: [] },
+        { mesuresGenerales: mesuresGeneralesDeTest([]) },
         referentielV2,
-        { 'RECENSEMENT.1': { categorie: 'gouvernance' } }
+        mesuresPersonnaliseesDeTest({
+          'RECENSEMENT.1': { categorie: 'gouvernance' },
+        })
       );
     });
 
@@ -1238,7 +1371,7 @@ describe('Un service', () => {
         .avecUneSimulationExistante()
         .construis();
 
-      expect(v1AvecSimulation.actionRecommandee().id).toBe(
+      expect(v1AvecSimulation.actionRecommandee()?.id).toBe(
         'continuerSimulationReferentielV2'
       );
     });
@@ -1262,7 +1395,7 @@ describe('Un service', () => {
         .avecVersion(VersionService.v1)
         .construis();
 
-      expect(v1SansSimulation.actionRecommandee().id).toBe(
+      expect(v1SansSimulation.actionRecommandee()?.id).toBe(
         'simulerReferentielV2'
       );
     });
@@ -1278,7 +1411,7 @@ describe('Un service', () => {
         .avecSuggestionAction({ nature: 'miseAJourSiret' })
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('mettreAJour');
+      expect(service.actionRecommandee()?.id).toBe('mettreAJour');
     });
 
     it("retourne 'continuerHomologation' si le service a un un dossier d'homologation en cours et un indice cyber supérieur à 4", () => {
@@ -1289,7 +1422,7 @@ describe('Un service', () => {
         .avecMesures(mesuresToutesFaites)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('continuerHomologation');
+      expect(service.actionRecommandee()?.id).toBe('continuerHomologation');
     });
 
     it("retourne 'augmenterIndiceCyber' si le service a un un dossier d'homologation en cours et un indice cyber inférieur à 4", () => {
@@ -1300,7 +1433,7 @@ describe('Un service', () => {
         .avecMesures(mesuresNonFaites)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('augmenterIndiceCyber');
+      expect(service.actionRecommandee()?.id).toBe('augmenterIndiceCyber');
     });
 
     it("retourne 'telechargerEncartHomologation' si le service a un un dossier d'homologation actif et en cours de validité", () => {
@@ -1310,7 +1443,7 @@ describe('Un service', () => {
         ])
         .construis();
 
-      expect(service.actionRecommandee().id).toBe(
+      expect(service.actionRecommandee()?.id).toBe(
         'telechargerEncartHomologation'
       );
     });
@@ -1337,7 +1470,7 @@ describe('Un service', () => {
         ])
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('homologuerANouveau');
+      expect(service.actionRecommandee()?.id).toBe('homologuerANouveau');
     });
 
     it("retourne 'homologuerANouveau' si le service n'a pas de dossier actif mais a au moins un dossier refusé", () => {
@@ -1351,7 +1484,7 @@ describe('Un service', () => {
         .avecNContributeurs(1)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('homologuerService');
+      expect(service.actionRecommandee()?.id).toBe('homologuerService');
     });
 
     it("retourne 'inviterContributeur' si le service n'a qu'un contributeur, un taux de complétion inférieur à 80% et indice cyber inférieur à 4", () => {
@@ -1360,7 +1493,7 @@ describe('Un service', () => {
         .avecMesures(mesuresNonRemplies)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('inviterContributeur');
+      expect(service.actionRecommandee()?.id).toBe('inviterContributeur');
     });
 
     it("retourne 'augmenterIndiceCyber' si le service a plus d'un contributeur, un taux de complétion inférieur à 80% et indice cyber inférieur à 4", () => {
@@ -1369,7 +1502,7 @@ describe('Un service', () => {
         .avecMesures(mesuresNonRemplies)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('augmenterIndiceCyber');
+      expect(service.actionRecommandee()?.id).toBe('augmenterIndiceCyber');
     });
 
     it("retourne 'homologuerService' si le service a un taux de complétion supérieur à 80% et indice cyber supérieur à 4", () => {
@@ -1377,7 +1510,7 @@ describe('Un service', () => {
         .avecMesures(mesuresToutesFaites)
         .construis();
 
-      expect(service.actionRecommandee().id).toBe('homologuerService');
+      expect(service.actionRecommandee()?.id).toBe('homologuerService');
     });
 
     it("retourne 'undefined' si aucune action recommandée", () => {
@@ -1388,13 +1521,15 @@ describe('Un service', () => {
   });
 
   it('Passe les modèles de mesures spécifiques à la classe de Mesures, afin de faire passe plat pour les Mesures Spécifiques', () => {
-    const service = new Service({
-      id: '123',
-      modelesDisponiblesDeMesureSpecifique: {
-        'MOD-1': { description: 'Mon modèle de mesure' },
-      },
-      mesuresSpecifiques: [{ idModele: 'MOD-1' }],
-    });
+    const service = new Service(
+      donneesServiceDeTest({
+        id: '123',
+        modelesDisponiblesDeMesureSpecifique: {
+          'MOD-1': { description: 'Mon modèle de mesure' },
+        },
+        mesuresSpecifiques: [{ idModele: 'MOD-1' }],
+      })
+    );
 
     const mesureSpecifique = service.mesuresSpecifiques().item(0);
     expect(mesureSpecifique.idModele).toBe('MOD-1');
@@ -1403,53 +1538,61 @@ describe('Un service', () => {
 
   describe('concernant un service v2', () => {
     it('a une description v2 avec un nom', () => {
-      const service = new Service({
-        id: '123',
-        versionService: VersionService.v2,
-        descriptionService: uneDescriptionV2Valide()
-          .avecNomService('Bibliothèque')
-          .donneesDescription(),
-      });
+      const service = new Service(
+        donneesServiceDeTest({
+          id: '123',
+          versionService: VersionService.v2,
+          descriptionService: uneDescriptionV2Valide()
+            .avecNomService('Bibliothèque')
+            .donneesDescription(),
+        })
+      );
 
       expect(service.descriptionService).toBeInstanceOf(DescriptionServiceV2);
       expect(service.nomService()).toBe('Bibliothèque');
     });
 
     it('supporte la transformation en données à persister', () => {
-      const service = new Service({
-        id: '123',
-        versionService: VersionService.v2,
-        descriptionService: uneDescriptionV2Valide()
-          .avecNomService('Bibliothèque')
-          .donneesDescription(),
-      });
+      const service = new Service(
+        donneesServiceDeTest({
+          id: '123',
+          versionService: VersionService.v2,
+          descriptionService: uneDescriptionV2Valide()
+            .avecNomService('Bibliothèque')
+            .donneesDescription(),
+        })
+      );
 
       expect(() => service.donneesAPersister()).not.toThrowError();
     });
 
     it('peut sauvegarder des données de risque v2', () => {
-      const service = new Service({
-        id: '123',
-        versionService: VersionService.v2,
-        descriptionService: uneDescriptionV2Valide()
-          .avecNomService('Bibliothèque')
-          .donneesDescription(),
-        risquesV2: {
-          risquesGeneraux: { R3: { commentaire: 'un comm', desactive: false } },
-          risquesSpecifiques: [
-            { id: 'RS1', intitule: 'intitule', categories: [] },
-          ],
-        },
-      });
+      const service = new Service(
+        donneesServiceDeTest({
+          id: '123',
+          versionService: VersionService.v2,
+          descriptionService: uneDescriptionV2Valide()
+            .avecNomService('Bibliothèque')
+            .donneesDescription(),
+          risquesV2: {
+            risquesGeneraux: {
+              R3: { commentaire: 'un comm', desactive: false },
+            },
+            risquesSpecifiques: [
+              { id: 'RS1', intitule: 'intitule', categories: [] },
+            ],
+          },
+        })
+      );
 
       const { risquesV2 } = service.donneesAPersister().toutes();
-      const { risquesGeneraux } = risquesV2;
+      const { risquesGeneraux } = risquesV2!;
       expect(Object.keys(risquesGeneraux)).toContain('R3');
       expect(risquesGeneraux.R3).toEqual({
         commentaire: 'un comm',
         desactive: false,
       });
-      expect(risquesV2.risquesSpecifiques[0].intitule).toBe('intitule');
+      expect(risquesV2!.risquesSpecifiques[0].intitule).toBe('intitule');
     });
   });
 
@@ -1460,8 +1603,10 @@ describe('Un service', () => {
         .mockImplementation(() => {});
 
       Service.valideDonneesCreation(
-        { organisationResponsable: { siret: 'unSiret' } },
-        'v2'
+        {
+          organisationResponsable: { siret: 'unSiret' },
+        } as DonneesDescriptionServiceV2,
+        VersionService.v2
       );
 
       expect(espionValidationV2).toHaveBeenCalledTimes(1);
@@ -1470,22 +1615,28 @@ describe('Un service', () => {
   });
 
   describe('sur demande de migration du service en v2', () => {
-    let service;
-    let referentiel;
-    let referentielV2;
+    let service: Service;
+    let referentiel: TypeReferentiel;
+    let referentielV2: ReferentielV2;
     beforeEach(() => {
-      referentiel = Referentiel.creeReferentiel({
-        categoriesMesures: { gouvernance: {} },
-        mesures: { mesureA: {} },
-        statutsMesures: { fait: {} },
-      });
+      referentiel = Referentiel.creeReferentiel(
+        donneesReferentielDeTest({
+          categoriesMesures: { gouvernance: '' },
+          mesures: { mesureA: {} },
+          statutsMesures: { fait: '' },
+        })
+      );
       referentielV2 = creeReferentielV2();
       const uneGouvernanceFaite = new Mesures(
-        { mesuresGenerales: [{ id: 'mesureA', statut: 'fait' }] },
-        referentiel,
         {
+          mesuresGenerales: mesuresGeneralesDeTest([
+            { id: 'mesureA', statut: 'fait' },
+          ]),
+        },
+        referentiel,
+        mesuresPersonnaliseesDeTest({
           mesureA: { categorie: 'gouvernance' },
-        }
+        })
       );
       service = unService(referentiel)
         .avecNomService('Un service v1')
@@ -1498,7 +1649,11 @@ describe('Un service', () => {
         .spyOn(DescriptionServiceV2, 'valideDonneesCreation')
         .mockImplementation(() => {});
 
-      service.migreVersV2(uneDescriptionV2Valide().construis(), []);
+      service.migreVersV2(
+        uneDescriptionV2Valide().construis(),
+        [],
+        referentielV2
+      );
 
       expect(espionValidationV2).toHaveBeenCalledTimes(1);
       espionValidationV2.mockRestore();
@@ -1507,7 +1662,11 @@ describe('Un service', () => {
     it('change la version du service', () => {
       expect(service.versionService).toBe(VersionService.v1);
 
-      service.migreVersV2(uneDescriptionV2Valide().construis(), []);
+      service.migreVersV2(
+        uneDescriptionV2Valide().construis(),
+        [],
+        referentielV2
+      );
 
       expect(service.versionService).toBe(VersionService.v2);
     });
@@ -1527,7 +1686,8 @@ describe('Un service', () => {
     it('sauvegarde la nouvelle description', () => {
       service.migreVersV2(
         uneDescriptionV2Valide().avecNomService('Un service v2').construis(),
-        []
+        [],
+        referentielV2
       );
 
       expect(service.nomService()).toBe('Un service v2');
