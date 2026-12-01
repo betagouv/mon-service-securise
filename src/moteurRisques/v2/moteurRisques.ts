@@ -21,7 +21,10 @@ export class MoteurRisquesV2 {
 
   constructor(
     private readonly descriptionService: DescriptionServiceV2,
-    mesuresPersonnalisees: Record<IdMesureV2, MesureGenerale<IdMesureV2>>,
+    mesuresPersonnalisees: Record<
+      IdMesureV2,
+      Partial<Pick<MesureGenerale<IdMesureV2>, 'statut'>>
+    >,
     private readonly donnees: DonneesRisquesV2 = {}
   ) {
     this.selectionVecteurs = new SelectionVecteurs().selectionnePourService(
