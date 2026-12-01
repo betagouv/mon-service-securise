@@ -20,7 +20,7 @@
 </script>
 
 <div class="conteneur-avec-cadre">
-  <h5>Informations génériques sur le projet</h5>
+  <h3>Informations génériques sur le projet</h3>
   <dl>
     <dt>Nom du service :</dt>
     <dd>{donnees.nomService}</dd>
@@ -45,7 +45,7 @@
   </dl>
 </div>
 <div class="conteneur-avec-cadre">
-  <h5>Caractéristiques du service</h5>
+  <h3>Caractéristiques du service</h3>
   <dl>
     <dt>Type de service à sécuriser :</dt>
     <dd>
@@ -78,7 +78,7 @@
   </dl>
 </div>
 <div class="conteneur-avec-cadre">
-  <h5>Évaluation de la criticité et de l'exposition du service</h5>
+  <h3>Évaluation de la criticité et de l'exposition du service</h3>
   <dl>
     <dt>Ouverture du système :</dt>
     <dd>{donnees.ouvertureSysteme}</dd>
@@ -115,7 +115,7 @@
     padding: 24px;
     border-radius: 8px;
   }
-  h5 {
+  h3 {
     margin: 0;
     padding: 0;
     font-weight: 700;

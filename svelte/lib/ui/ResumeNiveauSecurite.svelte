@@ -58,13 +58,13 @@
         {/if}
       </div>
 
-      <h6>Exemples de services numériques</h6>
+      <h4>Exemples de services numériques</h4>
       <ul class="liste-exemples-services">
         {#each donneesNiveau.description.exemplesServicesNumeriques as exemple, index (index)}
           <li>{exemple}</li>
         {/each}
       </ul>
-      <h6>Sécurisation et évaluation de la sécurité</h6>
+      <h4>Sécurisation et évaluation de la sécurité</h4>
       {#if donneesNiveau.description.securisation.length === 1}
         <p>{@html donneesNiveau.description.securisation[0]}</p>
       {:else}
@@ -74,7 +74,7 @@
           {/each}
         </ul>
       {/if}
-      <h6>Homologation</h6>
+      <h4>Homologation</h4>
       <ul>
         {#each donneesNiveau.description.homologation as homologation, index (index)}
           <li>{@html homologation}</li>
@@ -101,7 +101,7 @@
     align-items: start;
     justify-content: space-between;
 
-    h6 {
+    h4 {
       font-size: 1rem;
       font-weight: 700;
       line-height: 1.5rem;
@@ -109,7 +109,7 @@
       padding: 0;
     }
 
-    h6:not(:first-of-type) {
+    h4:not(:first-of-type) {
       margin-top: 24px;
     }
 
