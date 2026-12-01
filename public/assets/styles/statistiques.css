@@ -18,27 +18,22 @@ main {
 
 .bandeau h1,
 .bandeau h2,
-.fil-ariane {
+#fil-ariane {
   margin: 0 auto;
   max-width: 1200px;
   text-align: left;
   width: 100%;
 }
 
-.fil-ariane {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  column-gap: 10px;
-  margin-top: 18px;
-  margin-bottom: 25px;
-  font-size: 0.8rem;
+#fil-ariane {
+  display: block;
+  --dsfr-breadcrumb-margin: 1rem 0 0.5rem;
 }
 
-.fil-ariane a {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media screen and (max-width: 767px) {
+  #fil-ariane {
+    --dsfr-breadcrumb-margin: 1rem 0;
+  }
 }
 
 .bandeau h1 {
@@ -100,7 +95,7 @@ main {
 @media screen and (max-width: 1247px) {
   .bandeau h1,
   .bandeau h2,
-  .fil-ariane,
+  #fil-ariane,
   .cartes {
     max-width: 90%;
   }
