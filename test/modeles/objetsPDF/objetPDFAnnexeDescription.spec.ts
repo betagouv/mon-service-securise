@@ -4,6 +4,7 @@ import VueAnnexePDFDescription, {
   ServiceV1,
 } from '../../../src/modeles/objetsPDF/objetPDFAnnexeDescription.js';
 import { donneesReferentielDeTest } from '../../constructeurs/referentielDeTest.ts';
+import { donneesServiceDeTest } from '../../constructeurs/serviceDeTest.js';
 
 describe("L'objet PDF de l'annexe de description", () => {
   const donneesReferentiel = donneesReferentielDeTest({
@@ -23,7 +24,7 @@ describe("L'objet PDF de l'annexe de description", () => {
   });
   const referentiel = creeReferentiel(donneesReferentiel);
   const service = new Service(
-    {
+    donneesServiceDeTest({
       id: '123',
       versionService: 'v1',
       idUtilisateur: '456',
@@ -39,7 +40,7 @@ describe("L'objet PDF de l'annexe de description", () => {
         ],
         delaiAvantImpactCritique: 'unJour',
       },
-    },
+    }),
     referentiel
   ) as ServiceV1;
 
