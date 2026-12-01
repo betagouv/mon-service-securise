@@ -19,6 +19,11 @@ type Comparaison = {
   apres: Partial<DonneesEntite>;
 };
 
+const NOM_ENTITE_MAIRIE = 'MAIRIE';
+const normalise = (nom?: string) => nom?.trim().toLowerCase();
+const sAppelleMairie = (nom?: string) =>
+  normalise(nom) === normalise(NOM_ENTITE_MAIRIE);
+
 const affiche = (message: string) => process.stdout.write(`${message}\n`);
 
 program
@@ -96,7 +101,7 @@ const afficheProgression = (
 
 const afficheRapport = (
   comparaisons: Comparaison[],
-  sansSiret: number,
+  ignores: number,
   persistance: Persistance | null
 ) => {
   const identiques = comparaisons.filter(sontIdentiques);
@@ -106,8 +111,10 @@ const afficheRapport = (
   );
 
   affiche('\n#### 🗒️ Rapport du rattrapage des communes des utilisateurs\n---');
-  affiche(`🗂️ Utilisateurs analysés : ${comparaisons.length + sansSiret}`);
-  affiche(`⏭️ Sans SIRET (ignorés) : ${sansSiret}`);
+  affiche(`🗂️ Utilisateurs analysés : ${comparaisons.length + ignores}`);
+  affiche(
+    `⏭️ Ignorés (sans SIRET ou entité ne s'appelant pas « ${NOM_ENTITE_MAIRIE} ») : ${ignores}`
+  );
   affiche(`🟰 Entité identique : ${identiques.length}`);
   affiche(`✏️ Nom différent : ${nomsDifferents.length}`);
   affiche(
@@ -142,7 +149,14 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
 
   const entite = (utilisateur: Utilisateur): DonneesEntite =>
     utilisateur.entite.toJSON();
-  const avecSiret = utilisateurs.filter((u) => entite(u).siret);
+  const estUneMairieARattraper = (utilisateur: Utilisateur) => {
+    const { siret, nom } = entite(utilisateur);
+    return !!siret && sAppelleMairie(nom);
+  };
+  const aRattraper = utilisateurs.filter(estUneMairieARattraper);
+  affiche(
+    `🏛️ ${aRattraper.length} utilisateur(s) rattaché(s) à « ${NOM_ENTITE_MAIRIE} »`
+  );
 
   const persiste = async (
     utilisateur: Utilisateur,
@@ -169,7 +183,7 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
   };
 
   const comparaisons: Comparaison[] = [];
-  for (const [index, utilisateur] of avecSiret.entries()) {
+  for (const [index, utilisateur] of aRattraper.entries()) {
     const avant = entite(utilisateur);
     const comparaison = {
       idUtilisateur: utilisateur.id,
@@ -183,7 +197,7 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
     );
     afficheProgression(
       index + 1,
-      avecSiret.length,
+      aRattraper.length,
       comparaison,
       resultatPersistance
     );
@@ -191,7 +205,7 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
 
   afficheRapport(
     comparaisons,
-    utilisateurs.length - avecSiret.length,
+    utilisateurs.length - aRattraper.length,
     dryRun ? null : persistance
   );
 };
