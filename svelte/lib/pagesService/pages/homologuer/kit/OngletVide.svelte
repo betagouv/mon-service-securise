@@ -16,7 +16,7 @@
     alt="Illustration du dossier d'homologation vide"
   />
   <div>
-    <h4>{titre}</h4>
+    <h3>{titre}</h3>
     <span>{sousTitre} </span>
   </div>
   {@render children?.()}
@@ -45,7 +45,7 @@
       max-width: 200px;
     }
 
-    h4 {
+    h3 {
       font-weight: bold;
       font-size: 1.5rem;
       line-height: 2rem;

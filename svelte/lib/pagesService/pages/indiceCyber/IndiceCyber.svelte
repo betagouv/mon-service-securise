@@ -106,7 +106,7 @@
         </div>
         <div class="description-indice-cyber">
           <div class="texte">
-            <h4>Indice cyber ANSSI</h4>
+            <h3>Indice cyber ANSSI</h3>
             <span>
               L'indice cyber est une évaluation indicative du niveau de
               sécurisation du service, calculé à partir des mesures faites et
@@ -127,7 +127,7 @@
       </div>
       <div class="cadre-indice-cyber cadre-avec-separateur">
         <div class="contenu-details-indice-cyber">
-          <h4>Répartition par catégorie</h4>
+          <h3>Répartition par catégorie</h3>
           <div class="contenu-radar-indice-cyber">
             <RadarIndiceCyber
               {categories}
@@ -154,7 +154,7 @@
         </div>
         <div class="separateur"></div>
         <div class="contenu-details-indice-cyber">
-          <h4>Quelle est la valeur de l’indice cyber&nbsp;?</h4>
+          <h3>Quelle est la valeur de l’indice cyber&nbsp;?</h3>
           <div class="liste-tranches">
             <span>
               Face aux risques les plus courants, un indice cyber peut être
@@ -175,11 +175,11 @@
         </div>
       </div>
       <div class="mise-en-avant">
-        <h4>
+        <h3>
           <lab-anssi-icone nom="award-line" size="md"
           ></lab-anssi-icone>Recommandation indicative de l'ANSSI en cas de
           décision d'homologation
-        </h4>
+        </h3>
         <div class="conteneur-texte">
           {#if tranches.valeurs.conseilHomologation}
             <span>{tranches.valeurs.conseilHomologation}</span>
@@ -208,7 +208,7 @@
         </div>
         <div class="description-indice-cyber">
           <div class="texte">
-            <h4>Indice cyber personnalisé</h4>
+            <h3>Indice cyber personnalisé</h3>
             <span>
               L'indice cyber personnalisé reprend les mêmes règles de calcul que
               l'indice cyber ANSSI en intégrant également les mesures
@@ -242,7 +242,7 @@
       </div>
       <div class="cadre-indice-cyber cadre-avec-separateur">
         <div class="contenu-details-indice-cyber">
-          <h4>Répartition par catégorie</h4>
+          <h3>Répartition par catégorie</h3>
           <div class="contenu-radar-indice-cyber">
             <RadarIndiceCyber
               {categories}
@@ -269,7 +269,7 @@
         </div>
         <div class="separateur"></div>
         <div class="contenu-details-indice-cyber">
-          <h4>Quelle est la valeur de l’indice cyber personnalisé&nbsp;?</h4>
+          <h3>Quelle est la valeur de l’indice cyber personnalisé&nbsp;?</h3>
           <div class="liste-tranches">
             <span>
               Face aux risques les plus courants, un indice cyber peut être
@@ -365,7 +365,7 @@
           font-size: 1rem;
           line-height: 1.5rem;
 
-          h4 {
+          h3 {
             margin: 0;
             padding: 0;
             font-size: 1.5rem;
@@ -381,7 +381,7 @@
         flex-direction: column;
         gap: 16px;
 
-        h4 {
+        h3 {
           color: #161616;
           font-size: 1.5rem;
           font-weight: 700;
@@ -410,7 +410,7 @@
     flex-direction: column;
     gap: 16px;
 
-    h4 {
+    h3 {
       font-weight: bold;
       font-size: 1.5rem;
       line-height: 2rem;

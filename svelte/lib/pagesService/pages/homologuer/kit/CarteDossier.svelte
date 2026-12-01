@@ -54,7 +54,7 @@
       dateExpiration={dossier.descriptionProchaineDateHomologation}
     />
   {/if}
-  <h4>
+  <h3>
     {#if dossier.statut === 'nonRealisee'}
       Projet d'homologation
     {:else}
@@ -67,7 +67,7 @@
         />
       {/if}
     {/if}
-  </h4>
+  </h3>
   <div>
     {#if dossier.statut !== 'nonRealisee'}
       <p>
@@ -212,7 +212,7 @@
     gap: 24px;
 
     p,
-    h4 {
+    h3 {
       margin: 0;
       padding: 0;
     }
@@ -223,7 +223,7 @@
       color: #3a3a3a;
     }
 
-    h4 {
+    h3 {
       font-size: 1.5rem;
       line-height: 2rem;
       font-weight: bold;

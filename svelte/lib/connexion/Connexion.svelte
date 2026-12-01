@@ -40,7 +40,7 @@
         text="Depuis le 5 mars 2026, la connexion à MonServiceSécurisé se fait uniquement via ProConnect.
 "
         title="Évolution des modes de connexion"
-        title-markup="h3"
+        title-markup="h2"
         button-label="En savoir plus"
         icon="info-line"
         has-title

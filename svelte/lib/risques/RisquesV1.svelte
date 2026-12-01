@@ -194,7 +194,7 @@
     >
       <div class="contenu-section">
         <p class="etiquette-section">Mise en œuvre des mesures de sécurité</p>
-        <h6>Réaliser une analyse de risques de la sécurité du service</h6>
+        <h3>Réaliser une analyse de risques de la sécurité du service</h3>
         <p>
           L'analyse de risques d'un service numérique ou un système
           d'information est une démarche essentielle de &hellip;
@@ -430,7 +430,7 @@
     box-shadow: 0px 16px 32px 0px #0000001f;
   }
 
-  h6 {
+  .au-dessus-tableau .lien-article h3 {
     color: var(--bleu-anssi);
     font-weight: bold;
     line-height: 1.75rem;
