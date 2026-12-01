@@ -99,10 +99,8 @@
 </div>
 <div>
   <h3>2. Importez le template</h3>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    role="button"
-    tabindex="0"
-    aria-label="Zone de dépôt pour téléverser un fichier"
     class="conteneur-drag-and-drop"
     class:pret-a-drop={enCoursDeDrop}
     ondrop={gereDropFichier}
