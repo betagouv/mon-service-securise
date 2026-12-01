@@ -248,11 +248,11 @@ mixin formulaireDescriptionService(idService)
       #niveaux-de-securite
 
     .conteneur-actions-etapes
-      button.bouton.bouton-secondaire#etape-precedente Précédent
-      button.bouton#etape-suivante Suivant
+      dsfr-button#etape-precedente(label="Précédent" kind="secondary" has-icon icon="arrow-left-line")
+      dsfr-button#etape-suivante(label="Suivant" has-icon icon="arrow-right-line" icon-place="right")
       .conteneur-bouton-finaliser
         if !estLectureSeule
-          button.bouton#diagnostic(idService = idService, disabled) Enregistrer les modifications
+          dsfr-button#diagnostic(label="Enregistrer les modifications" idService = idService, disabled)
 
   +moduleAvecVersion('/statique/service/descriptionService.mjs')
   +donneesPartagees('niveau-securite-existant', service.descriptionService.niveauSecurite)

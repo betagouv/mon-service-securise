@@ -18,7 +18,15 @@ mixin zoneSaisie(nom, donneesElement, index, lectureSeule, identifiantChampTitre
     div(id = 'element-' + nom + '-' + index)
       +zoneSaisieElementAjoutable(donneesElement, nom, index, lectureSeule, identifiantChampTitre)
     if(!lectureSeule)
-      button.icone-suppression(title="Suppression de l'élément" type="button")
+      dsfr-button.icone-suppression(
+        label="Supprimer l'élément"
+        title="Supprimer l'élément"
+        kind="tertiary-no-outline"
+        size="sm"
+        has-icon
+        icon="delete-line"
+        icon-place="only"
+      )
 
 mixin elementsAjoutables({ identifiantConteneur, nom, donneesElements = [], texteLienAjouter = 'Ajouter', zoneSaisieVideVisible = false, structureZoneSaisieVide = {}, lectureSeule = false, identifiantChampTitre })
   div(id = identifiantConteneur class = 'elements-ajoutables')
@@ -27,9 +35,12 @@ mixin elementsAjoutables({ identifiantConteneur, nom, donneesElements = [], text
     each donneesElement, index in donneesElements
       +zoneSaisie(nom, donneesElement, index, lectureSeule, identifiantChampTitre)
   if(!lectureSeule)
-    button(
-      class = 'nouvel-item',
+    dsfr-button.nouvel-item(
       id = 'ajout-element-' + nom
-    )= texteLienAjouter
+      label = texteLienAjouter
+      kind = 'tertiary-no-outline'
+      has-icon
+      icon = 'add-circle-line'
+    )
 
   +moduleAvecVersion('/statique/modules/elementsAjoutables.js')

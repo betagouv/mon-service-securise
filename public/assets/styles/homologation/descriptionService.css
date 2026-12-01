@@ -67,41 +67,6 @@ form#decrire-etape-3 .icone-chargement::after {
   border-top: 1px solid var(--liseres-fonce);
 }
 
-.conteneur-actions-etapes button {
-  padding: 8px 16px;
-  margin: 0;
-}
-
-.conteneur-actions-etapes :is(#etape-precedente, #etape-suivante) {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-}
-
-.conteneur-actions-etapes #etape-precedente:before {
-  content: '';
-  background: url('/statique/assets/images/fleche_gauche_bleue.svg');
-  filter: invert(36%) sepia(59%) saturate(1758%) hue-rotate(181deg)
-    brightness(88%) contrast(105%);
-  display: flex;
-  width: 16px;
-  height: 16px;
-  align-self: center;
-}
-
-.conteneur-actions-etapes #etape-suivante:after {
-  content: '';
-  background: url('/statique/assets/images/fleche_gauche_bleue.svg');
-  filter: invert(36%) sepia(59%) saturate(1758%) hue-rotate(181deg)
-    brightness(88%) contrast(105%);
-  transform: rotate(180deg);
-  filter: brightness(0) invert(100%);
-  display: flex;
-  width: 16px;
-  height: 16px;
-  align-self: center;
-}
-
 .conteneur-actions-etapes #etape-precedente {
   display: none;
 }
