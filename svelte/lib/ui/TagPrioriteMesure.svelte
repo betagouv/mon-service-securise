@@ -34,17 +34,17 @@
   }
 
   span.p1 {
-    --couleur-claire: var(--pink-tuile-950-100);
-    --couleur-foncee: var(--pink-tuile-sun-425-moon-750);
+    --couleur-claire: var(--background-action-low-pink-tuile);
+    --couleur-foncee: var(--text-action-high-pink-tuile);
   }
 
   span.p2 {
-    --couleur-claire: var(--yellow-tournesol-950-100);
-    --couleur-foncee: var(--yellow-tournesol-sun-407-moon-922);
+    --couleur-claire: var(--background-action-low-yellow-tournesol);
+    --couleur-foncee: var(--text-action-high-yellow-tournesol);
   }
 
   span.p3 {
-    --couleur-claire: var(--green-bourgeon-950-100);
-    --couleur-foncee: var(--green-bourgeon-sun-425-moon-759);
+    --couleur-claire: var(--background-action-low-green-bourgeon);
+    --couleur-foncee: var(--text-action-high-green-bourgeon);
   }
 </style>

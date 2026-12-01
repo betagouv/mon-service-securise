@@ -108,8 +108,13 @@
   }
 
   select:not(:disabled):hover {
-    color: white;
-    background: var(--couleur-foncee);
+    color: var(--couleur-texte-survol);
+    background: var(--couleur-survol);
+  }
+
+  select:not(:disabled):active {
+    color: var(--couleur-texte-survol);
+    background: var(--couleur-clic);
   }
 
   select option {
@@ -117,23 +122,35 @@
   }
 
   select.p1 {
-    --couleur-claire: var(--pink-tuile-950-100);
-    --couleur-foncee: var(--pink-tuile-sun-425-moon-750);
+    --couleur-claire: var(--background-action-low-pink-tuile);
+    --couleur-foncee: var(--text-action-high-pink-tuile);
+    --couleur-survol: var(--background-action-low-pink-tuile-hover);
+    --couleur-clic: var(--background-action-low-pink-tuile-active);
+    --couleur-texte-survol: var(--texte-action-fonce-pink-tuile);
   }
 
   select.p2 {
-    --couleur-claire: var(--yellow-tournesol-950-100);
-    --couleur-foncee: var(--yellow-tournesol-sun-407-moon-922);
+    --couleur-claire: var(--background-action-low-yellow-tournesol);
+    --couleur-foncee: var(--text-action-high-yellow-tournesol);
+    --couleur-survol: var(--background-action-low-yellow-tournesol-hover);
+    --couleur-clic: var(--background-action-low-yellow-tournesol-active);
+    --couleur-texte-survol: var(--texte-action-fonce-yellow-tournesol);
   }
 
   select.p3 {
-    --couleur-claire: var(--green-bourgeon-950-100);
-    --couleur-foncee: var(--green-bourgeon-sun-425-moon-759);
+    --couleur-claire: var(--background-action-low-green-bourgeon);
+    --couleur-foncee: var(--text-action-high-green-bourgeon);
+    --couleur-survol: var(--background-action-low-green-bourgeon-hover);
+    --couleur-clic: var(--background-action-low-green-bourgeon-active);
+    --couleur-texte-survol: var(--texte-action-fonce-green-bourgeon);
   }
 
   select.vide {
-    --couleur-claire: var(--beige-gris-galet-950-100);
-    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
+    --couleur-claire: var(--background-action-low-beige-gris-galet);
+    --couleur-foncee: var(--text-action-high-beige-gris-galet);
+    --couleur-survol: var(--background-action-low-beige-gris-galet-hover);
+    --couleur-clic: var(--background-action-low-beige-gris-galet-active);
+    --couleur-texte-survol: var(--texte-action-fonce-beige-gris-galet);
 
     font-size: 18px;
     line-height: 20px;
@@ -153,7 +170,8 @@
     border: 1px solid var(--liseres-fonce);
   }
 
-  select:not(:disabled).avecLibelleOption.vide:hover {
+  select:not(:disabled).avecLibelleOption.vide:hover,
+  select:not(:disabled).avecLibelleOption.vide:active {
     color: var(--couleur-foncee);
     background: var(--couleur-claire);
   }

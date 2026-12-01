@@ -80,4 +80,23 @@
   --ombre-sm: 0px 2px 6px 0px rgba(0, 0, 18, 0.16);
   --ombre-md: 0px 4px 12px 0px rgba(0, 0, 18, 0.16);
   --ombre-lg: 0px 6px 18px 0px rgba(0, 0, 18, 0.16);
+
+  /* Texte des tags cliquables au survol et au clic : teinte du texte UI kit assombrie pour garder 4,5:1 sur les fonds -hover et -active. */
+  --texte-action-fonce-purple-glycine: #653e52;
+  --texte-action-fonce-orange-terre-battue: #5d4239;
+  --texte-action-fonce-brown-caramel: #5c4132;
+  --texte-action-fonce-beige-gris-galet: #4c453d;
+  --texte-action-fonce-brown-opera: #564334;
+  --texte-action-fonce-brown-cafe-creme: #4e4536;
+  --texte-action-fonce-yellow-moutarde: #584536;
+  --texte-action-fonce-yellow-tournesol: #514530;
+  --texte-action-fonce-pink-macaron: #6a3e2f;
+  --texte-action-fonce-blue-ecume: #2f4077;
+  --texte-action-fonce-blue-cumulus: #2a457f;
+  --texte-action-fonce-green-archipel: #005053;
+  --texte-action-fonce-green-menthe: #284846;
+  --texte-action-fonce-green-emeraude: #1d503b;
+  --texte-action-fonce-green-bourgeon: #2c4930;
+  --texte-action-fonce-green-tilleul-verveine: #46462a;
+  --texte-action-fonce-pink-tuile: #7a3332;
 }
