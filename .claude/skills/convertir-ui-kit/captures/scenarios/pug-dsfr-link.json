@@ -1,0 +1,20 @@
+{
+  "lot": "pug-dsfr-link",
+  "pages": [
+    {
+      "nom": "statistiques",
+      "url": "/statistiques",
+      "selecteur": { "avant": ".fil-ariane", "apres": "dsfr-breadcrumb" }
+    },
+    {
+      "nom": "documentation-a-propos",
+      "url": "/aPropos",
+      "selecteur": { "avant": ".fil-d-ariane", "apres": "dsfr-breadcrumb" }
+    },
+    {
+      "nom": "documentation-mentions-legales",
+      "url": "/mentionsLegales",
+      "selecteur": { "avant": ".fil-d-ariane", "apres": "dsfr-breadcrumb" }
+    }
+  ]
+}

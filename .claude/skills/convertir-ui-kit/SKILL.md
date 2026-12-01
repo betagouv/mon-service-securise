@@ -177,13 +177,14 @@ pnpm test:integration
 
 ### Pug → web components
 
-| Avant                              | Après                                                      |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `button.bouton` (primaire)         | `dsfr-button(label="…")` (kind `primary` par défaut)       |
-| `button.bouton.bouton-secondaire`  | `dsfr-button(label="…" kind="secondary")`                  |
-| `a.bouton(href=…)`                 | `dsfr-button(label="…" markup="a" href=…)`                 |
-| `a.bouton(href=… target="_blank")` | `dsfr-button(label="…" markup="a" href=… target="_blank")` |
-| `a(href=…)` texte                  | `dsfr-link(label="…" href=…)`                              |
+| Avant                              | Après                                                           |
+| ---------------------------------- | --------------------------------------------------------------- |
+| `button.bouton` (primaire)         | `dsfr-button(label="…")` (kind `primary` par défaut)            |
+| `button.bouton.bouton-secondaire`  | `dsfr-button(label="…" kind="secondary")`                       |
+| `a.bouton(href=…)`                 | `dsfr-button(label="…" markup="a" href=…)`                      |
+| `a.bouton(href=… target="_blank")` | `dsfr-button(label="…" markup="a" href=… target="_blank")`      |
+| `a(href=…)` texte                  | `dsfr-link(label="…" href=…)`                                   |
+| Fil d'Ariane fait main (`a` + `>`) | `dsfr-breadcrumb(segments=JSON.stringify([{id, label, href}]))` |
 
 `dsfr-button` : attributs `label`, `kind` (`primary`, `secondary`, `tertiary`,
 `tertiary-no-outline`, `inverted-*`), `size` (`sm`/`md`/`lg`), `id`, `title`, `disabled`,
@@ -235,7 +236,6 @@ pnpm test:integration
   latéral reste parfois visible derrière une modale : c'est identique avant/après, ce n'est pas une régression.
 - **Bouton icône seule** : `has-icon icon="…" icon-place="only"` + `label` (nom accessible, masqué
   visuellement) + `title`.
-- **Code mort repéré** : `src/vues/fragments/elementsAjoutables/elementsAjoutablesAvis.pug` n'est inclus nulle part.
 - **Éléments ajoutables** : le bouton de suppression existe en deux versions, `button.icone-suppression`
   rendu en Pug et `div.icone-suppression` créé par `public/modules/saisieListeItems.js`. Les convertir
   ensemble, sinon les deux rendus divergent.
@@ -257,3 +257,22 @@ pnpm test:integration
     ne vise un élément converti.
   - Les timeouts PowerPoint et `adaptateurStatistiquesPostgres` en suite complète sont dus à la charge :
     relancer les fichiers seuls.
+
+### Lot `pug-dsfr-link`
+
+- **Fil d'Ariane** : `dsfr-breadcrumb` plutôt que des `dsfr-link`. Chaque segment exige un `id` (clé du
+  `#each`) ; le dernier n'a pas besoin de `href` (il reçoit `aria-current="page"`). Sur fond bleu :
+  `inverse`. Le tableau peut être partagé avec `+schemaFilAriane(filAriane)`, qui ignore `id`.
+- **`button-label` obligatoire** : sous 48em le fil se replie derrière un bouton, rendu **vide** sans
+  `button-label`. Mettre `button-label="Voir le fil d’Ariane"` et `button-aria-label="vous êtes ici :"`.
+- **Marges** : le composant a 1rem au-dessus et 2rem (2,5rem ≥ 48em) en dessous, dans le shadow DOM. Pour
+  les régler : attribut `has-margin-variant` + variable CSS sur l'hôte (elle traverse le shadow DOM),
+  par ex. `--dsfr-breadcrumb-margin: 1rem 0`. La règle n'existe que dans le bundle des web components
+  (`dist/webcomponents/lab-anssi-ui-kit.iife.js`), pas dans `DsfrBreadcrumb.svelte` : chercher là quand un
+  attribut semble sans effet. Supprimer en même temps les marges / paddings / `gap` maison qui
+  entouraient l'ancien fil. L'hôte est `inline` : `display: block` pour lui appliquer `max-width` / `margin: auto`.
+- **Marge desktop ≠ mobile** : sous 48em le fil devient un bouton replié, il lui faut plus d'air sous lui.
+  Valeurs retenues : documentation `0` en desktop / `0 0 1rem` sous 767px ; statistiques `1rem 0 0.5rem` /
+  `1rem 0`. Vérifier l'écart fil ↔ titre sur les captures **mobile et desktop**.
+- Les bandeaux bleus « fil d'Ariane + titre » maison ressemblent à `lab-anssi-bandeau-titre(fil-ariane=…)`
+  (déjà utilisé par `article`, `conseilsCyber`, `listeMesures`) : candidat à un lot dédié.
