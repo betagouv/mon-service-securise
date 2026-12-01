@@ -36,24 +36,23 @@ block contenu-documentation
     Cette mission d’intérêt public est mise en œuvre par le décret n° 2009-834 du 7 juillet 2009 portant création d’un service à compétence nationale dénommé “Agence nationale de la sécurité des systèmes d’information”, notamment ses articles 3 et 4.
 
   h2 Pendant combien de temps conservons-nous vos données ?
-  table
-    thead
-      tr
-        th(scope="col") Catégories de données traitées
-        th(scope="col") Durée de conservation
-    tbody
-      tr
-        td(data-label="Catégories de données") Données d’inscription
-        td(data-label="Durée de conservation") 1 an à compter du dernier contact avec l’Utilisateur
-      tr
-        td(data-label="Catégories de données") Données relatives à la constitution du dossier d’homologation
-        td(data-label="Durée de conservation") 1 an à compter du dernier contact avec l’Utilisateur
-      tr
-        td(data-label="Catégories de données") Données relatives à la lettre d’information
-        td(data-label="Durée de conservation") Pendant toute la durée de l’abonnement, et pendant 6 mois après la désinscription
-      tr
-        td(data-label="Catégories de données") Données relatives à la traçabilité
-        td(data-label="Durée de conservation") Pendant 1 an, conformément à la LCEN
+  -
+    const conservations = [
+      { categorie: 'Données d’inscription', duree: '1 an à compter du dernier contact avec l’Utilisateur' },
+      { categorie: 'Données relatives à la constitution du dossier d’homologation', duree: '1 an à compter du dernier contact avec l’Utilisateur' },
+      { categorie: 'Données relatives à la lettre d’information', duree: 'Pendant toute la durée de l’abonnement, et pendant 6 mois après la désinscription' },
+      { categorie: 'Données relatives à la traçabilité', duree: 'Pendant 1 an, conformément à la LCEN' },
+    ]
+  dsfr-table#durees-conservation(
+    caption="Durées de conservation des données"
+    no-caption
+    multiline
+    columns=JSON.stringify([
+      { key: 'categorie', label: 'Catégories de données traitées' },
+      { key: 'duree', label: 'Durée de conservation' },
+    ])
+    rows=JSON.stringify(conservations)
+  )
 
   h2 Qui peut avoir accès à vos données ?
   p.
@@ -63,44 +62,29 @@ block contenu-documentation
   p.
     Certaines données sont envoyées à des sous-traitants, qui agissent pour le compte de l’ANSSI et sur ses instructions.
 
-  table
-    thead
-      tr
-        th(scope="col") Sous-traitant
-        th(scope="col") Traitement réalisé
-        th(scope="col") Pays destinataire
-        th(scope="col") Garanties
-    tbody
-      tr
-        td(data-label="Sous-traitant") Clever Cloud
-        td(data-label="Traitement réalisé") Hébergement des données
-        td(data-label="Pays destinataire") France
-        td(data-label="Garanties")
-          dsfr-link(href='https://www.clever-cloud.com/fr/conditions-generales-dutilisation/accord-de-traitement-des-donnees/' blank label="https://www.clever-cloud.com/fr/conditions-generales-dutilisation/accord-de-traitement-des-donnees/" neutral)
-      tr
-        td(data-label="Sous-traitant") Brevo
-        td(data-label="Traitement réalisé") Gestion de la lettre d’information
-        td(data-label="Pays destinataire") France
-        td(data-label="Garanties")
-          dsfr-link(href='https://www.brevo.com/legal/termsofuse/#annex-list-of-sub-processors' blank label="https://www.brevo.com/legal/termsofuse/#annex-list-of-sub-processors" neutral)
-      tr
-        td(data-label="Sous-traitant") Calendly
-        td(data-label="Traitement réalisé") Planification des webinaires
-        td(data-label="Pays destinataire") États-Unis
-        td(data-label="Garanties")
-          dsfr-link(href='https://calendly.com/legal/data-processing-addendum' blank label="https://calendly.com/legal/data-processing-addendum" neutral)
-      tr
-        td(data-label="Sous-traitant") Crisp
-        td(data-label="Traitement réalisé") Outil de support
-        td(data-label="Pays destinataire") France
-        td(data-label="Garanties")
-          dsfr-link(href='https://crisp.chat/fr/privacy/' blank label="https://crisp.chat/fr/privacy/" neutral)      
-      tr
-        td(data-label="Sous-traitant") Livestorm
-        td(data-label="Traitement réalisé") Organisation des webinaires
-        td(data-label="Pays destinataire") Irlande
-        td(data-label="Garanties")
-          dsfr-link(href='https://security.livestorm.co/' blank label="https://security.livestorm.co/" neutral)
+  -
+    const sousTraitants = [
+      { nom: 'Clever Cloud', traitement: 'Hébergement des données', pays: 'France', garanties: 'https://www.clever-cloud.com/fr/conditions-generales-dutilisation/accord-de-traitement-des-donnees/' },
+      { nom: 'Brevo', traitement: 'Gestion de la lettre d’information', pays: 'France', garanties: 'https://www.brevo.com/legal/termsofuse/#annex-list-of-sub-processors' },
+      { nom: 'Calendly', traitement: 'Planification des webinaires', pays: 'États-Unis', garanties: 'https://calendly.com/legal/data-processing-addendum' },
+      { nom: 'Crisp', traitement: 'Outil de support', pays: 'France', garanties: 'https://crisp.chat/fr/privacy/' },
+      { nom: 'Livestorm', traitement: 'Organisation des webinaires', pays: 'Irlande', garanties: 'https://security.livestorm.co/' },
+    ]
+  dsfr-table#sous-traitants(
+    caption="Sous-traitants traitant vos données"
+    no-caption
+    multiline
+    columns=JSON.stringify([
+      { key: 'nom', label: 'Sous-traitant' },
+      { key: 'traitement', label: 'Traitement réalisé' },
+      { key: 'pays', label: 'Pays destinataire' },
+      { key: 'garanties', label: 'Garanties', rich: true },
+    ])
+    rows=JSON.stringify(sousTraitants)
+  )
+    each sousTraitant, index in sousTraitants
+      div(slot=`cell:garanties:${index}`)
+        dsfr-link(href=sousTraitant.garanties blank label=sousTraitant.garanties neutral)
 
   h2 Quels sont vos droits ?
   p Vous disposez des droits suivants :
