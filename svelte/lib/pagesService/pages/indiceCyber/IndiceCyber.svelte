@@ -336,7 +336,7 @@
           width: 370px;
 
           .tranche-courante {
-            color: var(--bleu-mise-en-avant);
+            color: var(--bleu-survol);
             background: #f5f5fe;
             font-weight: bold;
             padding: 8px 16px;
