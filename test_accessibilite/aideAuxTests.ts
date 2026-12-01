@@ -47,9 +47,26 @@ export const captureDEcran = async (page: Page, nomImage: string) => {
 export const messageDErreur = (problemes: ProblemeAccessibilite[]) =>
   `${JSON.stringify(problemes, null, 2)}\n n'est pas vide.`;
 
+const verifieQueLaPageNEstPasUneErreur = async (page: Page) => {
+  const statutHttp = await page.evaluate(
+    () =>
+      (
+        performance.getEntriesByType(
+          'navigation'
+        )[0] as PerformanceNavigationTiming
+      )?.responseStatus ?? 0
+  );
+  expect(
+    statutHttp,
+    `La page ${page.url()} a répondu ${statutHttp} : on analyserait une page d'erreur au lieu de la page attendue.`
+  ).toBeLessThan(400);
+};
+
 export const problemesDAccessibiliteDeLaPage = async (
   page: Page
 ): Promise<ProblemeAccessibilite[]> => {
+  await verifieQueLaPageNEstPasUneErreur(page);
+
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== 'running')
   );
