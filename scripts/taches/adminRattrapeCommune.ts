@@ -9,13 +9,12 @@ import BusEvenements from '../../src/bus/busEvenements.js';
 import { fabriqueReferentiel } from '../../src/fabriqueReferentiel.js';
 import { fabriqueServiceCgu } from '../../src/serviceCgu.js';
 import Entite, { DonneesEntite } from '../../src/modeles/entite.js';
-import Service from '../../src/modeles/service.js';
+import Utilisateur from '../../src/modeles/utilisateur.js';
 
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
 
 type Comparaison = {
-  idService: string;
-  nomService: string;
+  idUtilisateur: string;
   avant: Partial<DonneesEntite>;
   apres: Partial<DonneesEntite>;
 };
@@ -25,7 +24,7 @@ const affiche = (message: string) => process.stdout.write(`${message}\n`);
 program
   .name('admin:rattrape-communes')
   .description(
-    "Rattrape le nom des communes enregistré avec l'enseigne « MAIRIE » au lieu du nom complet"
+    "Rattrape le nom de l'entité des utilisateurs de communes, enregistré avec l'enseigne « MAIRIE » au lieu du nom complet"
   )
   .option(
     '--no-dry-run',
@@ -82,7 +81,7 @@ const statut = (comparaison: Comparaison) => {
 
 type Persistance = {
   persistes: string[];
-  echecs: { idService: string; message: string }[];
+  echecs: { idUtilisateur: string; message: string }[];
 };
 
 const afficheProgression = (
@@ -106,8 +105,8 @@ const afficheRapport = (
     (c) => !sontIdentiques(c) && !nomEstDifferent(c)
   );
 
-  affiche('\n#### 🗒️ Rapport du rattrapage des communes\n---');
-  affiche(`🗂️ Services analysés : ${comparaisons.length + sansSiret}`);
+  affiche('\n#### 🗒️ Rapport du rattrapage des communes des utilisateurs\n---');
+  affiche(`🗂️ Utilisateurs analysés : ${comparaisons.length + sansSiret}`);
   affiche(`⏭️ Sans SIRET (ignorés) : ${sansSiret}`);
   affiche(`🟰 Entité identique : ${identiques.length}`);
   affiche(`✏️ Nom différent : ${nomsDifferents.length}`);
@@ -117,8 +116,8 @@ const afficheRapport = (
 
   if (nomsDifferents.length > 0) {
     affiche('\n#### ✏️ Avant / après pour les noms différents\n---');
-    nomsDifferents.forEach(({ idService, nomService, avant, apres }) => {
-      affiche(`- Service ${idService} « ${nomService} »`);
+    nomsDifferents.forEach(({ idUtilisateur, avant, apres }) => {
+      affiche(`- Utilisateur ${idUtilisateur}`);
       affiche(`  avant : ${decris(avant)}`);
       affiche(`  après : ${decris(apres)}`);
     });
@@ -126,10 +125,10 @@ const afficheRapport = (
 
   if (persistance) {
     affiche('\n#### 💾 Persistance\n---');
-    affiche(`✅ Services persistés : ${persistance.persistes.length}`);
-    affiche(`💥 Services en échec : ${persistance.echecs.length}`);
-    persistance.echecs.forEach(({ idService, message }) =>
-      affiche(`- Service ${idService} : ${message}`)
+    affiche(`✅ Utilisateurs persistés : ${persistance.persistes.length}`);
+    affiche(`💥 Utilisateurs en échec : ${persistance.echecs.length}`);
+    persistance.echecs.forEach(({ idUtilisateur, message }) =>
+      affiche(`- Utilisateur ${idUtilisateur} : ${message}`)
     );
   }
 };
@@ -138,52 +137,48 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
   const depotDonnees = creeDepotDonnees();
   const completeEntite = entiteCompleteeEnCache();
 
-  const services = await depotDonnees.tousLesServices();
-  affiche(`🔎 ${services.length} service(s) à analyser…`);
+  const utilisateurs: Utilisateur[] = await depotDonnees.tousUtilisateurs();
+  affiche(`🔎 ${utilisateurs.length} utilisateur(s) à analyser…`);
 
-  const organisationResponsable = (service: Service): DonneesEntite =>
-    service.descriptionService.organisationResponsable.toJSON();
-  const avecSiret = services.filter(
-    (s: Service) => organisationResponsable(s).siret
-  );
+  const entite = (utilisateur: Utilisateur): DonneesEntite =>
+    utilisateur.entite.toJSON();
+  const avecSiret = utilisateurs.filter((u) => entite(u).siret);
 
-  const persiste = async (service: Service, apres: Partial<DonneesEntite>) => {
-    const descriptionModifiable = service.descriptionService as {
-      organisationResponsable: Entite;
-    };
-    descriptionModifiable.organisationResponsable = new Entite(apres);
-    await depotDonnees.metsAJourService(service);
+  const persiste = async (
+    utilisateur: Utilisateur,
+    apres: Partial<DonneesEntite>
+  ) => {
+    await depotDonnees.metsAJourUtilisateur(utilisateur.id, { entite: apres });
   };
 
   const persistance: Persistance = { persistes: [], echecs: [] };
   const persisteSiNecessaire = async (
-    service: Service,
+    utilisateur: Utilisateur,
     comparaison: Comparaison
   ) => {
     if (dryRun || !nomEstDifferent(comparaison)) return '';
     try {
-      await persiste(service, comparaison.apres);
-      persistance.persistes.push(service.id);
+      await persiste(utilisateur, comparaison.apres);
+      persistance.persistes.push(utilisateur.id);
       return ' → 💾 persisté';
     } catch (e) {
       const { message } = e as Error;
-      persistance.echecs.push({ idService: service.id, message });
+      persistance.echecs.push({ idUtilisateur: utilisateur.id, message });
       return ` → 💥 échec : ${message}`;
     }
   };
 
   const comparaisons: Comparaison[] = [];
-  for (const [index, service] of avecSiret.entries()) {
-    const avant = organisationResponsable(service);
+  for (const [index, utilisateur] of avecSiret.entries()) {
+    const avant = entite(utilisateur);
     const comparaison = {
-      idService: service.id,
-      nomService: service.nomService(),
+      idUtilisateur: utilisateur.id,
       avant,
       apres: await completeEntite(avant),
     };
     comparaisons.push(comparaison);
     const resultatPersistance = await persisteSiNecessaire(
-      service,
+      utilisateur,
       comparaison
     );
     afficheProgression(
@@ -196,7 +191,7 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
 
   afficheRapport(
     comparaisons,
-    services.length - avecSiret.length,
+    utilisateurs.length - avecSiret.length,
     dryRun ? null : persistance
   );
 };
@@ -204,7 +199,7 @@ const rattrapeCommunes = async ({ dryRun }: { dryRun: boolean }) => {
 affiche(
   modeDryRun
     ? '🧪 Mode dry-run : aucune donnée ne sera modifiée'
-    : '✍️ Mode réel : les services dont le nom diffère seront mis à jour'
+    : "✍️ Mode réel : les utilisateurs dont le nom de l'entité diffère seront mis à jour"
 );
 
 await rattrapeCommunes({ dryRun: modeDryRun });
