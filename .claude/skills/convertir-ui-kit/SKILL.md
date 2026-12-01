@@ -152,7 +152,7 @@ pnpm exec concurrently --group \
   "tsc --noEmit -p test_integration" \
   "tsc --noEmit -p test_accessibilite" \
   "svelte-check --workspace svelte --fail-on-warnings"
-pnpm exec vitest run $(git ls-files '*.spec.js' '*.spec.ts' \
+pnpm exec vitest run $(git ls-files '*.spec.js' '*.spec.ts' '*.spec.mjs' \
   | grep -vE '^(test_accessibilite|test_integration)/' \
   | grep -vE 'Postgres|Powerpoint|metsAJourObservatoire')
 pnpm test:a11y
