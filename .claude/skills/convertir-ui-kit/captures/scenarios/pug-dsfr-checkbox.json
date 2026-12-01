@@ -1,0 +1,22 @@
+{
+  "lot": "pug-dsfr-checkbox",
+  "pages": [
+    {
+      "nom": "consentement-matomo-coche",
+      "url": "/confidentialite",
+      "selecteur": {
+        "avant": ".conteneur-checkbox",
+        "apres": "dsfr-checkbox#consentement-matomo"
+      }
+    },
+    {
+      "nom": "consentement-matomo-decoche",
+      "url": "/confidentialite",
+      "clics": ["#consentement-matomo"],
+      "selecteur": {
+        "avant": ".conteneur-checkbox",
+        "apres": "dsfr-checkbox#consentement-matomo"
+      }
+    }
+  ]
+}

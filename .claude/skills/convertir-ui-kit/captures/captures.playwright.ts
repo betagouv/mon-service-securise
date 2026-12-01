@@ -121,6 +121,7 @@ const capturePage = async (page: Page, cible: PageACapturer) => {
 
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
+    await page.evaluate(() => localStorage.clear());
     await page.goto(cible.url);
     await attendsRenduStable(page);
     await ignoreVisiteGuideeSiPresente(page);
