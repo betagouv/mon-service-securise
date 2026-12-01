@@ -24,6 +24,9 @@ export const nouvelAdaptateur = () => {
     idServiceV2,
     utilisateurFuturAdmin,
     utilisateurSuperviseur,
+    idServiceAdministration,
+    utilisateurAdministre,
+    utilisateurAInviterCommeAdmin,
     utilisateurAvecCguObsoletes,
   } = donneesTestsAccessibilite;
 
@@ -61,6 +64,18 @@ export const nouvelAdaptateur = () => {
   );
 
   persistance.ajouteUtilisateur(
+    utilisateurAdministre.id,
+    utilisateurAdministre,
+    chiffrement.hacheSha256(utilisateurAdministre.email)
+  );
+
+  persistance.ajouteUtilisateur(
+    utilisateurAInviterCommeAdmin.id,
+    utilisateurAInviterCommeAdmin,
+    chiffrement.hacheSha256(utilisateurAInviterCommeAdmin.email)
+  );
+
+  persistance.ajouteUtilisateur(
     utilisateurAvecCguObsoletes.id,
     utilisateurAvecCguObsoletes,
     chiffrement.hacheSha256(utilisateurAvecCguObsoletes.email)
@@ -92,9 +107,41 @@ export const nouvelAdaptateur = () => {
     uneAutorisation().deContributeur(utilisateurFuturAdmin.id, serviceV2.id)
       .donnees
   );
+
+  // Les tests d'administration modifient les droits des utilisateurs du périmètre de l'admin :
+  // ce service leur est réservé pour ne pas toucher aux droits de utilisateurLambda,
+  // utilisé en parallèle par les tests des pages de service.
+  const serviceAdministration = unServiceV2()
+    .avecId(idServiceAdministration)
+    .avecNomService(`Service administration ${new Date().getTime()}`)
+    .avecOrganisationResponsable(entite.toJSON()).donnees;
+  persistance.sauvegardeService(
+    serviceAdministration.id,
+    serviceAdministration,
+    chiffrement.hacheSha256(
+      serviceAdministration.descriptionService.nomService
+    ),
+    chiffrement.hacheSha256(entite.siret),
+    VersionService.v2
+  );
   persistance.sauvegardeAutorisation(
     unUUIDRandom(),
-    uneAutorisation().dAdmin(utilisateurAdmin.id, serviceV2.id).donnees
+    uneAutorisation().deProprietaire(
+      utilisateurAdministre.id,
+      serviceAdministration.id
+    ).donnees
+  );
+  persistance.sauvegardeAutorisation(
+    unUUIDRandom(),
+    uneAutorisation().deContributeur(
+      utilisateurFuturAdmin.id,
+      serviceAdministration.id
+    ).donnees
+  );
+  persistance.sauvegardeAutorisation(
+    unUUIDRandom(),
+    uneAutorisation().dAdmin(utilisateurAdmin.id, serviceAdministration.id)
+      .donnees
   );
 
   const serviceV1 = {

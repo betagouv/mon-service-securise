@@ -53,16 +53,36 @@ const utilisateurAvecCguObsoletes = unUtilisateur()
   .quiSAppelle('Utilisateur CguObsoletes')
   .donnees as unknown as DonneesUtilisateur;
 
+const utilisateurAdministre = unUtilisateur()
+  .avecId(unUUIDRandom())
+  .avecEmail('administre@mss.fr')
+  .quiAccepteCGU(donnees.versionActuelleCgu)
+  .quiTravaillePourUneEntiteAvecSiret(siret)
+  .quiSAppelle('Utilisateur Administré')
+  .donnees as unknown as DonneesUtilisateur;
+
+const utilisateurAInviterCommeAdmin = unUtilisateur()
+  .avecId(unUUIDRandom())
+  .avecEmail('a-inviter-comme-admin@mss.fr')
+  .quiAccepteCGU(donnees.versionActuelleCgu)
+  .quiTravaillePourUneEntiteAvecSiret(siret)
+  .quiSAppelle('Utilisateur AInviterCommeAdmin')
+  .donnees as unknown as DonneesUtilisateur;
+
 const idServiceV2 = '85b26710-0d8b-404b-bfe4-0d30b7a878c1';
 const idServiceV1 = '1832e76a-8591-4f3d-880e-0319356d1d54';
+const idServiceAdministration = 'c0b5a1e2-3d4f-4a6b-8c7d-9e0f1a2b3c4d';
 
 export const donneesTestsAccessibilite = {
   idServiceV1,
   idServiceV2,
+  idServiceAdministration,
   entite,
   utilisateurAdmin,
   utilisateurLambda,
   utilisateurSuperviseur,
   utilisateurFuturAdmin,
   utilisateurAvecCguObsoletes,
+  utilisateurAdministre,
+  utilisateurAInviterCommeAdmin,
 };

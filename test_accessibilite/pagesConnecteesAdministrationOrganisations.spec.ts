@@ -7,8 +7,11 @@ import {
 } from './aideAuxTests.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
-const { utilisateurAdmin, utilisateurLambda, utilisateurSuperviseur } =
-  donneesTestsAccessibilite;
+const {
+  utilisateurAdmin,
+  utilisateurAInviterCommeAdmin,
+  utilisateurSuperviseur,
+} = donneesTestsAccessibilite;
 
 test(`La page qui liste les utilisateurs du périmètre d'un admin n'a aucune violation grave d'accessibilité`, async ({
   page,
@@ -117,7 +120,11 @@ test(`La page qui liste les entités du périmètre d'un admin n'a aucune violat
 
   await checkIntermediaire.valideEtape(page);
 
-  await remplirChamp('ajout-email-admin', utilisateurLambda.email, page);
+  await remplirChamp(
+    'ajout-email-admin',
+    utilisateurAInviterCommeAdmin.email,
+    page
+  );
   await clicSurBouton('Ajouter cet admin', page);
 
   await checkIntermediaire.valideEtape(page);
