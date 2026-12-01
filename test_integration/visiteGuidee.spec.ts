@@ -12,14 +12,12 @@ test(`La visite guidée est fonctionnelle`, async ({ page }) => {
 
   await expect(page.getByText('Étape 1 sur 4').first()).toBeVisible();
   await expect(
-    page.locator('details[data-visite-guidee-id="besoins-securite-niveau1"]')
+    page.locator('[data-visite-guidee-id="besoins-securite-niveau1"]')
   ).toBeVisible();
   await page.click('text=Suivant');
 
   await expect(page.getByText('Étape 2 sur 4').first()).toBeVisible();
-  await expect(
-    page.locator('aside[data-visite-guidee-id="tiroir"]')
-  ).toBeVisible();
+  await expect(page.locator('[data-visite-guidee-id="tiroir"]')).toBeVisible();
   await page.click('text=Suivant');
 
   await expect(page.getByText('Étape 3 sur 4').first()).toBeVisible();
@@ -54,7 +52,7 @@ test(`La visite guidée est fonctionnelle`, async ({ page }) => {
     page.getByText("Jusqu'à 250 services importés en une seule fois").first()
   ).toBeVisible();
   await page.waitForURL('/visiteGuidee?etapeAdditionnelle=televersement');
-  await expect(page.locator('aside#tiroir.ouvert')).toBeVisible();
+  await expect(page.locator('#tiroir.ouvert')).toBeVisible();
   await expect(page.getByText('Téléverser des services').first()).toBeVisible();
   await page.click('text=Revenir à la liste des fonctionnalités');
   await page.waitForEvent('load');
@@ -64,7 +62,7 @@ test(`La visite guidée est fonctionnelle`, async ({ page }) => {
   await expect(
     page.getByText('Travaillez avec votre équipe').first()
   ).toBeVisible();
-  await expect(page.locator('aside#tiroir.ouvert')).toBeVisible();
+  await expect(page.locator('#tiroir.ouvert')).toBeVisible();
   await expect(page.getByText('Gérer les contributeurs').first()).toBeVisible();
   await page.click('text=Revenir à la liste des fonctionnalités');
   await page.waitForEvent('load');
