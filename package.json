@@ -2,7 +2,7 @@
   "type": "module",
   "name": "MonServiceSécurisé",
   "version": "1.0.0",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.23.0",
   "description": "",
   "scripts": {
     "build:front": "vite build --config svelte/vite.config.mts",
@@ -82,7 +82,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@e965/xlsx": "^0.20.3",
-    "@electric-sql/pglite": "^0.5.0",
+    "@electric-sql/pglite": "^0.6.0",
     "@eslint/eslintrc": "^3.3.5",
     "@eslint/js": "^10.0.0",
     "@playwright/test": "^1.59.1",
