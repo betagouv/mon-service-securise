@@ -14,10 +14,11 @@ import * as Referentiel from '../src/referentiel.js';
 import { fabriqueReferentiel } from '../src/fabriqueReferentiel.js';
 import { fabriqueServiceCgu } from '../src/serviceCgu.js';
 import Service from '../src/modeles/service.js';
+import Utilisateur from '../src/modeles/utilisateur.js';
 
 type ErreurPaquet = { paquet: number; raison: string };
 
-type EntiteCrm = { id: string; siret?: string };
+type EntiteCrm = { id: string; siret?: string; name?: string };
 
 type CompteursEntite = {
   nombreDeServices: number;
@@ -25,6 +26,17 @@ type CompteursEntite = {
 };
 
 type MiseAJourEntiteCrm = { id: string } & CompteursEntite;
+
+type RenommageEntiteCrm = {
+  id: string;
+  siret: string;
+  nomCrm: string;
+  nomMss: string;
+};
+
+const NOM_ENTITE_MAIRIE = 'mairie';
+const sAppelleMairie = (nom?: string) =>
+  nom?.trim().toLowerCase() === NOM_ENTITE_MAIRIE;
 
 // Twenty accepte au plus 60 enregistrements par requête batch.
 const TAILLE_MAX_PAQUET = 60;
@@ -53,6 +65,8 @@ export class ConsoleReportingCrm {
     tousLesServicesAvecSirets: (
       sirets: string[]
     ) => Promise<Map<string, Service[]>>;
+    tousLesServices: () => Promise<Service[]>;
+    tousUtilisateurs: () => Promise<Utilisateur[]>;
   };
 
   constructor() {
@@ -96,6 +110,72 @@ export class ConsoleReportingCrm {
     }
 
     await this.metsAJourEnPaquets(misesAJour);
+  }
+
+  async rattrapeNomsDesMairies({ simulation = true } = {}) {
+    const mairiesDuCrm = (await this.toutesLesEntitesDuCrm()).filter(
+      (e) => !!e.siret && sAppelleMairie(e.name)
+    );
+    const nomsMssParSiret = await this.nomsMssCorrigesParSiret();
+
+    const renommages: RenommageEntiteCrm[] = mairiesDuCrm
+      .filter(({ siret }) => nomsMssParSiret.has(siret!))
+      .map(({ id, siret, name }) => ({
+        id,
+        siret: siret!,
+        nomCrm: name!,
+        nomMss: nomsMssParSiret.get(siret!)!,
+      }));
+    const sansNomMss = mairiesDuCrm.filter(
+      ({ siret }) => !nomsMssParSiret.has(siret!)
+    );
+
+    console.log(
+      `🏛️ ${mairiesDuCrm.length} entités du CRM s'appellent « MAIRIE »`
+    );
+    console.log(`✏️ ${renommages.length} à renommer`);
+    console.table(
+      renommages.map(({ siret, nomCrm, nomMss }) => ({ siret, nomCrm, nomMss }))
+    );
+    if (sansNomMss.length > 0) {
+      console.log(
+        `⚠️  ${sansNomMss.length} sans nom corrigé dans MSS, ignorées`
+      );
+      console.table(sansNomMss.map(({ id, siret }) => ({ id, siret })));
+    }
+
+    if (simulation) {
+      console.log('🧪 Simulation : rien n’est envoyé au CRM');
+      console.log(
+        '▶️  Pour envoyer : await crm.rattrapeNomsDesMairies({ simulation: false })'
+      );
+      return;
+    }
+
+    await this.metsAJourEnPaquets(
+      renommages.map(({ id, nomMss }) => ({ id, name: nomMss }))
+    );
+  }
+
+  private async nomsMssCorrigesParSiret(): Promise<Map<string, string>> {
+    console.log('📥 Lecture des utilisateurs MSS…');
+    const utilisateurs = await this.depotDonnees.tousUtilisateurs();
+    console.log('📥 Lecture des services MSS…');
+    const services = await this.depotDonnees.tousLesServices();
+
+    const entitesMss = [
+      ...utilisateurs.map((u) => u.entite),
+      ...services.map((s) => s.descriptionService.organisationResponsable),
+    ];
+    const nomsParSiret = new Map<string, string>();
+    entitesMss
+      .filter(
+        ({ siret, nom }) => !!siret && !!nom?.trim() && !sAppelleMairie(nom)
+      )
+      .forEach(({ siret, nom }) => {
+        if (!nomsParSiret.has(siret)) nomsParSiret.set(siret, nom!.trim());
+      });
+    return nomsParSiret;
   }
 
   private async toutesLesEntitesDuCrm(): Promise<EntiteCrm[]> {
@@ -187,7 +267,7 @@ export class ConsoleReportingCrm {
   }
 
   // Avec `upsert=true`, Twenty met à jour chaque enregistrement reconnu par son `id`, avec ses propres valeurs.
-  private async metsAJourEnPaquets(misesAJour: MiseAJourEntiteCrm[]) {
+  private async metsAJourEnPaquets(misesAJour: { id: string }[]) {
     const paquets = decoupe(misesAJour, TAILLE_MAX_PAQUET);
     console.log(
       `🏢 ${misesAJour.length} entités à mettre à jour, en ${paquets.length} paquets`
