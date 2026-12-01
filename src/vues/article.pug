@@ -23,12 +23,13 @@ block bandeau-titre
       ...(ongletActif === 'conseils-cyber' ? [{ label: "Conseils Cyber", href: "/conseils-cyber" }] : []),
       { label: titre }
     ]
-  lab-anssi-bandeau-titre(
-    titre=titre
-    description=(masqueDescription ? false : description)
-    fil-ariane=JSON.stringify(filAriane)
-    tag=(tag ? JSON.stringify(tag) : false)
-  )
+  div(role="region" aria-label="Titre de la page")
+    lab-anssi-bandeau-titre(
+      titre=titre
+      description=(masqueDescription ? false : description)
+      fil-ariane=JSON.stringify(filAriane)
+      tag=(tag ? JSON.stringify(tag) : false)
+    )
   +schemaFilAriane(filAriane)
   +schemaArticle(titre, description, datePublication, dateMiseAJour)
 
