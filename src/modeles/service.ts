@@ -50,7 +50,6 @@ import { DonneesMesureGenerale } from './mesureGenerale.type.js';
 import MesureGenerale from './mesureGenerale.js';
 import MesureSpecifique from './mesureSpecifique.js';
 import RisqueSpecifique from './risqueSpecifique.js';
-import Utilisateur from './utilisateur.js';
 import {
   DonneesConstructionService,
   DonneesService,
@@ -615,16 +614,6 @@ class Service {
 
   niveauSecuriteDepasseRecommandation() {
     return this.descriptionService.niveauSecuriteDepasseRecommandation();
-  }
-
-  static creePourUnUtilisateur(utilisateur: Pick<Utilisateur, 'entite'>) {
-    return new Service({
-      versionService: VersionService.v1,
-      descriptionService: {
-        nombreOrganisationsUtilisatrices: { borneBasse: 0, borneHaute: 0 },
-        organisationResponsable: utilisateur.entite,
-      },
-    });
   }
 
   static valideDonneesCreation(

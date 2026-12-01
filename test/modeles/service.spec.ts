@@ -7,7 +7,6 @@ import {
 } from '../../src/referentiel.interface.js';
 import InformationsService from '../../src/modeles/informationsService.js';
 import Service from '../../src/modeles/service.js';
-import DescriptionService from '../../src/modeles/descriptionService.js';
 import MesureGenerale from '../../src/modeles/mesureGenerale.js';
 import VueAnnexePDFDescription from '../../src/modeles/objetsPDF/objetPDFAnnexeDescription.js';
 import VueAnnexePDFMesures from '../../src/modeles/objetsPDF/objetPDFAnnexeMesures.js';
@@ -1159,27 +1158,6 @@ describe('Un service', () => {
       const duplicata = service.donneesADupliquer('Nom', 'siret');
 
       expect(duplicata).not.toHaveProperty('dossiers');
-    });
-  });
-
-  describe("sur demande d'instanciation d'un service pour un utilisateur", () => {
-    it('retourne un service qui utilise des valeurs par défaut', () => {
-      const utilisateur = unUtilisateur().construis();
-      const service = Service.creePourUnUtilisateur(utilisateur);
-
-      expect(
-        (service.descriptionService as DescriptionService)
-          .nombreOrganisationsUtilisatrices
-      ).toEqual({ borneBasse: 0, borneHaute: 0 });
-    });
-
-    it("ajoute le nom de l'entité si l'utilisateur en a une", () => {
-      const utilisateur = unUtilisateur().avecNomEntite('ANSSI').construis();
-      const service = Service.creePourUnUtilisateur(utilisateur);
-
-      expect(service.descriptionService.organisationResponsable.nom).toEqual(
-        'ANSSI'
-      );
     });
   });
 
