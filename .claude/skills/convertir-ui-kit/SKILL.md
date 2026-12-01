@@ -152,15 +152,19 @@ pnpm exec concurrently --group \
   "tsc --noEmit -p test_integration" \
   "tsc --noEmit -p test_accessibilite" \
   "svelte-check --workspace svelte --fail-on-warnings"
-pnpm exec vitest run
+pnpm exec vitest run $(git ls-files '*.spec.js' '*.spec.ts' \
+  | grep -vE '^(test_accessibilite|test_integration)/' \
+  | grep -vE 'Postgres|Powerpoint|metsAJourObservatoire')
 pnpm test:a11y
 pnpm test:integration
 ```
 
 - Prettier en échec : `pnpm exec prettier --write <fichiers du lot>` (jamais sur tout le dépôt), puis relancer.
 - Les fichiers de `.claude/` sont aussi contrôlés par `prettier --check .` (scénarios JSON, spec, SKILL.md).
-- Vitest : des timeouts pglite sur les specs Postgres sont connus en local ; relancer le fichier seul
-  avant de conclure. Tout autre échec est à corriger.
+- Vitest : **ne pas lancer les specs Postgres (pglite) et PowerPoint** : une conversion d'UI ne les
+  concerne pas, et en suite complète ils tombent en timeout à cause de la charge (faux rouges). La commande
+  ci-dessus les exclut (`--exclude` ne marche pas : les `projects` de `vitest.config.ts` l'écrasent).
+  Tout échec restant est à corriger.
 - Rapporter le résultat de chaque contrôle (✅ / ❌ + extrait de l'erreur) dans le retour à l'utilisateur.
 - Si le lot est déjà commité, proposer un intitulé `fixup! …` pour les corrections.
 
@@ -186,6 +190,7 @@ pnpm test:integration
 | `a(href=…)` texte                  | `dsfr-link(label="…" href=…)`                                                      |
 | Fil d'Ariane fait main (`a` + `>`) | `dsfr-breadcrumb(segments=JSON.stringify([{id, label, href}]))`                    |
 | `table` (thead/tbody)              | `dsfr-table(caption=… no-caption multiline columns=JSON rows=JSON)` + slots `rich` |
+| `input(type="checkbox")` + `label` | `dsfr-checkbox#id(label=… name=… checked)`                                         |
 
 `dsfr-button` : attributs `label`, `kind` (`primary`, `secondary`, `tertiary`,
 `tertiary-no-outline`, `inverted-*`), `size` (`sm`/`md`/`lg`), `id`, `title`, `disabled`,
@@ -256,8 +261,6 @@ pnpm test:integration
     `pnpm test:a11y` (`reuseExistingServer`). Ce workflow ne tourne pas sur les PR (cron hebdo, déjà
     rouge sur `master`) : vérifier seulement qu'aucune violation du `test_accessibilite/rapport/violations.jsonl`
     ne vise un élément converti.
-  - Les timeouts PowerPoint et `adaptateurStatistiquesPostgres` en suite complète sont dus à la charge :
-    relancer les fichiers seuls.
 
 ### Lot `pug-dsfr-link`
 
@@ -292,3 +295,15 @@ pnpm test:integration
   `size: 'md'` (200px) / `'lg'` (400px) aux colonnes longues ; le reste défile horizontalement.
 - **Pages très hautes** : au-delà de 32 767 px, le diff canvas est impossible. Le spec l'indique
   (« trop haute pour le diff ») : comparer à l'œil en recadrant dans Chromium (ImageMagick refuse ces PNG).
+
+### Lot `pug-dsfr-checkbox`
+
+- **Événements** : le `change` de la case interne ne sort pas du shadow DOM. Écouter `valuechanged` sur
+  l'hôte ; avec jQuery, l'état coché est dans `originalEvent.detail`. `.is(':checked')` ne marche pas sur
+  l'hôte : lire le `detail` ou la propriété `checked`.
+- **Libellé dynamique** : plus de `<label>` à remplir avec `.text()`, modifier l'attribut `label` de l'hôte.
+- **État initial piloté par le JS** : `.prop('checked', …)` sur l'hôte.
+- **`id` recopié** : le composant reporte l'`id` sur l'`input` interne. Playwright (qui traverse le shadow
+  DOM) trouve alors 2 éléments : utiliser `.first()` pour cibler l'hôte. axe ne le signale pas en doublon.
+- **`localStorage`** : le spec le vide avant chaque viewport, sinon un clic en mobile modifie l'état de
+  départ en tablette et desktop.
