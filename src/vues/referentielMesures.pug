@@ -5,19 +5,26 @@ block variables
   - const titrePage = 'Référentiel de mesures'
 
 block contenu-documentation
-  table
-    thead
-      tr
-        th Identifiant
-        th Mesure
-        th Description
-        th Catégorie
-        th Référentiel
-    tbody
-      each mesure in Object.values(mesuresV2)
-        tr(id=mesure.identifiantNumerique)
-          td ##{mesure.identifiantNumerique}
-          td= mesure.description
-          td!= mesure.descriptionLongue
-          td= referentiel.descriptionCategorie(mesure.categorie)
-          td= mesure.referentiel
+  - const mesures = Object.values(mesuresV2)
+  dsfr-table#referentiel-mesures(
+    caption="Référentiel de mesures"
+    no-caption
+    multiline
+    columns=JSON.stringify([
+      { key: 'identifiant', label: 'Identifiant', rich: true },
+      { key: 'mesure', label: 'Mesure', size: 'md' },
+      { key: 'description', label: 'Description', size: 'lg', rich: true },
+      { key: 'categorie', label: 'Catégorie' },
+      { key: 'referentiel', label: 'Référentiel' },
+    ])
+    rows=JSON.stringify(mesures.map((mesure) => ({
+      identifiant: `#${mesure.identifiantNumerique}`,
+      mesure: mesure.description,
+      description: '',
+      categorie: referentiel.descriptionCategorie(mesure.categorie),
+      referentiel: mesure.referentiel,
+    })))
+  )
+    each mesure, index in mesures
+      span(slot=`cell:identifiant:${index}` id=mesure.identifiantNumerique) ##{mesure.identifiantNumerique}
+      div(slot=`cell:description:${index}`)!= mesure.descriptionLongue
