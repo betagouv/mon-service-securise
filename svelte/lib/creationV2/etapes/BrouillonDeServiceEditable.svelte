@@ -198,7 +198,7 @@
 
 <div class="conteneur-avec-cadre">
   <div class="gabarit-des-inputs">
-    <h5>Informations génériques sur le projet</h5>
+    <h3>Informations génériques sur le projet</h3>
 
     <dsfr-input
       bind:this={elementHtml}
@@ -289,7 +289,7 @@
 
 <div class="conteneur-avec-cadre">
   <div class="gabarit-des-inputs">
-    <h5>Caractéristiques du service</h5>
+    <h3>Caractéristiques du service</h3>
 
     <lab-anssi-multi-select
       label="Type de service*"
@@ -370,7 +370,7 @@
 
 <div class="conteneur-avec-cadre">
   <div class="gabarit-des-inputs">
-    <h5>Évaluation de la criticité et de l'exposition du service</h5>
+    <h3>Évaluation de la criticité et de l'exposition du service</h3>
 
     <dsfr-select
       label="Ouverture du système*"
@@ -498,7 +498,7 @@
     padding: 24px;
     border-radius: 8px;
   }
-  h5 {
+  h3 {
     margin: 0;
     padding: 0;
     font-weight: 700;

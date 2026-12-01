@@ -12,7 +12,7 @@
 
 <div class="conteneur-avec-cadre">
   {#if titre}
-    <h5>{titre}</h5>
+    <h3>{titre}</h3>
   {/if}
 
   {@render children()}
@@ -42,7 +42,7 @@
     flex-direction: column;
     gap: 24px;
 
-    h5 {
+    h3 {
       margin: 0;
       padding: 0;
       font-weight: 700;

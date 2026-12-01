@@ -91,7 +91,7 @@
           onclick={(evenement) =>
             basculeDetailDepuisEntete(evenement, niveauSecurite.id)}
         >
-          <h5>{niveauSecurite.nom}</h5>
+          <h3>{niveauSecurite.nom}</h3>
           {#if niveauSecurite.id === niveauDeSecuriteMinimal}
             <dsfr-tag
               label="Besoins identifiés par l'ANSSI"
@@ -208,7 +208,7 @@
     gap: 8px;
   }
 
-  h5 {
+  h3 {
     grid-area: titre;
     padding: 0;
     align-self: baseline;

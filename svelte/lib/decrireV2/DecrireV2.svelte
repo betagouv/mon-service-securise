@@ -213,7 +213,7 @@
     {#if niveau}
       <div class="conteneur-besoins-securite">
         <div class="conteneur-titre">
-          <h5>{nomNiveauDeSecurite(niveau)}</h5>
+          <h3>{nomNiveauDeSecurite(niveau)}</h3>
           {#if niveau === niveauDeSecuriteMinimal}
             <dsfr-tag
               label="Besoins identifiés par l'ANSSI"
@@ -316,7 +316,7 @@
     }
   }
 
-  h5 {
+  h3 {
     grid-area: titre;
     padding: 0;
     align-self: baseline;
