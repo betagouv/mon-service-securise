@@ -54,12 +54,14 @@
     >
       {#if $etapeCourante.estPremiereQuestion && !$navigationStore.modeRapide}
         <div class="conteneur-titre-premiere-question">
-          <h2>{titreAssistant}</h2>
+          <h1>{titreAssistant}</h1>
           <span>
             Complétez les informations permettant d'évaluer les besoins de
             sécurité du service et de proposer des mesures de sécurité adaptées.
           </span>
         </div>
+      {:else}
+        <h1 class="titre-pour-lecteurs-ecran">{titreAssistant}</h1>
       {/if}
       <dsfr-stepper
         title={$etapeCourante.titre}
@@ -184,7 +186,7 @@
     gap: 24px;
     margin-bottom: 8px;
 
-    h2 {
+    h1 {
       margin: 0;
       font-size: 2rem;
       line-height: 2.5rem;
@@ -197,6 +199,18 @@
       line-height: 2rem;
       color: #3a3a3a;
     }
+  }
+
+  .titre-pour-lecteurs-ecran {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   dsfr-stepper {
