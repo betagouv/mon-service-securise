@@ -84,6 +84,7 @@
     --orange: #fcc63a;
     --vert: #7fc04b;
     --texte: #161616;
+    --texte-axes: var(--texte-clair);
 
     &.en-attente {
       --bordure: #dddddd;
@@ -91,13 +92,14 @@
 
     &.transparent {
       --bordure: transparent;
+      --texte-axes: transparent;
       --rouge: transparent;
       --orange: transparent;
       --vert: transparent;
     }
 
     th {
-      color: var(--bordure);
+      color: var(--texte-axes);
       font-size: 1rem;
       font-weight: 400;
       line-height: 1.5rem;
@@ -167,7 +169,7 @@
       top: 12px;
       left: 12px;
       transform: translateX(-100%) translateY(-100%);
-      color: var(--bordure);
+      color: var(--texte-axes);
       font-size: 1rem;
       line-height: 1.5rem;
 
