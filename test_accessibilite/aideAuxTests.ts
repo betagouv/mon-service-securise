@@ -62,14 +62,41 @@ const verifieQueLaPageNEstPasUneErreur = async (page: Page) => {
   ).toBeLessThan(400);
 };
 
+// Une animation peut démarrer après le chargement (ex. fondu d'une page du SPA une fois son
+// composant chargé) : on exige une fenêtre continue sans animation, pas un simple instant.
+const DUREE_SANS_ANIMATION_EN_MS = 300;
+
+type FenetreAvecImmobilite = Window & { debutImmobilite?: number };
+
+const attendsQueLaPageSoitImmobile = async (page: Page) => {
+  await page.evaluate(() => {
+    delete (window as FenetreAvecImmobilite).debutImmobilite;
+  });
+  await page.waitForFunction(
+    (dureeSansAnimation) => {
+      const fenetre = window as FenetreAvecImmobilite;
+      const maintenant = performance.now();
+      const animationEnCours = document
+        .getAnimations()
+        .some((a) => a.playState === 'running');
+      if (animationEnCours) {
+        delete fenetre.debutImmobilite;
+        return false;
+      }
+      fenetre.debutImmobilite ??= maintenant;
+      return maintenant - fenetre.debutImmobilite >= dureeSansAnimation;
+    },
+    DUREE_SANS_ANIMATION_EN_MS,
+    { polling: 'raf' }
+  );
+};
+
 export const problemesDAccessibiliteDeLaPage = async (
   page: Page
 ): Promise<ProblemeAccessibilite[]> => {
   await verifieQueLaPageNEstPasUneErreur(page);
 
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running')
-  );
+  await attendsQueLaPageSoitImmobile(page);
 
   const analyse = await new AxeBuilder({ page })
     .exclude('lab-anssi-centre-aide')
