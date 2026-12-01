@@ -20,13 +20,6 @@ type ErreurPaquet = { paquet: number; raison: string };
 
 type EntiteCrm = { id: string; siret?: string; name?: string };
 
-type CompteursEntite = {
-  nombreDeServices: number;
-  nombreDHomologations: number;
-};
-
-type MiseAJourEntiteCrm = { id: string } & CompteursEntite;
-
 type RenommageEntiteCrm = {
   id: string;
   siret: string;
@@ -44,9 +37,6 @@ const TAILLE_MAX_PAQUET = 60;
 // En lecture, Twenty renvoie au plus 200 enregistrements par page.
 const TAILLE_MAX_PAGE_LECTURE = 200;
 
-// Les services d'un lot sont chargés et déchiffrés en entier pour compter leurs dossiers.
-const TAILLE_LOT_SIRETS = 100;
-
 // Oui, il y a bien 2 "s" à la fin : Twenty ajoute un "s" au nom des objets pour former leur pluriel.
 const ENTITES_UTILISATRICES = 'donneesMssEntitesUtilisatricess';
 
@@ -59,12 +49,6 @@ export class ConsoleReportingCrm {
   private readonly clientCrm: ClientHttpCrm;
 
   private readonly depotDonnees: {
-    denombreServicesEtUtilisateursParSiret: (
-      sirets: string[]
-    ) => Promise<Map<string, { nombreServices: number }>>;
-    tousLesServicesAvecSirets: (
-      sirets: string[]
-    ) => Promise<Map<string, Service[]>>;
     tousLesServices: () => Promise<Service[]>;
     tousUtilisateurs: () => Promise<Utilisateur[]>;
   };
@@ -89,27 +73,6 @@ export class ConsoleReportingCrm {
       }),
       serviceCgu: fabriqueServiceCgu({ referentiel }),
     });
-  }
-
-  async rattrapeCompteursDesEntites({ simulation = true } = {}) {
-    const entitesDuCrm = await this.toutesLesEntitesDuCrm();
-    const sansSiret = entitesDuCrm.filter((e) => !e.siret);
-    const avecSiret = entitesDuCrm.filter((e) => !!e.siret);
-
-    const compteurs = await this.compteursParSiret([
-      ...new Set(avecSiret.map((e) => e.siret!)),
-    ]);
-    const misesAJour = avecSiret.map(({ id, siret }) => ({
-      id,
-      ...compteurs.get(siret!)!,
-    }));
-
-    if (simulation) {
-      ConsoleReportingCrm.afficheSimulation(misesAJour, avecSiret, sansSiret);
-      return;
-    }
-
-    await this.metsAJourEnPaquets(misesAJour);
   }
 
   async rattrapeNomsDesMairies({ simulation = true } = {}) {
@@ -200,70 +163,6 @@ export class ConsoleReportingCrm {
     } while (curseur);
     console.log();
     return entites;
-  }
-
-  private async compteursParSiret(
-    sirets: string[]
-  ): Promise<Map<string, CompteursEntite>> {
-    const compteurs = new Map<string, CompteursEntite>();
-    const lots = decoupe(sirets, TAILLE_LOT_SIRETS);
-
-    for (const [index, lot] of lots.entries()) {
-      process.stdout.write(
-        `\r\x1b[K🧮 Calcul dans MSS : lot ${index + 1}/${lots.length}`
-      );
-      const denombrements =
-        await this.depotDonnees.denombreServicesEtUtilisateursParSiret(lot);
-      const servicesParSiret =
-        await this.depotDonnees.tousLesServicesAvecSirets(lot);
-
-      lot.forEach((siret) =>
-        compteurs.set(siret, {
-          nombreDeServices: denombrements.get(siret)!.nombreServices,
-          nombreDHomologations: servicesParSiret
-            .get(siret)!
-            .reduce((total, s) => total + s.nombreDossiers(), 0),
-        })
-      );
-    }
-    console.log();
-    return compteurs;
-  }
-
-  private static afficheSimulation(
-    misesAJour: MiseAJourEntiteCrm[],
-    avecSiret: EntiteCrm[],
-    sansSiret: EntiteCrm[]
-  ) {
-    const siretParId = new Map(avecSiret.map((e) => [e.id, e.siret]));
-    const avecServices = misesAJour.filter((m) => m.nombreDeServices > 0);
-    const avecHomologations = misesAJour.filter(
-      (m) => m.nombreDHomologations > 0
-    );
-
-    console.log('🧪 Simulation : rien n’est envoyé au CRM');
-    console.log(
-      `🏢 ${misesAJour.length} entités du CRM à mettre à jour, dont ${avecServices.length} avec au moins un service et ${avecHomologations.length} avec au moins une homologation`
-    );
-    console.table(
-      [...misesAJour]
-        .sort((a, b) => b.nombreDeServices - a.nombreDeServices)
-        .slice(0, 20)
-        .map(({ id, nombreDeServices, nombreDHomologations }) => ({
-          siret: siretParId.get(id),
-          nombreDeServices,
-          nombreDHomologations,
-        }))
-    );
-    if (sansSiret.length > 0) {
-      console.log(
-        `⚠️  ${sansSiret.length} entités du CRM sans SIRET, ignorées`
-      );
-      console.table(sansSiret.map(({ id }) => ({ id })));
-    }
-    console.log(
-      '▶️  Pour envoyer : await crm.rattrapeCompteursDesEntites({ simulation: false })'
-    );
   }
 
   // Avec `upsert=true`, Twenty met à jour chaque enregistrement reconnu par son `id`, avec ses propres valeurs.
