@@ -116,7 +116,7 @@
   }
 
   select:not(:disabled):hover {
-    color: var(--couleur-claire);
+    color: white;
     background: var(--couleur-foncee);
   }
 
@@ -130,32 +130,32 @@
   }
 
   select.fait {
-    --couleur-claire: #d4f4db;
-    --couleur-foncee: #0c8626;
+    --couleur-claire: var(--green-emeraude-950-100);
+    --couleur-foncee: var(--green-emeraude-sun-425-moon-753);
     --taille: 46px;
   }
 
   select.enCours {
-    --couleur-claire: #dbeeff;
-    --couleur-foncee: #0079d0;
+    --couleur-claire: var(--green-archipel-950-100);
+    --couleur-foncee: var(--green-archipel-sun-391-moon-716);
     --taille: 75px;
   }
 
   select.nonFait {
-    --couleur-claire: #fff2de;
-    --couleur-foncee: #faa72c;
+    --couleur-claire: var(--purple-glycine-950-100);
+    --couleur-foncee: var(--purple-glycine-sun-319-moon-630);
     --taille: 155px;
   }
 
   select.aLancer {
-    --couleur-claire: #e9ddff;
-    --couleur-foncee: #7025da;
+    --couleur-claire: var(--blue-ecume-950-100);
+    --couleur-foncee: var(--blue-ecume-sun-247-moon-675);
     --taille: 75px;
   }
 
   select.vide {
-    --couleur-claire: #f1f5f9;
-    --couleur-foncee: #667892;
+    --couleur-claire: var(--beige-gris-galet-950-100);
+    --couleur-foncee: var(--beige-gris-galet-sun-407-moon-821);
     --taille: 124px;
   }
 
