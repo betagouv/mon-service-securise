@@ -21,14 +21,20 @@ const pages = [
   { nom: 'Connexion', url: '/connexion' },
   {
     nom: 'Devenir ambassadeur·rice',
-    url: '/devenir-ambassadeurrice-monservicesecurise',
+    url: 'https://monservicesecurise.cyber.gouv.fr/devenir-ambassadeurrice-monservicesecurise',
   },
   {
     nom: 'Faire connaître',
-    url: '/faire-connaitre-et-recommander-monservicesecurise',
+    url: 'https://monservicesecurise.cyber.gouv.fr/faire-connaitre-et-recommander-monservicesecurise',
   },
-  { nom: 'Co-construire', url: '/co-construire-monservicesecurise' },
-  { nom: 'Conseils cyber', url: '/conseils-cyber' },
+  {
+    nom: 'Co-construire',
+    url: 'https://monservicesecurise.cyber.gouv.fr/co-construire-monservicesecurise',
+  },
+  {
+    nom: 'Conseils cyber',
+    url: 'https://monservicesecurise.cyber.gouv.fr/conseils-cyber',
+  },
   { nom: 'Formez-vous', url: '/formez-vous' },
 ];
 
@@ -104,7 +110,9 @@ for (const article of articlesCrisp) {
   test(`L'article Crisp ${article} n'a aucune violation grave d'accessibilité`, async ({
     page,
   }) => {
-    await page.goto(`/articles/${article}`);
+    await page.goto(
+      `https://monservicesecurise.cyber.gouv.fr/articles/${article}`
+    );
 
     const problemes = await problemesDAccessibiliteDeLaPage(page);
 
