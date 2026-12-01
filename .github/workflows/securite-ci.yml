@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkov GitHub Action
-        uses: bridgecrewio/checkov-action@8e8cda997b70e26df83e7a0564476f89eb9ed757 # v12.3144.0
+        uses: bridgecrewio/checkov-action@d4770c1ac4a966d8c3305b79c348c26232123aa1 # v12.3146.0
         with:
           output_format: cli,sarif
           output_file_path: console,results.sarif
