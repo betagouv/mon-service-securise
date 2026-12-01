@@ -132,6 +132,34 @@ describe("L'adaptateur recherche entreprise qui utilise l'API Recherche Entrepri
         expect(resultat[0].departement).to.eql('75');
       });
 
+      it("retourne le nom complet de la commune même si une enseigne est renseignée : c'est le cas des mairies où l'enseigne vaut « MAIRIE » et ce n'est pas assez précis", async () => {
+        const reponseAPI = {
+          nom_complet: 'COMMUNE DE BLANQUEFORT',
+          nature_juridique: '7210',
+          siege: { departement: '33', siret: '21330056900018' },
+          matching_etablissements: [
+            {
+              commune: '33056',
+              siret: '21330056900018',
+              liste_enseignes: ['MAIRIE'],
+            },
+          ],
+        };
+        const fauxAxios = {
+          get: async () => ({ data: { results: [reponseAPI] } }),
+        };
+
+        const resultat = await rechercheOrganisations(
+          '21330056900018',
+          '33',
+          fauxAxios
+        );
+
+        expect(resultat[0].nom).to.eql('COMMUNE DE BLANQUEFORT');
+        expect(resultat[0].siret).to.eql('21330056900018');
+        expect(resultat[0].departement).to.eql('33');
+      });
+
       it("parvient à extraire le siret dans le cas d'une recherche avec espace", async () => {
         const reponseAPI = {
           nom_complet: 'NOM SIEGE',

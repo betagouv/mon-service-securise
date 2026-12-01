@@ -41,6 +41,10 @@ const extraisDepartement = (commune) => {
 const estUnSiret = (terme) => terme.match('^[0-9 ]+$');
 const estUnSiretComplet = (terme) => terme.match(/^\d{14}$/);
 
+const NATURE_JURIDIQUE_COMMUNE = '7210';
+const estUneCommune = (resultat) =>
+  resultat.nature_juridique === NATURE_JURIDIQUE_COMMUNE;
+
 const extraisInfosEtablissement = (terme, resultat) => {
   let nom = resultat.nom_complet;
   let { departement, siret } = resultat.siege;
@@ -58,7 +62,7 @@ const extraisInfosEtablissement = (terme, resultat) => {
     const aUneListeEnseigne =
       premierEtablissement.liste_enseignes &&
       premierEtablissement.liste_enseignes.length > 0;
-    if (aUneListeEnseigne)
+    if (aUneListeEnseigne && !estUneCommune(resultat))
       // eslint-disable-next-line prefer-destructuring
       nom = premierEtablissement.liste_enseignes[0];
   }
