@@ -1,0 +1,66 @@
+{
+  "lot": "pug-dsfr-button",
+  "pages": [
+    {
+      "nom": "404",
+      "url": "/page-inexistante",
+      "selecteur": ".contenu-texte [href='/tableauDeBord']"
+    },
+    {
+      "nom": "erreur",
+      "url": "/service/%E0%A4%A/descriptionService",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "selecteur": ".contenu-texte [href^='https://aide.monservicesecurise']"
+    },
+    {
+      "nom": "cgu-a-accepter",
+      "url": "/cgu",
+      "connecteEnTantQue": "cgu-obsoletes@mss.fr",
+      "selecteur": ".demande-acceptation"
+    },
+    {
+      "nom": "acces-refuse",
+      "url": "/service/1832e76a-8591-4f3d-880e-0319356d1d54/descriptionService",
+      "connecteEnTantQue": "superviseur@mss.fr",
+      "selecteur": ".contenu-erreur [href='/tableauDeBord']"
+    },
+    {
+      "nom": "session-expiree",
+      "url": "/tableauDeBord",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "script": "$('.rideau#deconnexion').trigger('afficheModale')",
+      "selecteur": "#reconnexion"
+    },
+    {
+      "nom": "description-v1-etape1",
+      "url": "/service/1832e76a-8591-4f3d-880e-0319356d1d54/descriptionService",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "selecteur": ".conteneur-actions-etapes"
+    },
+    {
+      "nom": "description-v1-etape2",
+      "url": "/service/1832e76a-8591-4f3d-880e-0319356d1d54/descriptionService",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "selecteur": ".conteneur-actions-etapes",
+      "clics": ["#etape-suivante"]
+    },
+    {
+      "nom": "description-v1-elements-ajoutables",
+      "url": "/service/1832e76a-8591-4f3d-880e-0319356d1d54/descriptionService",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "selecteur": ".nouvel-item:visible, .item-ajoute:visible",
+      "clics": ["#etape-suivante", ".nouvel-item:visible"]
+    },
+    {
+      "nom": "description-v1-suppression-element",
+      "url": "/service/1832e76a-8591-4f3d-880e-0319356d1d54/descriptionService",
+      "connecteEnTantQue": "utilisateur@mss.fr",
+      "clics": [
+        "#etape-suivante",
+        ".nouvel-item:visible",
+        ".icone-suppression:visible"
+      ],
+      "selecteur": ".nouvel-item:visible, .item-ajoute:visible"
+    }
+  ]
+}
