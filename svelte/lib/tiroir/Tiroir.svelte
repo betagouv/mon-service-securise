@@ -5,16 +5,34 @@
   } from '../ui/stores/tiroir.store';
   import type { SvelteComponent } from 'svelte';
   import { ciblage, cibleDeVisiteGuidee } from '../visiteGuideeSPA/ciblage';
+  import { gestionnaireFocusTiroir } from './focusTiroir';
 
   let composant: SvelteComponent | undefined = $state();
   let configuration: ConfigurationTiroir = $derived(
     composant as unknown as ConfigurationTiroir
   );
+
+  const focusTiroir = gestionnaireFocusTiroir();
+
+  const gereLeFocus = (tiroir: HTMLElement) => {
+    if ($tiroirStore.ouvert) focusTiroir.aLOuverture(tiroir);
+    else focusTiroir.aLaFermeture(tiroir);
+  };
+
+  const fermeSurEchap = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && $tiroirStore.ouvert) tiroirStore.ferme();
+  };
 </script>
 
-<aside
+<svelte:window onkeydown={fermeSurEchap} />
+
+<div
   id="tiroir"
+  role="dialog"
+  aria-labelledby="titre-tiroir"
+  tabindex="-1"
   {@attach cibleDeVisiteGuidee(ciblage().tiroir().id())}
+  {@attach gereLeFocus}
   class={configuration?.taille || 'normal'}
   class:ouvert={$tiroirStore.ouvert}
 >
@@ -30,7 +48,7 @@
         </dsfr-button>
         <div class="contenu-entete">
           <div class="titre-tiroir">
-            <h2>{configuration?.titre}</h2>
+            <h2 id="titre-tiroir">{configuration?.titre}</h2>
             {#if configuration?.sousTitre}
               <p>
                 {configuration.sousTitre}
@@ -47,7 +65,7 @@
       <Composant bind:this={composant} {...$tiroirStore.contenu?.props} />
     {/if}
   {/key}
-</aside>
+</div>
 
 <style>
   #tiroir {
