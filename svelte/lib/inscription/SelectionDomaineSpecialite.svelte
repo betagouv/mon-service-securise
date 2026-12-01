@@ -2,7 +2,6 @@
   import MenuFlottant from '../ui/MenuFlottant.svelte';
   import ChampTexte from '../ui/ChampTexte.svelte';
   import ControleFormulaire from '../ui/ControleFormulaire.svelte';
-  import { validationChamp } from '../directives/validationChamp';
   import { untrack } from 'svelte';
 
   interface Props {
@@ -60,7 +59,22 @@
     ];
   });
 
-  const refermeMenu = () => menu?.fermeLeMenu();
+  const refermeMenu = () => {
+    menu?.fermeLeMenu();
+    menu?.focusDeclencheur();
+  };
+
+  let validationDemandee = $state(false);
+  let afficheErreur = $derived(
+    requis && validationDemandee && selection.length === 0
+  );
+  const idErreur = $derived(`${id}-erreur`);
+
+  export const valide = () => {
+    validationDemandee = true;
+    if (afficheErreur) menu?.focusDeclencheur();
+    return !afficheErreur;
+  };
 </script>
 
 <div class="conteneur">
@@ -68,30 +82,22 @@
     bind:this={menu}
     parDessusDeclencheur={true}
     classePersonnalisee="selection-domaine"
+    descriptionDeclencheur={afficheErreur ? idErreur : undefined}
   >
     {#snippet declencheur()}
-      <div class="avec-fleche">
-        <input
-          {id}
-          type="text"
-          role="button"
-          placeholder="Sélectionner un domaine de spécialité"
-          aria-label="Ouvrir le menu de sélection"
+      <span class="avec-fleche">
+        <span
           class="bouton bouton-secondaire contenu-declencheur"
           class:complete={selection.length > 0}
-          bind:value={label}
-          required
-          use:validationChamp={requis
-            ? 'Le domaine est obligatoire. Veuillez le renseigner.'
-            : ''}
-        />
-      </div>
+        >
+          {labelRappelDeclencheur}
+        </span>
+      </span>
     {/snippet}
     <div class="domaines">
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div
-        role="button"
-        tabindex="0"
+      <button
+        type="button"
+        aria-expanded="true"
         class="rappel-declencheur contenu-declencheur"
         onclick={(e) => {
           e.stopPropagation();
@@ -100,7 +106,7 @@
         }}
       >
         {labelRappelDeclencheur}
-      </div>
+      </button>
       <div class="options">
         {#each domaines as domaine (domaine.id)}
           <div class="case-et-label">
@@ -117,6 +123,11 @@
       </div>
     </div>
   </MenuFlottant>
+  {#if afficheErreur}
+    <span id={idErreur} class="erreur-champ-saisie">
+      Le domaine est obligatoire. Veuillez le renseigner.
+    </span>
+  {/if}
   {#if afficheAutre}
     <ControleFormulaire
       {requis}
@@ -137,10 +148,20 @@
   .conteneur {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+  }
+
+  .avec-fleche {
+    display: block;
+    position: relative;
+  }
+
+  .erreur-champ-saisie {
+    display: flex;
   }
 
   .bouton {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     border-radius: 5px;
     color: var(--texte-clair);
@@ -170,16 +191,6 @@
     top: 14px;
   }
 
-  .bouton::placeholder {
-    color: var(--texte-clair);
-    opacity: 1;
-  }
-
-  .bouton::-ms-input-placeholder {
-    /* Edge 12 -18 */
-    color: var(--texte-clair);
-  }
-
   .bouton:hover {
     border-color: var(--bleu-mise-en-avant);
   }
@@ -203,7 +214,13 @@
   }
 
   .rappel-declencheur {
+    position: relative;
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
     border-bottom: 1px solid var(--bleu-mise-en-avant);
+    cursor: pointer;
     padding-top: 17px;
   }
 

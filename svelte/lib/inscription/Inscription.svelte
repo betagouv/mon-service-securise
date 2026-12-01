@@ -52,6 +52,7 @@
   let formulaireEtape1: Formulaire | undefined = $state();
   let formulaireEtape2: Formulaire | undefined = $state();
   let formulaireEtape3: Formulaire | undefined = $state();
+  let selectionDomaine: SelectionDomaineSpecialite | undefined = $state();
 
   let tousFormulaires = $derived([
     formulaireEtape1,
@@ -63,8 +64,18 @@
   const etapePrecedente = () => {
     if (etapeCourante > 1) etapeCourante--;
   };
+  const ETAPE_AVEC_DOMAINE_SPECIALITE = 2;
+
+  const etapeCouranteEstValide = () => {
+    const formulaireValide = formulaireCourant?.estValide() ?? false;
+    const domaineValide =
+      etapeCourante !== ETAPE_AVEC_DOMAINE_SPECIALITE ||
+      (selectionDomaine?.valide() ?? false);
+    return formulaireValide && domaineValide;
+  };
+
   const etapeSuivante = () => {
-    if (formulaireCourant?.estValide() && etapeCourante < 3) {
+    if (etapeCouranteEstValide() && etapeCourante < 3) {
       etapeCourante++;
     }
   };
@@ -230,6 +241,7 @@
           </ControleFormulaire>
           <ControleFormulaire requis={true} libelle="Domaine de spécialité">
             <SelectionDomaineSpecialite
+              bind:this={selectionDomaine}
               id="domaine-specialite"
               requis
               bind:valeurs={formulaireInscription.postes}

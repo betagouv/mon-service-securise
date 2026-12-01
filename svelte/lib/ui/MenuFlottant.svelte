@@ -8,6 +8,7 @@
     menuOuvert?: boolean;
     stopPropagation?: boolean;
     classePersonnalisee?: string;
+    descriptionDeclencheur?: string;
     declencheur?: import('svelte').Snippet;
     children?: import('svelte').Snippet;
   }
@@ -19,6 +20,7 @@
     menuOuvert = $bindable(false),
     stopPropagation = false,
     classePersonnalisee = '',
+    descriptionDeclencheur,
     declencheur,
     children,
   }: Props = $props();
@@ -34,12 +36,18 @@
   export const fermeLeMenu = () => {
     menuOuvert = false;
   };
+
+  export const focusDeclencheur = () => {
+    declencheurEl?.focus();
+  };
 </script>
 
 <div class="conteneur {classePersonnalisee}">
   <button
     type="button"
     class="declencheur"
+    aria-expanded={menuOuvert}
+    aria-describedby={descriptionDeclencheur}
     onclick={ouvreLeMenu}
     bind:this={declencheurEl}
     disabled={estLectureSeule}
