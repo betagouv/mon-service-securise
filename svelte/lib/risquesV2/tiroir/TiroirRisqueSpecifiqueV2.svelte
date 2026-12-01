@@ -256,11 +256,11 @@
             ></lab-anssi-multi-select>
           </p>
           <div class="niveaux-risque">
-            <span
-              ><b>Risque brut</b><Infobulle
+            <span>
+              <b>Risque brut</b><Infobulle
                 contenu="Les risques bruts sont les risques évalués sans prendre en compte la mise en place des mesures de sécurité."
-              /></span
-            >
+              />
+            </span>
             <div class="ligne-niveau-risque">
               <dsfr-select
                 id="gravite-brute"
@@ -285,11 +285,11 @@
             </div>
           </div>
           <div class="niveaux-risque">
-            <span
-              ><b>Risque résiduel</b><Infobulle
+            <span>
+              <b>Risque résiduel</b><Infobulle
                 contenu="Les risques résiduels actuels sont les risques évalués en prenant en compte les mesures de sécurité que vous avez déjà mises en place."
-              /></span
-            >
+              />
+            </span>
             <div class="ligne-niveau-risque">
               <dsfr-select
                 id="gravite"

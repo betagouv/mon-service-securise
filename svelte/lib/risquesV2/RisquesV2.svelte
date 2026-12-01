@@ -293,10 +293,10 @@
       {#if aDesRisquesV1}
         <br />
         <br />
-        <span
-          >Seuls les risques de la dernière version sont pris en compte ;
-          l'ancienne version reste consultable en lecture seule.</span
-        >
+        <span>
+          Seuls les risques de la dernière version sont pris en compte ;
+          l'ancienne version reste consultable en lecture seule.
+        </span>
         <Bouton
           type="lien-dsfr"
           titre="En savoir plus"

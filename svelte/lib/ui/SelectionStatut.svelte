@@ -64,9 +64,9 @@
       e.stopPropagation();
     }}
   >
-    <option value="" disabled={requis} selected
-      >{labelChoixVide || 'Statut à définir'}</option
-    >
+    <option value="" disabled={requis} selected>
+      {labelChoixVide || 'Statut à définir'}
+    </option>
     {#each Object.entries(referentielStatuts) as [valeur, label] (valeur)}
       <option value={valeur}>{label}</option>
     {/each}

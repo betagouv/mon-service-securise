@@ -129,10 +129,10 @@
       {#each groupes as groupe, i (groupe.id)}
         {@const lien = lienElements(groupe)}
         <div slot="cell:libelle:{i}">
-          <span class="contenu-libelle"
-            ><lab-anssi-icone nom="folder-2-line" taille="sm"
-            ></lab-anssi-icone>{groupe.libelle}</span
-          >
+          <span class="contenu-libelle">
+            <lab-anssi-icone nom="folder-2-line" taille="sm"
+            ></lab-anssi-icone>{groupe.libelle}
+          </span>
         </div>
         <div slot="cell:elements:{i}">
           <dsfr-link

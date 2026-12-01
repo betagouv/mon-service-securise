@@ -26,10 +26,10 @@
 </script>
 
 <div>
-  <span class="titre-question"
-    >Quelle serait la durée maximale acceptable de dysfonctionnement du système
-    ?*</span
-  >
+  <span class="titre-question">
+    Quelle serait la durée maximale acceptable de dysfonctionnement du système
+    ?*
+  </span>
 
   <span class="indication">Sélectionnez une réponse</span>
   {#each Object.entries(questionsV2.dureeDysfonctionnementAcceptable) as [idType, { nom }] (idType)}

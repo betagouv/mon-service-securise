@@ -93,9 +93,9 @@
       {/each}
     </div>
     <div class="pied-page">
-      <button disabled={!service} onclick={ouvreTiroirContributeurs}
-        >Gérer les contributeurs</button
-      >
+      <button disabled={!service} onclick={ouvreTiroirContributeurs}>
+        Gérer les contributeurs
+      </button>
       <span>pour modifier les droits ou ajouter des responsables.</span>
     </div>
   </div>

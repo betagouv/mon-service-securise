@@ -195,12 +195,12 @@
               {@const nombreServicesSelectionnes = services.filter((s) =>
                 servicesSelectionnes.has(s.id)
               ).length}
-              <span class="sous-texte"
-                >{nombreServicesSelectionnes} sélectionné{nombreServicesSelectionnes >
+              <span class="sous-texte">
+                {nombreServicesSelectionnes} sélectionné{nombreServicesSelectionnes >
                 1
                   ? 's'
-                  : ''} sur {services.length}</span
-              >
+                  : ''} sur {services.length}
+              </span>
             {/if}
           </td>
         </tr>

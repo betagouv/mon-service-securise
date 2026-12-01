@@ -21,9 +21,9 @@
     )[0]}
     <div>
       <h4>
-        <span class={`badge-niveau niveau-gravite ${id}`}
-          >{niveauGravite.position}</span
-        >
+        <span class={`badge-niveau niveau-gravite ${id}`}>
+          {niveauGravite.position}
+        </span>
         {niveauGravite.description}
       </h4>
       <span>

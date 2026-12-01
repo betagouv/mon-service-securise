@@ -43,7 +43,8 @@
   <button
     class="bouton bouton-secondaire"
     onclick={store.afficheEtapeEditionSpecifique}
-    >Annuler
+  >
+    Annuler
   </button>
   <button
     class="bouton"

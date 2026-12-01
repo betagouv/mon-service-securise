@@ -26,9 +26,10 @@
     {/each}
   </div>
   {#if etapes[indiceEtapeCourante + 1]}
-    <span class="etape-suivante"
-      ><b>Étape suivante :</b> {etapes[etapeCourante]}</span
-    >
+    <span class="etape-suivante">
+      <b>Étape suivante :</b>
+      {etapes[etapeCourante]}
+    </span>
   {/if}
 </div>
 

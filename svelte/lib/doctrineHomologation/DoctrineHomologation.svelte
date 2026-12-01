@@ -80,9 +80,9 @@
         pas soi-même <b>spécialiste cyber</b> ?
       </li>
       <li>
-        ⏳ Comment réussir à homologuer tous ses systèmes quand on <b
-          >manque de temps pour le faire</b
-        > ?
+        ⏳ Comment réussir à homologuer tous ses systèmes quand on <b>
+          manque de temps pour le faire
+        </b> ?
       </li>
     </ul>
   </div>
@@ -117,10 +117,10 @@
 <Bloc variation="primaire">
   <h2>Mon&ZeroWidthSpace;Service&ZeroWidthSpace;Sécurisé,</h2>
   <p class="sans-marge-basse solution-anssi">
-    <b
-      >La solution de l’ANSSI pour vous permettre de piloter en équipe la
-      sécurité et l'homologation tous vos services publics numériques !</b
-    >
+    <b>
+      La solution de l’ANSSI pour vous permettre de piloter en équipe la
+      sécurité et l'homologation tous vos services publics numériques !
+    </b>
   </p>
   <div class="mon-service-securise">
     <img

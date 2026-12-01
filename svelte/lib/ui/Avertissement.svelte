@@ -33,7 +33,8 @@
         e.preventDefault();
         onFermeture?.();
       }}
-      >×
+    >
+      ×
     </button>
   {/if}
   {#if niveau === 'info'}

@@ -63,9 +63,9 @@
   class="titre-question activites-externalisees"
   class:indisponible={!$leBrouillon.typeHebergement}
 >
-  <span class="titre-question-activites"
-    >Quelles activités du projet sont entièrement externalisées ?</span
-  >
+  <span class="titre-question-activites">
+    Quelles activités du projet sont entièrement externalisées ?
+  </span>
   {#each Object.entries(questionsV2.activiteExternalisee) as [idActivite, { nom, exemple }] (idActivite)}
     {@const actif =
       !!$leBrouillon.typeHebergement && $leBrouillon.typeHebergement !== 'saas'}

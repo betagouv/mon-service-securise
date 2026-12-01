@@ -81,8 +81,9 @@
 
 <Formulaire onFormulaireValide={supprimeService} formulaireDuTiroir>
   <ContenuTiroir>
-    <span>Souhaitez-vous vraiment supprimer <b>{intituleSuppression}</b> ?</span
-    >
+    <span>
+      Souhaitez-vous vraiment supprimer <b>{intituleSuppression}</b> ?
+    </span>
     <div>
       <Avertissement niveau="avertissement">
         <span>
@@ -93,11 +94,11 @@
         </span>
       </Avertissement>
       <Avertissement>
-        <span
-          >Pour confirmer la suppression, veuillez saisir l'intitulé "<b
-            >{confirmationSuppression}</b
-          >" dans le champ ci-dessous</span
-        >
+        <span>
+          Pour confirmer la suppression, veuillez saisir l'intitulé "<b>
+            {confirmationSuppression}
+          </b>" dans le champ ci-dessous
+        </span>
       </Avertissement>
     </div>
     <div class="conteneur-champ-confirmation">

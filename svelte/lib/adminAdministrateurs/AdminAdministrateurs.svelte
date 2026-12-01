@@ -73,9 +73,9 @@
   <div class="aucun-resultat">
     <img src="/statique/assets/images/illustration_recherche_vide.svg" alt="" />
     <h2>Aucun admin sur vos entités</h2>
-    <span
-      >Ajoutez des admins pour déléguer la gestion et le suivi de vos entités.</span
-    >
+    <span>
+      Ajoutez des admins pour déléguer la gestion et le suivi de vos entités.
+    </span>
     <dsfr-button
       size="md"
       kind="primary"

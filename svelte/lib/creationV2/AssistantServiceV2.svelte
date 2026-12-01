@@ -55,10 +55,10 @@
       {#if $etapeCourante.estPremiereQuestion && !$navigationStore.modeRapide}
         <div class="conteneur-titre-premiere-question">
           <h2>{titreAssistant}</h2>
-          <span
-            >Complétez les informations permettant d'évaluer les besoins de
-            sécurité du service et de proposer des mesures de sécurité adaptées.</span
-          >
+          <span>
+            Complétez les informations permettant d'évaluer les besoins de
+            sécurité du service et de proposer des mesures de sécurité adaptées.
+          </span>
         </div>
       {/if}
       <dsfr-stepper
@@ -70,9 +70,9 @@
       {#if $etapeCourante.nombreQuestions > 1}
         <hr />
         {#if $etapeCourante.estPremiereQuestion && !$navigationStore.modeRapide}
-          <span class="mention-obligatoire"
-            >Les champs suivis d’un astérisque (*) sont obligatoires.</span
-          >
+          <span class="mention-obligatoire">
+            Les champs suivis d’un astérisque (*) sont obligatoires.
+          </span>
         {/if}
         <JaugeDeProgression />
       {/if}

@@ -83,9 +83,9 @@
     Notifications
 
     {#if nbNonLue}
-      <span class="bouton-notification__indicateur" aria-hidden="true"
-        >{nbNonLue}</span
-      >
+      <span class="bouton-notification__indicateur" aria-hidden="true">
+        {nbNonLue}
+      </span>
     {/if}
   </dsfr-button>
   <div class="conteneur-notifications">

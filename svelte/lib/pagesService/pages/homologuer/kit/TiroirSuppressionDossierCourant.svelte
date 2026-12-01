@@ -36,9 +36,9 @@
 
 <Formulaire onFormulaireValide={supprimeDossierCourant} formulaireDuTiroir>
   <ContenuTiroir>
-    <span
-      >Souhaitez-vous vraiment supprimer <b>le projet d'homologation</b> ?</span
-    >
+    <span>
+      Souhaitez-vous vraiment supprimer <b>le projet d'homologation</b> ?
+    </span>
     <div>
       <Avertissement niveau="avertissement">
         <span>
@@ -49,11 +49,11 @@
         </span>
       </Avertissement>
       <Avertissement>
-        <span
-          >Pour confirmer la suppression du projet d'homologation, veuillez
+        <span>
+          Pour confirmer la suppression du projet d'homologation, veuillez
           saisir l'intitulé "<b>projet d'homologation</b>" dans le champ
-          ci-dessous</span
-        >
+          ci-dessous
+        </span>
       </Avertissement>
     </div>
     <div class="conteneur-champ-confirmation">

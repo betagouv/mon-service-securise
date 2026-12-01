@@ -188,9 +188,9 @@
           <div class="champs">
             {#if risqueDuReferentiel}
               <ControleFormulaireTiroir libelle="Description du risque">
-                <span class="description-longue-risque"
-                  >{@html risqueDuReferentiel.descriptionLongue}</span
-                >
+                <span class="description-longue-risque">
+                  {@html risqueDuReferentiel.descriptionLongue}
+                </span>
               </ControleFormulaireTiroir>
             {/if}
             {#if risque.type === 'SPECIFIQUE'}

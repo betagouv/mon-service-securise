@@ -100,8 +100,10 @@
   <fieldset class="titre-liste-donnees-supplementaires">
     <legend
       class:visible={$leBrouillon.categoriesDonneesTraiteesSupplementaires
-        ?.length > 0}>Nom de la donnée</legend
+        ?.length > 0}
     >
+      Nom de la donnée
+    </legend>
 
     <ListeChampTexte
       nomGroupe="categoriesDonneesTraiteesSupplementaires"

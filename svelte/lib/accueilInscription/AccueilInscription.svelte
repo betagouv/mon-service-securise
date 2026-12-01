@@ -21,8 +21,8 @@
       <div>
         <a class="agentconnect-button" href="/oidc/connexion">
           <span class="agentconnect-sr-only">
-            S'identifier avec ProConnect</span
-          >
+            S'identifier avec ProConnect
+          </span>
         </a>
         <p>
           <dsfr-link
