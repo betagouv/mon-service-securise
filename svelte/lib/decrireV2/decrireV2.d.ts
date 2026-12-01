@@ -12,21 +12,7 @@ import type {
   TypeService,
   VolumetrieDonneesTraitees,
 } from '../creationV2/creationV2.types';
-import type { UUID } from '../typesBasiquesSvelte';
 import type { NiveauSecurite } from '../../../donneesReferentielMesuresV2';
-
-declare global {
-  interface HTMLElementEventMap {
-    'svelte-recharge-decrire-v2': CustomEvent;
-  }
-}
-
-export type DecrireV2Props = {
-  descriptionService: DescriptionServiceV2API;
-  lectureSeule: boolean;
-  idService: UUID;
-  doitFinaliserDescription: boolean;
-};
 
 export type DescriptionServiceV2API = {
   organisationResponsable: Entite;
