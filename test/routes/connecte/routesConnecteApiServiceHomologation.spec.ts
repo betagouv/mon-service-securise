@@ -19,6 +19,7 @@ import { uneAutorisation } from '../../constructeurs/constructeurAutorisation.js
 import { creeReferentielV2 } from '../../../src/referentielV2.ts';
 import Utilisateur from '../../../src/modeles/utilisateur.ts';
 import { unUtilisateur } from '../../constructeurs/constructeurUtilisateur.js';
+import { donneesServiceDeTest } from '../../constructeurs/serviceDeTest.js';
 
 const { ECRITURE, LECTURE } = Permissions;
 const { HOMOLOGUER } = Rubriques;
@@ -33,11 +34,11 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
     beforeEach(() => {
       serviceARenvoyer = new Service(
-        {
+        donneesServiceDeTest({
           id: '456',
           descriptionService: { nomService: 'un service' },
           dossiers: [{ id: '999' }],
-        },
+        }),
         creeReferentiel()
       );
       testeur
@@ -142,11 +143,13 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
   describe('quand requête PUT sur /api/service/:id/homologation/autorite', () => {
     beforeEach(() => {
-      const serviceAvecDossier = new Service({
-        id: '456',
-        descriptionService: { nomService: 'un service' },
-        dossiers: [{ id: '999' }],
-      });
+      const serviceAvecDossier = new Service(
+        donneesServiceDeTest({
+          id: '456',
+          descriptionService: { nomService: 'un service' },
+          dossiers: [{ id: '999' }],
+        })
+      );
       testeur
         .middleware()
         // @ts-expect-error La méthode `reinitialise` devrait prendre des paramètres optionnels
@@ -216,11 +219,13 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
   describe('quand requête PUT sur /api/service/:id/homologation/decision', () => {
     beforeEach(() => {
-      const serviceAvecDossier = new Service({
-        id: '456',
-        descriptionService: { nomService: 'un service' },
-        dossiers: [{ id: '999' }],
-      });
+      const serviceAvecDossier = new Service(
+        donneesServiceDeTest({
+          id: '456',
+          descriptionService: { nomService: 'un service' },
+          dossiers: [{ id: '999' }],
+        })
+      );
       testeur
         .middleware()
         // @ts-expect-error La méthode `reinitialise` devrait prendre des paramètres optionnels
@@ -326,11 +331,13 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
   describe('quand requête PUT sur `/api/service/:id/homologation/telechargement', () => {
     beforeEach(() => {
-      const serviceAvecDossier = new Service({
-        id: '456',
-        descriptionService: { nomService: 'un service' },
-        dossiers: [{ id: '999' }],
-      });
+      const serviceAvecDossier = new Service(
+        donneesServiceDeTest({
+          id: '456',
+          descriptionService: { nomService: 'un service' },
+          dossiers: [{ id: '999' }],
+        })
+      );
       testeur
         .middleware()
         // @ts-expect-error La méthode `reinitialise` devrait prendre des paramètres optionnels
@@ -503,11 +510,11 @@ describe('Le serveur MSS des routes /api/service/*', () => {
   describe('quand requête PUT sur /api/service/:id/homologation/documents', () => {
     beforeEach(() => {
       const serviceAvecDossier = new Service(
-        {
+        donneesServiceDeTest({
           id: '456',
           descriptionService: { nomService: 'un service' },
           dossiers: [{ id: '999' }],
-        },
+        }),
         testeur.referentiel()
       );
       testeur
@@ -604,14 +611,14 @@ describe('Le serveur MSS des routes /api/service/*', () => {
         statutsAvisDossierHomologation: { favorable: {} },
       });
       const serviceAvecDossier = new Service(
-        {
+        donneesServiceDeTest({
           id: '456',
           descriptionService: { nomService: 'un service' },
           dossiers: [
             unDossier(creeReferentielV2()).quiEstComplet().quiEstNonFinalise()
               .donnees,
           ],
-        },
+        }),
         testeur.referentiel()
       );
       testeur.middleware().reinitialise({

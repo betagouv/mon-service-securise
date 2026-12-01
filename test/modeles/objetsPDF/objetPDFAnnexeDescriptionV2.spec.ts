@@ -5,11 +5,12 @@ import {
 } from '../../../src/modeles/objetsPDF/objetPDFAnnexeDescriptionV2.js';
 import { creeReferentielV2 } from '../../../src/referentielV2.js';
 import { uneDescriptionV2Valide } from '../../constructeurs/constructeurDescriptionServiceV2.js';
+import { donneesServiceDeTest } from '../../constructeurs/serviceDeTest.js';
 
 describe("L'objet PDF de l'annexe de description V2", () => {
   const referentiel = creeReferentielV2();
   const service = new Service(
-    {
+    donneesServiceDeTest({
       id: '123',
       versionService: 'v2',
       idUtilisateur: '456',
@@ -33,7 +34,7 @@ describe("L'objet PDF de l'annexe de description V2", () => {
         )
         .avecDureeDysfonctionnementAcceptable('moinsDe4h')
         .donneesDescription(),
-    },
+    }),
     referentiel
   ) as ServiceV2;
 

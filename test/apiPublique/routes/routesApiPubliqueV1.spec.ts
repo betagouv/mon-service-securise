@@ -645,24 +645,26 @@ describe("Les routes d'API publique `/v1`", () => {
 
         beforeEach(() => {
           const service = unServiceV2().avecId(idService).construis();
-          service.risquesV2 = new RisquesV2({
-            risques: [
-              unRisqueV2(),
-              new RisqueV2('V2', { OV1: 4 }, 4, [], { desactive: true }),
-            ],
-            risquesBruts: [],
-            risquesCibles: [],
-            risquesSpecifiques: [
-              new RisqueSpecifiqueV2({
-                id: idRisqueSpecifique,
-                identifiantNumerique: 'RS1',
-                intitule: 'Départ du seul administrateur système',
-                categories: ['disponibilite'],
-                risqueBrut: { gravite: 4, vraisemblance: 4 },
-                gravite: 1,
-                vraisemblance: 1,
-              }),
-            ],
+          Object.assign(service, {
+            risquesV2: new RisquesV2({
+              risques: [
+                unRisqueV2(),
+                new RisqueV2('V2', { OV1: 4 }, 4, [], { desactive: true }),
+              ],
+              risquesBruts: [],
+              risquesCibles: [],
+              risquesSpecifiques: [
+                new RisqueSpecifiqueV2({
+                  id: idRisqueSpecifique,
+                  identifiantNumerique: 'RS1',
+                  intitule: 'Départ du seul administrateur système',
+                  categories: ['disponibilite'],
+                  risqueBrut: { gravite: 4, vraisemblance: 4 },
+                  gravite: 1,
+                  vraisemblance: 1,
+                }),
+              ],
+            }),
           });
           depotDonnees.service = async () => service;
         });

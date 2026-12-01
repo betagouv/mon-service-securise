@@ -7,7 +7,7 @@ import {
 import { unUUIDRandom } from '../../constructeurs/UUID.js';
 import { UUID } from '../../../src/typesBasiques.js';
 import { DonneesDescriptionServiceV2 } from '../../../src/modeles/descriptionServiceV2.js';
-import Service from '../../../src/modeles/service.js';
+import { unServiceV2 } from '../../constructeurs/constructeurService.js';
 import { ErreurNomServiceDejaExistant } from '../../../src/erreurs.js';
 
 const { ECRITURE } = Permissions;
@@ -53,7 +53,7 @@ describe('Le serveur MSS des routes /api/service-v2/*', () => {
         .avecNomService('Nouveau Nom')
         .donneesDescription();
       testeur.depotDonnees().service = async () =>
-        new Service(donneesDescriptionValide, testeur.referentiel());
+        unServiceV2().avecId(idService).construis();
     });
 
     it('recherche le service correspondant', async () => {

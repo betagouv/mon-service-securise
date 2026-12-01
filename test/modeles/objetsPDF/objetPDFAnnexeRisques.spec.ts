@@ -2,6 +2,7 @@ import Service from '../../../src/modeles/service.js';
 import { creeReferentiel } from '../../../src/referentiel.js';
 import { donneesReferentielDeTest } from '../../constructeurs/referentielDeTest.ts';
 import VueAnnexePDFRisques from '../../../src/modeles/objetsPDF/objetPDFAnnexeRisques.js';
+import { donneesServiceDeTest } from '../../constructeurs/serviceDeTest.js';
 
 describe("L'objet PDF des descriptions des risques", () => {
   const referentiel = creeReferentiel(
@@ -34,7 +35,7 @@ describe("L'objet PDF des descriptions des risques", () => {
   );
 
   const service = new Service(
-    {
+    donneesServiceDeTest({
       id: '123',
       idUtilisateur: '456',
       descriptionService: { nomService: 'Nom Service' },
@@ -51,7 +52,7 @@ describe("L'objet PDF des descriptions des risques", () => {
           desactive: true,
         },
       ],
-    },
+    }),
     referentiel
   );
 

@@ -4,6 +4,7 @@ import { donneesReferentielDeTest } from '../../constructeurs/referentielDeTest.
 import VueAnnexePDFMesures from '../../../src/modeles/objetsPDF/objetPDFAnnexeMesures.js';
 import { unService } from '../../constructeurs/constructeurService.js';
 import Mesures from '../../../src/modeles/mesures.js';
+import { donneesServiceDeTest } from '../../constructeurs/serviceDeTest.js';
 
 describe("L'objet PDF de l'annexe des mesures", () => {
   const donneesReferentiel = donneesReferentielDeTest({
@@ -19,14 +20,14 @@ describe("L'objet PDF de l'annexe des mesures", () => {
   const referentiel = creeReferentielVide();
   referentiel.enrichis(donneesReferentiel);
   const service = new Service(
-    {
+    donneesServiceDeTest({
       id: '123',
       idUtilisateur: '456',
       descriptionService: { nomService: 'Nom Service' },
       mesuresGenerales: [
         { id: 'mesure1', niveauxGravite: 'grave', categorie: 'gouvernance' },
       ],
-    },
+    }),
     referentiel
   );
 
