@@ -39,6 +39,11 @@ const rechercheSuggestions = (recherche, callback) => {
     });
 };
 
+// Selectize mesure la largeur du texte dans une div invisible qu'il ajoute au <body>,
+// hors de toute zone de repère : on la masque aux technologies d'assistance.
+const masqueLaZoneDeMesureDeSelectize = () =>
+  window.Selectize?.$testInput?.parent().attr('aria-hidden', 'true');
+
 $(() => {
   const nom = $('#nomEntite').val();
   let siret = $('#siretEntite').val();
@@ -122,4 +127,6 @@ $(() => {
       }
     },
   });
+
+  masqueLaZoneDeMesureDeSelectize();
 });
