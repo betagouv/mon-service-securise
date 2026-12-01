@@ -125,8 +125,9 @@
         })}
     ></dsfr-button>
     <BoutonAvecListeDeroulante
-      titre=""
+      titre="Autres actions"
       icone="more-line"
+      iconeSeule
       typeBouton="tertiary"
       tailleBouton="md"
       aligneADroite

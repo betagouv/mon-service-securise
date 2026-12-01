@@ -15,6 +15,7 @@
     disabled?: boolean;
     aligneADroite?: boolean;
     icone?: string;
+    iconeSeule?: boolean;
     typeBouton?: 'primary' | 'secondary' | 'tertiary';
     tailleBouton?: 'sm' | 'md' | 'lg';
   }
@@ -25,6 +26,7 @@
     disabled = false,
     aligneADroite = false,
     icone = 'add-line',
+    iconeSeule = false,
     typeBouton = 'primary',
     tailleBouton = 'md',
   }: Props = $props();
@@ -49,7 +51,7 @@
   collapse-id="bouton-liste-deroulante-collapse"
   button-title={titre}
   button-kind={typeBouton}
-  button-icon-place={titre ? 'left' : 'only'}
+  button-icon-place={iconeSeule ? 'only' : 'left'}
   button-size={tailleBouton}
   button-icon={icone}
   content-type="buttons"
