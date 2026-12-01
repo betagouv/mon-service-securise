@@ -41,27 +41,27 @@
   }
 
   span.fait {
-    --couleur-fond: #d4f4db;
-    --couleur-texte: #0c8626;
+    --couleur-fond: var(--green-emeraude-950-100);
+    --couleur-texte: var(--green-emeraude-sun-425-moon-753);
   }
 
   span.enCours {
-    --couleur-fond: #dbeeff;
-    --couleur-texte: #0079d0;
+    --couleur-fond: var(--green-archipel-950-100);
+    --couleur-texte: var(--green-archipel-sun-391-moon-716);
   }
 
   span.nonFait {
-    --couleur-fond: #fff2de;
-    --couleur-texte: #faa72c;
+    --couleur-fond: var(--purple-glycine-950-100);
+    --couleur-texte: var(--purple-glycine-sun-319-moon-630);
   }
 
   span.aLancer {
-    --couleur-fond: #e9ddff;
-    --couleur-texte: #7025da;
+    --couleur-fond: var(--blue-ecume-950-100);
+    --couleur-texte: var(--blue-ecume-sun-247-moon-675);
   }
 
   span.aDefinir {
-    --couleur-fond: #f1f5f9;
-    --couleur-texte: #667892;
+    --couleur-fond: var(--beige-gris-galet-950-100);
+    --couleur-texte: var(--beige-gris-galet-sun-407-moon-821);
   }
 </style>
