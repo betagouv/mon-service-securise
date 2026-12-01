@@ -225,6 +225,7 @@ module.exports = defineConfig([
       'playwright.accessibilite.config.ts',
       'test_integration/**/*.*ts',
       'playwright.integration.config.ts',
+      '.claude/skills/convertir-ui-kit/captures/**/*.ts',
     ],
 
     rules: {
