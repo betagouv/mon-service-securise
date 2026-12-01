@@ -53,6 +53,11 @@
       "allowedVersions": "<19.0.0"
     },
     {
+      "description": "@electric-sql/pglite embarque PostgreSQL pour les tests : la 0.6 passe en PostgreSQL 19, alors que la production est en 18 (cf. règle docker.io/postgres ci-dessus). À relever en même temps que la montée de version PostgreSQL de production.",
+      "matchPackageNames": ["@electric-sql/pglite"],
+      "allowedVersions": "<0.6.0"
+    },
+    {
       "description": "lockFileMaintenance",
       "matchUpdateTypes": [
         "pin",
