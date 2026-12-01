@@ -216,7 +216,16 @@ body,
   padding: 32px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+}
+
+#fil-d-ariane {
+  --dsfr-breadcrumb-margin: 0;
+}
+
+@media screen and (max-width: 767px) {
+  #fil-d-ariane {
+    --dsfr-breadcrumb-margin: 0 0 1rem;
+  }
 }
 
 .entete-documentation h1 {
@@ -224,20 +233,8 @@ body,
 }
 
 .entete-documentation p.sous-titre {
-  margin: 0;
+  margin: 12px 0 0;
   font-weight: 500;
-}
-
-.fil-d-ariane {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  margin: 0;
-}
-
-.fil-d-ariane a {
-  color: white;
-  text-decoration: underline;
 }
 
 main {
@@ -249,10 +246,6 @@ main {
 .documentation p:first-of-type,
 .documentation h2:first-of-type {
   margin-top: 0;
-}
-
-a.nouvel-onglet {
-  display: inline;
 }
 
 @media screen and (min-width: 1200px) {

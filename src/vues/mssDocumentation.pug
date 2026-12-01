@@ -9,16 +9,19 @@ block append styles
 block main
   -
     const filAriane = [
-      { label: "Accueil", href: "/" },
-      { label: titrePage }
+      { id: "accueil", label: "Accueil", href: "/" },
+      { id: "page", label: titrePage }
     ]
   +schemaFilAriane(filAriane)
   .fond-entete
     .entete-documentation
-      p.fil-d-ariane
-        a(href="/") Accueil
-        span >
-        span #{titrePage}
+      dsfr-breadcrumb#fil-d-ariane(
+        inverse
+        has-margin-variant
+        button-label="Voir le fil d’Ariane"
+        button-aria-label="vous êtes ici :"
+        segments=JSON.stringify(filAriane)
+      )
       h1 #{titrePage}
       if sousTitrePage
         p.sous-titre #{sousTitrePage}

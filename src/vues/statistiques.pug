@@ -20,10 +20,16 @@ mixin uneCarteDeStats(illustration, chiffre, label, evolution, avecSuffixe = tru
 
 block main
   .bandeau
-    .fil-ariane
-      a(href='/') Accueil
-      img(src='/statique/assets/images/forme_chevron_blanc.svg' alt="")
-      span Nos statistiques
+    dsfr-breadcrumb#fil-ariane(
+      inverse
+      has-margin-variant
+      button-label="Voir le fil d’Ariane"
+      button-aria-label="vous êtes ici :"
+      segments=JSON.stringify([
+        { id: 'accueil', label: 'Accueil', href: '/' },
+        { id: 'statistiques', label: 'Nos statistiques' },
+      ])
+    )
     h1 Nos statistiques
     h2 L'impact de MonServiceSécurisé en quelques chiffres
 
