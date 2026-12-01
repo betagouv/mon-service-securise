@@ -178,7 +178,7 @@ const inventaire: Record<
     couvertPar: 'aucun hash persisté',
   },
   'src/adaptateurs/adaptateurPersistanceMemoireTestsAccessibilite.ts': {
-    occurrences: 9,
+    occurrences: 10,
     couvertPar: 'aucun hash persisté',
   },
   'src/notifications/rapportMensuel.ts': {

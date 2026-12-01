@@ -49,7 +49,9 @@ const creeServeur = ({
   procedures,
   inscriptionUtilisateur,
   avecCookieSecurise = process.env.NODE_ENV === 'production',
-  avecPageErreur = process.env.NODE_ENV === 'production',
+  avecPageErreur = ['production', 'test_accessibilite'].includes(
+    process.env.NODE_ENV
+  ),
 }) => {
   let serveur;
 

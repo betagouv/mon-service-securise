@@ -201,7 +201,7 @@ $(() => {
   const navigationEtapes = brancheComportementNavigationEtapes();
   initialiseComportementFormulaire(
     '#homologation',
-    '.bouton#diagnostic',
+    '#diagnostic',
     extraisParametresDescriptionService,
     navigationEtapes,
     (e, donnees) => {

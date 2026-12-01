@@ -24,6 +24,7 @@ export const nouvelAdaptateur = () => {
     idServiceV2,
     utilisateurFuturAdmin,
     utilisateurSuperviseur,
+    utilisateurAvecCguObsoletes,
   } = donneesTestsAccessibilite;
 
   const siretHashEntite = chiffrement.hacheSha256(entite.siret);
@@ -57,6 +58,12 @@ export const nouvelAdaptateur = () => {
     utilisateurSuperviseur.id,
     utilisateurSuperviseur,
     chiffrement.hacheSha256(utilisateurSuperviseur.email)
+  );
+
+  persistance.ajouteUtilisateur(
+    utilisateurAvecCguObsoletes.id,
+    utilisateurAvecCguObsoletes,
+    chiffrement.hacheSha256(utilisateurAvecCguObsoletes.email)
   );
 
   const serviceV2 = unServiceV2()

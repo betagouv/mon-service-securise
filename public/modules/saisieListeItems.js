@@ -17,7 +17,20 @@ const afficheZoneSaisieItem = (
 ) => {
   const $conteneurSaisieItem = $(`
 <label class="item-ajoute">
-  ${lectureSeule ? '' : '<div class="icone-suppression"></div>'}
+  ${
+    lectureSeule
+      ? ''
+      : `<dsfr-button
+          class="icone-suppression"
+          label="Supprimer l'élément"
+          title="Supprimer l'élément"
+          kind="tertiary-no-outline"
+          size="sm"
+          has-icon
+          icon="delete-line"
+          icon-place="only"
+        ></dsfr-button>`
+  }
 </label>
   `);
 

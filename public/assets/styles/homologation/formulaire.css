@@ -66,23 +66,8 @@ form.homologation label p {
 }
 
 .nouvel-item {
-  margin-bottom: 32px;
-  display: flex;
-  align-items: center;
-}
-
-.nouvel-item::before {
-  content: '';
   display: block;
-  width: 1.4em;
-  height: 1.4em;
-  margin-right: 0.4em;
-  background: url(../../images/icone_plus_pastille_bleue.svg) no-repeat center;
-  background-size: contain;
-}
-
-.nouvel-item.invisible {
-  display: none;
+  margin-bottom: 32px;
 }
 
 .item-ajoute {
@@ -105,29 +90,8 @@ form.homologation label p {
 
 .icone-suppression {
   position: absolute;
-  top: -0.55em;
-  right: -0.55em;
-
-  width: 1em;
-  height: 1em;
-  box-sizing: border-box;
-
-  border: solid 1px var(--texte-clair);
-  border-radius: 50%;
-
-  background-color: #fff;
-  background-image: url(../../images/icone_fermer.svg);
-  background-repeat: no-repeat;
-  background-size: 50%;
-  background-position: center 0.23em;
-}
-
-.icone-suppression:hover {
-  cursor: pointer;
-
-  border: solid 1px var(--rouge-anssi);
-  background-color: var(--rouge-anssi);
-  background-image: url(../../images/icone_fermer_blanche.svg);
+  top: 8px;
+  right: 8px;
 }
 
 .enregistrement {

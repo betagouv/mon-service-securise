@@ -392,35 +392,8 @@ input[type='checkbox'] + label.label-checkbox {
   background: #eff6ff;
 }
 
-button.bouton.en-cours-chargement {
-  color: transparent;
-}
-
-button.bouton.en-cours-chargement::before {
-  position: absolute;
-  content: '';
-  display: block;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  border-radius: 50%;
-  border: 2px solid white;
-  border-color: white transparent;
-  animation: rotation 1.2s linear infinite;
-  top: calc(50% - 10px);
-  left: calc(50% - 10px);
-}
-
 #ajout-element-point-acces {
   margin-top: 24px;
-}
-
-.nouvel-item {
-  font-weight: bold;
-  border: none;
-  background: transparent;
-  color: var(--bleu-mise-en-avant);
-  cursor: pointer;
 }
 
 .requis label p.description:first-of-type {
