@@ -38,6 +38,22 @@
     niveauSelectionne = niveau;
     onChampModifie({ niveauSecurite: niveauSelectionne });
   };
+
+  let niveauxOuverts: Partial<Record<IdNiveauDeSecurite, boolean>> = $state({});
+
+  const basculeDetail = (niveau: IdNiveauDeSecurite) => {
+    niveauxOuverts[niveau] = !niveauxOuverts[niveau];
+  };
+
+  const basculeDetailDepuisEntete = (
+    evenement: MouseEvent,
+    niveau: IdNiveauDeSecurite
+  ) => {
+    const clicSurUnControle = (evenement.target as Element).closest(
+      '.bouton-selection, .bascule-detail'
+    );
+    if (!clicSurUnControle) basculeDetail(niveau);
+  };
 </script>
 
 <div>
@@ -59,7 +75,8 @@
 
   <div id="niveaux-securite">
     {#each donneesNiveauxDeSecurite as niveauSecurite, index (index)}
-      <details
+      {@const estOuvert = !!niveauxOuverts[niveauSecurite.id]}
+      <div
         id={niveauSecurite.id}
         {@attach cibleDeVisiteGuidee(
           ciblage().decrireV2().besoinsSecurite(niveauSecurite.id).id()
@@ -67,7 +84,13 @@
         class="conteneur-niveau-securite"
         class:selectionne={niveauSelectionne === niveauSecurite.id}
       >
-        <summary class="entete-niveau-securite">
+        <!-- Le clic sur l'en-tête est un raccourci souris : au clavier, le détail s'ouvre avec le bouton bascule. -->
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div
+          class="entete-niveau-securite"
+          onclick={(evenement) =>
+            basculeDetailDepuisEntete(evenement, niveauSecurite.id)}
+        >
           <h5>{niveauSecurite.nom}</h5>
           {#if niveauSecurite.id === niveauDeSecuriteMinimal}
             <dsfr-tag
@@ -103,16 +126,27 @@
               onclick={async () => await selectionneNiveau(niveauSecurite.id)}
             ></lab-anssi-bouton>
           </span>
-        </summary>
-        <hr />
-        <ResumeNiveauSecurite
-          niveau={niveauSecurite.id}
-          afficheAvertissementAttaqueEtatique
-          afficheToastNiveauSuperieurSelectionne={estNiveauSuperieur(
-            niveauSecurite.id
-          )}
-        />
-      </details>
+          <button
+            type="button"
+            class="bascule-detail"
+            class:ouvert={estOuvert}
+            aria-expanded={estOuvert}
+            aria-controls="detail-{niveauSecurite.id}"
+            aria-label="Détail des besoins {niveauSecurite.nom}"
+            onclick={() => basculeDetail(niveauSecurite.id)}
+          ></button>
+        </div>
+        <div id="detail-{niveauSecurite.id}" hidden={!estOuvert}>
+          <hr />
+          <ResumeNiveauSecurite
+            niveau={niveauSecurite.id}
+            afficheAvertissementAttaqueEtatique
+            afficheToastNiveauSuperieurSelectionne={estNiveauSuperieur(
+              niveauSecurite.id
+            )}
+          />
+        </div>
+      </div>
     {/each}
   </div>
 </div>
@@ -136,25 +170,19 @@
       'titre badge bouton switch'
       'resume resume bouton switch';
     cursor: pointer;
-
-    &::marker {
-      content: '';
-    }
-
-    &::-webkit-details-marker {
-      display: none;
-    }
   }
 
-  .entete-niveau-securite::after {
-    content: '';
+  .bascule-detail {
     grid-area: switch;
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
     background: url('/statique/assets/images/icone_fleche_bas.svg') no-repeat
       center;
-    background-size: contain;
+    background-size: 16px;
     filter: brightness(0) saturate(100%) invert(31%) sepia(32%) saturate(4173%)
       hue-rotate(186deg) brightness(99%) contrast(101%) opacity(1);
 
@@ -163,7 +191,7 @@
     transition: transform 0.2s ease-out;
   }
 
-  .conteneur-niveau-securite[open] .entete-niveau-securite::after {
+  .bascule-detail.ouvert {
     transform: rotate(180deg);
   }
 
