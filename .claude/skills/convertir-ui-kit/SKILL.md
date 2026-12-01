@@ -177,14 +177,15 @@ pnpm test:integration
 
 ### Pug → web components
 
-| Avant                              | Après                                                           |
-| ---------------------------------- | --------------------------------------------------------------- |
-| `button.bouton` (primaire)         | `dsfr-button(label="…")` (kind `primary` par défaut)            |
-| `button.bouton.bouton-secondaire`  | `dsfr-button(label="…" kind="secondary")`                       |
-| `a.bouton(href=…)`                 | `dsfr-button(label="…" markup="a" href=…)`                      |
-| `a.bouton(href=… target="_blank")` | `dsfr-button(label="…" markup="a" href=… target="_blank")`      |
-| `a(href=…)` texte                  | `dsfr-link(label="…" href=…)`                                   |
-| Fil d'Ariane fait main (`a` + `>`) | `dsfr-breadcrumb(segments=JSON.stringify([{id, label, href}]))` |
+| Avant                              | Après                                                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `button.bouton` (primaire)         | `dsfr-button(label="…")` (kind `primary` par défaut)                               |
+| `button.bouton.bouton-secondaire`  | `dsfr-button(label="…" kind="secondary")`                                          |
+| `a.bouton(href=…)`                 | `dsfr-button(label="…" markup="a" href=…)`                                         |
+| `a.bouton(href=… target="_blank")` | `dsfr-button(label="…" markup="a" href=… target="_blank")`                         |
+| `a(href=…)` texte                  | `dsfr-link(label="…" href=…)`                                                      |
+| Fil d'Ariane fait main (`a` + `>`) | `dsfr-breadcrumb(segments=JSON.stringify([{id, label, href}]))`                    |
+| `table` (thead/tbody)              | `dsfr-table(caption=… no-caption multiline columns=JSON rows=JSON)` + slots `rich` |
 
 `dsfr-button` : attributs `label`, `kind` (`primary`, `secondary`, `tertiary`,
 `tertiary-no-outline`, `inverted-*`), `size` (`sm`/`md`/`lg`), `id`, `title`, `disabled`,
@@ -276,3 +277,18 @@ pnpm test:integration
   `1rem 0`. Vérifier l'écart fil ↔ titre sur les captures **mobile et desktop**.
 - Les bandeaux bleus « fil d'Ariane + titre » maison ressemblent à `lab-anssi-bandeau-titre(fil-ariane=…)`
   (déjà utilisé par `article`, `conseilsCyber`, `listeMesures`) : candidat à un lot dédié.
+
+### Lot `pug-dsfr-table`
+
+- **Alimentation** : `dsfr-table` ne lit pas de `<table>` enfant. Passer `columns` (`{key, label, size?, rich?}`)
+  et `rows` (objets indexés par `key`) en `JSON.stringify`. Les cellules sont rendues **en texte**.
+- **Contenu riche** (lien, HTML) : `rich: true` sur la colonne (pas l'attribut global `rich`, qui crée un
+  slot par cellule), puis un enfant `div(slot="cell:<key>:<index>")` par ligne (index à partir de 0).
+  Le texte de `rows` sert de rendu de secours.
+- **Ancres sur les lignes** : pas d'`id` possible sur un `tr`. Mettre l'`id` sur l'élément slotté
+  (`span(slot=… id=…)`) : il est dans le light DOM, `#ancre` fonctionne toujours.
+- **`caption` obligatoire pour l'a11y** : `caption="…" no-caption` (masqué visuellement).
+- **Mobile** : `multiline` sans largeur rend les colonnes de texte très étroites (page × 1,7). Donner
+  `size: 'md'` (200px) / `'lg'` (400px) aux colonnes longues ; le reste défile horizontalement.
+- **Pages très hautes** : au-delà de 32 767 px, le diff canvas est impossible. Le spec l'indique
+  (« trop haute pour le diff ») : comparer à l'œil en recadrant dans Chromium (ImageMagick refuse ces PNG).

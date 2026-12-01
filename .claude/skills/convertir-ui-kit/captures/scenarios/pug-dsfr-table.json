@@ -1,0 +1,15 @@
+{
+  "lot": "pug-dsfr-table",
+  "pages": [
+    {
+      "nom": "confidentialite",
+      "url": "/confidentialite",
+      "selecteur": { "avant": ".documentation table", "apres": "dsfr-table" }
+    },
+    {
+      "nom": "referentiel-mesures",
+      "url": "/referentiel-mesures",
+      "selecteur": { "avant": ".documentation table", "apres": "dsfr-table" }
+    }
+  ]
+}

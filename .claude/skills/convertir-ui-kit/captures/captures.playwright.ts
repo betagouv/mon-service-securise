@@ -169,6 +169,7 @@ type ResultatComparaison = {
   diff?: string;
   pourcentage?: number;
   tailleDifferente?: boolean;
+  tropGrande?: boolean;
 };
 
 const compareDansLeNavigateur = async (
@@ -190,6 +191,9 @@ const compareDansLeNavigateur = async (
       ]);
       const largeur = Math.max(a.width, b.width);
       const hauteur = Math.max(a.height, b.height);
+      const HAUTEUR_MAX_CANVAS = 32_767;
+      if (hauteur > HAUTEUR_MAX_CANVAS)
+        return { tropGrande: true, tailleDifferente: false, image: '' };
       const pixels = (image: HTMLImageElement) => {
         const canvas = new OffscreenCanvas(largeur, hauteur);
         const contexte = canvas.getContext('2d')!;
@@ -221,6 +225,7 @@ const compareDansLeNavigateur = async (
       }
       ctx.putImageData(diff, 0, 0);
       return {
+        tropGrande: false,
         pourcentage: (differents / (largeur * hauteur)) * 100,
         tailleDifferente: a.width !== b.width || a.height !== b.height,
         image: sortie.toDataURL('image/png'),
@@ -234,14 +239,17 @@ const compareDansLeNavigateur = async (
 
 const lien = (chemin?: string) => (chemin ? pathToFileURL(chemin).href : '');
 
+const titreComparaison = (r: ResultatComparaison) => {
+  if (r.tropGrande)
+    return 'trop haute pour le diff (> 32 767 px) : comparer à l’œil';
+  if (r.pourcentage === undefined) return 'capture manquante';
+  return `${r.pourcentage.toFixed(2)} % de pixels différents${r.tailleDifferente ? ' (taille différente)' : ''}`;
+};
+
 const ecrisRapportHtml = (resultats: ResultatComparaison[]) => {
   const ligne = (r: ResultatComparaison) => `
     <section>
-      <h2>${r.fichier} — ${
-        r.pourcentage === undefined
-          ? 'capture manquante'
-          : `${r.pourcentage.toFixed(2)} % de pixels différents${r.tailleDifferente ? ' (taille différente)' : ''}`
-      }</h2>
+      <h2>${r.fichier} — ${titreComparaison(r)}</h2>
       <div class="grille">
         ${['avant', 'apres', 'diff']
           .map((p) => {
@@ -285,11 +293,15 @@ const compareAvantApres = async (browser: Browser) => {
       apres: existsSync(apres) ? apres : undefined,
     };
     if (resultat.avant && resultat.apres) {
-      const { pourcentage, tailleDifferente, image } =
+      const { pourcentage, tailleDifferente, tropGrande, image } =
         await compareDansLeNavigateur(page, avant, apres);
-      const diff = resolve(dossierPhase('diff'), fichier);
-      writeFileSync(diff, Buffer.from(image.split(',')[1], 'base64'));
-      Object.assign(resultat, { pourcentage, tailleDifferente, diff });
+      if (tropGrande) {
+        resultat.tropGrande = true;
+      } else {
+        const diff = resolve(dossierPhase('diff'), fichier);
+        writeFileSync(diff, Buffer.from(image.split(',')[1], 'base64'));
+        Object.assign(resultat, { pourcentage, tailleDifferente, diff });
+      }
     }
     resultats.push(resultat);
   }
@@ -299,7 +311,9 @@ const compareAvantApres = async (browser: Browser) => {
   const statutComparaison = ({
     pourcentage,
     tailleDifferente,
+    tropGrande,
   }: ResultatComparaison) => {
+    if (tropGrande) return '⚠️  trop haute pour le diff';
     if (pourcentage === undefined) return '⚠️  manquante';
     if (pourcentage === 0) return '✅ identique';
     return `🔶 ${pourcentage.toFixed(2)} %${tailleDifferente ? ' (taille ≠)' : ''}`;
