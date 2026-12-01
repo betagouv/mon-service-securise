@@ -50,24 +50,20 @@ const extraisInfosEtablissement = (terme, resultat) => {
     resultat.matching_etablissements.length > 0;
 
   if (estUnSiret(terme) && aUnEtablissement) {
-    const aUneListeEnseigne =
-      resultat.matching_etablissements[0].liste_enseignes &&
-      resultat.matching_etablissements[0].liste_enseignes.length > 0;
-    if (aUneListeEnseigne) {
-      // eslint-disable-next-line prefer-destructuring
-      nom = resultat.matching_etablissements[0].liste_enseignes[0];
-    }
     departement = extraisDepartement(
       resultat.matching_etablissements[0].commune
     );
     siret = resultat.matching_etablissements[0].siret;
+
+    const aUneListeEnseigne =
+      resultat.matching_etablissements[0].liste_enseignes &&
+      resultat.matching_etablissements[0].liste_enseignes.length > 0;
+    if (aUneListeEnseigne)
+      // eslint-disable-next-line prefer-destructuring
+      nom = resultat.matching_etablissements[0].liste_enseignes[0];
   }
 
-  return {
-    nom,
-    departement,
-    siret,
-  };
+  return { nom, departement, siret };
 };
 
 const rechercheOrganisations = async (
