@@ -65,7 +65,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
   let trxJournal: Knex.Knex.Transaction;
   let services: ServiceSimplifie[];
   let siretsRecherches: string[];
-  let instantsDesRecherches: number[];
+  let avantChaqueRecherche: () => void;
 
   const creeTablesObservatoire = async () => {
     await knexObservatoire.schema.createSchema('mss');
@@ -133,7 +133,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
     trxJournal = await knexJournal.transaction();
     services = [];
     siretsRecherches = [];
-    instantsDesRecherches = [];
+    avantChaqueRecherche = () => {};
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-19T10:00:00.000Z'));
@@ -163,8 +163,8 @@ describe("La tâche de mise à jour de l'observatoire", () => {
       } as unknown as AdaptateurChiffrement,
       adaptateurRechercheEntreprise: {
         recupereDetailsOrganisation: async (siret: string) => {
+          avantChaqueRecherche();
           siretsRecherches.push(siret);
-          instantsDesRecherches.push(performance.now());
           return {
             departement: '33',
             region: '75',
@@ -301,19 +301,36 @@ describe("La tâche de mise à jour de l'observatoire", () => {
     });
 
     it("espace les appels à l'API Recherche Entreprise pour respecter sa limite de 50 appels par seconde", async () => {
+      const premiereRecherche = new Promise<void>((resolve) => {
+        avantChaqueRecherche = () => {
+          if (siretsRecherches.length > 0) return;
+          const maintenant = new Date();
+          vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+          vi.setSystemTime(maintenant);
+          resolve();
+        };
+      });
       services = [
         unService('S1', { siret: 'SIRET-A' }),
         unService('S2', { siret: 'SIRET-B' }),
         unService('S3', { siret: 'SIRET-C' }),
       ];
 
-      await tache().execute();
+      const execution = tache().execute();
+      await premiereRecherche;
+      expect(siretsRecherches).toHaveLength(1);
 
-      const ecarts = instantsDesRecherches
-        .slice(1)
-        .map((instant, index) => instant - instantsDesRecherches[index]);
-      expect(ecarts).toHaveLength(2);
-      ecarts.forEach((ecart) => expect(ecart).toBeGreaterThanOrEqual(20));
+      await vi.advanceTimersByTimeAsync(24);
+      expect(siretsRecherches).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(siretsRecherches).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(24);
+      expect(siretsRecherches).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(siretsRecherches).toHaveLength(3);
+
+      vi.useRealTimers();
+      await execution;
     });
   });
 
