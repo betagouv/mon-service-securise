@@ -112,8 +112,8 @@
               href="/service/{idService}/descriptionService"
             >
               <lab-anssi-icone nom="survey-line" taille="sm"></lab-anssi-icone>
-              Récapitulatif</a
-            >
+              Récapitulatif
+            </a>
           </li>
         {/if}
       </ul>

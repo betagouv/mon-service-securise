@@ -227,10 +227,10 @@
             <h4 class="titre-etape">
               Supprimer cette mesure de certains services
             </h4>
-            <span class="sous-titre"
-              >Sélectionnez les services sur lesquels vous souhaitez supprimer
-              cette mesure</span
-            >
+            <span class="sous-titre">
+              Sélectionnez les services sur lesquels vous souhaitez supprimer
+              cette mesure
+            </span>
           </div>
           <TableauSelectionServices
             {statuts}

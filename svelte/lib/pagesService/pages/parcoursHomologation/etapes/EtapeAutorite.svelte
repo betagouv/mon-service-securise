@@ -30,8 +30,8 @@
     href="/articles/tout-savoir-sur-lhomologation-de-securite"
     blank
   >
-  </dsfr-link></Explication
->
+  </dsfr-link>
+</Explication>
 
 <div class="champs">
   <InputDSFR

@@ -135,9 +135,9 @@
           rx={6}
           ry={10}
         />
-        <text x={x + 4} y={y + 2} fill="#2F3A43" font-weight="bold"
-          >{valeur}</text
-        >
+        <text x={x + 4} y={y + 2} fill="#2F3A43" font-weight="bold">
+          {valeur}
+        </text>
       </g>
       <circle cx={x} cy={y} r={4} fill="transparent" />
       <circle

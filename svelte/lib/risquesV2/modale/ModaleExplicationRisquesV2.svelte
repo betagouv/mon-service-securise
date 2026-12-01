@@ -59,28 +59,28 @@
   {#snippet contenu()}
     <h4>Votre cartographie de risques personnalisée est prête</h4>
     <div class="contenu-modale">
-      <span
-        ><b
-          >Nous avons analysé vos informations et généré une première
+      <span>
+        <b>
+          Nous avons analysé vos informations et généré une première
           cartographie de risques. La gravité de chaque risque a été calculée à
           partir des éléments que vous avez décrits, tandis que la vraisemblance
-          est, pour l’instant, fixée à son niveau maximum.</b
-        ></span
-      >
-      <span
-        >💡 Dans l’étape suivante, vous allez renseigner les mesures de sécurité
+          est, pour l’instant, fixée à son niveau maximum.
+        </b>
+      </span>
+      <span>
+        💡 Dans l’étape suivante, vous allez renseigner les mesures de sécurité
         appliquées à votre service. Ces mesures permettront de réduire la
         vraisemblance de certains risques et d’obtenir une cartographie des
         risques résiduels actuels. Vous pourrez également visualiser la
         cartographie des risques résiduels cible (représentant l’état des
-        risques après le traitement de 100% des mesures).</span
-      >
+        risques après le traitement de 100% des mesures).
+      </span>
       <div>
         <h5>Cartographies des risques</h5>
-        <span
-          >Vous pouvez consulter cette matrice ainsi que le détail des risques
-          sur la page “Risques” dans la section Sécuriser.</span
-        >
+        <span>
+          Vous pouvez consulter cette matrice ainsi que le détail des risques
+          sur la page “Risques” dans la section Sécuriser.
+        </span>
       </div>
       <div class="conteneur-onglets">
         <Onglets

@@ -343,7 +343,8 @@
             class="bouton"
             class:en-cours-chargement={enCoursEnvoi}
             disabled={enCoursEnvoi}
-            >Enregistrer
+          >
+            Enregistrer
           </button>
         {/if}
       {:else}

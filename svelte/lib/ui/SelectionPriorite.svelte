@@ -48,9 +48,9 @@
     oninput={metAJour}
     onclick={(e) => e.stopPropagation()}
   >
-    <option value="" disabled selected
-      >{avecLibelleOption ? 'Définir la priorité' : '+'}</option
-    >
+    <option value="" disabled selected>
+      {avecLibelleOption ? 'Définir la priorité' : '+'}
+    </option>
     {#each Object.entries(priorites) as [valeur, labels] (valeur)}
       <option value={valeur}>{labels.libelleComplet}</option>
     {/each}

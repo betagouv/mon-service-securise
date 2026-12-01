@@ -13,8 +13,8 @@
 {#if servicesSeulProprietaire.length > 0}
   <dsfr-alert size="sm" type="warning" has-description>
     <div slot="description" class="alerte">
-      <span
-        >Cet utilisateur est actuellement le <b>seul propriétaire</b> de {servicesSeulProprietaire.length}
+      <span>
+        Cet utilisateur est actuellement le <b>seul propriétaire</b> de {servicesSeulProprietaire.length}
         {singulierPluriel(
           'service',
           'services',

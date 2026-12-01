@@ -47,9 +47,9 @@
     </dsfr-highlight>
   {/if}
   {#if lienBlog}
-    <a class="lien-blog" href={lienBlog} target="_blank" rel="noopener"
-      >Comment mettre en œuvre cette mesure ?</a
-    >
+    <a class="lien-blog" href={lienBlog} target="_blank" rel="noopener">
+      Comment mettre en œuvre cette mesure ?
+    </a>
   {/if}
 </details>
 

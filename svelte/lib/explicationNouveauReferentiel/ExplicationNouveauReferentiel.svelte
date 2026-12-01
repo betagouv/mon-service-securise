@@ -87,12 +87,12 @@
       <h4>Mise en place d’un nouveau référentiel de mesures</h4>
       <div class="contenu-modale">
         <p>
-          <b
-            >Le formulaire d’ajout de service a été mis à jour avec de nouvelles
+          <b>
+            Le formulaire d’ajout de service a été mis à jour avec de nouvelles
             questions. Les mesures associées à chaque besoin de sécurité ont
             également évolué : certaines ont été ajoutées, d'autres modifiées ou
-            supprimées.</b
-          >
+            supprimées.
+          </b>
         </p>
         <div>
           <p><b>Les principaux axes de cette mise à jour :</b></p>
@@ -142,17 +142,17 @@
       <h4>🎯 Choisissez le référentiel à utiliser</h4>
       <div class="contenu-modale">
         <p>
-          <b
-            >Suite à l’évolution du formulaire d'ajout de service et des mesures
-            de sécurité proposées, vous avez désormais la possibilité de :</b
-          >
+          <b>
+            Suite à l’évolution du formulaire d'ajout de service et des mesures
+            de sécurité proposées, vous avez désormais la possibilité de :
+          </b>
         </p>
         <div>
           <p>
-            <b
-              >🆕 Tester le nouveau référentiel pour identifier les changements
-              qu’il implique</b
-            ><br />
+            <b>
+              🆕 Tester le nouveau référentiel pour identifier les changements
+              qu’il implique
+            </b><br />
 
             Vous pouvez simuler le passage au nouveau référentiel :
           </p>
@@ -200,12 +200,12 @@
       <h4>📝 De nouvelles questions pour mieux qualifier vos services</h4>
       <div class="contenu-modale">
         <p>
-          <b
-            >De nouvelles questions permettent une meilleure qualification de
-            vos services et une adaptation plus fine des besoins de sécurité. En
+          <b>
+            De nouvelles questions permettent une meilleure qualification de vos
+            services et une adaptation plus fine des besoins de sécurité. En
             fonction des réponses, cela peut impacter votre niveau de besoin de
-            sécurité actuel.</b
-          >
+            sécurité actuel.
+          </b>
         </p>
         <h5>Évolution des questions</h5>
         <table>
@@ -288,9 +288,9 @@
     <div class="contenu-modale">
       <h4>⚠️ Rappel important</h4>
       <p>
-        Vous avez choisi de fermer la fenêtre sans cliquer sur <b
-          >«J’ai compris»</b
-        >
+        Vous avez choisi de fermer la fenêtre sans cliquer sur <b>
+          «J’ai compris»
+        </b>
         à <b>la dernière étape.</b>
         <br />
         Cette information est essentielle : elle vous sera donc reproposée lors de

@@ -42,8 +42,9 @@
     {#if colonne.cle === 'nom'}
       <div class="intitule-service">
         <span class="nom">{donnee.nomService}</span>
-        <span class="organisation">{donnee.organisationResponsable ?? '-'}</span
-        >
+        <span class="organisation">
+          {donnee.organisationResponsable ?? '-'}
+        </span>
       </div>
     {:else if colonne.cle === 'typeService' && referentielTypesService}
       <div class="type-service">
@@ -61,13 +62,13 @@
         <span>{referentielNiveauxSecurite[donnee.niveauSecurite]}</span>
       </div>
     {:else if colonne.cle === 'mesures'}
-      <span
-        ><b
-          >{$modelesMesureSpecifique.length -
-            modelesAppliquesAuxServices[donnee.id].length}</b
-        >
-        sur {$modelesMesureSpecifique.length}</span
-      >
+      <span>
+        <b>
+          {$modelesMesureSpecifique.length -
+            modelesAppliquesAuxServices[donnee.id].length}
+        </b>
+        sur {$modelesMesureSpecifique.length}
+      </span>
     {/if}
   {/snippet}
 </Tableau>

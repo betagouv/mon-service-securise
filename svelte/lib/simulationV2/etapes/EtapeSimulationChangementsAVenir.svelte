@@ -68,21 +68,21 @@
         )?.nom}
       </h6>
       <div class="conteneur-resume-evolution">
-        <span
-          >{resumeEvolutions.evolutionMesures.nbMesures} mesures au total</span
-        >
-        <span
-          >🆕 {resumeEvolutions.evolutionMesures.nbMesuresAjoutees} mesures ajoutées</span
-        >
-        <span
-          >✅ {resumeEvolutions.evolutionMesures.nbMesuresInchangees} mesures inchangées</span
-        >
-        <span
-          >✏️ {resumeEvolutions.evolutionMesures.nbMesuresModifiees} mesures modifiées</span
-        >
-        <span
-          >❌ {resumeEvolutions.evolutionMesures.nbMesuresSupprimees} mesures supprimées</span
-        >
+        <span>
+          {resumeEvolutions.evolutionMesures.nbMesures} mesures au total
+        </span>
+        <span>
+          🆕 {resumeEvolutions.evolutionMesures.nbMesuresAjoutees} mesures ajoutées
+        </span>
+        <span>
+          ✅ {resumeEvolutions.evolutionMesures.nbMesuresInchangees} mesures inchangées
+        </span>
+        <span>
+          ✏️ {resumeEvolutions.evolutionMesures.nbMesuresModifiees} mesures modifiées
+        </span>
+        <span>
+          ❌ {resumeEvolutions.evolutionMesures.nbMesuresSupprimees} mesures supprimées
+        </span>
       </div>
     </div>
     <div class="separateur-vertical"></div>

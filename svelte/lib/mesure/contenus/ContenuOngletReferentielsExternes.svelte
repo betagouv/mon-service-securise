@@ -74,10 +74,10 @@
                 )}
                 {LIBELLES_REFERENTIELS_EXTERNES['ReCyf']}
               </h4>
-              <span class="sous-titre"
-                >Les exigences sont issues de la version 2.4 du référentiel
-                ReCyF.</span
-              >
+              <span class="sous-titre">
+                Les exigences sont issues de la version 2.4 du référentiel
+                ReCyF.
+              </span>
             </div>
             <div class="badges">
               {#if mesure.entitesConcernees.find((e) => e === 'EI')}

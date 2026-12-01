@@ -30,9 +30,9 @@
     labelChoixVide="Ne pas modifier le statut"
   />
   {#if statutSelectionne === ''}
-    <span class="sans-modification-statut"
-      >Le statut de cette mesure ne sera pas modifié</span
-    >
+    <span class="sans-modification-statut">
+      Le statut de cette mesure ne sera pas modifié
+    </span>
   {/if}
 </div>
 <div>

@@ -61,19 +61,19 @@
       <div class="contenu-nom-service">
         <div class="intitule-service">
           <span class="nom">{donnee.nomService}</span>
-          <span class="organisation"
-            >{donnee.organisationResponsable ?? '-'}</span
-          >
+          <span class="organisation">
+            {donnee.organisationResponsable ?? '-'}
+          </span>
         </div>
       </div>
     {:else if colonne.cle === 'typeService'}
       <div class="contenu-type-service">
         <div>
-          <span class="type-service"
-            >{donnee.typeService
+          <span class="type-service">
+            {donnee.typeService
               .map((t) => referentielTypesService[t].description)
-              .join(', ')}</span
-          >
+              .join(', ')}
+          </span>
         </div>
       </div>
     {:else if colonne.cle === 'niveauSecurite'}

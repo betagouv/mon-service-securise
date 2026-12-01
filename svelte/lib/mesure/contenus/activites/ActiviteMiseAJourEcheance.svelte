@@ -22,11 +22,11 @@
     L'échéance de la <DesignationMesureActivite {activite} /> a été modifiée du
   </div>
   <div>
-    <span class="ancienne"
-      ><TagEcheanceMesure echeance={ancienneEcheance} /></span
-    >au<span class="nouvelle"
-      ><TagEcheanceMesure echeance={nouvelleEcheance} /></span
-    >
+    <span class="ancienne">
+      <TagEcheanceMesure echeance={ancienneEcheance} />
+    </span>au<span class="nouvelle">
+      <TagEcheanceMesure echeance={nouvelleEcheance} />
+    </span>
   </div>
 </div>
 

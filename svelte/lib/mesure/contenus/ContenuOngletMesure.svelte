@@ -82,13 +82,13 @@
   {#if $configurationAffichage.doitAfficherPorteursSinguliers && $store.mesureEditee.mesure.porteursSinguliers}
     <div class="porteurs-singuliers">
       <span class="titre"><b>Responsable indicatif</b></span>
-      <span class="sous-titre"
-        >Le rôle indiqué est proposé à titre indicatif. Chaque équipe reste
-        libre de définir son propre responsable.</span
-      >
-      <span class="contenu"
-        >{$store.mesureEditee.mesure.porteursSinguliers.join(', ')}</span
-      >
+      <span class="sous-titre">
+        Le rôle indiqué est proposé à titre indicatif. Chaque équipe reste libre
+        de définir son propre responsable.
+      </span>
+      <span class="contenu">
+        {$store.mesureEditee.mesure.porteursSinguliers.join(', ')}
+      </span>
     </div>
   {/if}
 

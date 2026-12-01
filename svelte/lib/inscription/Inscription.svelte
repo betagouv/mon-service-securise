@@ -147,14 +147,15 @@
           </div>
           <div>
             <span class="info-label">Prénom :</span>
-            <span class="info-valeur"
-              >{informationsProfessionnelles.prenom}</span
-            >
+            <span class="info-valeur">
+              {informationsProfessionnelles.prenom}
+            </span>
           </div>
           <div>
             <span class="info-label">Mail professionnel :</span>
-            <span class="info-valeur">{informationsProfessionnelles.email}</span
-            >
+            <span class="info-valeur">
+              {informationsProfessionnelles.email}
+            </span>
           </div>
         </div>
         {#if informationsProfessionnelles.organisation}
@@ -162,22 +163,23 @@
             <h1>Votre organisation</h1>
             <div>
               <span class="info-label">Dénomination légale :</span>
-              <span class="info-valeur"
-                >{informationsProfessionnelles.organisation.nom}</span
-              >
+              <span class="info-valeur">
+                {informationsProfessionnelles.organisation.nom}
+              </span>
             </div>
             <div>
               <span class="info-label">SIRET :</span>
-              <span class="info-valeur"
-                >{informationsProfessionnelles.organisation.siret}</span
-              >
+              <span class="info-valeur">
+                {informationsProfessionnelles.organisation.siret}
+              </span>
             </div>
             <div>
-              <span class="info-label">Département de votre organisation :</span
-              >
-              <span class="info-valeur"
-                >{informationsProfessionnelles.organisation.departement}</span
-              >
+              <span class="info-label">
+                Département de votre organisation :
+              </span>
+              <span class="info-valeur">
+                {informationsProfessionnelles.organisation.departement}
+              </span>
             </div>
           </div>
         {/if}
@@ -277,8 +279,9 @@
               use:validationChamp={'Ce champ est obligatoire. Veuillez le cocher.'}
             />
             <label for="cguAcceptees" class="requis">
-              J'accepte les <a href="/cgu">conditions générales d'utilisation</a
-              > de MonServiceSécurisé
+              J'accepte les <a href="/cgu">
+                conditions générales d'utilisation
+              </a> de MonServiceSécurisé
             </label>
           </div>
           <div class="case-a-cocher">

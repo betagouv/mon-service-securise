@@ -13,8 +13,9 @@
 <ContenuTiroir>
   <div>
     <p>
-      Vous êtes sur le point de télécharger une archive&nbsp;<code>.zip</code
-      >&nbsp;sur le site MonServiceSécurisé.
+      Vous êtes sur le point de télécharger une archive&nbsp;<code>
+        .zip
+      </code>&nbsp;sur le site MonServiceSécurisé.
     </p>
     <p>
       Cette archive contient des encarts d'homologation personnalisés pour votre
@@ -36,14 +37,14 @@
         Au format&nbsp;<code>.html</code>
         <ul>
           <li>
-            3 fichiers contenant les encarts d'homologation au format&nbsp;<code
-              >base64</code
-            >.
+            3 fichiers contenant les encarts d'homologation au format&nbsp;<code>
+              base64
+            </code>.
           </li>
           <li>
-            1 fichier contenant le tampon d'homologation au format&nbsp;<code
-              >base64</code
-            >.
+            1 fichier contenant le tampon d'homologation au format&nbsp;<code>
+              base64
+            </code>.
           </li>
         </ul>
       </li>

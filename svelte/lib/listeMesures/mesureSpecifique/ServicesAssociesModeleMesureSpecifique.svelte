@@ -147,9 +147,9 @@
       <div class="contenu-nom-service">
         <div class="intitule-service" class:desactive>
           <span class="nom">{donnee.nomService}</span>
-          <span class="organisation"
-            >{donnee.organisationResponsable ?? '-'}</span
-          >
+          <span class="organisation">
+            {donnee.organisationResponsable ?? '-'}
+          </span>
         </div>
         {#if desactive}
           <Infobulle
@@ -160,19 +160,19 @@
     {:else if colonne.cle === 'typeService'}
       <div class="contenu-type-service">
         <div class:desactive>
-          <span class="type-service"
-            >{donnee.typeService
+          <span class="type-service">
+            {donnee.typeService
               .map((t) => referentielTypesService[t].description)
-              .join(', ')}</span
-          >
+              .join(', ')}
+          </span>
         </div>
       </div>
     {:else if colonne.cle === 'niveauSecurite'}
       <div class="contenu-besoin-securite">
         <div class:desactive>
-          <span class="besoin-securite"
-            >{referentielNiveauxSecurite[donnee.niveauSecurite]}</span
-          >
+          <span class="besoin-securite">
+            {referentielNiveauxSecurite[donnee.niveauSecurite]}
+          </span>
         </div>
       </div>
     {/if}

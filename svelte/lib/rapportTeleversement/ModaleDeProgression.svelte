@@ -47,9 +47,9 @@
     <div class="conteneur-progression">
       <div class="texte-progression">
         <h2>
-          Téléversement en cours... <span class="pourcentage-progression"
-            >{progression}%</span
-          >
+          Téléversement en cours... <span class="pourcentage-progression">
+            {progression}%
+          </span>
         </h2>
         <span>Merci de ne pas rafraichir votre navigateur</span>
       </div>

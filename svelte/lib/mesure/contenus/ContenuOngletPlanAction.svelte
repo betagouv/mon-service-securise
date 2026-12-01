@@ -99,8 +99,10 @@
             tiroirStore.afficheContenu(TiroirGestionContributeurs, {
               services: [service],
             });
-        }}>Gérer les contributeurs</button
+        }}
       >
+        Gérer les contributeurs
+      </button>
       <span>pour modifier les droits ou ajouter des responsables.</span>
     </p>
 

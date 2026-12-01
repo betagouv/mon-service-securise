@@ -156,10 +156,10 @@
         <div class="contenu-details-indice-cyber">
           <h4>Quelle est la valeur de l’indice cyber&nbsp;?</h4>
           <div class="liste-tranches">
-            <span
-              >Face aux risques les plus courants, un indice cyber peut être
-              considéré comme :</span
-            >
+            <span>
+              Face aux risques les plus courants, un indice cyber peut être
+              considéré comme :
+            </span>
             <ul>
               {#each tranches.descriptions as tranche, index (index)}
                 <li class:tranche-courante={tranche.trancheCourante}>
@@ -271,10 +271,10 @@
         <div class="contenu-details-indice-cyber">
           <h4>Quelle est la valeur de l’indice cyber personnalisé&nbsp;?</h4>
           <div class="liste-tranches">
-            <span
-              >Face aux risques les plus courants, un indice cyber peut être
-              considéré comme :</span
-            >
+            <span>
+              Face aux risques les plus courants, un indice cyber peut être
+              considéré comme :
+            </span>
             <ul>
               {#each tranchesPersonnalisees.descriptions as tranche, index (index)}
                 <li class:tranche-courante={tranche.trancheCourante}>

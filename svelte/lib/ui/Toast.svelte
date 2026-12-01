@@ -73,8 +73,10 @@
     <button
       class="fermeture"
       onclick={() => onClose?.()}
-      title="Fermeture du toast">✕</button
+      title="Fermeture du toast"
     >
+      ✕
+    </button>
   {/if}
   <div class="conteneur-icone">
     <div class="icone">

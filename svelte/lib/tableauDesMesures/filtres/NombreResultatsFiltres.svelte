@@ -7,8 +7,9 @@
   class="nombre-resultat"
   class:visible={$nombreResultats.aDesFiltresAppliques}
 >
-  <strong>{$nombreResultats.filtrees}&nbsp;</strong
-  >/&nbsp;{$volumetrieMesures.total}
+  <strong>
+    {$nombreResultats.filtrees}&nbsp;
+  </strong>/&nbsp;{$volumetrieMesures.total}
   <span>mesures affichées</span>
 </p>
 

@@ -21,9 +21,9 @@
     ).filter(([_, niveau]) => niveau.position === 4 - index)[0]}
     <div>
       <h4>
-        <span class={`badge-niveau niveau-vraisemblance ${id}`}
-          >{niveauVraisemblance.position}</span
-        >
+        <span class={`badge-niveau niveau-vraisemblance ${id}`}>
+          {niveauVraisemblance.position}
+        </span>
         {niveauVraisemblance.libelle}
       </h4>
       <span>

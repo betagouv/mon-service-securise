@@ -24,8 +24,8 @@
     <div class="initiales"><span>{initiales}</span></div>
   {/if}
   <div class="identite">
-    <span class="nom-prenom"
-      >{prenomNom}
+    <span class="nom-prenom">
+      {prenomNom}
 
       {#if estSeulAdmin}
         <Infobulle

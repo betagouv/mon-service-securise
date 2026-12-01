@@ -17,8 +17,9 @@
   <ul>
     {#each niveaux as [id, descriptionNiveau] (id)}
       <li class={id}>
-        <span class="niveau">{descriptionNiveau.libelle} :&nbsp;</span
-        >{descriptionNiveau.description}
+        <span class="niveau">
+          {descriptionNiveau.libelle} :&nbsp;
+        </span>{descriptionNiveau.description}
       </li>
     {/each}
   </ul>
