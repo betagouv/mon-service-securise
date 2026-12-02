@@ -9,15 +9,18 @@
   } from './inscription.d';
   import Formulaire from '../ui/Formulaire.svelte';
   import {
-    etape2EstComplete,
-    etape3EstComplete,
+    champsEnErreurEtape2,
+    champsEnErreurEtape3,
+    messageRecapitulatifErreurs,
     modeleTelephone,
+    type ChampEtape2,
+    type ChampEtape3,
   } from './etapesInscription';
   import {
     finaliseInscriptionSuiteInvitation,
     inscrisNouvelUtilisateur,
   } from './inscription.api';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
 
   interface Props {
     estimationNombreServices: EstimationNombreServices[];
@@ -43,53 +46,79 @@
     ][etapeCourante - 1]
   );
 
-  let formulaireEtape1: Formulaire | undefined = $state();
-  let formulaireEtape2: Formulaire | undefined = $state();
-  let formulaireEtape3: Formulaire | undefined = $state();
   let selectionDomaine: SelectionDomaineSpecialite | undefined = $state();
-
-  let tousFormulaires = $derived([
-    formulaireEtape1,
-    formulaireEtape2,
-    formulaireEtape3,
-  ]);
-  let formulaireCourant = $derived(tousFormulaires[etapeCourante - 1]);
+  let champOrganisation: ChampOrganisation | undefined = $state();
+  let validationDemandeeEtape2 = $state(false);
+  let validationDemandeeEtape3 = $state(false);
 
   const etapePrecedente = () => {
     if (etapeCourante > 1) etapeCourante--;
   };
-  const ETAPE_AVEC_DOMAINE_SPECIALITE = 2;
 
-  const etapeCouranteEstValide = () => {
-    const formulaireValide = formulaireCourant?.estValide() ?? false;
-    const domaineValide =
-      etapeCourante !== ETAPE_AVEC_DOMAINE_SPECIALITE ||
-      (selectionDomaine?.valide() ?? false);
-    return formulaireValide && domaineValide;
+  let messageErreurs = $state('');
+
+  const annonceErreurs = async (
+    champsEnErreur: (ChampEtape2 | ChampEtape3)[]
+  ) => {
+    messageErreurs = '';
+    await tick();
+    messageErreurs = messageRecapitulatifErreurs(champsEnErreur);
+  };
+
+  const signaleErreurs = (champsEnErreur: (ChampEtape2 | ChampEtape3)[]) => {
+    annonceErreurs(champsEnErreur);
+    defileVersPremierChampEnErreur(champsEnErreur);
+  };
+
+  const defileVersPremierChampEnErreur = (champsEnErreur: string[]) => {
+    const premierChampEnErreur = [
+      ...document.querySelectorAll<HTMLElement>('[data-champ]'),
+    ].find((element) => champsEnErreur.includes(element.dataset.champ ?? ''));
+    premierChampEnErreur?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  };
+
+  const etape2EstValide = () => {
+    validationDemandeeEtape2 = true;
+    champOrganisation?.valide();
+    const domaineValide = selectionDomaine?.valide() ?? false;
+    const champsEnErreur = champsEnErreurEtape2(formulaireInscription);
+    if (!domaineValide && !champsEnErreur.includes('domaineSpecialite'))
+      champsEnErreur.push('domaineSpecialite');
+    if (champsEnErreur.length > 0) signaleErreurs(champsEnErreur);
+    return champsEnErreur.length === 0;
   };
 
   const etapeSuivante = () => {
-    if (etapeCouranteEstValide() && etapeCourante < 3) {
-      etapeCourante++;
-    }
+    if (etapeCourante === 2 && !etape2EstValide()) return;
+    messageErreurs = '';
+    if (etapeCourante < 3) etapeCourante++;
   };
 
   let enCoursEnvoi = $state(false);
 
   const valide = async () => {
-    if (formulaireCourant?.estValide()) {
-      try {
-        enCoursEnvoi = true;
-        if (invite) {
-          await finaliseInscriptionSuiteInvitation(formulaireInscription);
-        } else {
-          await inscrisNouvelUtilisateur(formulaireInscription);
-        }
-      } finally {
-        enCoursEnvoi = false;
-      }
-      window.location.href = '/oidc/connexion';
+    if (enCoursEnvoi) return;
+    validationDemandeeEtape3 = true;
+    const champsEnErreur = champsEnErreurEtape3(formulaireInscription);
+    if (champsEnErreur.length > 0) {
+      signaleErreurs(champsEnErreur);
+      return;
     }
+    messageErreurs = '';
+    try {
+      enCoursEnvoi = true;
+      if (invite) {
+        await finaliseInscriptionSuiteInvitation(formulaireInscription);
+      } else {
+        await inscrisNouvelUtilisateur(formulaireInscription);
+      }
+    } finally {
+      enCoursEnvoi = false;
+    }
+    window.location.href = '/oidc/connexion';
   };
 
   let formulaireInscription: FormulaireInscription = $state({
@@ -108,11 +137,12 @@
     token: untrack(() => token),
   });
 
-  let etapeCouranteEstComplete = $derived.by(() => {
-    if (etapeCourante === 2) return etape2EstComplete(formulaireInscription);
-    if (etapeCourante === 3) return etape3EstComplete(formulaireInscription);
-    return true;
-  });
+  let erreursEtape2 = $derived(
+    validationDemandeeEtape2 ? champsEnErreurEtape2(formulaireInscription) : []
+  );
+  let erreursEtape3 = $derived(
+    validationDemandeeEtape3 ? champsEnErreurEtape3(formulaireInscription) : []
+  );
 </script>
 
 <lab-anssi-bandeau-page
@@ -135,6 +165,7 @@
 {/snippet}
 
 <div class="contenu-inscription">
+  <p role="alert" class="lecteur-ecran-uniquement">{messageErreurs}</p>
   <div class="indicateur-etapes">
     <dsfr-stepper
       title={titreEtape}
@@ -143,9 +174,14 @@
       hide-details
     ></dsfr-stepper>
   </div>
+  {#if etapeCourante === 2}
+    <p class="mention-champs-obligatoires">
+      Tous les champs sont obligatoires sauf mention contraire.
+    </p>
+  {/if}
 
   {#if etapeCourante === 1}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape1}>
+    <Formulaire classe="formulaire-inscription">
       <div class="contenu-etape">
         <div class="recapitulatif">
           <h3>Votre identité</h3>
@@ -177,53 +213,64 @@
   {/if}
 
   {#if etapeCourante === 2}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape2}>
+    <Formulaire classe="formulaire-inscription">
       <div class="contenu-etape">
         {#if !informationsProfessionnelles.organisation}
           <div class="section">
             <h3>Votre organisation</h3>
-            <ChampOrganisation
-              afficheLabel
-              label="Nom ou SIRET de votre organisation"
-              bind:siret={formulaireInscription.siretEntite}
-            />
+            <div data-champ="organisation">
+              <ChampOrganisation
+                bind:this={champOrganisation}
+                afficheLabel
+                label="Nom ou SIRET de votre organisation"
+                bind:siret={formulaireInscription.siretEntite}
+              />
+            </div>
           </div>
         {/if}
 
         <div class="section">
           <h3>Votre identité</h3>
           <dsfr-input
+            data-champ="telephone"
             id="champ-telephone"
             label="Téléphone"
             hint="Pour bénéficier d’un accompagnement personnalisé"
             placeholder="Ex : 0XXXXXXXXX"
             type="tel"
+            autocomplete="tel"
             pattern={modeleTelephone}
             required
-            error-message="Le numéro de téléphone doit respecter le format 0XXXXXXXXX."
+            status={erreursEtape2.includes('telephone') ? 'error' : 'default'}
+            error-message="Le numéro de téléphone doit respecter le format 0XXXXXXXXX. Exemple : 0123456789."
             value={formulaireInscription.telephone}
             onvaluechanged={(e: CustomEvent<string>) =>
               (formulaireInscription.telephone = e.detail)}
           ></dsfr-input>
-          <SelectionDomaineSpecialite
-            bind:this={selectionDomaine}
-            bind:valeurs={formulaireInscription.postes}
-          />
+          <div data-champ="domaineSpecialite">
+            <SelectionDomaineSpecialite
+              bind:this={selectionDomaine}
+              bind:valeurs={formulaireInscription.postes}
+            />
+          </div>
         </div>
 
         <div class="section">
           <h3>Vos services numériques</h3>
-          <SelectionNombreServices
-            {estimationNombreServices}
-            bind:valeur={formulaireInscription.estimationNombreServices}
-          />
+          <div data-champ="nombreServices">
+            <SelectionNombreServices
+              {estimationNombreServices}
+              bind:valeur={formulaireInscription.estimationNombreServices}
+              enErreur={erreursEtape2.includes('nombreServices')}
+            />
+          </div>
         </div>
       </div>
     </Formulaire>
   {/if}
 
   {#if etapeCourante === 3}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape3}>
+    <Formulaire classe="formulaire-inscription">
       <fieldset class="consentements">
         <legend>Consentements pour MonServiceSécurisé</legend>
         <dsfr-checkbox
@@ -236,9 +283,12 @@
             (formulaireInscription.infolettreAcceptee = e.detail)}
         ></dsfr-checkbox>
         <dsfr-checkbox
+          data-champ="cgu"
           id="cguAcceptees"
           name="cguAcceptees"
           required
+          status={erreursEtape3.includes('cgu') ? 'error' : 'default'}
+          error-message="Veuillez accepter les conditions générales d'utilisation pour créer votre compte."
           checked={formulaireInscription.cguAcceptees}
           onvaluechanged={(e: CustomEvent<boolean>) =>
             (formulaireInscription.cguAcceptees = e.detail)}
@@ -277,19 +327,10 @@
     {/if}
     {#if etapeCourante === 3}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <dsfr-button
-        label="Valider"
-        onclick={valide}
-        disabled={enCoursEnvoi || !etapeCouranteEstComplete}
-      >
-      </dsfr-button>
+      <dsfr-button label="Valider" onclick={valide}></dsfr-button>
     {:else}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <dsfr-button
-        label="Suivant"
-        onclick={etapeSuivante}
-        disabled={!etapeCouranteEstComplete}
-      ></dsfr-button>
+      <dsfr-button label="Suivant" onclick={etapeSuivante}></dsfr-button>
     {/if}
   </div>
 </div>
@@ -367,6 +408,25 @@
     display: flex;
     justify-content: flex-end;
     gap: 16px;
+  }
+
+  .lecteur-ecran-uniquement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mention-champs-obligatoires {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--text-mention-grey);
   }
 
   .contenu-etape {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  etape2EstComplete,
-  etape3EstComplete,
+  champsEnErreurEtape2,
+  champsEnErreurEtape3,
+  messageRecapitulatifErreurs,
 } from '../../lib/inscription/etapesInscription';
 
 const unFormulaireEtape2Complet = () => ({
@@ -11,51 +12,87 @@ const unFormulaireEtape2Complet = () => ({
   estimationNombreServices: { borneBasse: '1', borneHaute: '10' },
 });
 
-describe("L'étape 2 de l'inscription", () => {
-  it('est complète quand tous les champs obligatoires sont renseignés', () => {
-    expect(etape2EstComplete(unFormulaireEtape2Complet())).toBe(true);
+describe("Les champs en erreur de l'étape 2 de l'inscription", () => {
+  it('sont absents quand tous les champs obligatoires sont renseignés', () => {
+    expect(champsEnErreurEtape2(unFormulaireEtape2Complet())).toEqual([]);
   });
 
-  it("est incomplète tant qu'aucune organisation n'est choisie", () => {
+  it("signalent l'organisation tant qu'aucune n'est choisie", () => {
     const sansOrganisation = {
       ...unFormulaireEtape2Complet(),
       siretEntite: '',
     };
 
-    expect(etape2EstComplete(sansOrganisation)).toBe(false);
+    expect(champsEnErreurEtape2(sansOrganisation)).toEqual(['organisation']);
   });
 
-  it('est incomplète tant que le téléphone ne respecte pas le format 0XXXXXXXXX', () => {
+  it("signalent le téléphone tant qu'il ne respecte pas le format 0XXXXXXXXX", () => {
     const telephoneInvalide = {
       ...unFormulaireEtape2Complet(),
       telephone: '123',
     };
 
-    expect(etape2EstComplete(telephoneInvalide)).toBe(false);
+    expect(champsEnErreurEtape2(telephoneInvalide)).toEqual(['telephone']);
   });
 
-  it("est incomplète tant qu'aucun domaine de spécialité n'est choisi", () => {
+  it("signalent le domaine de spécialité tant qu'aucun n'est choisi", () => {
     const sansDomaine = { ...unFormulaireEtape2Complet(), postes: [] };
 
-    expect(etape2EstComplete(sansDomaine)).toBe(false);
+    expect(champsEnErreurEtape2(sansDomaine)).toEqual(['domaineSpecialite']);
   });
 
-  it("est incomplète tant que le nombre de services n'est pas estimé", () => {
+  it("signalent le nombre de services tant qu'il n'est pas estimé", () => {
     const sansEstimation = {
       ...unFormulaireEtape2Complet(),
       estimationNombreServices: null,
     };
 
-    expect(etape2EstComplete(sansEstimation)).toBe(false);
+    expect(champsEnErreurEtape2(sansEstimation)).toEqual(['nombreServices']);
+  });
+
+  it("sont listés dans l'ordre d'affichage du formulaire", () => {
+    const formulaireVide = {
+      siretEntite: '',
+      telephone: '',
+      postes: [],
+      estimationNombreServices: null,
+    };
+
+    expect(champsEnErreurEtape2(formulaireVide)).toEqual([
+      'organisation',
+      'telephone',
+      'domaineSpecialite',
+      'nombreServices',
+    ]);
   });
 });
 
-describe("L'étape 3 de l'inscription", () => {
-  it('est complète quand les CGU sont acceptées', () => {
-    expect(etape3EstComplete({ cguAcceptees: true })).toBe(true);
+describe("Les champs en erreur de l'étape 3 de l'inscription", () => {
+  it("signalent les CGU tant qu'elles ne sont pas acceptées", () => {
+    expect(champsEnErreurEtape3({ cguAcceptees: false })).toEqual(['cgu']);
   });
 
-  it('est incomplète tant que les CGU ne sont pas acceptées', () => {
-    expect(etape3EstComplete({ cguAcceptees: false })).toBe(false);
+  it('sont absents une fois les CGU acceptées', () => {
+    expect(champsEnErreurEtape3({ cguAcceptees: true })).toEqual([]);
+  });
+});
+
+describe('Le message récapitulatif des erreurs', () => {
+  it("est vide quand aucun champ n'est en erreur", () => {
+    expect(messageRecapitulatifErreurs([])).toBe('');
+  });
+
+  it('nomme le champ en erreur quand il est seul', () => {
+    expect(messageRecapitulatifErreurs(['telephone'])).toBe(
+      'Le formulaire contient 1 erreur : Téléphone.'
+    );
+  });
+
+  it('compte et nomme les champs en erreur quand il y en a plusieurs', () => {
+    expect(
+      messageRecapitulatifErreurs(['telephone', 'domaineSpecialite'])
+    ).toBe(
+      'Le formulaire contient 2 erreurs : Téléphone, Domaine de spécialité.'
+    );
   });
 });
