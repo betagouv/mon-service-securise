@@ -83,6 +83,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
         table.text('secteur_activite');
         table.text('type_organisation');
         table.text('taille_organisation');
+        table.boolean('supprime').notNullable().defaultTo(false);
       })
       .createTable('mesures_faites', (table) => {
         table.text('id_hash_service');
@@ -240,6 +241,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
           secteur_activite: 'L',
           taille_organisation: 'PME',
           type_organisation: 'entreprise',
+          supprime: false,
         },
       ]);
       expect(siretsRecherches).toEqual(['SIRET-1']);
@@ -281,6 +283,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
           secteur_activite: 'O',
           taille_organisation: 'PME',
           type_organisation: 'entreprise',
+          supprime: false,
         },
       ]);
       expect(siretsRecherches).toEqual([]);
@@ -331,6 +334,78 @@ describe("La tâche de mise à jour de l'observatoire", () => {
 
       vi.useRealTimers();
       await execution;
+    });
+
+    describe('concernant les services supprimés de MSS', () => {
+      it('ajoute comme supprimé un service absent de MSS ayant une complétude dans le journal, sans interroger l’API Recherche Entreprise', async () => {
+        await consigneDansLeJournal(
+          unServiceCree('S-supprime', '2026-03-12T08:00:00.000Z'),
+          uneCompletudeModifiee('S-supprime', '2026-04-01T08:00:00.000Z', [
+            'fait',
+          ])
+        );
+
+        await tache().execute();
+
+        expect(await servicesCrees()).toEqual([
+          {
+            id_hash: 'hash-S-supprime',
+            date_creation: new Date('2026-03-12T08:00:00.000Z'),
+            niveau_securite: null,
+            departement: null,
+            region: null,
+            secteur_activite: null,
+            taille_organisation: null,
+            type_organisation: null,
+            supprime: true,
+          },
+        ]);
+        expect(siretsRecherches).toEqual([]);
+      });
+
+      it('utilise la date de sa première complétude comme date de création quand le journal ne connaît pas sa création', async () => {
+        await consigneDansLeJournal(
+          uneCompletudeModifiee('S-supprime', '2026-05-01T08:00:00.000Z', []),
+          uneCompletudeModifiee('S-supprime', '2026-04-01T08:00:00.000Z', [])
+        );
+
+        await tache().execute();
+
+        const [service] = await servicesCrees();
+        expect(service.date_creation).toEqual(
+          new Date('2026-04-01T08:00:00.000Z')
+        );
+      });
+
+      it("marque comme supprimé un service déjà connu de l'observatoire qui n'existe plus dans MSS, en conservant ses détails", async () => {
+        await trxObservatoire('mss.services_crees').insert({
+          id_hash: 'hash-S1',
+          date_creation: new Date('2026-03-12T08:00:00.000Z'),
+          niveau_securite: 'Élémentaires',
+          departement: '75',
+          region: '11',
+          secteur_activite: 'O',
+          taille_organisation: 'PME',
+          type_organisation: 'entreprise',
+        });
+        services = [];
+
+        await tache().execute();
+
+        expect(await servicesCrees()).toEqual([
+          {
+            id_hash: 'hash-S1',
+            date_creation: new Date('2026-03-12T08:00:00.000Z'),
+            niveau_securite: 'Élémentaires',
+            departement: '75',
+            region: '11',
+            secteur_activite: 'O',
+            taille_organisation: 'PME',
+            type_organisation: 'entreprise',
+            supprime: true,
+          },
+        ]);
+      });
     });
   });
 
@@ -426,7 +501,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
       ]);
     });
 
-    it("ignore les services absents de l'observatoire", async () => {
+    it('compte les mesures faites d’un service supprimé de MSS', async () => {
       await consigneDansLeJournal(
         uneCompletudeModifiee('S-supprime', '2026-11-10T08:00:00.000Z', [
           'fait',
@@ -435,7 +510,9 @@ describe("La tâche de mise à jour de l'observatoire", () => {
 
       await tache().execute();
 
-      expect(await mesuresFaites()).toEqual([]);
+      expect(await mesuresFaites()).toEqual([
+        { idHashService: 'hash-S-supprime', date: '2026-12-01', valeur: 1 },
+      ]);
     });
 
     it('rattache au mois UTC un évènement survenu en fin de mois', async () => {
