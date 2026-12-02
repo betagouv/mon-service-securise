@@ -311,8 +311,20 @@ export class ServiceAdministrationOrganisations {
       throw new ErreurSuppressionImpossible();
   }
 
-  async nommeAdmin(idActeur: UUID, sirets: string[], idAdmin: UUID) {
-    await this.assignePerimetre(idActeur, idAdmin, sirets, []);
+  async nommeAdmins(idActeur: UUID, siret: string, idsAdmins: UUID[]) {
+    const idsAdminsUniques = [...new Set(idsAdmins)];
+
+    await Promise.all(
+      idsAdminsUniques.map((idAdmin) =>
+        this.metsAJourPerimetre(idActeur, idAdmin, [siret], [])
+      )
+    );
+    await this.rattacheLesAdministrateursDesServicesDe([siret]);
+    await Promise.all(
+      idsAdminsUniques.map((idAdmin) =>
+        this.notifieChangementDePerimetre(idActeur, idAdmin, [siret], [])
+      )
+    );
   }
 
   async entitesDe(
@@ -588,6 +600,30 @@ export class ServiceAdministrationOrganisations {
     siretsAAjouter: string[],
     siretsARetirer: string[]
   ) {
+    await this.metsAJourPerimetre(
+      idActeur,
+      idAdmin,
+      siretsAAjouter,
+      siretsARetirer
+    );
+    await this.rattacheLesAdministrateursDesServicesDe([
+      ...siretsARetirer,
+      ...siretsAAjouter,
+    ]);
+    await this.notifieChangementDePerimetre(
+      idActeur,
+      idAdmin,
+      siretsAAjouter,
+      siretsARetirer
+    );
+  }
+
+  private async metsAJourPerimetre(
+    idActeur: UUID,
+    idAdmin: UUID,
+    siretsAAjouter: string[],
+    siretsARetirer: string[]
+  ) {
     if (idActeur === idAdmin) throw new EchecAutorisation();
 
     let admin = await this.depotDonnees.lisAdminOrganisations(idAdmin);
@@ -622,9 +658,11 @@ export class ServiceAdministrationOrganisations {
       admin?.cesseDAdministrer(e);
     });
     await this.depotDonnees.sauvegardeAdminOrganisations(admin);
+  }
 
+  private async rattacheLesAdministrateursDesServicesDe(sirets: string[]) {
     const tableauDeTableauDeServicesARafraichir = await Promise.all(
-      siretsModifies.map(this.depotDonnees.tousLesServicesAvecSiret)
+      sirets.map(this.depotDonnees.tousLesServicesAvecSiret)
     );
     const servicesARafraichir = tableauDeTableauDeServicesARafraichir.flatMap(
       (v) => v
@@ -634,7 +672,14 @@ export class ServiceAdministrationOrganisations {
         this.rattacheLesAdministrateursDe(service)
       )
     );
+  }
 
+  private async notifieChangementDePerimetre(
+    idActeur: UUID,
+    idAdmin: UUID,
+    siretsAAjouter: string[],
+    siretsARetirer: string[]
+  ) {
     await Promise.all(
       siretsARetirer.map((siret) =>
         this.busEvenements.publie(
