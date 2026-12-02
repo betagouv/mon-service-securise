@@ -190,7 +190,7 @@ test.describe.serial('Création de service v2', () => {
 
       await expect(
         page.getByRole('heading', {
-          level: 4,
+          level: 3,
           name: 'Aucun projet d’homologation en cours',
         })
       ).toBeVisible();
