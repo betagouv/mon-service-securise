@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Etapier from '../ui/Etapier.svelte';
   import SelectionDomaineSpecialite from './SelectionDomaineSpecialite.svelte';
   import { validationChamp } from '../directives/validationChamp';
   import type {
@@ -126,71 +125,64 @@
   });
 </script>
 
-<div class="entete-inscription">
-  <div class="contenu">
-    <h1>Créez votre compte MonServiceSécurisé</h1>
-    <h2>
-      MonServiceSécurisé est accessible aux professionnels travaillant au sein
-      d'une
-      <b>organisation publique ou privée</b> dans la sécurisation de services publics
-      numériques.
-    </h2>
+<lab-anssi-bandeau-page
+  data-themeable="true"
+  type="simple"
+  titre="Créez votre compte MonServiceSécurisé"
+  description="MonServiceSécurisé est accessible aux professionnels travaillant au sein d'une organisation publique ou privée dans la sécurisation de services publics numériques."
+  avecFilAriane
+  liensFilAriane={[
+    { id: 'fil-ariane-accueil', label: 'Accueil', href: '/' },
+    { id: 'fil-ariane-creation-compte', label: 'Création de compte' },
+  ]}
+></lab-anssi-bandeau-page>
+
+{#snippet information(libelle: string, valeur: string | undefined)}
+  <div class="information">
+    <span>{libelle}</span>
+    <span class="valeur">{valeur}</span>
   </div>
-</div>
+{/snippet}
 
 <div class="contenu-inscription">
-  <div class="titre-contenu">
-    <div class="etape">Étape {etapeCourante} sur 3</div>
-    <h1>{titreEtape}</h1>
-    <Etapier {etapeCourante} nombreEtapes={3} />
+  <div class="indicateur-etapes">
+    <dsfr-stepper
+      title={titreEtape}
+      currentStep={etapeCourante}
+      stepCount={3}
+      hide-details
+    ></dsfr-stepper>
   </div>
-  <div class="info-champ-obligatoire requis">Champ obligatoire</div>
+  {#if etapeCourante > 1}
+    <div class="info-champ-obligatoire requis">Champ obligatoire</div>
+  {/if}
 
   {#if etapeCourante === 1}
     <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape1}>
       <div class="contenu-etape">
-        <div class="bloc">
-          <h1>Votre identité</h1>
-          <div>
-            <span class="info-label">Nom :</span>
-            <span class="info-valeur">{informationsProfessionnelles.nom}</span>
-          </div>
-          <div>
-            <span class="info-label">Prénom :</span>
-            <span class="info-valeur">
-              {informationsProfessionnelles.prenom}
-            </span>
-          </div>
-          <div>
-            <span class="info-label">Mail professionnel :</span>
-            <span class="info-valeur">
-              {informationsProfessionnelles.email}
-            </span>
-          </div>
+        <div class="recapitulatif">
+          <h3>Votre identité</h3>
+          {@render information('Nom :', informationsProfessionnelles.nom)}
+          {@render information('Prénom :', informationsProfessionnelles.prenom)}
+          {@render information(
+            'Mail professionnel :',
+            informationsProfessionnelles.email
+          )}
         </div>
         {#if informationsProfessionnelles.organisation}
-          <div class="bloc">
-            <h1>Votre organisation</h1>
-            <div>
-              <span class="info-label">Dénomination légale :</span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.nom}
-              </span>
-            </div>
-            <div>
-              <span class="info-label">SIRET :</span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.siret}
-              </span>
-            </div>
-            <div>
-              <span class="info-label">
-                Département de votre organisation :
-              </span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.departement}
-              </span>
-            </div>
+          {@const organisationProConnect =
+            informationsProfessionnelles.organisation}
+          <div class="recapitulatif">
+            <h3>Votre organisation</h3>
+            {@render information(
+              'Dénomination légale :',
+              organisationProConnect.nom
+            )}
+            {@render information('SIRET :', organisationProConnect.siret)}
+            {@render information(
+              'Département de votre organisation :',
+              organisationProConnect.departement
+            )}
           </div>
         {/if}
       </div>
@@ -313,14 +305,11 @@
   {/if}
 
   <div class="actions">
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <dsfr-button
-      kind="secondary"
-      label="Précédent"
-      onclick={etapePrecedente}
-      disabled={etapeCourante <= 1}
-    >
-    </dsfr-button>
+    {#if etapeCourante > 1}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button kind="secondary" label="Précédent" onclick={etapePrecedente}>
+      </dsfr-button>
+    {/if}
     {#if etapeCourante === 3}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <dsfr-button label="Valider" onclick={valide} disabled={enCoursEnvoi}>
@@ -332,40 +321,14 @@
   </div>
 </div>
 
-<style>
-  .entete-inscription h1 {
-    margin: 0;
-    padding: 0;
-    font-size: 2.5rem;
-    font-weight: bold;
+<style lang="scss">
+  lab-anssi-bandeau-page {
+    --background-color: var(--background-flat-blue-france-lab);
     text-align: left;
   }
 
-  .entete-inscription h2 {
-    font-size: 1.375rem;
-    font-weight: normal;
-    line-height: 1.875rem;
-    text-align: left;
-  }
-
-  .entete-inscription {
-    background-color: var(--bleu-mise-en-avant);
-    color: white;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .entete-inscription .contenu {
-    width: 792px;
-    margin: 0 auto;
-    padding-top: 48px;
-    padding-bottom: 56px;
-  }
-
-  .titre-contenu {
-    padding-bottom: 32px;
-    border-bottom: solid 1px var(--liseres-fonce);
+  .indicateur-etapes {
+    border-bottom: 1px solid var(--border-default-grey);
   }
 
   .contenu-inscription {
@@ -378,6 +341,7 @@
     background-color: white;
     text-align: left;
     padding: 56px 102px;
+    border-radius: 7px;
     color: #000;
   }
 
@@ -388,8 +352,28 @@
     padding: 0;
   }
 
-  .info-valeur {
-    font-weight: bold;
+  .recapitulatif {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.375rem;
+      line-height: 1.75rem;
+      font-weight: bold;
+    }
+  }
+
+  .information {
+    display: flex;
+    gap: 8px;
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    .valeur {
+      font-weight: bold;
+    }
   }
 
   .bloc h1 {
@@ -403,11 +387,6 @@
 
   .bloc div {
     margin-bottom: 8px;
-  }
-
-  .etape {
-    color: var(--texte-clair);
-    font-size: 0.875rem;
   }
 
   .actions {
