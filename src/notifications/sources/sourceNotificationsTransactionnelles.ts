@@ -106,8 +106,7 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
     const contributeur: Contributeur = service.contributeurParId(
       n.donnees().idActeur
     );
-    const nomActeur =
-      SourceNotificationsTransactionnelles.nomAffichable(contributeur);
+    const nomActeur = contributeur.prenomNom();
 
     const { titre, sousTitre, lien } =
       service.referentiel.notificationTransactionnelle(n.donnees().type);
@@ -186,11 +185,5 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
       }),
       lien: lien({ idService, idMesure: '' }),
     };
-  }
-
-  private static nomAffichable(contributeur: Contributeur) {
-    if (contributeur.estAdmin) return 'Un administrateur';
-    if (contributeur.estSuperviseur) return 'Un superviseur';
-    return contributeur.prenomNom();
   }
 }
