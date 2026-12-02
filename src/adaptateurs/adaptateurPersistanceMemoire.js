@@ -1,5 +1,6 @@
 import * as crypto from 'node:crypto';
 import { fabriqueAdaptateurHorloge } from './adaptateurHorloge.js';
+import { ErreurAutorisationExisteDeja } from '../erreurs.js';
 
 // On réimplémente cette méthode pour éviter d'importer la fonction qui se trouve dans le repertoire de test
 // Importer depuis `test/` casse notre redémarrage chez CleverCloud, car l'archive buildé ne contient pas les dossiers /test*/
@@ -302,6 +303,14 @@ const nouvelAdaptateur = (
     );
 
   const ajouteAutorisation = async (id, donneesAutorisation) => {
+    const dejaExistante = donnees.autorisations.some(
+      (a) =>
+        a.idUtilisateur === donneesAutorisation.idUtilisateur &&
+        a.idService === donneesAutorisation.idService
+    );
+    if (dejaExistante)
+      throw new ErreurAutorisationExisteDeja("L'autorisation existe déjà");
+
     donnees.autorisations.push(Object.assign(donneesAutorisation, { id }));
   };
 

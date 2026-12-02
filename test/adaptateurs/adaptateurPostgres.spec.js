@@ -7,6 +7,7 @@ import { genereUUID } from '../../src/adaptateurs/adaptateurUUID.js';
 import { Autorisation } from '../../src/modeles/autorisations/autorisation.js';
 import { AdaptateurPostgresTS } from '../../src/adaptateurs/adaptateurPostgresTS.js';
 import fauxAdaptateurChiffrement from '../mocks/adaptateurChiffrement.js';
+import { ErreurAutorisationExisteDeja } from '../../src/erreurs.js';
 
 describe("L'adaptateur persistance Postgres", () => {
   let knex;
@@ -1135,7 +1136,7 @@ describe("L'adaptateur persistance Postgres", () => {
   });
 
   describe("concernant l'unicité des autorisations", () => {
-    it('refuse une seconde autorisation pour le même utilisateur sur le même service', async () => {
+    it("refuse une seconde autorisation pour le même utilisateur sur le même service, en signalant qu'elle existe déjà", async () => {
       const idUtilisateur = await insereUtilisateur();
       const idService = await insereService('siret-1');
       await insereAutorisationAdmin(idUtilisateur, idService);
@@ -1147,7 +1148,8 @@ describe("L'adaptateur persistance Postgres", () => {
         erreur = e;
       }
 
-      expect(erreur).not.to.be(undefined);
+      expect(erreur).to.be.an(ErreurAutorisationExisteDeja);
+      expect(erreur.message).to.equal("L'autorisation existe déjà");
       expect(await persistance.autorisations(idUtilisateur)).to.have.length(1);
     });
 

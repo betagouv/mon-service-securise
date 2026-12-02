@@ -1,4 +1,9 @@
 import { knexMSS } from '../bdd/knex.js';
+import { ErreurAutorisationExisteDeja } from '../erreurs.js';
+
+const CODE_POSTGRES_VIOLATION_UNICITE = '23505';
+const INDEX_UNICITE_AUTORISATION =
+  'autorisations_id_service_id_utilisateur_unique';
 
 const CORRESPONDANCE_COLONNES_PROPRIETES = {
   date_creation: 'dateCreation',
@@ -370,8 +375,18 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     return as.map(convertisLigneEnObjet);
   };
 
-  const ajouteAutorisation = (...params) =>
-    ajouteLigneDansTable('autorisations', ...params);
+  const ajouteAutorisation = async (...params) => {
+    try {
+      await ajouteLigneDansTable('autorisations', ...params);
+    } catch (e) {
+      const autorisationDejaExistante =
+        e.code === CODE_POSTGRES_VIOLATION_UNICITE &&
+        e.constraint === INDEX_UNICITE_AUTORISATION;
+      if (autorisationDejaExistante)
+        throw new ErreurAutorisationExisteDeja("L'autorisation existe déjà");
+      throw e;
+    }
+  };
 
   const nbAutorisationsProprietaire = (idUtilisateur) =>
     knex('autorisations')

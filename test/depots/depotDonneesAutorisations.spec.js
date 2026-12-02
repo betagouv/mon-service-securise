@@ -223,6 +223,32 @@ describe('Le dépôt de données des autorisations', () => {
       }
     });
 
+    it("lève une erreur si l'autorisation a été créée entre la vérification et l'enregistrement", async () => {
+      const adaptateurPersistance = unePersistanceMemoire()
+        .ajouteUnUtilisateur({ id: '999', email: 'jean.dupont@mail.fr' })
+        .ajouteUnService({
+          id: '123',
+          descriptionService: { nomService: 'Un service' },
+        })
+        .ajouteUneAutorisation(
+          uneAutorisation().avecId('456').deContributeur('999', '123').donnees
+        )
+        .construis();
+      adaptateurPersistance.autorisationPour = async () => undefined;
+
+      const depot = creeDepot(adaptateurPersistance);
+
+      try {
+        await depot.ajouteContributeurAuService(
+          uneAutorisation().deContributeur('999', '123').construis()
+        );
+        expect().to.fail("L'ajout aurait du lever une erreur");
+      } catch (erreur) {
+        expect(erreur).to.be.a(ErreurAutorisationExisteDeja);
+        expect(erreur.message).to.equal("L'autorisation existe déjà");
+      }
+    });
+
     it("persiste l'autorisation", async () => {
       const adaptateurPersistance = unePersistanceMemoire()
         .ajouteUnUtilisateur({ id: '999', email: 'jean.dupont@mail.fr' })
