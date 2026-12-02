@@ -27,11 +27,21 @@
     untrack(() => recapitulatifHebdomadaire.echeanceMesureExpiree)
   );
 
+  let homologationBientotExpiree = $state(
+    untrack(() => recapitulatifHebdomadaire.homologationBientotExpiree)
+  );
+
+  let homologationExpiree = $state(
+    untrack(() => recapitulatifHebdomadaire.homologationExpiree)
+  );
+
   let tousLesRecapitulatifs = $derived(
     mentionDansMesure ||
       responsableMesure ||
       echeanceMesureBientotExpiree ||
-      echeanceMesureExpiree
+      echeanceMesureExpiree ||
+      homologationBientotExpiree ||
+      homologationExpiree
   );
 
   const basculeTousRecapitulatifs = async (e: CustomEvent<boolean>) => {
@@ -40,11 +50,15 @@
     responsableMesure = valeurConsentement;
     echeanceMesureBientotExpiree = valeurConsentement;
     echeanceMesureExpiree = valeurConsentement;
+    homologationBientotExpiree = valeurConsentement;
+    homologationExpiree = valeurConsentement;
     await api.sauvegardePreferencesRecapitulatif({
       mentionDansMesure,
       responsableMesure,
       echeanceMesureBientotExpiree,
       echeanceMesureExpiree,
+      homologationBientotExpiree,
+      homologationExpiree,
     });
   };
 </script>
@@ -107,11 +121,47 @@
     titre="Une mesure arrive à échéance aujourd’hui"
     sousTitre="Le jour de la date d’échéance d’une mesure."
     icone="warning-line"
+    avecBordure
     valeur={echeanceMesureExpiree}
     onvaleurmodifiee={async (valeur) => {
       echeanceMesureExpiree = valeur;
       await api.sauvegardePreferencesRecapitulatif({
         echeanceMesureExpiree,
+      });
+    }}
+  />
+  <LignePreference
+    titre="Une homologation arrive bientôt à expiration"
+    icone="alarm-warning-line"
+    avecBordure
+    valeur={homologationBientotExpiree}
+    onvaleurmodifiee={async (valeur) => {
+      homologationBientotExpiree = valeur;
+      await api.sauvegardePreferencesRecapitulatif({
+        homologationBientotExpiree,
+      });
+    }}
+  >
+    {#snippet contenuRicheSousTitre()}
+      Lorsqu’une homologation arrive prochainement à expiration. <br /> La
+      fréquence des rappels dépend de la durée de l’homologation.
+      <dsfr-link
+        blank
+        neutral
+        label="En savoir plus"
+        href="https://aide.monservicesecurise.cyber.gouv.fr/fr/article/les-mails-de-rappel-concernant-lexpiration-homologation-1wwnztj/"
+      ></dsfr-link>
+    {/snippet}
+  </LignePreference>
+  <LignePreference
+    titre="Une homologation a expiré"
+    sousTitre="Lorsqu’une homologation arrive à échéance."
+    icone="warning-line"
+    valeur={homologationExpiree}
+    onvaleurmodifiee={async (valeur) => {
+      homologationExpiree = valeur;
+      await api.sauvegardePreferencesRecapitulatif({
+        homologationExpiree,
       });
     }}
   />

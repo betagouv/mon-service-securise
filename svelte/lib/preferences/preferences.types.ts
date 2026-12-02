@@ -24,6 +24,8 @@ export type RecapitulatifHebdomadaire = {
   responsableMesure: boolean;
   echeanceMesureBientotExpiree: boolean;
   echeanceMesureExpiree: boolean;
+  homologationBientotExpiree: boolean;
+  homologationExpiree: boolean;
 };
 
 export type RecapitulatifMensuel = {
