@@ -63,18 +63,17 @@ test("La page creation-compte n'a aucune violation grave d'accessibilité", asyn
   await page.click('text=Suivant');
   await checkIntermediaire.valideEtape(page);
 
-  await page.click('#selection-domaine-specialite .fr-combobox__button');
-  await page.click('#selection-domaine-specialite-option-RSSI');
+  await page.click('#selection-domaine-specialite');
+  await page.click('label[for="selection-domaine-specialite-option-RSSI"]');
   await page.click('body');
-  await page.fill('#champ-telephone input', '0102030405');
-  await page.selectOption(
-    '#selection-estimation-nombre-services select',
-    '1_10'
-  );
+  await page.fill('#champ-telephone', '0102030405');
+  await page.selectOption('#selection-estimation-nombre-services', '1_10');
   await page.click('text=Suivant');
   await checkIntermediaire.valideEtape(page);
 
-  await page.check('dsfr-checkbox#cguAcceptees input');
+  await page.click('label[for="cguAcceptees"]', {
+    position: { x: 8, y: 8 },
+  });
   await page.click('text=Valider');
 });
 
