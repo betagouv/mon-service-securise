@@ -90,7 +90,6 @@ const routesNonConnectePage = ({
     reponse.render('creation-compte', {
       estimationNombreServices: referentiel.estimationNombreServices(),
       informationsProfessionnelles,
-      departements: referentiel.departements(),
       invite: !!invite,
       token,
     });

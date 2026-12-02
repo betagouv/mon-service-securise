@@ -28,15 +28,9 @@ export type InformationsProfessionnelles = {
   domainesSpecialite: string[];
 };
 
-export type Departement = {
-  code: string;
-  nom: string;
-};
-
 export type InscriptionProps = {
   estimationNombreServices: EstimationNombreServices[];
   informationsProfessionnelles: InformationsProfessionnelles;
-  departements: Departement[];
   invite: boolean;
   token: string;
 };
