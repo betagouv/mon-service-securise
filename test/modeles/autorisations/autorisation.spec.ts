@@ -472,4 +472,91 @@ describe('Une autorisation', () => {
       expect(autorisation.decouleDUnPerimetre()).toBe(false);
     });
   });
+
+  describe('concernant les droits que possédait un utilisateur avant de recevoir une autorisation de périmètre', () => {
+    const droitsEnLecture = {
+      estProprietaire: false,
+      droits: { [DECRIRE]: LECTURE },
+    };
+
+    it('les persiste sur une autorisation de périmètre', () => {
+      const autorisation = Autorisation.NouvelleAutorisationAdmin({
+        ...donneesAutorisation,
+        droitsAvantPerimetre: droitsEnLecture,
+      });
+
+      expect(autorisation.donneesAPersister().droitsAvantPerimetre).toEqual(
+        droitsEnLecture
+      );
+    });
+
+    describe('sur demande des droits hors périmètre', () => {
+      it("renvoie les droits propres d'une autorisation qui ne découle pas d'un périmètre", () => {
+        const autorisation = Autorisation.NouvelleAutorisationContributeur({
+          ...donneesAutorisation,
+          droits: { [DECRIRE]: LECTURE },
+        });
+
+        expect(autorisation.droitsHorsPerimetre()).toEqual(droitsEnLecture);
+      });
+
+      it("renvoie les droits mémorisés d'une autorisation de périmètre", () => {
+        const autorisation = Autorisation.NouvelleAutorisationSuperviseur({
+          ...donneesAutorisation,
+          droitsAvantPerimetre: droitsEnLecture,
+        });
+
+        expect(autorisation.droitsHorsPerimetre()).toEqual(droitsEnLecture);
+      });
+
+      it('ne renvoie rien pour une autorisation de périmètre sans droits mémorisés', () => {
+        const autorisation =
+          Autorisation.NouvelleAutorisationAdmin(donneesAutorisation);
+
+        expect(autorisation.droitsHorsPerimetre()).toBeUndefined();
+      });
+    });
+
+    describe("sur demande de l'autorisation avant périmètre", () => {
+      it('reconstruit une autorisation de propriétaire, sur la même ligne', () => {
+        const autorisation = Autorisation.NouvelleAutorisationAdmin({
+          ...donneesAutorisation,
+          droitsAvantPerimetre: {
+            estProprietaire: true,
+            droits: tousDroitsEnEcriture(),
+          },
+        });
+
+        const restauree = autorisation.autorisationAvantPerimetre()!;
+
+        expect(restauree.id).toBe(unUUID('a'));
+        expect(restauree.idService).toBe(unUUID('s'));
+        expect(restauree.idUtilisateur).toBe(unUUID('u'));
+        expect(restauree.decouleDUnPerimetre()).toBe(false);
+        expect(restauree.resumeNiveauDroit()).toBe('PROPRIETAIRE');
+      });
+
+      it('reconstruit une autorisation de contributeur avec ses droits exacts', () => {
+        const autorisation = Autorisation.NouvelleAutorisationSuperviseur({
+          ...donneesAutorisation,
+          droitsAvantPerimetre: droitsEnLecture,
+        });
+
+        const restauree = autorisation.autorisationAvantPerimetre()!;
+
+        expect(restauree.estProprietaire).toBe(false);
+        expect(restauree.droits).toEqual({ [DECRIRE]: LECTURE });
+        expect(
+          restauree.donneesAPersister().droitsAvantPerimetre
+        ).toBeUndefined();
+      });
+
+      it("ne renvoie rien s'il n'y avait pas de droits avant le périmètre", () => {
+        const autorisation =
+          Autorisation.NouvelleAutorisationAdmin(donneesAutorisation);
+
+        expect(autorisation.autorisationAvantPerimetre()).toBeUndefined();
+      });
+    });
+  });
 });

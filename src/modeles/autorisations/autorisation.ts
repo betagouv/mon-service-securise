@@ -14,6 +14,11 @@ import { ActionRecommandee } from '../actionsRecommandees.js';
 const { DECRIRE, SECURISER, RISQUES, HOMOLOGUER, CONTACTS } = Rubriques;
 const { LECTURE, ECRITURE } = Permissions;
 
+export type DroitsAvantPerimetre = {
+  estProprietaire: boolean;
+  droits: Partial<Droits>;
+};
+
 export type DonneesAutorisation = {
   estProprietaire: boolean;
   estAdmin?: boolean;
@@ -22,6 +27,7 @@ export type DonneesAutorisation = {
   idUtilisateur: UUID;
   idService: UUID;
   droits: Partial<Droits>;
+  droitsAvantPerimetre?: DroitsAvantPerimetre;
 };
 
 export type Role =
@@ -33,6 +39,7 @@ export class Autorisation extends Base {
   readonly estSuperviseur?: boolean;
   readonly idUtilisateur!: UUID;
   readonly idService!: UUID;
+  readonly droitsAvantPerimetre?: DroitsAvantPerimetre;
 
   // @ts-expect-error La propriétés est définie dans `this.renseigneProprietes`
   droits: Partial<Droits>;
@@ -46,7 +53,11 @@ export class Autorisation extends Base {
         'idService',
         'droits',
       ],
-      proprietesAtomiquesFacultatives: ['estAdmin', 'estSuperviseur'],
+      proprietesAtomiquesFacultatives: [
+        'estAdmin',
+        'estSuperviseur',
+        'droitsAvantPerimetre',
+      ],
     });
     this.renseigneProprietes(donnees);
   }
@@ -157,6 +168,7 @@ export class Autorisation extends Base {
       idService: this.idService,
       idUtilisateur: this.idUtilisateur,
       droits: this.droits,
+      droitsAvantPerimetre: this.droitsAvantPerimetre,
     };
   }
 
@@ -267,5 +279,22 @@ export class Autorisation extends Base {
 
   decouleDUnPerimetre() {
     return this.estUnAdmin() || this.estUnSuperviseur();
+  }
+
+  droitsHorsPerimetre(): DroitsAvantPerimetre | undefined {
+    if (this.decouleDUnPerimetre()) return this.droitsAvantPerimetre;
+
+    return { estProprietaire: !!this.estProprietaire, droits: this.droits };
+  }
+
+  autorisationAvantPerimetre(): Autorisation | undefined {
+    if (!this.droitsAvantPerimetre) return undefined;
+
+    return new Autorisation({
+      id: this.id,
+      idService: this.idService,
+      idUtilisateur: this.idUtilisateur,
+      ...this.droitsAvantPerimetre,
+    });
   }
 }

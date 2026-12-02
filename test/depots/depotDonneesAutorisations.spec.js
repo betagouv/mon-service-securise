@@ -641,6 +641,26 @@ describe('Le dépôt de données des autorisations', () => {
       expect(apres.droits.HOMOLOGUER).to.be(LECTURE);
     });
 
+    it("efface les droits avant périmètre d'une autorisation qui ne découle plus d'un périmètre", async () => {
+      const admin = uneAutorisation()
+        .avecId('uuid-a')
+        .dAdmin('123', '999')
+        .avecDroitsAvantPerimetre({
+          estProprietaire: false,
+          droits: { HOMOLOGUER: LECTURE },
+        });
+      const depot = creeDepot(
+        unePersistanceMemoire().ajouteUneAutorisation(admin.donnees).construis()
+      );
+      const avant = await depot.autorisation('uuid-a');
+
+      await depot.sauvegardeAutorisation(avant.autorisationAvantPerimetre());
+
+      const apres = await depot.autorisation('uuid-a');
+      expect(apres.decouleDUnPerimetre()).to.be(false);
+      expect(apres.droitsAvantPerimetre).to.be(undefined);
+    });
+
     it("publie les autorisations à jour sur le bus d'événements", async () => {
       const bus = fabriqueBusPourLesTests();
       const avecUneExistante = unePersistanceMemoire()
