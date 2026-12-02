@@ -259,7 +259,7 @@ describe("L'objet d'API de `GET /service`", () => {
       })
       .construis();
 
-    it('masque leurs informations, dans un soucis de confidentialité', () => {
+    it('donne leurs informations', () => {
       const pointDeVueDuNonAdmin = objetGetService.donnees(
         serviceAvecAdminA,
         uneAutorisation().deProprietaire('B', '123').construis(),
@@ -267,28 +267,11 @@ describe("L'objet d'API de `GET /service`", () => {
       );
 
       const [admin] = pointDeVueDuNonAdmin.contributeurs;
-      expect(admin).to.eql({
-        estAdmin: true,
-        estSuperviseur: false,
-        estProprietaire: true,
-        estUtilisateurCourant: false,
-        id: 'ADMIN',
-        initiales: 'A',
-        poste: '',
-        prenomNom: 'Administrateur',
-      });
-    });
-
-    it("donne quand même les informations de l'admin s'il s'agit de l'utilisateur courant", () => {
-      const pointDeVueDeAdminLuiMeme = objetGetService.donnees(
-        serviceAvecAdminA,
-        uneAutorisation().dAdmin('ADMIN', '123').construis(),
-        referentiel
-      );
-
-      const [admin] = pointDeVueDeAdminLuiMeme.contributeurs;
       expect(admin.id).to.be('ADMIN');
       expect(admin.prenomNom).to.be('Jean Dupont');
+      expect(admin.initiales).to.be('JD');
+      expect(admin.estAdmin).to.be(true);
+      expect(admin.estUtilisateurCourant).to.be(false);
     });
   });
 
@@ -301,7 +284,7 @@ describe("L'objet d'API de `GET /service`", () => {
       })
       .construis();
 
-    it('masque leurs informations, dans un soucis de confidentialité', () => {
+    it('donne leurs informations', () => {
       const pointDeVueDuNonSuperviseur = objetGetService.donnees(
         serviceAvecSuperviseurS,
         uneAutorisation().deProprietaire('B', '123').construis(),
@@ -309,16 +292,11 @@ describe("L'objet d'API de `GET /service`", () => {
       );
 
       const [superviseur] = pointDeVueDuNonSuperviseur.contributeurs;
-      expect(superviseur).to.eql({
-        estAdmin: false,
-        estSuperviseur: true,
-        estProprietaire: true,
-        estUtilisateurCourant: false,
-        id: 'SUPERVISEUR',
-        initiales: 'S',
-        poste: '',
-        prenomNom: 'Superviseur',
-      });
+      expect(superviseur.id).to.be('SUPERVISEUR');
+      expect(superviseur.prenomNom).to.be('Jean Dupont');
+      expect(superviseur.initiales).to.be('JD');
+      expect(superviseur.estSuperviseur).to.be(true);
+      expect(superviseur.estUtilisateurCourant).to.be(false);
     });
 
     it("indique que l'utilisateur courant est superviseur du service", () => {
@@ -329,18 +307,6 @@ describe("L'objet d'API de `GET /service`", () => {
       );
 
       expect(pointDeVueDuSuperviseur.estSuperviseur).to.be(true);
-    });
-
-    it("donne quand même les informations du superviseur s'il s'agit de l'utilisateur courant", () => {
-      const pointDeVueDuSuperviseurLuiMeme = objetGetService.donnees(
-        serviceAvecSuperviseurS,
-        uneAutorisation().deSuperviseur('SUPERVISEUR', '123').construis(),
-        referentiel
-      );
-
-      const [superviseur] = pointDeVueDuSuperviseurLuiMeme.contributeurs;
-      expect(superviseur.prenomNom).to.be('Jean Dupont');
-      expect(superviseur.estSuperviseur).to.be(true);
     });
   });
 
