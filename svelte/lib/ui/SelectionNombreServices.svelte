@@ -37,6 +37,8 @@
   label="Combien de services publics numériques avez-vous à sécuriser ?"
   hint="Exemple : Systèmes d’information, site web, application mobile, API, téléservices"
   required
+  placeholder="Sélectionnez un nombre"
+  placeholder-disabled
   {options}
   value={nombreServices}
   onvaluechanged={(e: CustomEvent<string>) => {
