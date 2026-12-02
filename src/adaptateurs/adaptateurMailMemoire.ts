@@ -77,15 +77,6 @@ const fabriqueAdaptateurMailMemoire = () => {
     envoyer(`Envoi du rapport mensuel pour ${destinataire}`, contenu);
   };
 
-  const envoieNotificationExpirationHomologation = async (
-    ...args: unknown[]
-  ) => {
-    envoyer(
-      "Envoie de l'email de notification d'expiration d'homologation",
-      args
-    );
-  };
-
   const envoieMessageFelicitationHomologation = async (...args: unknown[]) => {
     envoyer("Envoie de l'email de félicitation d'homologation", args);
   };
@@ -151,7 +142,6 @@ const fabriqueAdaptateurMailMemoire = () => {
     envoieMessageFelicitationHomologation,
     envoieMessageInvitationContribution,
     envoieMessageInvitationInscription,
-    envoieNotificationExpirationHomologation,
     envoieMessageNominationAdmin,
     envoieRapportHebdomadaire,
     envoieRapportMensuel,

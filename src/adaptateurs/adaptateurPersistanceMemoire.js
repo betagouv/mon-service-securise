@@ -13,7 +13,6 @@ const nouvelAdaptateur = (
   donnees.services ||= [];
   donnees.autorisations ||= [];
   donnees.parcoursUtilisateurs ||= [];
-  donnees.notificationsExpirationHomologation ||= [];
   donnees.notifications ||= [];
   donnees.suggestionsActions ||= [];
   donnees.activitesMesure ||= [];
@@ -359,42 +358,6 @@ const nouvelAdaptateur = (
     return donnees.utilisateurs.filter((u) =>
       idUniquesContributeurs.includes(u.id)
     );
-  };
-
-  const lisNotificationsExpirationHomologationDansIntervalle = async (
-    debut,
-    fin
-  ) => {
-    const dateDebut = new Date(debut);
-    const dateFin = new Date(fin);
-    return donnees.notificationsExpirationHomologation.filter(
-      (n) => dateDebut <= n.dateProchainEnvoi && n.dateProchainEnvoi < dateFin
-    );
-  };
-
-  const sauvegardeNotificationsExpirationHomologation = async (
-    notifications
-  ) => {
-    donnees.notificationsExpirationHomologation = [
-      ...donnees.notificationsExpirationHomologation,
-      ...notifications,
-    ];
-  };
-
-  const supprimeNotificationsExpirationHomologation = async (ids) => {
-    donnees.notificationsExpirationHomologation =
-      donnees.notificationsExpirationHomologation.filter(
-        (n) => !ids.includes(n.id)
-      );
-  };
-
-  const supprimeNotificationsExpirationHomologationPourService = async (
-    idService
-  ) => {
-    donnees.notificationsExpirationHomologation =
-      donnees.notificationsExpirationHomologation.filter(
-        (n) => n.idService !== idService
-      );
   };
 
   const marqueNouveauteLue = async (idUtilisateur, idNouveaute) => {
@@ -825,7 +788,6 @@ const nouvelAdaptateur = (
     estJwtRevoque,
     lisBrouillonsService,
     lisModelesMesureSpecifiquePourUtilisateur,
-    lisNotificationsExpirationHomologationDansIntervalle,
     lisParcoursUtilisateur,
     lisProgressionTeleversementServices,
     lisSimulationMigrationReferentiel,
@@ -847,7 +809,6 @@ const nouvelAdaptateur = (
     revoqueJwt,
     sauvegardeAutorisation,
     sauvegardeBrouillonService,
-    sauvegardeNotificationsExpirationHomologation,
     sauvegardeParcoursUtilisateur,
     sauvegardeService,
     sauvegardeSimulationMigrationReferentiel,
@@ -862,8 +823,6 @@ const nouvelAdaptateur = (
     supprimeBrouillonService,
     supprimeLeLienEntreLeModeleEtLesServices,
     supprimeModeleMesureSpecifique,
-    supprimeNotificationsExpirationHomologation,
-    supprimeNotificationsExpirationHomologationPourService,
     supprimeService,
     supprimeServices,
     supprimeSimulationMigrationReferentiel,

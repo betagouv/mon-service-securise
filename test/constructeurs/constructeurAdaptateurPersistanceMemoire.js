@@ -10,7 +10,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
     this.services = [];
     this.superviseurs = [];
     this.utilisateurs = [];
-    this.notificationsExpirationHomologation = [];
     this.suggestionsActions = [];
     this.activitesMesure = [];
     this.modelesMesureSpecifique = [];
@@ -59,11 +58,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
       emailHash,
       dateCreation,
     });
-    return this;
-  }
-
-  ajouteUneNotificationExpirationHomologation(notification) {
-    this.notificationsExpirationHomologation.push(notification);
     return this;
   }
 
@@ -128,8 +122,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
       autorisations: this.autorisations,
       services: this.services,
       utilisateurs: this.utilisateurs,
-      notificationsExpirationHomologation:
-        this.notificationsExpirationHomologation,
       suggestionsActions: this.suggestionsActions,
       superviseurs: this.superviseurs,
       activitesMesure: this.activitesMesure,

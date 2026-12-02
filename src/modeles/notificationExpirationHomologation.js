@@ -1,19 +1,10 @@
 import { ajouteMoisADate } from '../utilitaires/date.js';
 
 class NotificationExpirationHomologation {
-  constructor({ id, idService, dateProchainEnvoi, delaiAvantExpirationMois }) {
-    if (id) this.id = id;
+  constructor({ idService, dateProchainEnvoi, delaiAvantExpirationMois }) {
     this.idService = idService;
     this.dateProchainEnvoi = dateProchainEnvoi;
     this.delaiAvantExpirationMois = delaiAvantExpirationMois;
-  }
-
-  donneesAPersister() {
-    return {
-      idService: this.idService,
-      dateProchainEnvoi: this.dateProchainEnvoi,
-      delaiAvantExpirationMois: this.delaiAvantExpirationMois,
-    };
   }
 
   static pourUnDossier({ idService, dossier, referentiel }) {

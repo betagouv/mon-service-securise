@@ -50,12 +50,6 @@ export interface AdaptateurMail {
     nbServices: number
   ): Promise<void>;
 
-  envoieNotificationExpirationHomologation(
-    destinataire: string,
-    idService: UUID,
-    delaiAvantExpirationMois: number
-  ): Promise<void>;
-
   envoieMessageNominationAdmin(destinataire: string): Promise<void>;
 
   envoieRapportHebdomadaire(

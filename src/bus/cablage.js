@@ -16,8 +16,6 @@ import EvenementDossierHomologationFinalise from './evenementDossierHomologation
 import { consigneNouvelleHomologationCreeeDansJournal } from './abonnements/consigneNouvelleHomologationCreeeDansJournal.js';
 import EvenementServiceSupprime from './evenementServiceSupprime.js';
 import { consigneServiceSupprimeDansJournal } from './abonnements/consigneServiceSupprimeDansJournal.js';
-import { sauvegardeNotificationsExpirationHomologation } from './abonnements/sauvegardeNotificationsExpirationHomologation.js';
-import { supprimeNotificationsExpirationHomologation } from './abonnements/supprimeNotificationsExpirationHomologation.js';
 import { envoieMailFelicitationHomologation } from './abonnements/envoieMailFelicitationHomologation.js';
 import { relieEntrepriseEtContactBrevo } from './abonnements/relieEntrepriseEtContactBrevo.js';
 import CrmBrevo from '../crm/crmBrevo.js';
@@ -257,11 +255,6 @@ const cableTousLesAbonnes = (
       adaptateurJournal,
       referentiel,
     }),
-    sauvegardeNotificationsExpirationHomologation({
-      adaptateurHorloge,
-      depotDonnees,
-      referentiel,
-    }),
     consigneNotificationsExpirationHomologation({
       depotDonnees,
       adaptateurHorloge,
@@ -278,11 +271,6 @@ const cableTousLesAbonnes = (
       adaptateurJournal,
       referentiel,
     }),
-    sauvegardeNotificationsExpirationHomologation({
-      adaptateurHorloge,
-      depotDonnees,
-      referentiel,
-    }),
     consigneNotificationsExpirationHomologation({
       depotDonnees,
       adaptateurHorloge,
@@ -295,7 +283,6 @@ const cableTousLesAbonnes = (
 
   busEvenements.abonnePlusieurs(EvenementServiceSupprime, [
     consigneServiceSupprimeDansJournal({ adaptateurJournal }),
-    supprimeNotificationsExpirationHomologation({ depotDonnees }),
     metAJourContactsBrevoDesContributeurs({ crmBrevo, depotDonnees }),
     delieServiceEtSuperviseurs({ serviceSupervision }),
     supprimeSuggestionsActions({ depotDonnees }),

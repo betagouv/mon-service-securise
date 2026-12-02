@@ -484,42 +484,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     return contributeurs.rows.map(convertisLigneEnObjetSansMiseAPlatDonnees);
   };
 
-  const lisNotificationsExpirationHomologationDansIntervalle = async (
-    debut,
-    fin
-  ) =>
-    (
-      await knex('notifications_expiration_homologation')
-        .where('date_prochain_envoi', '>=', debut)
-        .where('date_prochain_envoi', '<', fin)
-    ).map((n) => ({
-      id: n.id,
-      idService: n.id_service,
-      dateProchainEnvoi: n.date_prochain_envoi,
-      delaiAvantExpirationMois: n.delai_avant_expiration_mois,
-    }));
-
-  const sauvegardeNotificationsExpirationHomologation = async (notifications) =>
-    knex.batchInsert(
-      'notifications_expiration_homologation',
-      notifications.map((n) => ({
-        id: n.id,
-        id_service: n.idService,
-        date_prochain_envoi: n.dateProchainEnvoi,
-        delai_avant_expiration_mois: n.delaiAvantExpirationMois,
-      }))
-    );
-
-  const supprimeNotificationsExpirationHomologation = async (ids) =>
-    knex('notifications_expiration_homologation').whereIn('id', ids).del();
-
-  const supprimeNotificationsExpirationHomologationPourService = async (
-    idService
-  ) =>
-    knex('notifications_expiration_homologation')
-      .where({ id_service: idService })
-      .del();
-
   const marqueNouveauteLue = async (idUtilisateur, idNouveaute) =>
     knex('notifications_nouveaute')
       .insert({
@@ -1117,7 +1081,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     lisBrouillonsService,
     lisDernierIndiceCyber,
     lisModelesMesureSpecifiquePourUtilisateur,
-    lisNotificationsExpirationHomologationDansIntervalle,
     lisParcoursUtilisateur,
     lisProgressionTeleversementServices,
     lisSimulationMigrationReferentiel,
@@ -1142,7 +1105,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     sante,
     sauvegardeAutorisation,
     sauvegardeBrouillonService,
-    sauvegardeNotificationsExpirationHomologation,
     sauvegardeNouvelIndiceCyber,
     sauvegardeParcoursUtilisateur,
     sauvegardeService,
@@ -1158,8 +1120,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     supprimeBrouillonService,
     supprimeLeLienEntreLeModeleEtLesServices,
     supprimeModeleMesureSpecifique,
-    supprimeNotificationsExpirationHomologation,
-    supprimeNotificationsExpirationHomologationPourService,
     supprimeService,
     supprimeServices,
     supprimeSimulationMigrationReferentiel,
