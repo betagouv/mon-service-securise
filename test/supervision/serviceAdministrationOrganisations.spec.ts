@@ -604,50 +604,44 @@ describe("Le service de gestion des admins d'organisation", () => {
     it("jette une erreur si l'acteur n'est ni superviseur ni admin", async () => {
       const idActeur = unUUIDRandom();
       await expect(
-        administrationOrganisations.nommeAdmin(
-          idActeur,
-          ['UN-SIRET'],
-          unUUID('P')
-        )
+        administrationOrganisations.nommeAdmins(idActeur, 'UN-SIRET', [
+          unUUID('P'),
+        ])
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
     it("jette une erreur si l'acteur n'est pas superviseur de l'entité demandée", async () => {
       await expect(
-        administrationOrganisations.nommeAdmin(
+        administrationOrganisations.nommeAdmins(
           idSuperviseur,
-          ['UN-SIRET-PAS-SUPERVISÉ'],
-          unUUID('P')
+          'UN-SIRET-PAS-SUPERVISÉ',
+          [unUUID('P')]
         )
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
     it("jette une erreur si l'acteur n'est pas admin de l'entité demandée", async () => {
       await expect(
-        administrationOrganisations.nommeAdmin(
+        administrationOrganisations.nommeAdmins(
           idAdmin,
-          ['UN-SIRET-PAS-SUPERVISÉ'],
-          unUUID('P')
+          'UN-SIRET-PAS-SUPERVISÉ',
+          [unUUID('P')]
         )
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
     it('jette une erreur si le superviseur essaye de se nommer admin soi-même', async () => {
       await expect(
-        administrationOrganisations.nommeAdmin(
+        administrationOrganisations.nommeAdmins(idSuperviseur, entite.siret, [
           idSuperviseur,
-          [entite.siret],
-          idSuperviseur
-        )
+        ])
       ).rejects.toThrow(EchecAutorisation);
     });
 
     it('crée le nouvel admin', async () => {
-      await administrationOrganisations.nommeAdmin(
-        idAdmin,
-        [entite.siret],
-        unUUID('A')
-      );
+      await administrationOrganisations.nommeAdmins(idAdmin, entite.siret, [
+        unUUID('A'),
+      ]);
 
       const admins = await depotComplet.lisAdminsPour(entite.siret);
       expect(admins.map((a) => a.donnees().idUtilisateur)).toContain(
@@ -656,10 +650,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("ajoute l'entité administrée à l'admin existant", async () => {
-      await administrationOrganisations.nommeAdmin(
+      await administrationOrganisations.nommeAdmins(
         idSuperviseur,
-        [siretSupervise],
-        idAdmin
+        siretSupervise,
+        [idAdmin]
       );
 
       const admins = await depotComplet.lisAdminsPour(siretSupervise);
@@ -667,10 +661,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("complète les données de l'entité grâce à la recherche entreprise", async () => {
-      await administrationOrganisations.nommeAdmin(
+      await administrationOrganisations.nommeAdmins(
         idSuperviseur,
-        [siretSupervise],
-        idAdmin
+        siretSupervise,
+        [idAdmin]
       );
 
       const admin = await depotComplet.lisAdminOrganisations(idAdmin);
@@ -679,10 +673,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it('ajoute les autorisations correspondantes', async () => {
-      await administrationOrganisations.nommeAdmin(
+      await administrationOrganisations.nommeAdmins(
         idSuperviseur,
-        [siretSupervise],
-        unUUID('A')
+        siretSupervise,
+        [unUUID('A')]
       );
 
       const autorisationsAdmin = await depotComplet.autorisations(unUUID('A'));
@@ -693,10 +687,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("élève les droits au rôle d'admin si l'admin est un contributeur existant", async () => {
-      await administrationOrganisations.nommeAdmin(
+      await administrationOrganisations.nommeAdmins(
         idSuperviseur,
-        [siretAvecUnProprietaire],
-        unUUID('P')
+        siretAvecUnProprietaire,
+        [unUUID('P')]
       );
 
       const autorisationsAdmin = await depotComplet.autorisations(unUUID('P'));
@@ -704,6 +698,28 @@ describe("Le service de gestion des admins d'organisation", () => {
       expect(autorisationsAdmin).toHaveLength(1);
       expect(autorisationsAdmin[0].idService).toBe(unUUID('s3'));
       expect(autorisationsAdmin[0].estAdmin).toBe(true);
+    });
+
+    it("ne crée qu'une autorisation par admin et par service lorsque plusieurs admins sont nommés en même temps", async () => {
+      const idsAdmins = [unUUID('A'), unUUID('P'), idAdmin];
+
+      await administrationOrganisations.nommeAdmins(
+        idSuperviseur,
+        siretSupervise,
+        idsAdmins
+      );
+
+      const servicesDuSiret = [unUUID('s1'), unUUID('s2')];
+      const autorisationsParAdmin = await Promise.all(
+        idsAdmins.map((id) => depotComplet.autorisations(id))
+      );
+      autorisationsParAdmin.forEach((autorisations) => {
+        const servicesAutorisesDuSiret = autorisations
+          .map((a) => a.idService)
+          .filter((id) => servicesDuSiret.includes(id))
+          .sort();
+        expect(servicesAutorisesDuSiret).toEqual(servicesDuSiret);
+      });
     });
 
     it("notifie par email l'admin nommé", async () => {
@@ -714,7 +730,7 @@ describe("Le service de gestion des admins d'organisation", () => {
 
       const service = leServiceDAdministrationDesOrgas({ adaptateurMail });
 
-      await service.nommeAdmin(idSuperviseur, [siretSupervise], unUUID('A'));
+      await service.nommeAdmins(idSuperviseur, siretSupervise, [unUUID('A')]);
 
       expect(envoieMessageNominationAdmin).toHaveBeenCalledWith(
         'nouvel-admin@mail.fr'
@@ -722,10 +738,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("publie un évènement d'admin nommé sur le bus", async () => {
-      await administrationOrganisations.nommeAdmin(
+      await administrationOrganisations.nommeAdmins(
         idSuperviseur,
-        [siretSupervise],
-        idAdmin
+        siretSupervise,
+        [idAdmin]
       );
 
       expect(

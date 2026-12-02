@@ -218,18 +218,19 @@ const routesConnecteApiAdmin = ({
       const { emails, siret } = requete.body;
       const { idUtilisateurCourant } = requete as RequestRouteConnecte;
 
-      const nommeAdmin = async (email: string) => {
-        const utilisateur = await depotDonnees.utilisateurAvecEmail(email);
-        if (!utilisateur) return;
-        await serviceAdministrationOrganisations.nommeAdmin(
-          idUtilisateurCourant,
-          [siret],
-          utilisateur!.id
-        );
-      };
-
       try {
-        await Promise.all([...new Set(emails)].map(nommeAdmin));
+        const utilisateurs = await Promise.all(
+          [...new Set(emails)].map(depotDonnees.utilisateurAvecEmail)
+        );
+        const idsAdmins = utilisateurs
+          .filter((utilisateur) => utilisateur !== undefined)
+          .map((utilisateur) => utilisateur.id);
+
+        await serviceAdministrationOrganisations.nommeAdmins(
+          idUtilisateurCourant,
+          siret,
+          idsAdmins
+        );
         reponse.sendStatus(200);
       } catch (erreur) {
         if (erreur instanceof ErreurEntiteNonAdministre) {

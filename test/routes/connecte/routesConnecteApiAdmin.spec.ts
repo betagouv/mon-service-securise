@@ -461,10 +461,10 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       expect(status).toBe(400);
     });
 
-    it('ne fait rien pour un utilisateur non existant', async () => {
+    it('ignore les utilisateurs non existants', async () => {
       testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
       testeur.depotDonnees().utilisateurAvecEmail = async () => undefined;
-      testeur.serviceAdministrationOrganisations().nommeAdmin = vi.fn();
+      testeur.serviceAdministrationOrganisations().nommeAdmins = vi.fn();
 
       const { status } = await testeur.post('/api/admin/nomme', {
         emails: ['inconnu@mail.fr'],
@@ -473,8 +473,8 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
       expect(status).toBe(200);
       expect(
-        testeur.serviceAdministrationOrganisations().nommeAdmin
-      ).not.toHaveBeenCalled();
+        testeur.serviceAdministrationOrganisations().nommeAdmins
+      ).toHaveBeenCalledWith(idSuperviseur, siret, []);
     });
 
     it("délègue au service d'administration l'ajout des admins sur le siret", async () => {
@@ -490,7 +490,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
               .avecEmail(e)
               .construis()
           : undefined;
-      testeur.serviceAdministrationOrganisations().nommeAdmin = vi.fn();
+      testeur.serviceAdministrationOrganisations().nommeAdmins = vi.fn();
 
       const { status } = await testeur.post('/api/admin/nomme', {
         emails: [emailA, emailB],
@@ -499,11 +499,11 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
       expect(status).toBe(200);
       expect(
-        testeur.serviceAdministrationOrganisations().nommeAdmin
-      ).toHaveBeenCalledWith(idSuperviseur, [siret], idAdminA);
-      expect(
-        testeur.serviceAdministrationOrganisations().nommeAdmin
-      ).toHaveBeenCalledWith(idSuperviseur, [siret], idAdminB);
+        testeur.serviceAdministrationOrganisations().nommeAdmins
+      ).toHaveBeenCalledExactlyOnceWith(idSuperviseur, siret, [
+        idAdminA,
+        idAdminB,
+      ]);
     });
 
     it('dédoublonne les emails', async () => {
@@ -513,7 +513,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
         e === email
           ? unUtilisateur().avecId(idAdmin).avecEmail(email).construis()
           : undefined;
-      testeur.serviceAdministrationOrganisations().nommeAdmin = vi.fn();
+      testeur.serviceAdministrationOrganisations().nommeAdmins = vi.fn();
 
       const { status } = await testeur.post('/api/admin/nomme', {
         emails: [email, email],
@@ -522,12 +522,12 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
       expect(status).toBe(200);
       expect(
-        testeur.serviceAdministrationOrganisations().nommeAdmin
-      ).toHaveBeenCalledTimes(1);
+        testeur.serviceAdministrationOrganisations().nommeAdmins
+      ).toHaveBeenCalledWith(idSuperviseur, siret, [idAdmin]);
     });
 
     it("jette une erreur si l'entité n'est pas supervisée", async () => {
-      testeur.serviceAdministrationOrganisations().nommeAdmin = async () => {
+      testeur.serviceAdministrationOrganisations().nommeAdmins = async () => {
         throw new ErreurEntiteNonAdministre();
       };
 
@@ -540,7 +540,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     });
 
     it("jette une erreur si l'utilisateur essaye de se nommer soi-même", async () => {
-      testeur.serviceAdministrationOrganisations().nommeAdmin = async () => {
+      testeur.serviceAdministrationOrganisations().nommeAdmins = async () => {
         throw new EchecAutorisation();
       };
 
