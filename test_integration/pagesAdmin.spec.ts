@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { navigueSurPageConnectee } from './aideAuxTests.js';
 import { donneesTestsAccessibilite } from '../test_accessibilite/donneesTestAccessibilite.js';
 
-const { utilisateurAdmin, utilisateurLambda, entite } =
+const { utilisateurAdmin, utilisateurAdministre, entite } =
   donneesTestsAccessibilite;
 
 test("La page qui liste les entités du périmètre d'un admin affiche les entités administrées", async ({
@@ -48,7 +48,7 @@ test("La page qui liste les utilisateurs du périmètre d'un admin affiche les u
   ).toBeVisible();
   await expect(
     page
-      .getByText(`${utilisateurLambda.prenom} ${utilisateurLambda.nom}`)
+      .getByText(`${utilisateurAdministre.prenom} ${utilisateurAdministre.nom}`)
       .first()
   ).toBeVisible();
 });
