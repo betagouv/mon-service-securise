@@ -12,7 +12,6 @@ import {
 const cliquerSuivant = (page: Page) =>
   page.getByRole('button', { name: 'Suivant' }).click();
 
-let idService: string;
 let nomService: string;
 
 test.beforeEach(async ({ page }) => {
@@ -20,17 +19,26 @@ test.beforeEach(async ({ page }) => {
 
   nomService = `Mon service test ${new Date().getTime()}`;
   await remplirChamp('nom-service', nomService, page);
-  const reponse = await page.waitForResponse(
+  await page.waitForResponse(
     (r) => r.url().includes('/api/brouillon-service') && r.status() === 200
   );
-  const { id } = await reponse.json();
-  idService = id;
 });
 
 test.afterEach(async ({ page }) => {
   await navigueSurTableauDeBordSansConnexion(page);
-  await page.click(`input.selection-service[value="${idService}"]`);
-  await page.locator('button', { hasText: 'Supprimer' }).first().click();
+  const slotDuNom = await page
+    .locator('a.cellule-noms', { hasText: nomService })
+    .filter({ visible: true })
+    .getAttribute('slot');
+  const indexLigne = Number(slotDuNom!.split(':').at(-1));
+  await page
+    .getByRole('checkbox', {
+      name: `Sélectionner la ligne ${indexLigne + 1}`,
+      exact: true,
+    })
+    .check();
+  await page.getByRole('button', { name: 'Autres actions' }).click();
+  await page.getByRole('button', { name: 'Supprimer' }).click();
   await page.locator('input#confirmation-suppression').fill(nomService);
   await page.click('text="Confirmer la suppression"');
 });
