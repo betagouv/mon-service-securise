@@ -14,28 +14,13 @@
   <div class="contenu-texte">
     <h1>Connectez-vous à MonServiceSécurisé</h1>
     <div class="contenu-connexion">
-      <div>
-        <a
-          class="agentconnect-button"
-          href={cheminRedirection
-            ? `/oidc/connexion?urlRedirection=${cheminRedirection}`
-            : '/oidc/connexion'}
-        >
-          <span class="agentconnect-sr-only">
-            S'identifier avec ProConnect
-          </span>
-        </a>
-        <p>
-          <dsfr-link
-            href="https://www.proconnect.gouv.fr"
-            blank
-            rel="noopener noreferrer"
-            title="Qu’est-ce que ProConnect ? - nouvelle fenêtre"
-            label="Qu'est-ce que ProConnect ?"
-          >
-          </dsfr-link>
-        </p>
-      </div>
+      <dsfr-connect
+        variant="pro"
+        markup="a"
+        href={cheminRedirection
+          ? `/oidc/connexion?urlRedirection=${cheminRedirection}`
+          : '/oidc/connexion'}
+      ></dsfr-connect>
       <dsfr-callout
         text="Depuis le 5 mars 2026, la connexion à MonServiceSécurisé se fait uniquement via ProConnect.
 "
@@ -112,6 +97,11 @@
     flex-direction: column;
     display: flex;
     justify-content: center;
+  }
+
+  dsfr-connect {
+    display: block;
+    text-align: center;
   }
 
   dsfr-callout {
