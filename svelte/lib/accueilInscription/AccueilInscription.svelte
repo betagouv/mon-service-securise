@@ -8,51 +8,34 @@
 
 <div class="conteneur">
   <div class="contenu-texte">
-    {#if invite}
-      <h1>Bienvenue, <br />vous avez été invité à contribuer à un service</h1>
-      <h2>
-        Pour commencer à sécuriser ce service, veuillez vous créer un compte
-        avec l'adresse e-mail avec laquelle vous avez été invité.
-      </h2>
-    {:else}
-      <h1>Créez votre compte MonServiceSécurisé</h1>
-    {/if}
-    <div class="contenu-connexion">
-      <div>
-        <a class="agentconnect-button" href="/oidc/connexion">
-          <span class="agentconnect-sr-only">
-            S'identifier avec ProConnect
-          </span>
-        </a>
-        <p>
-          <dsfr-link
-            href="https://www.proconnect.gouv.fr"
-            blank
-            rel="noopener noreferrer"
-            title="Qu’est-ce que ProConnect ? - nouvelle fenêtre"
-            label="Qu'est-ce que ProConnect ?"
-          >
-          </dsfr-link>
+    <div class="titre">
+      {#if invite}
+        <h1>Bienvenue, <br />vous avez été invité à contribuer à un service</h1>
+        <p class="sous-titre">
+          Pour commencer à sécuriser ce service, veuillez vous créer un compte
+          avec l'adresse e-mail avec laquelle vous avez été invité.
         </p>
-      </div>
-      <p class="deja-un-compte">
-        Vous avez déjà un compte ? <dsfr-link
-          href="/connexion"
-          label="Se connecter"
-        ></dsfr-link>
-      </p>
+      {:else}
+        <h1>Créez votre compte MonServiceSécurisé</h1>
+      {/if}
     </div>
+    <dsfr-connect variant="pro" markup="a" href="/oidc/connexion">
+    </dsfr-connect>
+    <p class="deja-un-compte">
+      Vous avez déjà un compte ?
+      <dsfr-link href="/connexion" label="Se connecter"></dsfr-link>
+    </p>
   </div>
 
   <div class="contenu-image">
     <img
       src="/statique/assets/images/illustration_accueil_connexion.svg"
-      alt="Illustration de connexion"
+      alt=""
     />
   </div>
 </div>
 
-<style>
+<style lang="scss">
   .conteneur {
     display: flex;
     flex-grow: 1;
@@ -60,49 +43,50 @@
   }
 
   .contenu-texte {
-    flex: 1;
-    text-align: center;
-    padding: 56px 102px;
-    color: var(--texte-fonce);
-    font-size: 1rem;
-    background-color: white;
+    flex: 0 1 800px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 40px;
+    padding: 56px 102px;
+    background-color: white;
+    color: var(--text-title-grey);
+    text-align: center;
+
+    .titre {
+      max-width: 596px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.25rem;
+      line-height: 2.925rem;
+      font-weight: bold;
+    }
   }
 
-  .contenu-connexion {
-    width: 385px;
-    margin: 0 auto;
-  }
-
-  .contenu-texte h1 {
-    font-weight: bold;
-    font-size: 2.25rem;
-    margin: 0;
-  }
-
-  .contenu-texte h2 {
-    margin-top: 8px;
-    margin-bottom: 0;
+  .sous-titre {
+    margin: 8px 0 0;
     font-size: 1rem;
-    font-weight: normal;
+    line-height: 1.5rem;
   }
 
-  .agentconnect-button {
-    margin-top: 40px;
+  .deja-un-compte {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 
   .contenu-image {
     flex: 1;
-    padding: 127px 85.5px;
-    background-color: var(--bleu-mise-en-avant);
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
-  }
-
-  .deja-un-compte {
-    margin-top: 40px;
+    padding: 56px 102px;
+    background-color: var(--bleu-mise-en-avant);
   }
 </style>
