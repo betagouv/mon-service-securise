@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Bouton from '../ui/Bouton.svelte';
   import Etapier from '../ui/Etapier.svelte';
   import SelectionDomaineSpecialite from './SelectionDomaineSpecialite.svelte';
   import { validationChamp } from '../directives/validationChamp';
@@ -291,9 +290,9 @@
               use:validationChamp={'Ce champ est obligatoire. Veuillez le cocher.'}
             />
             <label for="cguAcceptees" class="requis">
-              J'accepte les <a href="/cgu">
+              J'accepte les <dsfr-link href="/cgu" neutral>
                 conditions générales d'utilisation
-              </a> de MonServiceSécurisé
+              </dsfr-link> de MonServiceSécurisé
             </label>
           </div>
           <div class="case-a-cocher">
