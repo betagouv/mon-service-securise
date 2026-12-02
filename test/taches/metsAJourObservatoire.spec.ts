@@ -343,7 +343,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
       await consigneDansLeJournal(
         uneCompletudeModifiee('S1', '2026-09-10T08:00:00.000Z', [
           'fait',
-          'enCours',
+          'aLancer',
         ])
       );
 
@@ -353,6 +353,23 @@ describe("La tâche de mise à jour de l'observatoire", () => {
         { idHashService: 'hash-S1', date: '2026-10-01', valeur: 1 },
         { idHashService: 'hash-S1', date: '2026-11-01', valeur: 1 },
         { idHashService: 'hash-S1', date: '2026-12-01', valeur: 1 },
+      ]);
+    });
+
+    it('compte les mesures en cours avec les mesures faites', async () => {
+      await consigneDansLeJournal(
+        uneCompletudeModifiee('S1', '2026-11-10T08:00:00.000Z', [
+          'fait',
+          'enCours',
+          'aLancer',
+          'nonFait',
+        ])
+      );
+
+      await tache().execute();
+
+      expect(await mesuresFaites()).toEqual([
+        { idHashService: 'hash-S1', date: '2026-12-01', valeur: 2 },
       ]);
     });
 
