@@ -314,16 +314,21 @@
   {/if}
 
   <div class="actions">
-    <Bouton
-      type="secondaire"
-      titre="Précédent"
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <dsfr-button
+      kind="secondary"
+      label="Précédent"
       onclick={etapePrecedente}
-      actif={etapeCourante > 1}
-    />
+      disabled={etapeCourante <= 1}
+    >
+    </dsfr-button>
     {#if etapeCourante === 3}
-      <Bouton type="primaire" titre="Valider" onclick={valide} {enCoursEnvoi} />
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button label="Valider" onclick={valide} disabled={enCoursEnvoi}>
+      </dsfr-button>
     {:else}
-      <Bouton type="primaire" titre="Suivant" onclick={etapeSuivante} />
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button label="Suivant" onclick={etapeSuivante}></dsfr-button>
     {/if}
   </div>
 </div>
