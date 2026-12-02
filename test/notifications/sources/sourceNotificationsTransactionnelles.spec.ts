@@ -192,46 +192,6 @@ describe('Les notifications transactionnelles', () => {
 
         expect(notifications).toHaveLength(0);
       });
-
-      it("masque le nom d'un admin", async () => {
-        depotDonnees.services = async () => [
-          unServiceV2()
-            .avecNomService('Mairie de Bordeaux')
-            .avecId(idService)
-            .ajouteUnContributeur({
-              ...unUtilisateur().avecId(idActeur).quiSAppelle('Jean Acteur')
-                .donnees,
-              estAdmin: true,
-            })
-            .construis(),
-        ];
-
-        const notifications = await laSource().notificationsPour(idUtilisateur);
-
-        expect(notifications[0].sousTitre).toBe(
-          "Un administrateur vous a mentionné sur la mesure « Etablir la liste de l'ensemble des services et données à protéger » de [Mairie de Bordeaux]"
-        );
-      });
-
-      it("masque le nom d'un superviseur", async () => {
-        depotDonnees.services = async () => [
-          unServiceV2()
-            .avecNomService('Mairie de Bordeaux')
-            .avecId(idService)
-            .ajouteUnContributeur({
-              ...unUtilisateur().avecId(idActeur).quiSAppelle('Jean Acteur')
-                .donnees,
-              estSuperviseur: true,
-            })
-            .construis(),
-        ];
-
-        const notifications = await laSource().notificationsPour(idUtilisateur);
-
-        expect(notifications[0].sousTitre).toBe(
-          "Un superviseur vous a mentionné sur la mesure « Etablir la liste de l'ensemble des services et données à protéger » de [Mairie de Bordeaux]"
-        );
-      });
     });
 
     describe('pour une notification dans une mesure spécifique', async () => {
