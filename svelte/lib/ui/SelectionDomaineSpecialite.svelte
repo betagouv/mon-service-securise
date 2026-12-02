@@ -15,11 +15,14 @@
     { id: 'DG', libelle: 'Direction générale' },
     { id: 'autre', libelle: 'Autre' },
   ];
-  const options = domaines.map(({ id, libelle }) => ({
-    id,
-    value: id,
-    label: libelle,
-  }));
+  const groupesOptions = [
+    {
+      options: domaines.map(({ id, libelle }) => ({
+        value: id,
+        label: libelle,
+      })),
+    },
+  ];
   const idsConnus = domaines.map((d) => d.id);
 
   const valeursInitiales = valeurs ?? [];
@@ -70,16 +73,18 @@
 </script>
 
 <div class="selection-domaine-specialite">
-  <lab-anssi-multi-select
+  <dsfr-combobox
     id="selection-domaine-specialite"
+    multiple
     label="Domaine de spécialité"
     placeholder="Sélectionnez un domaine de spécialité"
-    {options}
+    option-groups={JSON.stringify(groupesOptions)}
+    searchable={false}
     values={selection}
-    onvaluechanged={surChangementSelection}
+    onvalueschanged={surChangementSelection}
     status={erreurSelection ? 'error' : 'default'}
     error-message="Veuillez renseigner un domaine de spécialité."
-  ></lab-anssi-multi-select>
+  ></dsfr-combobox>
 
   {#if afficheDomaineLibre}
     <dsfr-input

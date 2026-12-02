@@ -63,8 +63,8 @@ test("La page creation-compte n'a aucune violation grave d'accessibilité", asyn
   await page.click('text=Suivant');
   await checkIntermediaire.valideEtape(page);
 
-  await page.click('#selection-domaine-specialite summary');
-  await page.click('#RSSI');
+  await page.click('#selection-domaine-specialite .fr-combobox__button');
+  await page.click('#selection-domaine-specialite-option-RSSI');
   await page.click('body');
   await page.fill('#champ-telephone input', '0102030405');
   await page.selectOption(
