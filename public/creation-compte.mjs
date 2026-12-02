@@ -7,7 +7,6 @@ $(() => {
   const { informationsProfessionnelles } = lisDonneesPartagees(
     'informations-professionnelles'
   );
-  const { departements } = lisDonneesPartagees('departements');
   const invite = lisDonneesPartagees('invite');
   const { token } = lisDonneesPartagees('token');
 
@@ -16,7 +15,6 @@ $(() => {
       detail: {
         estimationNombreServices,
         informationsProfessionnelles,
-        departements,
         invite,
         token,
       },
