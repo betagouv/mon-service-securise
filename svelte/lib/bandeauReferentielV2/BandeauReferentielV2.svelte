@@ -98,8 +98,8 @@
     align-items: center;
     white-space: nowrap;
     border: none;
-    border-bottom: 1px solid #0079d0;
-    color: #0079d0;
+    border-bottom: 1px solid #006cbb;
+    color: #006cbb;
     background-color: transparent;
     cursor: pointer;
     padding: 2px 0;
@@ -112,16 +112,13 @@
       width: 13px;
       height: 13px;
       display: inline-block;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-image: url('/statique/assets/images/icone_question_dsfr.svg');
-      filter: brightness(0) saturate(100%) invert(38%) sepia(99%)
-        saturate(5191%) hue-rotate(190deg) brightness(96%) contrast(101%)
-        opacity(100%);
+      background-color: #006cbb;
+      mask: url('/statique/assets/images/icone_question_dsfr.svg') no-repeat
+        center / contain;
     }
 
     &:hover {
-      border-bottom: 2px solid #0079d0;
+      border-bottom: 2px solid #006cbb;
 
       &:after {
         transform: translateY(1px);
@@ -130,7 +127,7 @@
 
     &:focus {
       background-color: white;
-      outline: 2px solid #0079d0;
+      outline: 2px solid #006cbb;
       outline-offset: 1px;
       text-decoration: none;
     }
