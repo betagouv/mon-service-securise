@@ -8,8 +8,8 @@ test('La page creation-compte permet de créer un nouveau compte', async ({
   await page.goto(`/creation-compte?token=${token}`);
   await page.waitForURL(/creation-compte/);
   await page.click('text=Suivant');
-  await page.click('#selection-domaine-specialite summary');
-  await page.click('#RSSI');
+  await page.click('#selection-domaine-specialite .fr-combobox__button');
+  await page.click('#selection-domaine-specialite-option-RSSI');
   await page.click('body');
   await page.fill('#champ-telephone input', '0102030405');
   await page.selectOption(
