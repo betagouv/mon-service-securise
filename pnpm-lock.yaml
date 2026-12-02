@@ -195,8 +195,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(debug@4.4.3(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
       '@lab-anssi/ui-kit':
-        specifier: 2.2.2
-        version: 2.2.2(svelte@5.59.1(@typescript-eslint/types@8.72.0))
+        specifier: 2.3.0
+        version: 2.3.0(svelte@5.59.1(@typescript-eslint/types@8.72.0))
       '@myriaddreamin/typst-ts-node-compiler':
         specifier: 0.7.0
         version: 0.7.0
@@ -787,8 +787,8 @@ packages:
     peerDependencies:
       express: ~5.2.1
 
-  '@lab-anssi/ui-kit@2.2.2':
-    resolution: {integrity: sha512-SroWvLPmL3txsQTdQbN3WeilbD2+/n+jW4EWZ+Qa4sFotnMZ/krhWX1ZXOPFRTgDo3fy9g67zN+N0Dnj1fEnxw==}
+  '@lab-anssi/ui-kit@2.3.0':
+    resolution: {integrity: sha512-r3onqqvmaqY0F5mqn/WgZ+QGkRfGGD4uTp6qk94gkgy3GDL8/N1KYgmGNRUkBeibnCO/PBjyXHGYyByyqSDyrQ==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       svelte: ^5.59.1
@@ -4737,7 +4737,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@lab-anssi/ui-kit@2.2.2(svelte@5.59.1(@typescript-eslint/types@8.72.0))':
+  '@lab-anssi/ui-kit@2.3.0(svelte@5.59.1(@typescript-eslint/types@8.72.0))':
     dependencies:
       svelte: 5.59.1(@typescript-eslint/types@8.72.0)
 
