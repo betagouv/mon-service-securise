@@ -1133,4 +1133,33 @@ describe("L'adaptateur persistance Postgres", () => {
       expect(autorisations).to.eql([]);
     });
   });
+
+  describe("concernant l'unicité des autorisations", () => {
+    it('refuse une seconde autorisation pour le même utilisateur sur le même service', async () => {
+      const idUtilisateur = await insereUtilisateur();
+      const idService = await insereService('siret-1');
+      await insereAutorisationAdmin(idUtilisateur, idService);
+
+      let erreur;
+      try {
+        await insereAutorisationAdmin(idUtilisateur, idService);
+      } catch (e) {
+        erreur = e;
+      }
+
+      expect(erreur).not.to.be(undefined);
+      expect(await persistance.autorisations(idUtilisateur)).to.have.length(1);
+    });
+
+    it('accepte des autorisations du même utilisateur sur des services différents', async () => {
+      const idUtilisateur = await insereUtilisateur();
+      const idService1 = await insereService('siret-1');
+      const idService2 = await insereService('siret-2');
+
+      await insereAutorisationAdmin(idUtilisateur, idService1);
+      await insereAutorisationAdmin(idUtilisateur, idService2);
+
+      expect(await persistance.autorisations(idUtilisateur)).to.have.length(2);
+    });
+  });
 });
