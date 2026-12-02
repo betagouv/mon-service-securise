@@ -233,7 +233,7 @@ export class MiseAJourObservatoire {
                to_char(date_trunc('month', date AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS mois,
                (SELECT COUNT(*)
                 FROM jsonb_array_elements(COALESCE((donnees->'detailMesures')::jsonb, '[]'::jsonb)) AS mesure
-                WHERE mesure->>'statut' = 'fait')::int AS valeur
+                WHERE mesure->>'statut' IN ('fait', 'enCours'))::int AS valeur
         FROM journal_mss.evenements
         WHERE type = 'COMPLETUDE_SERVICE_MODIFIEE'
           AND date >= (:premierMois::timestamp AT TIME ZONE 'UTC')
