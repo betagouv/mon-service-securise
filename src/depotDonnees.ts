@@ -7,7 +7,6 @@ import {
 import fabriqueAdaptateurPersistance from './adaptateurs/fabriqueAdaptateurPersistance.js';
 import * as depotDonneesAutorisations from './depots/depotDonneesAutorisations.js';
 import * as depotDonneesServices from './depots/depotDonneesServices.js';
-import * as depotDonneesNotificationsExpirationHomologation from './depots/depotDonneesNotificationsExpirationHomologation.js';
 import * as depotDonneesParcoursUtilisateurs from './depots/depotDonneesParcoursUtilisateur.js';
 import * as depotDonneesUtilisateurs from './depots/depotDonneesUtilisateurs.js';
 import * as depotDonneesNotifications from './depots/depotDonneesNotifications.js';
@@ -118,12 +117,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     adaptateurPersistance,
     busEvenements,
   });
-
-  const depotNotificationsExpirationHomologation =
-    depotDonneesNotificationsExpirationHomologation.creeDepot({
-      adaptateurPersistance,
-      adaptateurUUID,
-    });
 
   const depotNotifications = depotDonneesNotifications.creeDepot({
     adaptateurPersistance,
@@ -313,13 +306,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
   } = depotNotifications;
 
   const {
-    lisNotificationsExpirationHomologationEnDate,
-    sauvegardeNotificationsExpirationHomologation,
-    supprimeNotificationsExpirationHomologation,
-    supprimeNotificationsExpirationHomologationPourService,
-  } = depotNotificationsExpirationHomologation;
-
-  const {
     acquitteSuggestionAction,
     ajouteSuggestionAction,
     supprimeSuggestionsActionsPourService,
@@ -432,7 +418,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     lisBrouillonsService,
     lisDernierIndiceCyber,
     lisModelesMesureSpecifiquePourUtilisateur,
-    lisNotificationsExpirationHomologationEnDate,
     lisParcoursUtilisateur,
     lisPourcentageProgressionTeleversementServices,
     lisSimulationMigrationReferentiel,
@@ -474,7 +459,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     sauvegardeParcoursUtilisateur,
     sauvegardeNouvelIndiceCyber,
     enregistreNouvelleConnexionUtilisateur,
-    sauvegardeNotificationsExpirationHomologation,
     sauvegardeSimulationMigrationReferentiel,
     supprimeBrouillonService,
     supprimeContributeur,
@@ -489,8 +473,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     supprimeTeleversementServices,
     supprimeModeleMesureSpecifiqueEtDetacheMesuresAssociees,
     supprimeModeleMesureSpecifiqueEtMesuresAssociees,
-    supprimeNotificationsExpirationHomologation,
-    supprimeNotificationsExpirationHomologationPourService,
     supprimeSuggestionsActionsPourService,
     supprimeUtilisateur,
     tachesDesServices,

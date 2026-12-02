@@ -257,23 +257,6 @@ const envoieMessageInvitationInscription = (
     }
   );
 
-const envoieNotificationExpirationHomologation = (
-  destinataire: string,
-  idService: UUID,
-  delaiAvantExpirationMois: number
-) => {
-  const idTemplate =
-    delaiAvantExpirationMois === 0
-      ? (process.env
-          .SENDINBLUE_TEMPLATE_NOTIFICATION_HOMOLOGATION_EXPIREE as string)
-      : (process.env
-          .SENDINBLUE_TEMPLATE_NOTIFICATION_EXPIRATION_HOMOLOGATION as string);
-  return envoieEmail(destinataire, parseInt(idTemplate, 10), {
-    id_service: idService,
-    delai_expiration: delaiAvantExpirationMois,
-  });
-};
-
 const envoieMessageFelicitationHomologation = (
   destinataire: string,
   idService: UUID
@@ -426,28 +409,6 @@ const metAJourDonneesContactCadencee = async (
   await cadenceMiseAJourContact(destinataire, donnees);
 };
 
-let cadenceEnvoieNotification: (
-  destinataire: string,
-  idService: UUID,
-  delaiAvantExpirationMois: number
-) => Promise<void>;
-const envoieNotificationExpirationHomologationCadencee = async (
-  destinataire: string,
-  idService: UUID,
-  delaiAvantExpirationMois: number
-) => {
-  if (!cadenceEnvoieNotification)
-    cadenceEnvoieNotification = enCadence<[string, UUID, number], void>(
-      300,
-      envoieNotificationExpirationHomologation
-    );
-  await cadenceEnvoieNotification(
-    destinataire,
-    idService,
-    delaiAvantExpirationMois
-  );
-};
-
 export const adaptateurMailSendinblue = {
   creeContact,
   metAJourContact,
@@ -464,8 +425,6 @@ export const adaptateurMailSendinblue = {
   envoieMessageNominationAdmin,
   envoieRapportHebdomadaire,
   envoieRapportMensuel,
-  envoieNotificationExpirationHomologation:
-    envoieNotificationExpirationHomologationCadencee,
   recupereEntreprise,
   recupereEntreprisesDuContact,
   recupereIdentifiantContact,
