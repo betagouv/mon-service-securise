@@ -59,6 +59,11 @@ class ConstructeurAutorisation {
     return this;
   }
 
+  avecDroitsAvantPerimetre(droitsAvantPerimetre) {
+    this.donnees.droitsAvantPerimetre = droitsAvantPerimetre;
+    return this;
+  }
+
   avecTousDroitsEcriture() {
     this.donnees.droits = tousDroitsEnEcriture();
     return this;

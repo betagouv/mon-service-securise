@@ -174,6 +174,7 @@ export class ServiceAdministrationOrganisations {
           id: existante ? existante.id : this.adaptateurUUID.genereUUID(),
           idService: service.id,
           idUtilisateur: idSuperviseur,
+          droitsAvantPerimetre: existante?.droitsHorsPerimetre(),
         });
       })
       .filter((a) => a !== null);
@@ -216,17 +217,29 @@ export class ServiceAdministrationOrganisations {
     const autorisationsDuService: Autorisation[] =
       await this.depotDonnees.autorisationsDuService(service.id);
 
-    const autorisationsASupprimer = autorisationsDuService
+    const autorisationsObsoletes = autorisationsDuService
       .filter(estDuRoleConcerne)
       .filter((a) => !idUtilisateursActuels.includes(a.idUtilisateur));
 
     await Promise.all(
-      autorisationsASupprimer.map((a) =>
-        this.procedureSuppressionContributeurDePerimetre.execute(
-          a.idUtilisateur,
-          a.idService
-        )
-      )
+      autorisationsObsoletes.map((a) => this.retireAutorisationDePerimetre(a))
+    );
+  }
+
+  private async retireAutorisationDePerimetre(autorisation: Autorisation) {
+    const autorisationAvantPerimetre =
+      autorisation.autorisationAvantPerimetre();
+
+    if (autorisationAvantPerimetre) {
+      await this.depotDonnees.sauvegardeAutorisation(
+        autorisationAvantPerimetre
+      );
+      return;
+    }
+
+    await this.procedureSuppressionContributeurDePerimetre.execute(
+      autorisation.idUtilisateur,
+      autorisation.idService
     );
   }
 
@@ -259,6 +272,7 @@ export class ServiceAdministrationOrganisations {
           id: existante ? existante.id : this.adaptateurUUID.genereUUID(),
           idService: service.id,
           idUtilisateur: idAdmin,
+          droitsAvantPerimetre: existante?.droitsHorsPerimetre(),
         });
       })
       .filter((a) => a !== null);
