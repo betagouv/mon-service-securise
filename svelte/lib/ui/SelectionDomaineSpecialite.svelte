@@ -76,6 +76,7 @@
   <dsfr-combobox
     id="selection-domaine-specialite"
     multiple
+    required
     label="Domaine de spécialité"
     placeholder="Sélectionnez un domaine de spécialité"
     option-groups={JSON.stringify(groupesOptions)}

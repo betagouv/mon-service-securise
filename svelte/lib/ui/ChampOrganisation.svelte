@@ -106,6 +106,11 @@
     }
   };
 
+  export const valide = () => {
+    champQuitte = true;
+    return Boolean(siret);
+  };
+
   const marqueChampQuitte = (e: FocusEvent) => {
     const focusResteDansLeChamp = conteneur?.contains(
       e.relatedTarget as Node | null
@@ -135,7 +140,8 @@
     id="champ-siret"
     nom="siret"
     value={saisie}
-    errorMessage="Le SIRET est obligatoire."
+    required
+    errorMessage="Veuillez sélectionner une organisation dans la liste. Exemple : 13261762000010 ou Agglomération de Mansart."
     status={statutChampOrganisation({
       desactive: disabled,
       siret,
