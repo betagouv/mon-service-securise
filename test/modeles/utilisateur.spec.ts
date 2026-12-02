@@ -631,6 +631,8 @@ describe('Un utilisateur', () => {
         mentionDansMesure: true,
         responsableMesure: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: false,
       });
@@ -649,6 +651,8 @@ describe('Un utilisateur', () => {
         responsableMesure: true,
         echeanceMesureBientotExpiree: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: true,
       });
@@ -664,6 +668,8 @@ describe('Un utilisateur', () => {
         responsableMesure: true,
         echeanceMesureBientotExpiree: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: false,
       });
@@ -680,6 +686,8 @@ describe('Un utilisateur', () => {
         responsableMesure: true,
         echeanceMesureBientotExpiree: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: false,
       });
@@ -702,6 +710,8 @@ describe('Un utilisateur', () => {
         responsableMesure: true,
         echeanceMesureBientotExpiree: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: false,
         unePreference: false,

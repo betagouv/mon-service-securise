@@ -83,6 +83,18 @@ describe('Le service de rapport hebdomadaire', () => {
       messagePluriel:
         '<b>2 mesures</b> ont atteint leur échéance cette semaine.',
     },
+    {
+      type: 'homologationBientotExpiree',
+      messageSingulier:
+        "L'homologation d'<b>un service</b> arrive bientôt à expiration.",
+      messagePluriel:
+        'Les homologations de <b>2 services</b> arrivent bientôt à expiration.',
+    },
+    {
+      type: 'homologationExpiree',
+      messageSingulier: "L'homologation d'<b>un service</b> a expiré.",
+      messagePluriel: 'Les homologations de <b>2 services</b> ont expiré.',
+    },
   ] as Array<{
     type: IdNotificationTransactionnelle;
     messageSingulier: string;
@@ -277,10 +289,10 @@ describe('Le service de rapport hebdomadaire', () => {
     expect(donnees).toEqual({});
   });
 
-  it("ne prend pas en compte les notifications 'homologationExpiree'", async () => {
+  it("ne prend pas en compte les notifications 'invitationService'", async () => {
     adaptateurPersistanceTS = unePersistanceMemoireTS()
       .ajouteNotificationTransactionnelle(
-        uneNotification({ type: 'homologationExpiree' }).donnees()
+        uneNotification({ type: 'invitationService' }).donnees()
       )
       .construis();
     adaptateurPersistance = unePersistanceMemoire()

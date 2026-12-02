@@ -409,6 +409,8 @@ describe("Les routes connectées d'API pour l'utilisateur", () => {
       'responsableMesure',
       'echeanceMesureBientotExpiree',
       'echeanceMesureExpiree',
+      'homologationBientotExpiree',
+      'homologationExpiree',
       'nouveauxServicesAjoutesAuPerimetre',
       'nouveauxServicesSansToutesMesuresSpecifiques',
     ])(
@@ -481,6 +483,8 @@ describe("Les routes connectées d'API pour l'utilisateur", () => {
         responsableMesure: true,
         echeanceMesureBientotExpiree: true,
         echeanceMesureExpiree: true,
+        homologationBientotExpiree: true,
+        homologationExpiree: true,
         nouveauxServicesAjoutesAuPerimetre: true,
         nouveauxServicesSansToutesMesuresSpecifiques: false,
       });

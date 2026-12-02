@@ -199,6 +199,8 @@ describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
           responsableMesure: true,
           echeanceMesureBientotExpiree: true,
           echeanceMesureExpiree: true,
+          homologationBientotExpiree: true,
+          homologationExpiree: true,
           nouveauxServicesAjoutesAuPerimetre: true,
           nouveauxServicesSansToutesMesuresSpecifiques: false,
         },
