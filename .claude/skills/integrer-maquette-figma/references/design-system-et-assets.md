@@ -21,6 +21,36 @@ Types Svelte complémentaires pour certains web components :
 Dans un composant Svelte, les props objet ou tableau d'un web component se
 passent directement (ex. `columns={[…]}` dans `svelte/lib/groupes/OngletGroupes.svelte`,
 `radios={[…]}` dans `EtapeDecision.svelte`) : pas de wrapper de sérialisation.
+Si l'attribut HTML contient un tiret, utiliser le **nom de propriété en
+camelCase** (`liensFilAriane={[…]}`, `currentStep={2}`) pour que Svelte affecte
+la propriété et non un attribut sérialisé. Côté Pug, passer
+`JSON.stringify(...)` sur l'attribut (cf. `statistiques.pug`).
+
+## `id` des web components et tests Playwright
+
+Dans `dsfr-input`, `dsfr-select`, `dsfr-checkbox`, `dsfr-combobox`…, l'`id`
+passé depuis Svelte est porté par le **contrôle interne** (`input`, `select`,
+`button`), pas par la balise `dsfr-*` : Svelte l'affecte en propriété sans
+le refléter en attribut. Dans Playwright, cibler directement `#mon-id`
+(ex. `page.fill('#champ-telephone', …)`), jamais `#mon-id input`. Les
+options d'un `dsfr-combobox` ont l'id `<id>-option-<valeur>`.
+
+## Thème MSS : `data-themeable`
+
+Les tokens sémantiques du thème MSS (`lab-anssi-theme.mss.css`) ne s'appliquent
+que sous `[data-themeable="true"]`. Certains web components se marquent seuls
+(`setThemeable($host())`, ex. `dsfr-stepper`) ; d'autres non (ex.
+`lab-anssi-bandeau-page`) et retombent sur les couleurs DSFR (bleu marine).
+Vérifier dans le source du composant (`node_modules/@lab-anssi/ui-kit/dist/`)
+et, si besoin, poser `data-themeable="true"` sur le composant ou un parent
+(cf. `.landing(data-themeable="true")` dans les landings).
+
+Une variable surchargée hors d'un élément themeable se résout aussi en valeur
+DSFR. Pour le bandeau bleu des maquettes : `data-themeable="true"` +
+`--background-color: var(--background-flat-blue-france-lab)`.
+
+Les pages MSS héritent souvent d'un `text-align: center` : le remettre à
+`left` sur le composant si la maquette est alignée à gauche.
 
 Ordre de préférence quand un élément Figma doit être implémenté :
 
