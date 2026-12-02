@@ -84,8 +84,9 @@ export class MiseAJourObservatoire {
         : '📅 Aucune exécution précédente : calcul complet'
     );
 
-    const nouveauxServices = await this.metsAJourServices();
-    etape(`🆕 ${nouveauxServices} nouveau(x) service(s)`);
+    const { nouveaux, supprimes } = await this.metsAJourServices();
+    etape(`🆕 ${nouveaux} nouveau(x) service(s)`);
+    etape(`🗑️ ${supprimes} service(s) supprimé(s) de MSS`);
 
     const premierMois = derniereExecution
       ? debutDeMois(derniereExecution)
@@ -138,7 +139,10 @@ export class MiseAJourObservatoire {
     return new Set(lignes.map(({ id_hash: idHash }) => idHash));
   }
 
-  private async metsAJourServices(): Promise<number> {
+  private async metsAJourServices(): Promise<{
+    nouveaux: number;
+    supprimes: number;
+  }> {
     const idsConnus = await this.idsHashServicesConnus();
     const services = await this.depotDonnees.tousLesServices();
 
@@ -184,7 +188,50 @@ export class MiseAJourObservatoire {
     });
 
     await this.upsert(TABLE_SERVICES, lignes, ['id_hash'], ['niveau_securite']);
-    return servicesNouveaux.length;
+    const supprimes = await this.metsAJourServicesSupprimes({
+      idsConnus,
+      idsHashExistants: new Set(servicesHaches.map(({ idHash }) => idHash)),
+      dateCreationParIdHash,
+    });
+    return { nouveaux: servicesNouveaux.length, supprimes };
+  }
+
+  private async premiereCompletudeParIdHash(): Promise<Map<string, Date>> {
+    const lignes = await this.knexJournal('journal_mss.evenements')
+      .select(this.knexJournal.raw(`donnees->>'idService' AS id_hash`))
+      .min('date as premiere')
+      .where({ type: 'COMPLETUDE_SERVICE_MODIFIEE' })
+      .groupByRaw(`donnees->>'idService'`);
+    return new Map(
+      lignes.map(({ id_hash: idHash, premiere }) => [idHash, premiere])
+    );
+  }
+
+  private async metsAJourServicesSupprimes({
+    idsConnus,
+    idsHashExistants,
+    dateCreationParIdHash,
+  }: {
+    idsConnus: Set<string>;
+    idsHashExistants: Set<string>;
+    dateCreationParIdHash: Map<string, Date>;
+  }): Promise<number> {
+    const premiereCompletudeParIdHash =
+      await this.premiereCompletudeParIdHash();
+    const idsHashSupprimes = [
+      ...new Set([...premiereCompletudeParIdHash.keys(), ...idsConnus]),
+    ].filter((idHash) => !idsHashExistants.has(idHash));
+
+    const lignes = idsHashSupprimes.map((idHash) => ({
+      id_hash: idHash,
+      date_creation:
+        dateCreationParIdHash.get(idHash) ??
+        premiereCompletudeParIdHash.get(idHash),
+      supprime: true,
+    }));
+
+    await this.upsert(TABLE_SERVICES, lignes, ['id_hash'], ['supprime']);
+    return lignes.length;
   }
 
   private async recupereOrganisations(sirets: string[]) {
