@@ -2,7 +2,7 @@ export type NombrePourStatistiquesPubliques = {
   nombre: number;
 };
 
-type StatistiquesPubliques = {
+export type StatistiquesPubliques = {
   utilisateurs: NombrePourStatistiquesPubliques;
   services: NombrePourStatistiquesPubliques;
   vulnerabilites: NombrePourStatistiquesPubliques;
