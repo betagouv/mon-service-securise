@@ -30,13 +30,6 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
         table.timestamp('date');
         table.text('type');
         table.jsonb('donnees');
-      })
-      .createTable('donnees_statuts_des_mesures', (table) => {
-        table.text('id_service');
-        table.text('id_mesure');
-        table.text('statut');
-        table.timestamp('date');
-        table.text('version_service');
       });
   });
 
@@ -81,13 +74,21 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
       nom_service_hash: `nom-service-hash-${unUUIDRandom()}`,
     });
 
-  const ajouteUneMesureAvecStatut = async (statut: IdStatutMesure) =>
-    trxJournal('journal_mss.donnees_statuts_des_mesures').insert({
-      id_service: unUUIDRandom(),
-      id_mesure: unUUIDRandom(),
-      statut,
-      date: new Date(),
-      version_service: 'v2',
+  const consigneUneCompletude = async (
+    idService: string,
+    date: string,
+    statuts: IdStatutMesure[]
+  ) =>
+    trxJournal('journal_mss.evenements').insert({
+      date,
+      type: 'COMPLETUDE_SERVICE_MODIFIEE',
+      donnees: {
+        idService,
+        detailMesures: statuts.map((statut, index) => ({
+          idMesure: `mesure-${index}`,
+          statut,
+        })),
+      },
     });
 
   describe("concernant le nombre d'utilisateurs", () => {
@@ -120,23 +121,63 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
   });
 
   describe('sur demande du nombre de vulnérabilité', () => {
-    it('sait donner le nombre total de mesures', async () => {
-      await ajouteUneMesureAvecStatut('fait');
-      await ajouteUneMesureAvecStatut('enCours');
+    it('compte les mesures faites et en cours de la dernière complétude de chaque service', async () => {
+      await consigneUneCompletude('service-1', '2026-11-01T08:00:00Z', [
+        'fait',
+        'fait',
+        'fait',
+      ]);
+      await consigneUneCompletude('service-1', '2026-11-10T08:00:00Z', [
+        'fait',
+        'enCours',
+      ]);
+      await consigneUneCompletude('service-2', '2026-11-05T08:00:00Z', [
+        'enCours',
+      ]);
+
+      const resultat = await adaptateur.recupereStatistiques();
+
+      expect(resultat.vulnerabilites.nombre).toBe(3);
+    });
+
+    it('ne prend en compte que les statuts "fait" et "enCours"', async () => {
+      await consigneUneCompletude('service-1', '2026-11-10T08:00:00Z', [
+        'fait',
+        'enCours',
+        'aLancer',
+        'nonFait',
+      ]);
 
       const resultat = await adaptateur.recupereStatistiques();
 
       expect(resultat.vulnerabilites.nombre).toBe(2);
     });
 
-    it('ne prend en compte que les statuts "fait" et "enCours"', async () => {
-      await ajouteUneMesureAvecStatut('fait');
-      await ajouteUneMesureAvecStatut('enCours');
-      await ajouteUneMesureAvecStatut('aLancer');
+    it('compte zéro mesure pour une complétude sans détail des mesures', async () => {
+      await trxJournal('journal_mss.evenements').insert({
+        date: '2026-11-10T08:00:00Z',
+        type: 'COMPLETUDE_SERVICE_MODIFIEE',
+        donnees: { idService: 'service-1' },
+      });
 
       const resultat = await adaptateur.recupereStatistiques();
 
-      expect(resultat.vulnerabilites.nombre).toBe(2);
+      expect(resultat.vulnerabilites.nombre).toBe(0);
+    });
+
+    it('compte les mesures des services supprimés, comme l’observatoire', async () => {
+      await consigneUneCompletude('service-supprime', '2026-11-10T08:00:00Z', [
+        'fait',
+      ]);
+      await trxJournal('journal_mss.evenements').insert({
+        date: '2026-11-11T08:00:00Z',
+        type: 'SERVICE_SUPPRIME',
+        donnees: { idService: 'service-supprime' },
+      });
+
+      const resultat = await adaptateur.recupereStatistiques();
+
+      expect(resultat.vulnerabilites.nombre).toBe(1);
     });
   });
 });

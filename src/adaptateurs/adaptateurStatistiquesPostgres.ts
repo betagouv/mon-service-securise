@@ -52,11 +52,16 @@ export class AdaptateurStatistiquesPostgres implements AdaptateurStatistiques {
   }
 
   private async nombreVulnerabilites(): Promise<NombrePourStatistiquesPubliques> {
-    return (
-      await this.knexJournal('journal_mss.donnees_statuts_des_mesures')
-        .whereIn('statut', ['fait', 'enCours'])
-        .count('* as nombre')
-    )[0] as NombrePourStatistiquesPubliques;
+    const { rows } = await this.knexJournal.raw(`
+      SELECT COUNT(*)::int AS nombre
+      FROM (SELECT DISTINCT ON (donnees->>'idService') donnees
+            FROM journal_mss.evenements
+            WHERE type = 'COMPLETUDE_SERVICE_MODIFIEE'
+            ORDER BY donnees->>'idService', date DESC) derniere_completude,
+           jsonb_array_elements(COALESCE((derniere_completude.donnees->'detailMesures')::jsonb, '[]'::jsonb)) mesure
+      WHERE mesure->>'statut' IN ('fait', 'enCours')
+    `);
+    return rows[0] as NombrePourStatistiquesPubliques;
   }
 
   async recupereStatistiques() {
