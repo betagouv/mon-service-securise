@@ -39,4 +39,18 @@ export const formatteursNotifications: Record<
       `<b>${nombres.echeanceMesureExpiree} mesures</b> ont atteint leur échéance cette semaine.`,
       nombres.echeanceMesureExpiree ?? 0
     ),
+
+  homologationBientotExpiree: (nombres) =>
+    singulierPluriel(
+      "L'homologation d'<b>un service</b> arrive bientôt à expiration.",
+      `Les homologations de <b>${nombres.homologationBientotExpiree} services</b> arrivent bientôt à expiration.`,
+      nombres.homologationBientotExpiree ?? 0
+    ),
+
+  homologationExpiree: (nombres) =>
+    singulierPluriel(
+      "L'homologation d'<b>un service</b> a expiré.",
+      `Les homologations de <b>${nombres.homologationExpiree} services</b> ont expiré.`,
+      nombres.homologationExpiree ?? 0
+    ),
 };

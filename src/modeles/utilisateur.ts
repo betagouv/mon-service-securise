@@ -20,6 +20,8 @@ export const idsNotificationTransactionnelleDansRecapitulatif = [
   'responsableMesure',
   'echeanceMesureBientotExpiree',
   'echeanceMesureExpiree',
+  'homologationBientotExpiree',
+  'homologationExpiree',
 ] as const;
 export type IdNotificationTransactionnelleDansRecapitulatif =
   (typeof idsNotificationTransactionnelleDansRecapitulatif)[number];
@@ -42,6 +44,8 @@ const PREFERENCES_RECAPITULATIF_PAR_DEFAUT: PreferencesRecapitulatif = {
   responsableMesure: true,
   echeanceMesureBientotExpiree: true,
   echeanceMesureExpiree: true,
+  homologationBientotExpiree: true,
+  homologationExpiree: true,
   nouveauxServicesAjoutesAuPerimetre: true,
   nouveauxServicesSansToutesMesuresSpecifiques: false,
 };
