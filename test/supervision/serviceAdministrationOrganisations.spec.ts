@@ -29,6 +29,10 @@ import {
   ErreurUtilisateurNonAdministre,
 } from '../../src/erreurs.ts';
 import { Autorisation } from '../../src/modeles/autorisations/autorisation.ts';
+import {
+  Permissions,
+  tousDroitsEnEcriture,
+} from '../../src/modeles/autorisations/gestionDroits.ts';
 import { EvenementRoleUtilisateurAdministreAttribue } from '../../src/bus/evenementRoleUtilisateurAdministreAttribue.js';
 import { EvenementAccesUtilisateurAdministreRetires } from '../../src/bus/evenementAccesUtilisateurAdministreRetires.js';
 import { EvenementAdminNommeSurOrganisation } from '../../src/bus/evenementAdminNommeSurOrganisation.ts';
@@ -37,6 +41,8 @@ import { AdaptateurEnvironnement } from '../../src/adaptateurs/adaptateurEnviron
 import ServiceSupervision from '../../src/supervision/serviceSupervision.ts';
 import { AdaptateurSupervision } from '../../src/adaptateurs/adaptateurSupervision.interface.ts';
 import { AdaptateurRechercheEntreprise } from '../../src/adaptateurs/adaptateurRechercheEntreprise.interface.ts';
+
+const { LECTURE } = Permissions;
 
 type Surcharge = Partial<
   ConstructorParameters<typeof ServiceAdministrationOrganisations>[0]
@@ -51,6 +57,7 @@ describe("Le service de gestion des admins d'organisation", () => {
   const idAncienAdmin = unUUIDRandom();
   const entite = { siret: '1234', nom: 'Un nom', departement: '75' };
   const entite2 = { siret: '4567', nom: 'Un nom 2', departement: '75' };
+  const droitsEnLecture = { DECRIRE: LECTURE };
   const unService = unServiceV2()
     .avecId(idService)
     .avecOrganisationResponsable(entite)
@@ -182,6 +189,53 @@ describe("Le service de gestion des admins d'organisation", () => {
       );
       expect(autorisationSupprimee).toBeUndefined();
     });
+
+    it("mémorise les droits qu'avait un contributeur avant de devenir admin", async () => {
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idAdmin, idService)
+          .avecDroits(droitsEnLecture)
+          .construis()
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesAdministrateursDe(unService);
+
+      const autorisation = await depotComplet.autorisationPour(
+        idAdmin,
+        idService
+      );
+      expect(autorisation.estUnAdmin()).toBe(true);
+      expect(autorisation.droitsAvantPerimetre).toEqual({
+        estProprietaire: false,
+        droits: droitsEnLecture,
+      });
+    });
+
+    it("rend à un ancien admin les droits qu'il avait avant de devenir admin", async () => {
+      const idAncienAdminContributeur = unUUIDRandom();
+      const autorisationAdmin = uneAutorisation()
+        .dAdmin(idAncienAdminContributeur, idService)
+        .avecDroitsAvantPerimetre({
+          estProprietaire: false,
+          droits: droitsEnLecture,
+        })
+        .construis();
+      await depotComplet.sauvegardeAutorisation(autorisationAdmin);
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesAdministrateursDe(unService);
+
+      const autorisation = await depotComplet.autorisationPour(
+        idAncienAdminContributeur,
+        idService
+      );
+      expect(autorisation.id).toBe(autorisationAdmin.id);
+      expect(autorisation.decouleDUnPerimetre()).toBe(false);
+      expect(autorisation.estProprietaire).toBe(false);
+      expect(autorisation.droits).toEqual(droitsEnLecture);
+      expect(autorisation.droitsAvantPerimetre).toBeUndefined();
+    });
   });
 
   describe("sur demande de rattachement d'un service à ses superviseurs", () => {
@@ -223,6 +277,51 @@ describe("Le service de gestion des admins d'organisation", () => {
       expect(autorisationsDuSuperviseur).toHaveLength(1);
       expect(autorisationsDuSuperviseur[0].id).toBe(autorisationExistante.id);
       expect(autorisationsDuSuperviseur[0].estUnSuperviseur()).toBe(true);
+    });
+
+    it("conserve les droits d'origine d'un admin qui devient superviseur", async () => {
+      const droitsAvantPerimetre = {
+        estProprietaire: false,
+        droits: droitsEnLecture,
+      };
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation()
+          .dAdmin(idSuperviseur, idService)
+          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
+          .construis()
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
+
+      const autorisation = await depotComplet.autorisationPour(
+        idSuperviseur,
+        idService
+      );
+      expect(autorisation.estUnSuperviseur()).toBe(true);
+      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
+    });
+
+    it("rend à un ancien superviseur les droits qu'il avait avant de devenir superviseur", async () => {
+      const idAncienSuperviseur = unUUIDRandom();
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation()
+          .deSuperviseur(idAncienSuperviseur, idService)
+          .avecDroitsAvantPerimetre({
+            estProprietaire: true,
+            droits: tousDroitsEnEcriture(),
+          })
+          .construis()
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
+
+      const autorisation = await depotComplet.autorisationPour(
+        idAncienSuperviseur,
+        idService
+      );
+      expect(autorisation.resumeNiveauDroit()).toBe('PROPRIETAIRE');
     });
 
     it('supprime les autorisations des anciens superviseurs', async () => {
@@ -283,6 +382,56 @@ describe("Le service de gestion des admins d'organisation", () => {
         idService
       );
       expect(autorisation.estUnAdmin()).toBe(true);
+    });
+
+    it("conserve les droits d'origine d'un admin qui n'est plus superviseur de l'entité", async () => {
+      const droitsAvantPerimetre = {
+        estProprietaire: true,
+        droits: tousDroitsEnEcriture(),
+      };
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation()
+          .deSuperviseur(idAdmin, idService)
+          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
+          .construis()
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
+        unService
+      );
+
+      const autorisation = await depotComplet.autorisationPour(
+        idAdmin,
+        idService
+      );
+      expect(autorisation.estUnAdmin()).toBe(true);
+      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
+    });
+
+    it("laisse propriétaire l'admin qui a créé un service puis l'a rattaché à une autre entité", async () => {
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(idAdmin, idService).construis()
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
+        unService
+      );
+      const serviceRattacheAUneAutreEntite = unServiceV2()
+        .avecId(idService)
+        .avecOrganisationResponsable(entite2)
+        .construis();
+
+      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
+        serviceRattacheAUneAutreEntite
+      );
+
+      const autorisation = await depotComplet.autorisationPour(
+        idAdmin,
+        idService
+      );
+      expect(autorisation.decouleDUnPerimetre()).toBe(false);
+      expect(autorisation.resumeNiveauDroit()).toBe('PROPRIETAIRE');
     });
   });
 
