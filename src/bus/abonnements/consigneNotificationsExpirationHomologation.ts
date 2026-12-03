@@ -21,7 +21,7 @@ export const consigneNotificationsExpirationHomologation =
   }: {
     idService: UUID;
     dossier: Dossier;
-    idUtilisateur: UUID;
+    idUtilisateur?: UUID;
   }) => {
     const service = await depotDonnees.service(idService);
     const proprietaires = service!.contributeurs.filter(
@@ -67,7 +67,7 @@ export const consigneNotificationsExpirationHomologation =
           const notificationSuivante = notifications[idx + 1];
           return depotDonnees.sauvegardeNotificationTransactionnelle(
             NotificationTransactionnelle.nouveau({
-              idActeur: idUtilisateur,
+              idActeur: idUtilisateur ?? c.idUtilisateur,
               idDestinataire: c.idUtilisateur,
               date: n.dateProchainEnvoi,
               dateExpiration: notificationSuivante?.dateProchainEnvoi,

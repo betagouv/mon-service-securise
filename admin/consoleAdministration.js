@@ -44,6 +44,7 @@ import { enCadence } from '../src/utilitaires/pThrottle.js';
 import { knexJournalMSS } from '../src/bdd/knexJournal.js';
 import { knexObservatoire } from '../src/bdd/knexObservatoire.js';
 import { MiseAJourObservatoire } from '../src/taches/metsAJourObservatoire.js';
+import { consigneNotificationsExpirationHomologation } from '../src/bus/abonnements/consigneNotificationsExpirationHomologation.js';
 
 const log = {
   jaune: (txt) => process.stdout.write(`\x1b[33m${txt}\x1b[0m`),
@@ -89,6 +90,7 @@ class ConsoleAdministration {
 
     const adaptateurTracking = fabriqueAdaptateurTracking();
     const adaptateurHorloge = fabriqueAdaptateurHorloge();
+    this.adaptateurHorloge = adaptateurHorloge;
     this.adaptateurSupervision = fabriqueAdaptateurSupervision();
 
     cableTousLesAbonnes(this.busEvenements, {
@@ -546,6 +548,28 @@ class ConsoleAdministration {
         })
       );
     }
+  }
+
+  async regenereNotificationsExpirationHomologation(idsServices) {
+    const regenereNotifications = consigneNotificationsExpirationHomologation({
+      depotDonnees: this.depotDonnees,
+      adaptateurHorloge: this.adaptateurHorloge,
+    });
+
+    /* eslint-disable no-restricted-syntax, no-await-in-loop */
+    for (const idService of idsServices) {
+      const service = await this.service(idService);
+      const dossierActif = service?.dossiers.dossierActif();
+      if (!dossierActif) {
+        log.jaune(
+          `Ignoré, service introuvable ou sans dossier actif : ${idService}\n`
+        );
+      } else {
+        await regenereNotifications({ idService, dossier: dossierActif });
+        log.vert(`Notifications régénérées : ${idService}\n`);
+      }
+    }
+    /* eslint-enable no-restricted-syntax, no-await-in-loop */
   }
 
   async ajouteProprietaireAuService(idService, emailNouveauProprietaire) {
