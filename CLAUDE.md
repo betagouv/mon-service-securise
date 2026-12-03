@@ -112,6 +112,7 @@ Classes en français : `Service`, `Dossier`, `Utilisateur`, `Mesure`, `Autorisat
 - **Pas de commentaires intempestifs** : le code doit s'expliquer par lui-même. Un commentaire uniquement quand le « pourquoi » n'est pas évident.
 - **Meaningful variables** : nommer explicitement les variables et fonctions. Extraire des méthodes/fonctions locales bien nommées plutôt que d'empiler des expressions.
 - **Revue par étapes** : sur un chantier en plusieurs items, marquer une pause entre chaque item (review + commit) avant de passer au suivant.
+- **Apostrophe droite uniquement dans le code** : toujours `'` (U+0027), jamais l'apostrophe typographique `’` (U+2019). Vigilance particulière dans les libellés de `describe` et `it` (ex. `it("sait calculer l'indice")`, pas `l’indice`).
 
 ## Requêtes PostgreSQL
 
