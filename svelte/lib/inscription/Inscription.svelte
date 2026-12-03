@@ -356,6 +356,7 @@
     text-align: left;
     padding: 56px 102px;
     border-radius: 7px;
+    box-shadow: var(--overlap-shadow);
     color: #000;
   }
 
