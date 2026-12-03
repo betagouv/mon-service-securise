@@ -713,7 +713,7 @@ describe("Le service de gestion des admins d'organisation", () => {
       const autorisationsParAdmin = await Promise.all(
         idsAdmins.map((id) => depotComplet.autorisations(id))
       );
-      autorisationsParAdmin.forEach((autorisations) => {
+      autorisationsParAdmin.forEach((autorisations: Autorisation[]) => {
         const servicesAutorisesDuSiret = autorisations
           .map((a) => a.idService)
           .filter((id) => servicesDuSiret.includes(id))
