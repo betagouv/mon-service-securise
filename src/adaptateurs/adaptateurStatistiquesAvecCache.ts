@@ -3,27 +3,33 @@ import {
   StatistiquesPubliques,
 } from './adaptateurStatistiques.interface.js';
 
-export const adaptateurStatistiquesAvecCache = (
-  adaptateur: AdaptateurStatistiques,
-  dureeDuCacheEnMs: number
-): AdaptateurStatistiques => {
-  let statistiquesEnCache: Promise<StatistiquesPubliques> | undefined;
-  let dateExpiration = 0;
+export class AdaptateurStatistiquesAvecCache implements AdaptateurStatistiques {
+  private readonly decore: AdaptateurStatistiques;
+  private readonly dureeDuCacheEnMs: number;
+  private statistiquesEnCache: Promise<StatistiquesPubliques> | undefined;
+  private dateExpiration = 0;
 
-  const oublieEnCasDErreur = (statistiques: Promise<StatistiquesPubliques>) =>
+  constructor(decore: AdaptateurStatistiques, dureeDuCacheEnMs: number) {
+    this.decore = decore;
+    this.dureeDuCacheEnMs = dureeDuCacheEnMs;
+  }
+
+  private oublieEnCasDErreur(statistiques: Promise<StatistiquesPubliques>) {
     statistiques.catch(() => {
-      if (statistiquesEnCache === statistiques) statistiquesEnCache = undefined;
+      if (this.statistiquesEnCache === statistiques)
+        this.statistiquesEnCache = undefined;
     });
+  }
 
-  const recupereStatistiques = () => {
-    const cacheExpire = Date.now() >= dateExpiration;
-    if (!statistiquesEnCache || cacheExpire) {
-      statistiquesEnCache = adaptateur.recupereStatistiques();
-      dateExpiration = Date.now() + dureeDuCacheEnMs;
-      oublieEnCasDErreur(statistiquesEnCache);
+  recupereStatistiques() {
+    const cacheExpire = Date.now() >= this.dateExpiration;
+
+    if (!this.statistiquesEnCache || cacheExpire) {
+      this.statistiquesEnCache = this.decore.recupereStatistiques();
+      this.dateExpiration = Date.now() + this.dureeDuCacheEnMs;
+      this.oublieEnCasDErreur(this.statistiquesEnCache);
     }
-    return statistiquesEnCache;
-  };
 
-  return { recupereStatistiques };
-};
+    return this.statistiquesEnCache;
+  }
+}

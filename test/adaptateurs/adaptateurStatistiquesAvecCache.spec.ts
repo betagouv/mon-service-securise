@@ -1,4 +1,4 @@
-import { adaptateurStatistiquesAvecCache } from '../../src/adaptateurs/adaptateurStatistiquesAvecCache.ts';
+import { AdaptateurStatistiquesAvecCache } from '../../src/adaptateurs/adaptateurStatistiquesAvecCache.ts';
 import {
   AdaptateurStatistiques,
   StatistiquesPubliques,
@@ -14,11 +14,11 @@ const desStatistiques = (nombre: number): StatistiquesPubliques => ({
 
 describe("L'adaptateur de statistiques publiques avec cache", () => {
   let nombreAppels: number;
-  let adaptateurSousJacent: AdaptateurStatistiques;
+  let adaptateurDecore: AdaptateurStatistiques;
 
   beforeEach(() => {
     nombreAppels = 0;
-    adaptateurSousJacent = {
+    adaptateurDecore = {
       recupereStatistiques: async () => {
         nombreAppels += 1;
         return desStatistiques(nombreAppels);
@@ -33,7 +33,7 @@ describe("L'adaptateur de statistiques publiques avec cache", () => {
   });
 
   const adaptateur = () =>
-    adaptateurStatistiquesAvecCache(adaptateurSousJacent, UNE_HEURE_EN_MS);
+    new AdaptateurStatistiquesAvecCache(adaptateurDecore, UNE_HEURE_EN_MS);
 
   it("renvoie les statistiques de l'adaptateur sous-jacent", async () => {
     const statistiques = await adaptateur().recupereStatistiques();
@@ -75,7 +75,7 @@ describe("L'adaptateur de statistiques publiques avec cache", () => {
   });
 
   it("réinterroge l'adaptateur sous-jacent après une erreur, sans attendre l'expiration du cache", async () => {
-    adaptateurSousJacent = {
+    adaptateurDecore = {
       recupereStatistiques: async () => {
         nombreAppels += 1;
         if (nombreAppels === 1) throw new Error('Base indisponible');
