@@ -378,7 +378,7 @@ describe("La tâche de mise à jour de l'observatoire", () => {
       });
 
       it("marque comme supprimé un service déjà connu de l'observatoire qui n'existe plus dans MSS, en conservant ses détails", async () => {
-        await trxObservatoire('mss.services_crees').insert({
+        const serviceConnu = {
           id_hash: 'hash-S1',
           date_creation: new Date('2026-03-12T08:00:00.000Z'),
           niveau_securite: 'Élémentaires',
@@ -387,23 +387,14 @@ describe("La tâche de mise à jour de l'observatoire", () => {
           secteur_activite: 'O',
           taille_organisation: 'PME',
           type_organisation: 'entreprise',
-        });
+        };
+        await trxObservatoire('mss.services_crees').insert(serviceConnu);
         services = [];
 
         await tache().execute();
 
         expect(await servicesCrees()).toEqual([
-          {
-            id_hash: 'hash-S1',
-            date_creation: new Date('2026-03-12T08:00:00.000Z'),
-            niveau_securite: 'Élémentaires',
-            departement: '75',
-            region: '11',
-            secteur_activite: 'O',
-            taille_organisation: 'PME',
-            type_organisation: 'entreprise',
-            supprime: true,
-          },
+          { ...serviceConnu, supprime: true },
         ]);
       });
     });
