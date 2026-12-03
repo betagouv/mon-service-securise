@@ -21,7 +21,11 @@ const alimenteRapportFinal = (url: string, analyse: AxeResults) => {
   mkdirSync(ACCESSIBILITE_DOSSIER_RAPPORT!, { recursive: true });
   appendFileSync(
     FICHIER_VIOLATIONS,
-    `${JSON.stringify({ url, violations: analyse.violations })}\n`
+    `${JSON.stringify({
+      url,
+      violations: analyse.violations,
+      incomplete: analyse.incomplete,
+    })}\n`
   );
 };
 

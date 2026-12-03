@@ -1,11 +1,18 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 
+type VerificationAxe = {
+  message: string;
+};
+
 type NoeudAxe = {
   html: string;
   failureSummary?: string;
+  any: VerificationAxe[];
+  all: VerificationAxe[];
+  none: VerificationAxe[];
 };
 
-type ViolationAxe = {
+type ResultatAxe = {
   id: string;
   description: string;
   help: string;
@@ -16,15 +23,21 @@ type ViolationAxe = {
 
 type EntreeViolations = {
   url: string;
-  violations: ViolationAxe[];
+  violations: ResultatAxe[];
+  incomplete: ResultatAxe[];
+};
+
+type NoeudConcerne = {
+  html: string;
+  raisons: string[];
 };
 
 type OccurrenceParPage = {
   url: string;
-  noeuds: string[];
+  noeuds: NoeudConcerne[];
 };
 
-type ViolationAgregee = {
+type ResultatAgrege = {
   id: string;
   description: string;
   help: string;
@@ -62,12 +75,19 @@ const lireViolations = (fichier: string): EntreeViolations[] => {
     .map((ligne) => JSON.parse(ligne) as EntreeViolations);
 };
 
-const agreger = (entrees: EntreeViolations[]): ViolationAgregee[] => {
-  const parId = new Map<string, ViolationAgregee>();
+const raisonsDuNoeud = ({ any, all, none }: NoeudAxe): string[] => [
+  ...new Set([...any, ...all, ...none].map(({ message }) => message)),
+];
+
+const agreger = (
+  entrees: EntreeViolations[],
+  resultatsDeLEntree: (entree: EntreeViolations) => ResultatAxe[]
+): ResultatAgrege[] => {
+  const parId = new Map<string, ResultatAgrege>();
   // eslint-disable-next-line no-restricted-syntax
-  for (const { url, violations } of entrees) {
+  for (const entree of entrees) {
     // eslint-disable-next-line no-restricted-syntax
-    for (const v of violations) {
+    for (const v of resultatsDeLEntree(entree)) {
       if (!parId.has(v.id)) {
         parId.set(v.id, {
           id: v.id,
@@ -79,8 +99,11 @@ const agreger = (entrees: EntreeViolations[]): ViolationAgregee[] => {
         });
       }
       parId.get(v.id)!.occurrences.push({
-        url,
-        noeuds: v.nodes.map((n) => n.html),
+        url: entree.url,
+        noeuds: v.nodes.map((n) => ({
+          html: n.html,
+          raisons: raisonsDuNoeud(n),
+        })),
       });
     }
   }
@@ -89,8 +112,45 @@ const agreger = (entrees: EntreeViolations[]): ViolationAgregee[] => {
   );
 };
 
+const blocHtml = (html: string) => `  \`\`\`html\n  ${html}\n  \`\`\``;
+
+const blocHtmlAvecRaisons = ({ html, raisons }: NoeudConcerne) =>
+  `${blocHtml(html)}\n${raisons.map((raison) => `  - ${raison}`).join('\n')}`;
+
+const sectionsParRegle = (
+  resultats: ResultatAgrege[],
+  formateNoeud: (noeud: NoeudConcerne) => string
+) =>
+  resultats
+    .map((v) => {
+      const emoji = EMOJI_IMPACT[v.impact] ?? '';
+      const pages = v.occurrences
+        .map(
+          ({ url, noeuds }) =>
+            `- \`${url}\`\n${noeuds.map(formateNoeud).join('\n')}`
+        )
+        .join('\n');
+
+      return `### ${emoji} \`${v.id}\` — ${v.help}
+
+> ${v.description}
+
+[Documentation](${v.helpUrl})
+
+**Pages concernées (${v.occurrences.length}) :**
+
+${pages}`;
+    })
+    .join('\n\n---\n\n');
+
+const nombreDeNoeuds = (resultats: ResultatAgrege[]) =>
+  resultats
+    .flatMap(({ occurrences }) => occurrences)
+    .reduce((total, { noeuds }) => total + noeuds.length, 0);
+
 const genererMarkdown = (
-  violations: ViolationAgregee[],
+  violations: ResultatAgrege[],
+  aVerifier: ResultatAgrege[],
   date: string
 ): string => {
   const compteParImpact = violations.reduce<Record<string, number>>(
@@ -122,32 +182,15 @@ const genererMarkdown = (
       ? `| Sévérité | Nombre de règles non respectées | Nombre de pages impactées | Nombre de nœuds concernés |\n|--------|--------|--------|--------|\n${lignesSommaire.join('\n')}`
       : 'Aucune violation. ✅';
 
-  const sections = violations
-    .map((v) => {
-      const emoji = EMOJI_IMPACT[v.impact] ?? '';
-      const pages = v.occurrences
-        .map(({ url, noeuds }) => {
-          const snippets = noeuds
-            .map((n) => `  \`\`\`html\n  ${n}\n  \`\`\``)
-            .join('\n');
-          return `- \`${url}\`\n${snippets}`;
-        })
-        .join('\n');
-
-      return `### ${emoji} \`${v.id}\` — ${v.help}
-
-> ${v.description}
-
-[Documentation](${v.helpUrl})
-
-**Pages concernées (${v.occurrences.length}) :**
-
-${pages}`;
-    })
-    .join('\n\n---\n\n');
+  const sections = sectionsParRegle(violations, ({ html }) => blocHtml(html));
 
   const messageVide =
     violations.length === 0 ? '\nAucune violation détectée. ✅\n' : '';
+
+  const resumeAVerifier =
+    aVerifier.length > 0
+      ? `🔍 ${aVerifier.length} règle(s) qu'axe n'a pas pu trancher, sur ${nombreDeNoeuds(aVerifier)} nœud(s) : à vérifier manuellement.`
+      : 'Aucun point à vérifier manuellement.';
 
   return `# Rapport d'accessibilité — MonServiceSécurisé
 
@@ -157,13 +200,26 @@ Généré le ${date}
 
 ${sommaire}
 ${messageVide}
+${resumeAVerifier}
+
 ${
   violations.length > 0
     ? `## Violations
 
-${sections}`
+${sections}
+
+`
     : ''
-}`;
+}${
+    aVerifier.length > 0
+      ? `## À vérifier manuellement
+
+Pour ces nœuds, axe n'a pas pu conclure automatiquement (résultats \`incomplete\`). Ce ne sont pas forcément des erreurs.
+
+${sectionsParRegle(aVerifier, blocHtmlAvecRaisons)}
+`
+      : ''
+  }`;
 };
 
 export default async () => {
@@ -172,12 +228,13 @@ export default async () => {
   const fichierRapport = `${dossier}/rapport-accessibilite.md`;
 
   const entrees = lireViolations(fichierViolations);
-  const violations = agreger(entrees);
+  const violations = agreger(entrees, (entree) => entree.violations);
+  const aVerifier = agreger(entrees, (entree) => entree.incomplete);
   const date = new Date().toLocaleString('fr-FR', {
     dateStyle: 'long',
     timeStyle: 'short',
   });
 
   mkdirSync(dossier, { recursive: true });
-  writeFileSync(fichierRapport, genererMarkdown(violations, date));
+  writeFileSync(fichierRapport, genererMarkdown(violations, aVerifier, date));
 };
