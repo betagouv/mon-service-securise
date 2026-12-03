@@ -77,18 +77,12 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
   const consigneUneCompletude = async (
     idService: string,
     date: string,
-    statuts: IdStatutMesure[]
+    detailMesures: { idMesure: string; statut: IdStatutMesure }[]
   ) =>
     trxJournal('journal_mss.evenements').insert({
       date,
       type: 'COMPLETUDE_SERVICE_MODIFIEE',
-      donnees: {
-        idService,
-        detailMesures: statuts.map((statut, index) => ({
-          idMesure: `mesure-${index}`,
-          statut,
-        })),
-      },
+      donnees: { idService, detailMesures },
     });
 
   describe("concernant le nombre d'utilisateurs", () => {
@@ -122,30 +116,33 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
 
   describe('sur demande du nombre de vulnérabilité', () => {
     it('compte les mesures faites et en cours de la dernière complétude de chaque service', async () => {
+      await consigneUneCompletude('service-1', '2026-11-05T08:00:00Z', [
+        { idMesure: 'M1', statut: 'enCours' },
+      ]);
       await consigneUneCompletude('service-1', '2026-11-01T08:00:00Z', [
-        'fait',
-        'fait',
-        'fait',
+        { idMesure: 'M1', statut: 'fait' },
+        { idMesure: 'M2', statut: 'enCours' },
       ]);
       await consigneUneCompletude('service-1', '2026-11-10T08:00:00Z', [
-        'fait',
-        'enCours',
+        { idMesure: 'M1', statut: 'fait' },
+        { idMesure: 'M2', statut: 'fait' },
+        { idMesure: 'M3', statut: 'fait' },
       ]);
       await consigneUneCompletude('service-2', '2026-11-05T08:00:00Z', [
-        'enCours',
+        { idMesure: 'M1', statut: 'enCours' },
       ]);
 
       const resultat = await adaptateur.recupereStatistiques();
 
-      expect(resultat.vulnerabilites.nombre).toBe(3);
+      expect(resultat.vulnerabilites.nombre).toBe(4);
     });
 
     it('ne prend en compte que les statuts "fait" et "enCours"', async () => {
       await consigneUneCompletude('service-1', '2026-11-10T08:00:00Z', [
-        'fait',
-        'enCours',
-        'aLancer',
-        'nonFait',
+        { idMesure: 'M1', statut: 'fait' },
+        { idMesure: 'M2', statut: 'enCours' },
+        { idMesure: 'M3', statut: 'aLancer' },
+        { idMesure: 'M4', statut: 'nonFait' },
       ]);
 
       const resultat = await adaptateur.recupereStatistiques();
@@ -167,7 +164,7 @@ describe("L'adaptateur de statistiques publiques Postgres", () => {
 
     it('compte les mesures des services supprimés, comme l’observatoire', async () => {
       await consigneUneCompletude('service-supprime', '2026-11-10T08:00:00Z', [
-        'fait',
+        { idMesure: 'M1', statut: 'fait' },
       ]);
       await trxJournal('journal_mss.evenements').insert({
         date: '2026-11-11T08:00:00Z',
