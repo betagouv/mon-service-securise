@@ -226,11 +226,13 @@ const routesConnecteApiAdmin = ({
           .filter((utilisateur) => utilisateur !== undefined)
           .map((utilisateur) => utilisateur.id);
 
-        await serviceAdministrationOrganisations.nommeAdmins(
-          idUtilisateurCourant,
-          siret,
-          idsAdmins
-        );
+        if (idsAdmins.length > 0) {
+          await serviceAdministrationOrganisations.nommeAdmins(
+            idUtilisateurCourant,
+            siret,
+            idsAdmins
+          );
+        }
         reponse.sendStatus(200);
       } catch (erreur) {
         if (erreur instanceof ErreurEntiteNonAdministre) {

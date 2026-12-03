@@ -474,7 +474,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       expect(status).toBe(200);
       expect(
         testeur.serviceAdministrationOrganisations().nommeAdmins
-      ).toHaveBeenCalledWith(idSuperviseur, siret, []);
+      ).not.toHaveBeenCalled();
     });
 
     it("délègue au service d'administration l'ajout des admins sur le siret", async () => {
