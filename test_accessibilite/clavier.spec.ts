@@ -1,4 +1,5 @@
-import { expect, Locator, test } from '@playwright/test';
+/* eslint-disable no-restricted-syntax */
+import { expect, Locator, Page, test } from '@playwright/test';
 import { navigueSurPageConnectee } from './aideAuxTests.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
@@ -17,37 +18,48 @@ const contientLeFocus = (zone: Locator) =>
     return chaineDesElementsActifs.some((e) => element.contains(e));
   });
 
-test.describe('La modale des cartographies de risques', () => {
+const ouvreAuClavier = async (page: Page, libelleDuBouton: string) => {
+  const declencheur = page.getByRole('button', { name: libelleDuBouton });
+  await declencheur.focus();
+  await page.keyboard.press('Enter');
+  const fenetre = page.getByRole('dialog');
+  await expect(fenetre).toBeVisible();
+  return { declencheur, fenetre };
+};
+
+test.describe('Au clavier, sur la page Risques V2', () => {
   test.beforeEach(async ({ page }) => {
     await navigueSurPageConnectee(`/service/${idServiceV2}/risques`, page);
   });
 
-  test("reçoit le focus quand on l'ouvre au clavier", async ({ page }) => {
-    const declencheur = page.getByRole('button', {
-      name: 'Voir les 3 cartographies',
+  for (const { nom, libelleDuBouton } of [
+    {
+      nom: 'la modale des cartographies',
+      libelleDuBouton: 'Voir les 3 cartographies',
+    },
+    {
+      nom: "le tiroir d'ajout de risque",
+      libelleDuBouton: 'Ajouter un risque',
+    },
+  ]) {
+    test(`${nom} reçoit le focus à l'ouverture`, async ({ page }) => {
+      const { fenetre } = await ouvreAuClavier(page, libelleDuBouton);
+
+      expect(await contientLeFocus(fenetre)).toBe(true);
     });
-    await declencheur.focus();
-    await page.keyboard.press('Enter');
 
-    const modale = page.getByRole('dialog');
-    await expect(modale).toBeVisible();
-    expect(await contientLeFocus(modale)).toBe(true);
-  });
+    test(`${nom} se ferme avec Échap et rend le focus au bouton qui l'a ouvert`, async ({
+      page,
+    }) => {
+      const { declencheur, fenetre } = await ouvreAuClavier(
+        page,
+        libelleDuBouton
+      );
 
-  test('se ferme avec Échap et rend le focus au bouton qui l’a ouverte', async ({
-    page,
-  }) => {
-    const declencheur = page.getByRole('button', {
-      name: 'Voir les 3 cartographies',
+      await page.keyboard.press('Escape');
+
+      await expect(fenetre).toBeHidden();
+      expect(await contientLeFocus(declencheur)).toBe(true);
     });
-    await declencheur.focus();
-    await page.keyboard.press('Enter');
-    const modale = page.getByRole('dialog');
-    await expect(modale).toBeVisible();
-
-    await page.keyboard.press('Escape');
-
-    await expect(modale).toBeHidden();
-    expect(await contientLeFocus(declencheur)).toBe(true);
-  });
+  }
 });
