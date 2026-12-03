@@ -1,19 +1,16 @@
-import { rmSync } from 'fs';
 import { chromium, FullConfig } from '@playwright/test';
 import {
   captureDEcran,
-  fermeModaleVisiteGuideeSiPresente,
-} from './aideAuxTests.js';
+  reinitialiseRapport,
+} from '@lab-anssi/lib/accessibilite';
+import { fermeModaleVisiteGuideeSiPresente } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
 export default async (config: FullConfig) => {
-  rmSync('test_accessibilite/rapport/violations.jsonl', { force: true });
+  reinitialiseRapport(configurationAccessibilite);
 
   const urlBase = config.projects[0].use.baseURL;
-  process.env.ACCESSIBILITE_DOSSIER_RAPPORT =
-    config.webServer!.env!.ACCESSIBILITE_DOSSIER_RAPPORT;
-  process.env.ACCESSIBILITE_DOSSIER_SCREENSHOTS =
-    config.webServer!.env!.ACCESSIBILITE_DOSSIER_SCREENSHOTS;
   process.env.SECRET_JWT = config.webServer!.env!.SECRET_JWT;
 
   const browser = await chromium.launch();
@@ -40,7 +37,11 @@ export default async (config: FullConfig) => {
       await fermeModaleVisiteGuideeSiPresente(page);
       await page.waitForLoadState('domcontentloaded');
     } catch (e) {
-      await captureDEcran(page, `globalSetup-connexion-failure.png`);
+      await captureDEcran(
+        configurationAccessibilite,
+        page,
+        `globalSetup-connexion-failure.png`
+      );
       throw e;
     }
   };

@@ -2,10 +2,13 @@
 import { expect, test } from '@playwright/test';
 import {
   messageDErreur,
+  problemesDAccessibiliteDeLaPage,
+} from '@lab-anssi/lib/accessibilite';
+import {
   navigueSurPageConnectee,
   navigueSurTableauDeBordAvecConnexion,
-  problemesDAccessibiliteDeLaPage,
 } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 
 const pages = [
   { nom: 'Profil', url: '/profil' },
@@ -18,7 +21,10 @@ for (const { nom, url } of pages) {
   }) => {
     await navigueSurPageConnectee(url, page);
 
-    const problemes = await problemesDAccessibiliteDeLaPage(page);
+    const problemes = await problemesDAccessibiliteDeLaPage(
+      configurationAccessibilite,
+      page
+    );
 
     expect(problemes.length, messageDErreur(problemes)).toBe(0);
   });
@@ -29,7 +35,10 @@ test("La page tableau de bord n'a aucune violation grave d'accessibilité", asyn
 }) => {
   await navigueSurTableauDeBordAvecConnexion(page);
 
-  const problemes = await problemesDAccessibiliteDeLaPage(page);
+  const problemes = await problemesDAccessibiliteDeLaPage(
+    configurationAccessibilite,
+    page
+  );
 
   expect(problemes.length, messageDErreur(problemes)).toBe(0);
 });

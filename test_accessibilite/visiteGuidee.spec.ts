@@ -1,13 +1,15 @@
 import { test } from '@playwright/test';
-import {
-  CheckIntermediaire,
-  navigueSurTableauDeBordAvecConnexion,
-} from './aideAuxTests.js';
+import { CheckIntermediaire } from '@lab-anssi/lib/accessibilite';
+import { navigueSurTableauDeBordAvecConnexion } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 
 test(`La visite guidée n'a aucune violation grave d'accessibilité`, async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('visite-guidee');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'visite-guidee'
+  );
 
   await navigueSurTableauDeBordAvecConnexion(page);
   await checkIntermediaire.valideEtape(page);

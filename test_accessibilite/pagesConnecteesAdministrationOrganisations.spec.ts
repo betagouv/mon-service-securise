@@ -1,10 +1,11 @@
 import { test } from '@playwright/test';
+import { CheckIntermediaire } from '@lab-anssi/lib/accessibilite';
 import {
-  CheckIntermediaire,
   clicSurBouton,
   navigueSurPageConnectee,
   remplirChamp,
 } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
 const {
@@ -16,7 +17,10 @@ const {
 test(`La page qui liste les utilisateurs du périmètre d'un admin n'a aucune violation grave d'accessibilité`, async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('admin-utilisateurs');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'admin-utilisateurs'
+  );
 
   await navigueSurPageConnectee(
     '/admin/utilisateurs',
@@ -107,7 +111,10 @@ test(`La page qui liste les utilisateurs du périmètre d'un admin n'a aucune vi
 test(`La page qui liste les entités du périmètre d'un admin n'a aucune violation grave d'accessibilité`, async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('admin-entites');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'admin-entites'
+  );
 
   await navigueSurPageConnectee('/admin/entites', page, utilisateurAdmin.email);
 
@@ -140,6 +147,7 @@ test(`La page qui liste les administrateurs du périmètre d'un superviseur n'a 
   page,
 }) => {
   const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
     'superviseurs-administrateurs'
   );
 

@@ -3,11 +3,14 @@ import {
   captureDEcran,
   CheckIntermediaire,
   messageDErreur,
+  problemesDAccessibiliteDeLaPage,
+} from '@lab-anssi/lib/accessibilite';
+import {
   navigueSurPageConnectee,
   navigueSurTableauDeBordSansConnexion,
-  problemesDAccessibiliteDeLaPage,
   remplirChamp,
 } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 
 const cliquerSuivant = (page: Page) =>
   page.getByRole('button', { name: 'Suivant' }).click();
@@ -46,7 +49,10 @@ test.afterEach(async ({ page }) => {
 test("Le formulaire de création de service v2 n'a aucune violation grave d'accessibilité", async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('creation-service');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'creation-service'
+  );
 
   await checkIntermediaire.valideEtape(page);
   await cliquerSuivant(page);
@@ -67,7 +73,11 @@ test("Le formulaire de création de service v2 n'a aucune violation grave d'acce
 
   await checkIntermediaire.valideEtape(page);
   await page.click('label[for="enProjet"]');
-  await captureDEcran(page, 'creation-service-debug.png');
+  await captureDEcran(
+    configurationAccessibilite,
+    page,
+    'creation-service-debug.png'
+  );
 
   await checkIntermediaire.valideEtape(page);
   await cliquerSuivant(page);
@@ -115,8 +125,15 @@ test("Le formulaire de création de service v2 en mode rapide n'a aucune violati
 }) => {
   await page.click('id=modeRapide');
 
-  const problemes = await problemesDAccessibiliteDeLaPage(page);
-  await captureDEcran(page, 'creation-service-rapide.png');
+  const problemes = await problemesDAccessibiliteDeLaPage(
+    configurationAccessibilite,
+    page
+  );
+  await captureDEcran(
+    configurationAccessibilite,
+    page,
+    'creation-service-rapide.png'
+  );
 
   expect(problemes.length, messageDErreur(problemes)).toBe(0);
 });

@@ -2,10 +2,11 @@
 import { expect, test } from '@playwright/test';
 import {
   CheckIntermediaire,
-  genereTokenPourCreationCompte,
   messageDErreur,
   problemesDAccessibiliteDeLaPage,
-} from './aideAuxTests.js';
+} from '@lab-anssi/lib/accessibilite';
+import { genereTokenPourCreationCompte } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 
 const pages = [
   { nom: 'Accueil', url: '/' },
@@ -44,7 +45,10 @@ for (const { nom, url } of pages) {
   }) => {
     await page.goto(url);
 
-    const problemes = await problemesDAccessibiliteDeLaPage(page);
+    const problemes = await problemesDAccessibiliteDeLaPage(
+      configurationAccessibilite,
+      page
+    );
 
     expect(problemes.length, messageDErreur(problemes)).toBe(0);
   });
@@ -53,7 +57,10 @@ for (const { nom, url } of pages) {
 test("La page creation-compte n'a aucune violation grave d'accessibilité", async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('creation-compte');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'creation-compte'
+  );
 
   const token = genereTokenPourCreationCompte();
   await page.goto(`/creation-compte?token=${token}`);
@@ -114,7 +121,10 @@ for (const article of articlesCrisp) {
       `https://monservicesecurise.cyber.gouv.fr/articles/${article}`
     );
 
-    const problemes = await problemesDAccessibiliteDeLaPage(page);
+    const problemes = await problemesDAccessibiliteDeLaPage(
+      configurationAccessibilite,
+      page
+    );
 
     expect(problemes.length, messageDErreur(problemes)).toBe(0);
   });

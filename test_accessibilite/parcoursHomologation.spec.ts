@@ -1,5 +1,7 @@
 import { test } from '@playwright/test';
-import { CheckIntermediaire, navigueSurPageConnectee } from './aideAuxTests.js';
+import { CheckIntermediaire } from '@lab-anssi/lib/accessibilite';
+import { navigueSurPageConnectee } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
 const { idServiceV2, utilisateurLambda } = donneesTestsAccessibilite;
@@ -7,7 +9,10 @@ const { idServiceV2, utilisateurLambda } = donneesTestsAccessibilite;
 test('Le parcours de création d’un dossier d’homologation n’a aucune violation grave d’accessibilité', async ({
   page,
 }) => {
-  const checkIntermediaire = new CheckIntermediaire('parcours-homologation');
+  const checkIntermediaire = new CheckIntermediaire(
+    configurationAccessibilite,
+    'parcours-homologation'
+  );
 
   // Le service fixture a déjà un dossier en cours avec l'étape "Autorité"
   // renseignée : y accéder directement reste possible (on peut revenir en

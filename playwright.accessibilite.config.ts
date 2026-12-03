@@ -15,8 +15,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     env: {
-      ACCESSIBILITE_DOSSIER_RAPPORT: 'test_accessibilite/rapport',
-      ACCESSIBILITE_DOSSIER_SCREENSHOTS: 'test_accessibilite/screenshots',
       CHIFFREMENT_SEL_DE_HASHAGE_1: 'd322524cb14933e9f8ab',
       NODE_ENV: 'test_accessibilite',
       NB_REQUETES_TRUST_PROXY: '0',

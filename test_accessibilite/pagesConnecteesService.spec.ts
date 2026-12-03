@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test';
 import {
   captureDEcran,
   messageDErreur,
-  navigueSurPageConnectee,
   problemesDAccessibiliteDeLaPage,
-} from './aideAuxTests.js';
+} from '@lab-anssi/lib/accessibilite';
+import { navigueSurPageConnectee } from './aideAuxTests.js';
+import { configurationAccessibilite } from './configurationAccessibilite.js';
 import { donneesTestsAccessibilite } from './donneesTestAccessibilite.js';
 
 const { idServiceV1, idServiceV2 } = donneesTestsAccessibilite;
@@ -37,9 +38,16 @@ for (const { nom, url } of pages) {
   }) => {
     const urlComplet = `/service/${idServiceV1}${url}`;
     await navigueSurPageConnectee(urlComplet, page);
-    await captureDEcran(page, `page-service-v1-${nom}.png`);
+    await captureDEcran(
+      configurationAccessibilite,
+      page,
+      `page-service-v1-${nom}.png`
+    );
 
-    const problemes = await problemesDAccessibiliteDeLaPage(page);
+    const problemes = await problemesDAccessibiliteDeLaPage(
+      configurationAccessibilite,
+      page
+    );
 
     expect(problemes.length, messageDErreur(problemes)).toBe(0);
   });
@@ -49,9 +57,16 @@ for (const { nom, url } of pages) {
   }) => {
     const urlComplet = `/service/${idServiceV2}${url}`;
     await navigueSurPageConnectee(urlComplet, page);
-    await captureDEcran(page, `page-service-v2-${nom}.png`);
+    await captureDEcran(
+      configurationAccessibilite,
+      page,
+      `page-service-v2-${nom}.png`
+    );
 
-    const problemes = await problemesDAccessibiliteDeLaPage(page);
+    const problemes = await problemesDAccessibiliteDeLaPage(
+      configurationAccessibilite,
+      page
+    );
 
     expect(problemes.length, messageDErreur(problemes)).toBe(0);
   });
