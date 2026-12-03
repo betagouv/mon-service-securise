@@ -167,6 +167,24 @@ describe("L'abonnement qui consigne les notifications d'expiration d'homologatio
     expect(notificationsP2).toHaveLength(3);
   });
 
+  it("fait de chaque propriétaire l'acteur de sa notification lorsqu'aucun utilisateur n'est à l'origine de l'événement", async () => {
+    const evenement = {
+      dossier: unDossier(creeReferentielV2())
+        .quiEstComplet()
+        .avecDecision('2025-01-01', 'unAn')
+        .construis(),
+      idService,
+    };
+
+    await abonnement(evenement);
+
+    const notificationsP1 =
+      await depotDonnees.lisNotifications(idProprietaire1);
+    expect(
+      notificationsP1.every((n) => n.donnees().idActeur === idProprietaire1)
+    ).toBe(true);
+  });
+
   it('supprime les notifications concernant les anciennes homologations', async () => {
     await depotDonnees.sauvegardeNotificationTransactionnelle(
       NotificationTransactionnelle.nouveau({
