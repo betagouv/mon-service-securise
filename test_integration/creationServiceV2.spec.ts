@@ -128,7 +128,7 @@ test.describe.serial('Création de service v2', () => {
         navigueSurPageConnectee(`/service/${idService}/mesures`, page),
       ]);
 
-      await page.getByRole('radio', { name: /Toutes les mesures/ }).check();
+      await page.getByRole('tab', { name: /Toutes les mesures/ }).click();
 
       const premierStatut = page.locator('select[id^="statut-"]').first();
       await expect(premierStatut).toBeVisible();
