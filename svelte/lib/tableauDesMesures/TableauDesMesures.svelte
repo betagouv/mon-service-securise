@@ -407,6 +407,16 @@
   </div>
 {/if}
 
+{#if !estLectureSeule}
+  <BandeauActions
+    {etatEnregistrement}
+    {categories}
+    {idService}
+    avecReferentielsExternes={afficheReferentielsExterne}
+    onAjouterMesure={() => ouvreTiroirMesure()}
+  />
+{/if}
+
 <table class="tableau-des-mesures">
   <thead>
     <tr class="ligne-onglet">
@@ -441,15 +451,6 @@
         </div>
       </th>
     </tr>
-    {#if !estLectureSeule}
-      <BandeauActions
-        {etatEnregistrement}
-        {categories}
-        {idService}
-        avecReferentielsExternes={afficheReferentielsExterne}
-        onAjouterMesure={() => ouvreTiroirMesure()}
-      />
-    {/if}
     {#if !$nombreResultats.aucunResultat}
       <tr class="titres">
         <th>Mesure</th>
