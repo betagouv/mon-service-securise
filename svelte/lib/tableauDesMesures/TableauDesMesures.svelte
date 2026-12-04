@@ -34,7 +34,8 @@
     contributeursVisiteGuidee,
     mesuresVisiteGuidee,
   } from './modeVisiteGuidee/donneesVisiteGuidee';
-  import ChoixDuStatut from './ChoixDuStatut.svelte';
+  import TitreOngletDSFR from '../ui/TitreOngletDSFR.svelte';
+  import { ongletsAffiches, libellesOnglets } from './onglets';
   import { toasterStore } from '../ui/stores/toaster.store';
   import { afficheToasterSuccesSiParametre } from './toastersDeRetour';
   import {
@@ -310,6 +311,19 @@
     { key: 'statut', label: 'Statut' },
   ]);
 
+  const avancements = $derived(
+    ongletsAffiches($volumetrieMesures.totalSansStatut)
+  );
+  const onglets = $derived(
+    avancements.map((avancement) => ({
+      id: avancement,
+      label: libellesOnglets[avancement],
+    }))
+  );
+  const indexOngletActif = $derived(
+    Math.max(0, avancements.indexOf($rechercheParAvancement))
+  );
+
   const estBloque = $derived.by(
     () => estLectureSeule || etatEnregistrement === EnCours
   );
@@ -363,81 +377,99 @@
   />
 {/if}
 
-<ChoixDuStatut />
-
-<dsfr-table
-  caption="Mesures du service"
-  no-caption
-  rich
-  multiline
-  columns={colonnes}
-  rows={lignes}
+<dsfr-tabs
+  tabs={onglets}
+  aria-label="Avancement des mesures"
+  active-tab-index={indexOngletActif}
+  ontabchanged={(e: CustomEvent<{ index: number }>) =>
+    ($rechercheParAvancement = avancements[e.detail.index])}
 >
-  <div slot="empty">
-    <AucunResultat
-      referentielStatuts={statuts}
-      onSupprimeFiltres={supprimeFiltres}
-    />
-  </div>
-  {#each lignes as ligne, i (ligne.cle)}
-    {@const cibleLigne = cibleDeVisiteGuidee(
-      ciblage().securiser().celluleLigneMesure(i).id()
-    )}
-    {@const planDActionBloque =
-      estBloque || !planDActionDisponible(ligne.mesure.statut)}
-    <div slot="cell:titre:{i}" {@attach cibleLigne}>
-      <TitreMesure
-        mesure={ligne.mesure}
-        referentiel={ligne.referentiel}
-        indispensable={ligne.indispensable}
-        {afficheReferentielsExterne}
-        onclick={() =>
-          ouvreTiroirMesure({
-            mesure: { ...ligne.mesure },
-            metadonnees: ligne.metadonnees,
-          })}
-      />
-    </div>
-    {#if affichePlanAction}
-      <div slot="cell:priorite:{i}" {@attach cibleLigne}>
-        <SelectionPriorite
-          id={ligne.cle}
-          priorite={ligne.mesure.priorite}
-          {priorites}
-          estLectureSeule={planDActionBloque}
-          onPrioriteModifiee={ligne.modifiePriorite}
-        />
-      </div>
-      <div slot="cell:echeance:{i}" {@attach cibleLigne}>
-        <SelectionEcheance
-          echeance={ligne.mesure.echeance}
-          estLectureSeule={planDActionBloque}
-          onModificationEcheance={ligne.modifieEcheance}
-        />
-      </div>
-      <div slot="cell:responsables:{i}" {@attach cibleLigne}>
-        <SelectionResponsables
-          responsables={ligne.mesure.responsables}
-          estLectureSeule={planDActionBloque}
-          surligne={responsablesSurlignes(ligne.mesure)}
-          {service}
-          onModificationResponsables={ligne.modifieResponsables}
-        />
-      </div>
-    {/if}
-    <div slot="cell:statut:{i}" {@attach cibleLigne}>
-      <SelectionStatut
-        id={ligne.cle}
-        statut={ligne.mesure.statut}
-        estLectureSeule={estBloque}
-        referentielStatuts={statuts}
-        requis
-        label="Statut"
-        onStatutChange={ligne.modifieStatut}
+  {#each avancements as avancement, i (avancement)}
+    {@const nombre = $nombreResultats.nombreParAvancement[avancement]}
+    <div slot="tab-{i + 1}">
+      <TitreOngletDSFR
+        active={i === indexOngletActif}
+        libelle={libellesOnglets[avancement]}
+        libellePastille={nombre ? nombre.toString() : undefined}
       />
     </div>
   {/each}
-</dsfr-table>
+  <div slot="panel-{indexOngletActif + 1}">
+    <dsfr-table
+      caption="Mesures du service"
+      no-caption
+      rich
+      multiline
+      columns={colonnes}
+      rows={lignes}
+    >
+      <div slot="empty">
+        <AucunResultat
+          referentielStatuts={statuts}
+          onSupprimeFiltres={supprimeFiltres}
+        />
+      </div>
+      {#each lignes as ligne, i (ligne.cle)}
+        {@const cibleLigne = cibleDeVisiteGuidee(
+          ciblage().securiser().celluleLigneMesure(i).id()
+        )}
+        {@const planDActionBloque =
+          estBloque || !planDActionDisponible(ligne.mesure.statut)}
+        <div slot="cell:titre:{i}" {@attach cibleLigne}>
+          <TitreMesure
+            mesure={ligne.mesure}
+            referentiel={ligne.referentiel}
+            indispensable={ligne.indispensable}
+            {afficheReferentielsExterne}
+            onclick={() =>
+              ouvreTiroirMesure({
+                mesure: { ...ligne.mesure },
+                metadonnees: ligne.metadonnees,
+              })}
+          />
+        </div>
+        {#if affichePlanAction}
+          <div slot="cell:priorite:{i}" {@attach cibleLigne}>
+            <SelectionPriorite
+              id={ligne.cle}
+              priorite={ligne.mesure.priorite}
+              {priorites}
+              estLectureSeule={planDActionBloque}
+              onPrioriteModifiee={ligne.modifiePriorite}
+            />
+          </div>
+          <div slot="cell:echeance:{i}" {@attach cibleLigne}>
+            <SelectionEcheance
+              echeance={ligne.mesure.echeance}
+              estLectureSeule={planDActionBloque}
+              onModificationEcheance={ligne.modifieEcheance}
+            />
+          </div>
+          <div slot="cell:responsables:{i}" {@attach cibleLigne}>
+            <SelectionResponsables
+              responsables={ligne.mesure.responsables}
+              estLectureSeule={planDActionBloque}
+              surligne={responsablesSurlignes(ligne.mesure)}
+              {service}
+              onModificationResponsables={ligne.modifieResponsables}
+            />
+          </div>
+        {/if}
+        <div slot="cell:statut:{i}" {@attach cibleLigne}>
+          <SelectionStatut
+            id={ligne.cle}
+            statut={ligne.mesure.statut}
+            estLectureSeule={estBloque}
+            referentielStatuts={statuts}
+            requis
+            label="Statut"
+            onStatutChange={ligne.modifieStatut}
+          />
+        </div>
+      {/each}
+    </dsfr-table>
+  </div>
+</dsfr-tabs>
 
 {#if afficheLaModaleExplicationRisquesV2}
   <ModaleExplicationRisquesV2
