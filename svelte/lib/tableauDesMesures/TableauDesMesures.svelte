@@ -28,6 +28,7 @@
   } from './modeVisiteGuidee/donneesVisiteGuidee';
   import ChoixDuStatut from './ChoixDuStatut.svelte';
   import { toasterStore } from '../ui/stores/toaster.store';
+  import { afficheToasterSuccesSiParametre } from './toastersDeRetour';
   import { resultatsDeRecherche } from './stores/resultatsDeRecherche.store';
   import { mesures } from './stores/mesures.store';
   import {
@@ -181,37 +182,17 @@
     );
   };
 
-  const afficheToasterSuccesChangementReferentielSiBesoin = () => {
-    const url = new URL(window.location.href);
-    const succesChangementReferentiel = url.searchParams.get(
-      'succesChangementReferentiel'
-    );
-    if (succesChangementReferentiel === 'true') {
-      toasterStore.succes(
-        'Le référentiel a été mis à jour avec succès',
-        'Vous pouvez maintenant mettre à jour les mesures.'
-      );
-      url.searchParams.delete('succesChangementReferentiel');
-      history.replaceState(history.state, '', url.href); //on supprime le paramètre sans recharger la page
-    }
-  };
-
-  const afficheToasterSuccesCreationServiceSiBesoin = () => {
-    const url = new URL(window.location.href);
-    const succesCreationService = url.searchParams.get('succesCreationService');
-    if (succesCreationService === 'true') {
-      toasterStore.succes(
-        'Service créé avec succès',
-        'Vous pouvez maintenant mettre à jour les mesures.'
-      );
-      url.searchParams.delete('succesCreationService');
-      history.replaceState(history.state, '', url.href); //on supprime le paramètre sans recharger la page
-    }
-  };
-
   onMount(async () => {
-    afficheToasterSuccesChangementReferentielSiBesoin();
-    afficheToasterSuccesCreationServiceSiBesoin();
+    afficheToasterSuccesSiParametre(
+      'succesChangementReferentiel',
+      'Le référentiel a été mis à jour avec succès',
+      'Vous pouvez maintenant mettre à jour les mesures.'
+    );
+    afficheToasterSuccesSiParametre(
+      'succesCreationService',
+      'Service créé avec succès',
+      'Vous pouvez maintenant mettre à jour les mesures.'
+    );
 
     await Promise.all([
       rafraichisMesures(),
