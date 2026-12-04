@@ -23,10 +23,7 @@ import { fabriqueAdaptateurMail } from '../src/adaptateurs/fabriqueAdaptateurMai
 import { fabriqueAdaptateurChiffrement } from '../src/adaptateurs/fabriqueAdaptateurChiffrement.js';
 import * as adaptateurRechercheEntrepriseAPI from '../src/adaptateurs/adaptateurRechercheEntrepriseAPI.js';
 import CrmBrevo from '../src/crm/crmBrevo.js';
-import {
-  tousDroitsEnEcriture,
-  verifieCoherenceDesDroits,
-} from '../src/modeles/autorisations/gestionDroits.js';
+import { verifieCoherenceDesDroits } from '../src/modeles/autorisations/gestionDroits.js';
 import BusEvenements from '../src/bus/busEvenements.js';
 import { fabriqueAdaptateurGestionErreur } from '../src/adaptateurs/fabriqueAdaptateurGestionErreur.js';
 import { cableTousLesAbonnes } from '../src/bus/cablage.js';
@@ -760,42 +757,6 @@ class ConsoleAdministration {
     );
   }
 
-  async ajouteSiretsAuSuperviseur(emailSuperviseur, sirets) {
-    const superviseur =
-      await this.depotDonnees.utilisateurAvecEmail(emailSuperviseur);
-    if (!superviseur)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailSuperviseur}`
-      );
-
-    console.log(`Ajout de ${sirets.length} SIRET`);
-    await this.serviceAdministrationOrganisations().ajouteEntitesAuSuperviseur(
-      superviseur.id,
-      sirets
-    );
-  }
-
-  async ajouteSiretsAAdmin(emailAdmin, sirets) {
-    const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
-    if (!admin)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailAdmin}`
-      );
-
-    const serviceAdminOrgas = this.serviceAdministrationOrganisations();
-    const idConsoleAdmin = adaptateurEnvironnement
-      .consoleAdmin()
-      .idConsoleAdmin();
-
-    console.log(`Ajout de ${sirets.length} SIRET`);
-    await serviceAdminOrgas.assignePerimetre(
-      idConsoleAdmin,
-      admin.id,
-      sirets,
-      []
-    );
-  }
-
   // eslint-disable-next-line class-methods-use-this
   async chiffreDonneesChaCha20() {
     const { chiffre } = adaptateurChiffrementChaCha20({
@@ -1055,108 +1016,6 @@ class ConsoleAdministration {
     }).execute();
     trace.forEach((ligne) => console.log(ligne));
   }
-
-  async rattrapageDroitsAvantPerimetreDesCreateurs({ simulation = true } = {}) {
-    if (simulation)
-      log.jaune('Mode simulation : aucune autorisation ne sera modifiée\n');
-
-    const { rows: autorisations } = await knexMSS.raw(
-      `SELECT a.id, a.donnees
-       FROM autorisations a
-       WHERE (a.donnees ->> 'idService')::uuid IN (
-         SELECT (p.donnees ->> 'idService')::uuid
-         FROM autorisations p
-         WHERE COALESCE((p.donnees ->> 'estAdmin')::boolean, false)
-            OR COALESCE((p.donnees ->> 'estSuperviseur')::boolean, false)
-       )`
-    );
-    const autorisationsParService = Map.groupBy(
-      autorisations,
-      (a) => a.donnees.idService
-    );
-
-    const hache = (id) => this.adaptateurChiffrement.hacheSha256(id);
-    const idServiceParHash = new Map(
-      [...autorisationsParService.keys()].map((id) => [hache(id), id])
-    );
-    const { rows: creations } = await knexJournalMSS.raw(
-      `SELECT donnees ->> 'idService' AS id_service_hache,
-              donnees ->> 'idUtilisateur' AS id_createur_hache
-       FROM journal_mss.evenements
-       WHERE type = 'NOUVEAU_SERVICE_CREE'
-         AND donnees ->> 'idService' = ANY(?::text[])`,
-      [[...idServiceParHash.keys()]]
-    );
-    const idCreateurHacheParService = new Map(
-      creations.map((c) => [
-        idServiceParHash.get(c.id_service_hache),
-        c.id_createur_hache,
-      ])
-    );
-
-    const decouleDUnPerimetre = ({ donnees }) =>
-      !!donnees.estAdmin || !!donnees.estSuperviseur;
-    const autorisationsARattraper = [];
-    let dejaRattrapees = 0;
-    let signalements = 0;
-    const signale = (idService, raison) => {
-      signalements += 1;
-      log.rouge(`- service ${idService} : ${raison}\n`);
-    };
-
-    autorisationsParService.forEach((autorisationsDuService, idService) => {
-      const idCreateurHache = idCreateurHacheParService.get(idService);
-      if (!idCreateurHache) {
-        signale(idService, 'aucun événement de création dans le journal');
-        return;
-      }
-
-      const autorisationDuCreateur = autorisationsDuService.find(
-        (a) => hache(a.donnees.idUtilisateur) === idCreateurHache
-      );
-      if (!autorisationDuCreateur) {
-        signale(idService, "le créateur n'a plus aucun accès au service");
-        return;
-      }
-
-      if (!decouleDUnPerimetre(autorisationDuCreateur)) return;
-
-      if (autorisationDuCreateur.donnees.droitsAvantPerimetre) {
-        dejaRattrapees += 1;
-        return;
-      }
-
-      autorisationsARattraper.push(autorisationDuCreateur);
-      log.cyan(
-        `- service ${idService} : créateur ${autorisationDuCreateur.donnees.idUtilisateur} ${simulation ? 'à rattraper' : 'rattrapé'}\n`
-      );
-    });
-
-    if (!simulation && autorisationsARattraper.length > 0) {
-      const droitsDeProprietaire = {
-        estProprietaire: true,
-        droits: tousDroitsEnEcriture(),
-      };
-      await knexMSS('autorisations')
-        .whereIn(
-          'id',
-          autorisationsARattraper.map((a) => a.id)
-        )
-        .update({
-          donnees: knexMSS.raw(
-            `(donnees::jsonb || jsonb_build_object('droitsAvantPerimetre', ?::jsonb))::json`,
-            [JSON.stringify(droitsDeProprietaire)]
-          ),
-        });
-    }
-
-    log.vert(
-      `${autorisationsARattraper.length} autorisations ${simulation ? 'à rattraper' : 'rattrapées'}\n`
-    );
-    log.jaune(`${dejaRattrapees} autorisations déjà rattrapées\n`);
-    log.rouge(`${signalements} services signalés, non modifiés\n`);
-  }
 }
 
 export default ConsoleAdministration;
-/* eslint-enable no-console */
