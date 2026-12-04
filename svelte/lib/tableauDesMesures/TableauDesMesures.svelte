@@ -36,10 +36,6 @@
   } from './stores/rechercheParAvancement.store';
   import AucunResultat from './aucunResultat/AucunResultat.svelte';
   import { volumetrieMesures } from './stores/volumetrieMesures.store';
-  import { nouveautesPage } from '../ui/stores/nouveautesPage.store';
-  import { storeNotifications } from '../ui/stores/notifications.store';
-  import Avertissement from '../ui/Avertissement.svelte';
-  import TagStatutMesure from '../ui/TagStatutMesure.svelte';
   import BandeauActions from './BandeauActions.svelte';
   import type { MesureAEditer } from './tableauDesMesures.d';
   import type { MesureEditee } from '../mesure/mesure.d';
@@ -295,10 +291,6 @@
     }
   };
 
-  const marqueNouveauteLue = async () => {
-    await storeNotifications.marqueLue('nouveaute', 'ongletStatutsMesures');
-  };
-
   let affichePlanAction = $derived(
     $rechercheParAvancement !== 'statutADefinir'
   );
@@ -340,36 +332,6 @@
   bind:afficheReferentielsExterne
   onSupprimeFiltres={supprimeFiltres}
 />
-{#if $nouveautesPage.doitAfficherNouveautePourPage('ongletStatutsMesures') && !modeVisiteGuidee}
-  <Avertissement
-    id="nouveaute-onglet-statuts-mesures"
-    niveau="info"
-    avecBoutonFermeture
-    onFermeture={marqueNouveauteLue}
-  >
-    <div>
-      <span>
-        <b> Nous vous invitons à définir le statut de vos mesures. </b>
-      </span>
-      <br />
-      <p>
-        Les mesures
-        <TagStatutMesure statut="aLancer" actif referentielStatuts={statuts} />
-        et
-        <TagStatutMesure statut="enCours" actif referentielStatuts={statuts} />
-        sont désormais dans l’onglet <b>“En action”</b>
-      </p>
-      <p>
-        Les mesures
-        <TagStatutMesure statut="fait" actif referentielStatuts={statuts} />
-        et
-        <TagStatutMesure statut="nonFait" actif referentielStatuts={statuts} />
-        sont dans l’onglet <b>“Traité”</b>
-      </p>
-    </div>
-  </Avertissement>
-{/if}
-
 {#if versionService === 'v1'}
   <div class="info-ancien-référentiel">
     <dsfr-badge
@@ -515,10 +477,6 @@
     font-weight: normal;
     text-align: left;
     color: var(--texte-clair);
-  }
-
-  :global(#nouveaute-onglet-statuts-mesures p) {
-    margin: 8px 0;
   }
 
   .info-ancien-référentiel {
