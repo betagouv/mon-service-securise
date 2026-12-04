@@ -760,27 +760,6 @@ class ConsoleAdministration {
     );
   }
 
-  async ajouteSiretsAAdmin(emailAdmin, sirets) {
-    const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
-    if (!admin)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailAdmin}`
-      );
-
-    const serviceAdminOrgas = this.serviceAdministrationOrganisations();
-    const idConsoleAdmin = adaptateurEnvironnement
-      .consoleAdmin()
-      .idConsoleAdmin();
-
-    console.log(`Ajout de ${sirets.length} SIRET`);
-    await serviceAdminOrgas.assignePerimetre(
-      idConsoleAdmin,
-      admin.id,
-      sirets,
-      []
-    );
-  }
-
   // eslint-disable-next-line class-methods-use-this
   async chiffreDonneesChaCha20() {
     const { chiffre } = adaptateurChiffrementChaCha20({
