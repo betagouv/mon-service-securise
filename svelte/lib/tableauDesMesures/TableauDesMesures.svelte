@@ -31,10 +31,8 @@
   import { afficheToasterSuccesSiParametre } from './toastersDeRetour';
   import { resultatsDeRecherche } from './stores/resultatsDeRecherche.store';
   import { mesures } from './stores/mesures.store';
-  import {
-    avancementDeLaMesure,
-    rechercheParAvancement,
-  } from './stores/rechercheParAvancement.store';
+  import { rechercheParAvancement } from './stores/rechercheParAvancement.store';
+  import { mesureDemandeeDansUrl } from './mesureDemandeeDansUrl';
   import AucunResultat from './aucunResultat/AucunResultat.svelte';
   import { volumetrieMesures } from './stores/volumetrieMesures.store';
   import BandeauActions from './BandeauActions.svelte';
@@ -95,46 +93,16 @@
 
   let service: DonneesServicePourTiroirContributeurs | undefined = $state.raw();
 
-  const rafraichisComposant = () => {
-    const requete = new URLSearchParams(window.location.search);
-    const idModele = requete.get('idModele');
-    const idMesure = requete.get('idMesure');
-    const onglet = requete.get('onglet') || undefined;
+  const ouvreLaMesureDemandeeDansUrl = () => {
+    const parametres = new URLSearchParams(window.location.search);
+    const demande = mesureDemandeeDansUrl(parametres, $mesures);
 
-    if (idModele) {
-      const mesureAssociee = $mesures.mesuresSpecifiques.find(
-        (m) => m.idModele === idModele
-      );
-      if (mesureAssociee) {
-        $rechercheParAvancement = avancementDeLaMesure(mesureAssociee);
-        const index = $mesures.mesuresSpecifiques.indexOf(mesureAssociee);
-        ouvreTiroirMesure(
-          {
-            mesure: { ...mesureAssociee },
-            metadonnees: { typeMesure: 'SPECIFIQUE', idMesure: index },
-          },
-          onglet
-        );
-        enleveParametreDeUrl('idModele');
-      }
+    if (demande) {
+      $rechercheParAvancement = demande.avancement;
+      ouvreTiroirMesure(demande.mesureAEditer, demande.onglet);
+      enleveParametreDeUrl(demande.parametreAEnlever);
     }
-    if (idMesure) {
-      const mesureAssociee = $mesures.mesuresGenerales[idMesure];
-      if (mesureAssociee) {
-        $rechercheParAvancement = avancementDeLaMesure(mesureAssociee);
-        ouvreTiroirMesure(
-          {
-            mesure: { ...mesureAssociee },
-            metadonnees: { typeMesure: 'GENERALE', idMesure: idMesure },
-          },
-          onglet
-        );
-        enleveParametreDeUrl('idMesure');
-      }
-    }
-    if (onglet) {
-      enleveParametreDeUrl('onglet');
-    }
+    if (parametres.has('onglet')) enleveParametreDeUrl('onglet');
   };
 
   const rafraichisMesures = async () => {
@@ -203,7 +171,7 @@
     if (!$nombreResultats.nombreParAvancement.statutADefinir)
       $rechercheParAvancement = 'enAction';
 
-    rafraichisComposant();
+    ouvreLaMesureDemandeeDansUrl();
   });
 
   let afficheLaModaleExplicationRisquesV2 = $derived.by(() => {
