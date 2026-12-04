@@ -2,25 +2,6 @@
   background: white;
 }
 
-#tableau-des-mesures {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-#tableau-des-mesures > .barre-filtres {
-  order: 10;
-  width: 50%;
-  background: white;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-
-#tableau-des-mesures > .tableau-des-mesures {
-  order: 30;
-  width: 100%;
-}
-
 .texte-tiroir {
   display: none;
 }
@@ -34,8 +15,4 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-}
-
-#nouveaute-onglet-statuts-mesures {
-  order: 30;
 }
