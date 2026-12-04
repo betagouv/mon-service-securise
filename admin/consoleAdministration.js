@@ -760,21 +760,6 @@ class ConsoleAdministration {
     );
   }
 
-  async ajouteSiretsAuSuperviseur(emailSuperviseur, sirets) {
-    const superviseur =
-      await this.depotDonnees.utilisateurAvecEmail(emailSuperviseur);
-    if (!superviseur)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailSuperviseur}`
-      );
-
-    console.log(`Ajout de ${sirets.length} SIRET`);
-    await this.serviceAdministrationOrganisations().ajouteEntitesAuSuperviseur(
-      superviseur.id,
-      sirets
-    );
-  }
-
   async ajouteSiretsAAdmin(emailAdmin, sirets) {
     const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
     if (!admin)
