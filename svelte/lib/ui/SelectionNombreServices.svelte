@@ -7,9 +7,14 @@
   interface Props {
     estimationNombreServices: EstimationNombreServices[];
     valeur: Intervalle | null;
+    enErreur?: boolean;
   }
 
-  let { estimationNombreServices, valeur = $bindable() }: Props = $props();
+  let {
+    estimationNombreServices,
+    valeur = $bindable(),
+    enErreur = false,
+  }: Props = $props();
 
   let nombreServices: string = $state(
     valeur ? `${valeur.borneBasse}_${valeur.borneHaute}` : ''
@@ -37,6 +42,10 @@
   label="Combien de services publics numériques avez-vous à sécuriser ?"
   hint="Exemple : Systèmes d’information, site web, application mobile, API, téléservices"
   required
+  placeholder="Sélectionnez un nombre"
+  placeholder-disabled
+  status={enErreur ? 'error' : 'default'}
+  error-message="Veuillez sélectionner une estimation du nombre de services."
   {options}
   value={nombreServices}
   onvaluechanged={(e: CustomEvent<string>) => {

@@ -1,31 +1,30 @@
 <script lang="ts">
-  import Etapier from '../ui/Etapier.svelte';
-  import SelectionDomaineSpecialite from './SelectionDomaineSpecialite.svelte';
-  import { validationChamp } from '../directives/validationChamp';
+  import SelectionDomaineSpecialite from '../ui/SelectionDomaineSpecialite.svelte';
+  import SelectionNombreServices from '../ui/SelectionNombreServices.svelte';
+  import ChampOrganisation from '../ui/ChampOrganisation.svelte';
   import type {
-    Departement,
     EstimationNombreServices,
     FormulaireInscription,
     InformationsProfessionnelles,
-    Organisation,
   } from './inscription.d';
   import Formulaire from '../ui/Formulaire.svelte';
-  import SelectionDepartement from './SelectionDepartement.svelte';
-  import SelectionOrganisation from './SelectionOrganisation.svelte';
-  import ChampTexte from '../ui/ChampTexte.svelte';
-  import SelectionNombreServices from './SelectionNombreServices.svelte';
-  import ControleFormulaire from '../ui/ControleFormulaire.svelte';
+  import {
+    champsEnErreurEtape2,
+    champsEnErreurEtape3,
+    messageRecapitulatifErreurs,
+    modeleTelephone,
+    type ChampEtape2,
+    type ChampEtape3,
+  } from './etapesInscription';
   import {
     finaliseInscriptionSuiteInvitation,
     inscrisNouvelUtilisateur,
   } from './inscription.api';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
 
-  const modeleTelephone = '^0\\d{9}$';
   interface Props {
     estimationNombreServices: EstimationNombreServices[];
     informationsProfessionnelles: InformationsProfessionnelles;
-    departements: Departement[];
     invite: boolean;
     token: string;
   }
@@ -33,7 +32,6 @@
   let {
     estimationNombreServices,
     informationsProfessionnelles,
-    departements,
     invite,
     token,
   }: Props = $props();
@@ -48,53 +46,79 @@
     ][etapeCourante - 1]
   );
 
-  let formulaireEtape1: Formulaire | undefined = $state();
-  let formulaireEtape2: Formulaire | undefined = $state();
-  let formulaireEtape3: Formulaire | undefined = $state();
   let selectionDomaine: SelectionDomaineSpecialite | undefined = $state();
-
-  let tousFormulaires = $derived([
-    formulaireEtape1,
-    formulaireEtape2,
-    formulaireEtape3,
-  ]);
-  let formulaireCourant = $derived(tousFormulaires[etapeCourante - 1]);
+  let champOrganisation: ChampOrganisation | undefined = $state();
+  let validationDemandeeEtape2 = $state(false);
+  let validationDemandeeEtape3 = $state(false);
 
   const etapePrecedente = () => {
     if (etapeCourante > 1) etapeCourante--;
   };
-  const ETAPE_AVEC_DOMAINE_SPECIALITE = 2;
 
-  const etapeCouranteEstValide = () => {
-    const formulaireValide = formulaireCourant?.estValide() ?? false;
-    const domaineValide =
-      etapeCourante !== ETAPE_AVEC_DOMAINE_SPECIALITE ||
-      (selectionDomaine?.valide() ?? false);
-    return formulaireValide && domaineValide;
+  let messageErreurs = $state('');
+
+  const annonceErreurs = async (
+    champsEnErreur: (ChampEtape2 | ChampEtape3)[]
+  ) => {
+    messageErreurs = '';
+    await tick();
+    messageErreurs = messageRecapitulatifErreurs(champsEnErreur);
+  };
+
+  const signaleErreurs = (champsEnErreur: (ChampEtape2 | ChampEtape3)[]) => {
+    annonceErreurs(champsEnErreur);
+    defileVersPremierChampEnErreur(champsEnErreur);
+  };
+
+  const defileVersPremierChampEnErreur = (champsEnErreur: string[]) => {
+    const premierChampEnErreur = [
+      ...document.querySelectorAll<HTMLElement>('[data-champ]'),
+    ].find((element) => champsEnErreur.includes(element.dataset.champ ?? ''));
+    premierChampEnErreur?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  };
+
+  const etape2EstValide = () => {
+    validationDemandeeEtape2 = true;
+    champOrganisation?.valide();
+    const domaineValide = selectionDomaine?.valide() ?? false;
+    const champsEnErreur = champsEnErreurEtape2(formulaireInscription);
+    if (!domaineValide && !champsEnErreur.includes('domaineSpecialite'))
+      champsEnErreur.push('domaineSpecialite');
+    if (champsEnErreur.length > 0) signaleErreurs(champsEnErreur);
+    return champsEnErreur.length === 0;
   };
 
   const etapeSuivante = () => {
-    if (etapeCouranteEstValide() && etapeCourante < 3) {
-      etapeCourante++;
-    }
+    if (etapeCourante === 2 && !etape2EstValide()) return;
+    messageErreurs = '';
+    if (etapeCourante < 3) etapeCourante++;
   };
 
   let enCoursEnvoi = $state(false);
 
   const valide = async () => {
-    if (formulaireCourant?.estValide()) {
-      try {
-        enCoursEnvoi = true;
-        if (invite) {
-          await finaliseInscriptionSuiteInvitation(formulaireInscription);
-        } else {
-          await inscrisNouvelUtilisateur(formulaireInscription);
-        }
-      } finally {
-        enCoursEnvoi = false;
-      }
-      window.location.href = '/oidc/connexion';
+    if (enCoursEnvoi) return;
+    validationDemandeeEtape3 = true;
+    const champsEnErreur = champsEnErreurEtape3(formulaireInscription);
+    if (champsEnErreur.length > 0) {
+      signaleErreurs(champsEnErreur);
+      return;
     }
+    messageErreurs = '';
+    try {
+      enCoursEnvoi = true;
+      if (invite) {
+        await finaliseInscriptionSuiteInvitation(formulaireInscription);
+      } else {
+        await inscrisNouvelUtilisateur(formulaireInscription);
+      }
+    } finally {
+      enCoursEnvoi = false;
+    }
+    window.location.href = '/oidc/connexion';
   };
 
   let formulaireInscription: FormulaireInscription = $state({
@@ -113,84 +137,75 @@
     token: untrack(() => token),
   });
 
-  let departement: Departement | undefined = $state();
-  let organisation: Organisation | undefined = $state();
-
-  $effect(() => {
-    if (formulaireInscription) {
-      formulaireInscription.siretEntite =
-        informationsProfessionnelles.organisation?.siret ||
-        organisation?.siret ||
-        '';
-    }
-  });
+  let erreursEtape2 = $derived(
+    validationDemandeeEtape2 ? champsEnErreurEtape2(formulaireInscription) : []
+  );
+  let erreursEtape3 = $derived(
+    validationDemandeeEtape3 ? champsEnErreurEtape3(formulaireInscription) : []
+  );
 </script>
 
-<div class="entete-inscription">
-  <div class="contenu">
-    <h1>Créez votre compte MonServiceSécurisé</h1>
-    <h2>
-      MonServiceSécurisé est accessible aux professionnels travaillant au sein
-      d'une
-      <b>organisation publique ou privée</b> dans la sécurisation de services publics
-      numériques.
-    </h2>
+<lab-anssi-bandeau-page
+  data-themeable="true"
+  type="simple"
+  titre="Créez votre compte MonServiceSécurisé"
+  description="MonServiceSécurisé est accessible aux professionnels travaillant au sein d'une organisation publique ou privée dans la sécurisation de services publics numériques."
+  avecFilAriane
+  liensFilAriane={[
+    { id: 'fil-ariane-accueil', label: 'Accueil', href: '/' },
+    { id: 'fil-ariane-creation-compte', label: 'Création de compte' },
+  ]}
+></lab-anssi-bandeau-page>
+
+{#snippet information(libelle: string, valeur: string | undefined)}
+  <div class="information">
+    <span>{libelle}</span>
+    <span class="valeur">{valeur}</span>
   </div>
-</div>
+{/snippet}
 
 <div class="contenu-inscription">
-  <div class="titre-contenu">
-    <div class="etape">Étape {etapeCourante} sur 3</div>
-    <h1>{titreEtape}</h1>
-    <Etapier {etapeCourante} nombreEtapes={3} />
+  <p role="alert" class="lecteur-ecran-uniquement">{messageErreurs}</p>
+  <div class="indicateur-etapes">
+    <dsfr-stepper
+      title={titreEtape}
+      currentStep={etapeCourante}
+      stepCount={3}
+      hide-details
+    ></dsfr-stepper>
   </div>
-  <div class="info-champ-obligatoire requis">Champ obligatoire</div>
+  {#if etapeCourante === 2}
+    <p class="mention-champs-obligatoires">
+      Tous les champs sont obligatoires sauf mention contraire.
+    </p>
+  {/if}
 
   {#if etapeCourante === 1}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape1}>
+    <Formulaire classe="formulaire-inscription">
       <div class="contenu-etape">
-        <div class="bloc">
-          <h1>Votre identité</h1>
-          <div>
-            <span class="info-label">Nom :</span>
-            <span class="info-valeur">{informationsProfessionnelles.nom}</span>
-          </div>
-          <div>
-            <span class="info-label">Prénom :</span>
-            <span class="info-valeur">
-              {informationsProfessionnelles.prenom}
-            </span>
-          </div>
-          <div>
-            <span class="info-label">Mail professionnel :</span>
-            <span class="info-valeur">
-              {informationsProfessionnelles.email}
-            </span>
-          </div>
+        <div class="recapitulatif">
+          <h3>Votre identité</h3>
+          {@render information('Nom :', informationsProfessionnelles.nom)}
+          {@render information('Prénom :', informationsProfessionnelles.prenom)}
+          {@render information(
+            'Mail professionnel :',
+            informationsProfessionnelles.email
+          )}
         </div>
         {#if informationsProfessionnelles.organisation}
-          <div class="bloc">
-            <h1>Votre organisation</h1>
-            <div>
-              <span class="info-label">Dénomination légale :</span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.nom}
-              </span>
-            </div>
-            <div>
-              <span class="info-label">SIRET :</span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.siret}
-              </span>
-            </div>
-            <div>
-              <span class="info-label">
-                Département de votre organisation :
-              </span>
-              <span class="info-valeur">
-                {informationsProfessionnelles.organisation.departement}
-              </span>
-            </div>
+          {@const organisationProConnect =
+            informationsProfessionnelles.organisation}
+          <div class="recapitulatif">
+            <h3>Votre organisation</h3>
+            {@render information(
+              'Dénomination légale :',
+              organisationProConnect.nom
+            )}
+            {@render information('SIRET :', organisationProConnect.siret)}
+            {@render information(
+              'Département de votre organisation :',
+              organisationProConnect.departement
+            )}
           </div>
         {/if}
       </div>
@@ -198,133 +213,121 @@
   {/if}
 
   {#if etapeCourante === 2}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape2}>
+    <Formulaire classe="formulaire-inscription">
       <div class="contenu-etape">
         {#if !informationsProfessionnelles.organisation}
-          <div class="bloc bloc-avec-separateur champs-saisie">
-            <h1>Votre organisation</h1>
-            <ControleFormulaire
-              requis={true}
-              libelle="Département de votre organisation"
-            >
-              <SelectionDepartement bind:valeur={departement} {departements} />
-            </ControleFormulaire>
-            <ControleFormulaire
-              requis={true}
-              libelle="Nom ou SIRET de votre organisation"
-            >
-              <SelectionOrganisation
-                bind:valeur={organisation}
-                filtreDepartement={departement}
+          <div class="section">
+            <h3>Votre organisation</h3>
+            <div data-champ="organisation">
+              <ChampOrganisation
+                bind:this={champOrganisation}
+                afficheLabel
+                label="Nom ou SIRET de votre organisation"
+                bind:siret={formulaireInscription.siretEntite}
               />
-            </ControleFormulaire>
+            </div>
           </div>
         {/if}
 
-        <div class="bloc bloc-avec-separateur champs-saisie">
-          <h1>Votre identité</h1>
-          <ControleFormulaire
-            libelle="Téléphone"
-            requis
-            sousTitre="Pour bénéficier d'un accompagnement personnalisé"
-          >
-            <ChampTexte
-              id="telephone"
-              requis
-              nom="telephone"
-              aideSaisie="Ex : 0123456789"
-              modele={modeleTelephone}
-              bind:valeur={formulaireInscription.telephone}
-              messageErreur="Le numéro de téléphone doit respecter le format 0XXXXXXXXX."
-            />
-          </ControleFormulaire>
-          <ControleFormulaire requis={true} libelle="Domaine de spécialité">
+        <div class="section">
+          <h3>Votre identité</h3>
+          <dsfr-input
+            data-champ="telephone"
+            id="champ-telephone"
+            label="Téléphone"
+            hint="Pour bénéficier d’un accompagnement personnalisé"
+            placeholder="Ex : 0XXXXXXXXX"
+            type="tel"
+            autocomplete="tel"
+            pattern={modeleTelephone}
+            required
+            status={erreursEtape2.includes('telephone') ? 'error' : 'default'}
+            error-message="Le numéro de téléphone doit respecter le format 0XXXXXXXXX. Exemple : 0123456789."
+            value={formulaireInscription.telephone}
+            onvaluechanged={(e: CustomEvent<string>) =>
+              (formulaireInscription.telephone = e.detail)}
+          ></dsfr-input>
+          <div data-champ="domaineSpecialite">
             <SelectionDomaineSpecialite
               bind:this={selectionDomaine}
-              id="domaine-specialite"
-              requis
               bind:valeurs={formulaireInscription.postes}
             />
-          </ControleFormulaire>
+          </div>
         </div>
-        <div class="bloc">
-          <h1>Vos services numériques</h1>
-          <ControleFormulaire
-            requis={true}
-            libelle="Combien de services publics numériques avez-vous à sécuriser ?"
-            sousTitre="Exemple : Systèmes d’information, site web, application mobile, API, téléservices"
-          >
+
+        <div class="section">
+          <h3>Vos services numériques</h3>
+          <div data-champ="nombreServices">
             <SelectionNombreServices
-              id="estimation-nombre-services"
               {estimationNombreServices}
               bind:valeur={formulaireInscription.estimationNombreServices}
+              enErreur={erreursEtape2.includes('nombreServices')}
             />
-          </ControleFormulaire>
+          </div>
         </div>
       </div>
     </Formulaire>
   {/if}
 
   {#if etapeCourante === 3}
-    <Formulaire classe="formulaire-inscription" bind:this={formulaireEtape3}>
-      <div class="contenu-etape">
-        <div class="bloc">
-          <div class="case-a-cocher">
-            <input
-              id="infolettreAcceptee"
-              type="checkbox"
-              bind:checked={formulaireInscription.infolettreAcceptee}
-              name="infolettreAcceptee"
-            />
-            <label for="infolettreAcceptee">
-              J'accepte de recevoir la lettre d'information MonServiceSécurisé.
-            </label>
-          </div>
-          <div class="case-a-cocher cgu">
-            <input
-              id="cguAcceptees"
-              type="checkbox"
-              bind:checked={formulaireInscription.cguAcceptees}
-              name="cguAcceptees"
-              required
-              use:validationChamp={'Ce champ est obligatoire. Veuillez le cocher.'}
-            />
-            <label for="cguAcceptees" class="requis">
-              J'accepte les <dsfr-link href="/cgu" neutral>
-                conditions générales d'utilisation
-              </dsfr-link> de MonServiceSécurisé
-            </label>
-          </div>
-          <div class="case-a-cocher">
-            <input
-              id="pixelDeSuiviAccepte"
-              type="checkbox"
-              bind:checked={formulaireInscription.pixelDeSuiviAccepte}
-              name="pixelDeSuiviAccepte"
-            />
-            <label for="pixelDeSuiviAccepte">
-              J'accepte que l'ouverture des emails qui me sont adressés puisse
-              être mesurée afin d'en améliorer la pertinence.
-            </label>
-          </div>
-        </div>
-      </div>
+    <Formulaire classe="formulaire-inscription">
+      <fieldset class="consentements">
+        <legend>Consentements pour MonServiceSécurisé</legend>
+        <dsfr-checkbox
+          id="infolettreAcceptee"
+          name="infolettreAcceptee"
+          label="J'accepte de recevoir la lettre d'information MonServiceSécurisé."
+          hint="Optionnel"
+          checked={formulaireInscription.infolettreAcceptee}
+          onvaluechanged={(e: CustomEvent<boolean>) =>
+            (formulaireInscription.infolettreAcceptee = e.detail)}
+        ></dsfr-checkbox>
+        <dsfr-checkbox
+          data-champ="cgu"
+          id="cguAcceptees"
+          name="cguAcceptees"
+          required
+          status={erreursEtape3.includes('cgu') ? 'error' : 'default'}
+          error-message="Veuillez accepter les conditions générales d'utilisation pour créer votre compte."
+          checked={formulaireInscription.cguAcceptees}
+          onvaluechanged={(e: CustomEvent<boolean>) =>
+            (formulaireInscription.cguAcceptees = e.detail)}
+        >
+          <span>
+            J'accepte les
+            <a
+              href="/cgu"
+              target="_blank"
+              rel="noopener"
+              title="Conditions générales d'utilisation - nouvelle fenêtre"
+            >
+              conditions générales d'utilisation
+            </a>
+            de MonServiceSécurisé.
+          </span>
+        </dsfr-checkbox>
+        <dsfr-checkbox
+          id="pixelDeSuiviAccepte"
+          name="pixelDeSuiviAccepte"
+          label="J'accepte que l'ouverture des e-mails qui me sont adressés puisse être mesurée afin d'en améliorer la pertinence."
+          hint="Optionnel"
+          checked={formulaireInscription.pixelDeSuiviAccepte}
+          onvaluechanged={(e: CustomEvent<boolean>) =>
+            (formulaireInscription.pixelDeSuiviAccepte = e.detail)}
+        ></dsfr-checkbox>
+      </fieldset>
     </Formulaire>
   {/if}
 
   <div class="actions">
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <dsfr-button
-      kind="secondary"
-      label="Précédent"
-      onclick={etapePrecedente}
-      disabled={etapeCourante <= 1}
-    >
-    </dsfr-button>
+    {#if etapeCourante > 1}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button kind="secondary" label="Précédent" onclick={etapePrecedente}>
+      </dsfr-button>
+    {/if}
     {#if etapeCourante === 3}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <dsfr-button label="Valider" onclick={valide} disabled={enCoursEnvoi}>
-      </dsfr-button>
+      <dsfr-button label="Valider" onclick={valide}></dsfr-button>
     {:else}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <dsfr-button label="Suivant" onclick={etapeSuivante}></dsfr-button>
@@ -332,40 +335,14 @@
   </div>
 </div>
 
-<style>
-  .entete-inscription h1 {
-    margin: 0;
-    padding: 0;
-    font-size: 2.5rem;
-    font-weight: bold;
+<style lang="scss">
+  lab-anssi-bandeau-page {
+    --background-color: var(--background-flat-blue-france-lab);
     text-align: left;
   }
 
-  .entete-inscription h2 {
-    font-size: 1.375rem;
-    font-weight: normal;
-    line-height: 1.875rem;
-    text-align: left;
-  }
-
-  .entete-inscription {
-    background-color: var(--bleu-mise-en-avant);
-    color: white;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .entete-inscription .contenu {
-    width: 792px;
-    margin: 0 auto;
-    padding-top: 48px;
-    padding-bottom: 56px;
-  }
-
-  .titre-contenu {
-    padding-bottom: 32px;
-    border-bottom: solid 1px var(--liseres-fonce);
+  .indicateur-etapes {
+    border-bottom: 1px solid var(--border-default-grey);
   }
 
   .contenu-inscription {
@@ -378,36 +355,54 @@
     background-color: white;
     text-align: left;
     padding: 56px 102px;
+    border-radius: 7px;
+    box-shadow: var(--overlap-shadow);
     color: #000;
   }
 
-  .contenu-inscription h1 {
-    font-size: 1.375rem;
-    font-weight: bold;
-    margin: 0 0 12px;
-    padding: 0;
+  .recapitulatif {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.375rem;
+      line-height: 1.75rem;
+      font-weight: bold;
+    }
   }
 
-  .info-valeur {
-    font-weight: bold;
+  .information {
+    display: flex;
+    gap: 8px;
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    .valeur {
+      font-weight: bold;
+    }
   }
 
-  .bloc h1 {
-    margin-bottom: 16px;
-  }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-default-grey);
 
-  .bloc-avec-separateur {
-    padding-bottom: 8px;
-    border-bottom: solid 1px var(--liseres-fonce);
-  }
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
 
-  .bloc div {
-    margin-bottom: 8px;
-  }
-
-  .etape {
-    color: var(--texte-clair);
-    font-size: 0.875rem;
+    h3 {
+      margin: 0 0 -8px;
+      font-size: 1.375rem;
+      line-height: 1.75rem;
+      font-weight: bold;
+      color: var(--text-title-grey);
+    }
   }
 
   .actions {
@@ -416,50 +411,50 @@
     gap: 16px;
   }
 
+  .lecteur-ecran-uniquement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mention-champs-obligatoires {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--text-mention-grey);
+  }
+
   .contenu-etape {
     display: flex;
     flex-direction: column;
     gap: 32px;
   }
 
-  .info-champ-obligatoire {
-    text-align: right;
-    font-size: 0.75rem;
-  }
-
-  .requis:before {
-    content: '*';
-    color: #e3271c;
-    margin-right: 4px;
-    font-size: 1rem;
-  }
-
-  label {
-    font-weight: normal;
-    margin: 0;
-  }
-
-  .case-a-cocher {
-    background-color: #eff6ff;
-    border-radius: 6px;
-    padding: 16px;
-  }
-
-  input[type='checkbox'] {
-    transform: none;
-  }
-
-  .case-a-cocher.cgu {
+  .consentements {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border: none;
 
-  .cgu #cguAcceptees {
-    order: -1;
-  }
+    legend {
+      margin-bottom: 16px;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      color: var(--text-label-grey);
+    }
 
-  .cgu label {
-    order: -1;
+    a {
+      color: var(--text-action-high-blue-france);
+      text-decoration: underline;
+    }
   }
 </style>

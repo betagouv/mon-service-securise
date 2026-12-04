@@ -325,16 +325,6 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
       expect(reponse.status).to.be(400);
     });
 
-    it('envoie les départements', async () => {
-      testeur.referentiel().departements = () => [{ nom: 'Gironde' }];
-
-      const reponse = await testeur.get(`/creation-compte?token=unTokenValide`);
-
-      expect(donneesPartagees(reponse.text, 'departements')).to.eql({
-        departements: [{ nom: 'Gironde' }],
-      });
-    });
-
     it("ajoute les informations provenant du token pour que l'utilisateur voie des infos pré-remplies à l'écran", async () => {
       testeur.adaptateurJWT().decode = () => ({
         email: 'jeand@beta.fr',

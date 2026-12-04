@@ -7,8 +7,8 @@
   } from '../inscription/inscription.d';
   import { onMount, untrack } from 'svelte';
   import { writable } from 'svelte/store';
-  import SelectionDomaineSpecialite from './SelectionDomaineSpecialite.svelte';
-  import SelectionNombreServices from './SelectionNombreServices.svelte';
+  import SelectionDomaineSpecialite from '../ui/SelectionDomaineSpecialite.svelte';
+  import SelectionNombreServices from '../ui/SelectionNombreServices.svelte';
   import ChampOrganisation from '../ui/ChampOrganisation.svelte';
 
   interface Props {

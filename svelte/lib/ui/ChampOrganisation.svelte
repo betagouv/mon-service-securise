@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { statutChampOrganisation } from './champOrganisation';
 
   type Organisation = { nom: string; siret: string; departement: string };
   type OrganisationAvecLabel = Organisation & { label: string };
@@ -25,6 +26,8 @@
   let dureeDebounceEnMs = 300;
   let suggestions: OrganisationAvecLabel[] = $state([]);
   let suggestionsVisibles = $state(false);
+  let champQuitte = $state(false);
+  let conteneur: HTMLDivElement | undefined = $state();
   let elementInput:
     (HTMLInputElement & { status: 'default' | 'error' }) | undefined =
     $state(undefined);
@@ -103,6 +106,18 @@
     }
   };
 
+  export const valide = () => {
+    champQuitte = true;
+    return Boolean(siret);
+  };
+
+  const marqueChampQuitte = (e: FocusEvent) => {
+    const focusResteDansLeChamp = conteneur?.contains(
+      e.relatedTarget as Node | null
+    );
+    if (!focusResteDansLeChamp) champQuitte = true;
+  };
+
   const metAJour = (e: CustomEvent<string>) => {
     siret = undefined;
     saisie = e.detail;
@@ -110,7 +125,12 @@
   };
 </script>
 
-<div class="conteneur" class:avec-label={label !== ''}>
+<div
+  class="conteneur"
+  class:avec-label={label !== ''}
+  bind:this={conteneur}
+  onfocusout={marqueChampQuitte}
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <dsfr-input
     bind:this={elementInput}
@@ -120,8 +140,13 @@
     id="champ-siret"
     nom="siret"
     value={saisie}
-    errorMessage="Le SIRET est obligatoire."
-    status={disabled ? 'default' : siret ? 'default' : 'error'}
+    required
+    errorMessage="Veuillez sélectionner une organisation dans la liste. Exemple : 13261762000010 ou Agglomération de Mansart."
+    status={statutChampOrganisation({
+      desactive: disabled,
+      siret,
+      champQuitte,
+    })}
     {disabled}
     onvaluechanged={metAJour}
     onkeydown={gereTouchePressee}
