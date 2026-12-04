@@ -791,12 +791,16 @@ class ConsoleAdministration {
       );
 
     const serviceAdminOrgas = this.serviceAdministrationOrganisations();
+    const idConsoleAdmin = adaptateurEnvironnement
+      .consoleAdmin()
+      .idConsoleAdmin();
 
     console.log(`Ajout de ${sirets.length} SIRET`);
-    await serviceAdminOrgas.nommeAdmin(
-      adaptateurEnvironnement.consoleAdmin().idConsoleAdmin(),
+    await serviceAdminOrgas.assignePerimetre(
+      idConsoleAdmin,
+      admin.id,
       sirets,
-      admin.id
+      []
     );
   }
 
