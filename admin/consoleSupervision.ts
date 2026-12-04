@@ -20,6 +20,7 @@ import { fabriqueReferentiel } from '../src/fabriqueReferentiel.js';
 import { fabriqueServiceCgu } from '../src/serviceCgu.js';
 import { ServiceAdministrationOrganisations } from '../src/supervision/serviceAdministrationOrganisations.js';
 import ServiceSupervision from '../src/supervision/serviceSupervision.js';
+import { UUID } from '../src/typesBasiques.js';
 
 export class ConsoleSupervision {
   private readonly depotDonnees: TypeDepotDonnees;
@@ -92,6 +93,30 @@ export class ConsoleSupervision {
     await this.serviceAdministrationOrganisations.ajouteEntitesAuSuperviseur(
       superviseur.id,
       sirets
+    );
+  }
+
+  async ajouteSiretsAAdmin(emailAdmin: string, sirets: string[]) {
+    const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
+    if (!admin)
+      throw new Error(
+        `Impossible de trouve l'utilisateur avec l'email ${emailAdmin}`
+      );
+
+    const idConsoleAdmin = adaptateurEnvironnement
+      .consoleAdmin()
+      .idConsoleAdmin();
+    if (!idConsoleAdmin)
+      throw new Error(
+        "Aucun identifiant de console admin récupéré depuis l'environnement (GESTION_ORGANISATIONS_ID_CONSOLE_ADMIN)."
+      );
+
+    console.log(`Ajout de ${sirets.length} SIRET`);
+    await this.serviceAdministrationOrganisations.assignePerimetre(
+      idConsoleAdmin as UUID,
+      admin.id,
+      sirets,
+      []
     );
   }
 }
