@@ -128,7 +128,7 @@ test.describe.serial('Création de service v2', () => {
         navigueSurPageConnectee(`/service/${idService}/mesures`, page),
       ]);
 
-      await page.getByRole('button', { name: 'Toutes les mesures' }).click();
+      await page.getByRole('radio', { name: /Toutes les mesures/ }).check();
 
       const premiereLigne = page.locator('tr.ligne-de-mesure').first();
       await expect(premiereLigne).toBeVisible();

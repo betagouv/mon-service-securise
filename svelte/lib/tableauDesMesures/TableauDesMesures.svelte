@@ -26,7 +26,7 @@
     contributeursVisiteGuidee,
     mesuresVisiteGuidee,
   } from './modeVisiteGuidee/donneesVisiteGuidee';
-  import Onglet from '../ui/Onglet.svelte';
+  import ChoixDuStatut from './ChoixDuStatut.svelte';
   import { toasterStore } from '../ui/stores/toaster.store';
   import { rechercheTextuelle } from './stores/rechercheTextuelle.store';
   import { resultatsDeRecherche } from './stores/resultatsDeRecherche.store';
@@ -417,40 +417,10 @@
   />
 {/if}
 
+<ChoixDuStatut />
+
 <table class="tableau-des-mesures">
   <thead>
-    <tr class="ligne-onglet">
-      <th colspan="5">
-        <div class="conteneur-onglet">
-          {#if $volumetrieMesures.totalSansStatut}
-            <Onglet
-              bind:ongletActif={$rechercheParAvancement}
-              cetOnglet="statutADefinir"
-              labelOnglet="Statut à définir"
-              badge={$nombreResultats.nombreParAvancement.statutADefinir}
-            />
-          {/if}
-          <Onglet
-            bind:ongletActif={$rechercheParAvancement}
-            cetOnglet="enAction"
-            labelOnglet="En action"
-            badge={$nombreResultats.nombreParAvancement.enAction}
-          />
-          <Onglet
-            bind:ongletActif={$rechercheParAvancement}
-            cetOnglet="traite"
-            labelOnglet="Traité"
-            badge={$nombreResultats.nombreParAvancement.traite}
-          />
-          <Onglet
-            bind:ongletActif={$rechercheParAvancement}
-            cetOnglet="toutes"
-            labelOnglet="Toutes les mesures"
-            badge={$nombreResultats.nombreParAvancement.toutes}
-          />
-        </div>
-      </th>
-    </tr>
     {#if !$nombreResultats.aucunResultat}
       <tr class="titres">
         <th>Mesure</th>
@@ -586,10 +556,6 @@
     width: 100%;
   }
 
-  thead tr th {
-    padding: 0;
-  }
-
   thead tr.titres {
     border: 1px solid var(--liseres-fonce);
   }
@@ -600,16 +566,6 @@
     font-weight: normal;
     text-align: left;
     color: var(--texte-clair);
-  }
-
-  .ligne-onglet {
-    transform: translateY(1px) translateX(-0.5px);
-  }
-
-  .conteneur-onglet {
-    display: flex;
-    gap: 8px;
-    width: fit-content;
   }
 
   :global(#nouveaute-onglet-statuts-mesures p) {
