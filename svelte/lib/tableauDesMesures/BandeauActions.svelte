@@ -34,48 +34,40 @@
   };
 </script>
 
-<tr>
-  <th colspan="5">
-    <div class="actions">
-      <button
-        class="bouton-action-mesure association-modeles"
-        onclick={() => afficheTiroirAssociationModeles()}
-        disabled={etatEnregistrement === EnCours}
-      >
-        <img src="/statique/assets/images/icone_ajout_liste.svg" alt="" />
-        Ajouter des mesures depuis ma liste
-      </button>
-      <button
-        class="bouton-action-mesure"
-        onclick={onAjouterMesure}
-        disabled={etatEnregistrement === EnCours}
-      >
-        <img src="/statique/assets/images/icone_plus_gris.svg" alt="" />
-        Ajouter une mesure
-      </button>
-      <button
-        class="bouton-action-mesure"
-        onclick={() =>
-          tiroirStore.afficheContenu(TiroirExportMesures, {
-            idService,
-            avecReferentielsExternes,
-          })}
-      >
-        <img src="/statique/assets/images/icone_export_gris.svg" alt="" />
-        Exporter la liste des mesures
-      </button>
-      {#if etatEnregistrement === EnCours}
-        <p class="enregistrement-en-cours">Enregistrement en cours ...</p>
-      {/if}
-    </div>
-  </th>
-</tr>
+<div class="actions">
+  <button
+    class="bouton-action-mesure association-modeles"
+    onclick={() => afficheTiroirAssociationModeles()}
+    disabled={etatEnregistrement === EnCours}
+  >
+    <img src="/statique/assets/images/icone_ajout_liste.svg" alt="" />
+    Ajouter des mesures depuis ma liste
+  </button>
+  <button
+    class="bouton-action-mesure"
+    onclick={onAjouterMesure}
+    disabled={etatEnregistrement === EnCours}
+  >
+    <img src="/statique/assets/images/icone_plus_gris.svg" alt="" />
+    Ajouter une mesure
+  </button>
+  <button
+    class="bouton-action-mesure"
+    onclick={() =>
+      tiroirStore.afficheContenu(TiroirExportMesures, {
+        idService,
+        avecReferentielsExternes,
+      })}
+  >
+    <img src="/statique/assets/images/icone_export_gris.svg" alt="" />
+    Exporter la liste des mesures
+  </button>
+  {#if etatEnregistrement === EnCours}
+    <p class="enregistrement-en-cours">Enregistrement en cours ...</p>
+  {/if}
+</div>
 
 <style>
-  tr {
-    border: 1px solid var(--liseres-fonce);
-  }
-
   .enregistrement-en-cours {
     font-size: 1.1em;
     font-weight: 500;
@@ -100,10 +92,6 @@
     100% {
       transform: rotate(360deg);
     }
-  }
-
-  tr th {
-    padding: 0;
   }
 
   .bouton-action-mesure {
@@ -143,7 +131,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 18px 16px;
+    padding: 18px 0;
   }
 
   .actions p {
