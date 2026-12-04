@@ -4,8 +4,20 @@
     type IdCategorie,
     type IdMesureGenerale,
     type IdService,
+    type MesureGenerale,
+    type MesureSpecifique,
   } from './tableauDesMesures.d';
-  import LigneMesure from './ligne/LigneMesure.svelte';
+  import TitreMesure from './ligne/TitreMesure.svelte';
+  import {
+    ligneMesureGenerale,
+    ligneMesureSpecifique,
+  } from './ligne/lignesMesures';
+  import SelectionPriorite from '../ui/SelectionPriorite.svelte';
+  import SelectionEcheance from '../ui/SelectionEcheance.svelte';
+  import SelectionResponsables from '../ui/SelectionResponsables.svelte';
+  import SelectionStatut from '../ui/SelectionStatut.svelte';
+  import { planDActionDisponible } from '../modeles/modeleMesure';
+  import { ciblage, cibleDeVisiteGuidee } from '../visiteGuideeSPA/ciblage';
   import {
     enregistreMesureGenerale,
     metsAJourMesureSpecifique as metsAJourMesureSpecifiqueAPI,
@@ -14,11 +26,7 @@
     recupereService,
   } from './tableauDesMesures.api';
   import { onMount } from 'svelte';
-  import {
-    Referentiel,
-    type ReferentielPriorite,
-    type ReferentielStatut,
-  } from '../ui/types.d';
+  import type { ReferentielPriorite, ReferentielStatut } from '../ui/types.d';
   import { nombreResultats } from './stores/nombreDeResultats.store';
   import BarreFiltres from './BarreFiltres.svelte';
   import {
@@ -29,6 +37,10 @@
   import ChoixDuStatut from './ChoixDuStatut.svelte';
   import { toasterStore } from '../ui/stores/toaster.store';
   import { afficheToasterSuccesSiParametre } from './toastersDeRetour';
+  import {
+    rechercheTextuelle,
+    responsablesCorrespondent,
+  } from './stores/rechercheTextuelle.store';
   import { resultatsDeRecherche } from './stores/resultatsDeRecherche.store';
   import { mesures } from './stores/mesures.store';
   import { rechercheParAvancement } from './stores/rechercheParAvancement.store';
@@ -41,7 +53,10 @@
   import Mesure from '../mesure/Mesure.svelte';
   import { store as mesureStore } from '../mesure/mesure.store';
   import { tiroirStore } from '../ui/stores/tiroir.store';
-  import { contributeurs } from './stores/contributeurs.store';
+  import {
+    contributeurs,
+    nomsDesContributeursParId,
+  } from './stores/contributeurs.store';
   import { storeAutorisations } from '../gestionContributeurs/stores/autorisations.store';
   import type { DonneesServicePourTiroirContributeurs } from '../gestionContributeurs/gestionContributeurs.d';
   import { donneesServiceVisiteGuidee } from '../gestionContributeurs/modeVisiteGuidee/donneesVisiteGuidee';
@@ -260,6 +275,52 @@
   };
 
   let afficheReferentielsExterne: boolean = $state(false);
+
+  const parIdentifiantNumerique = (
+    [, mesure1]: [string, MesureGenerale],
+    [, mesure2]: [string, MesureGenerale]
+  ) =>
+    parseInt(mesure1.identifiantNumerique) -
+    parseInt(mesure2.identifiantNumerique);
+
+  const lignes = $derived([
+    ...Object.entries($resultatsDeRecherche.mesuresGenerales)
+      .sort(parIdentifiantNumerique)
+      .map(([id, mesure]) =>
+        ligneMesureGenerale(id, mesure, metsAJourMesureGenerale)
+      ),
+    ...$resultatsDeRecherche.mesuresSpecifiques.map((mesure) =>
+      ligneMesureSpecifique(
+        mesure,
+        $mesures.mesuresSpecifiques,
+        metsAJourMesureSpecifique
+      )
+    ),
+  ]);
+
+  const colonnes = $derived([
+    { key: 'titre', label: 'Mesure' },
+    ...(affichePlanAction
+      ? [
+          { key: 'priorite', label: 'Priorité' },
+          { key: 'echeance', label: 'Échéance' },
+          { key: 'responsables', label: 'Responsables' },
+        ]
+      : []),
+    { key: 'statut', label: 'Statut' },
+  ]);
+
+  const estBloque = $derived.by(
+    () => estLectureSeule || etatEnregistrement === EnCours
+  );
+
+  const responsablesSurlignes = (mesure: MesureGenerale | MesureSpecifique) =>
+    !!$rechercheTextuelle &&
+    responsablesCorrespondent(
+      mesure,
+      $rechercheTextuelle,
+      $nomsDesContributeursParId
+    );
 </script>
 
 <svelte:body
@@ -304,104 +365,79 @@
 
 <ChoixDuStatut />
 
-<table class="tableau-des-mesures">
-  <thead>
-    {#if !$nombreResultats.aucunResultat}
-      <tr class="titres">
-        <th>Mesure</th>
-        {#if affichePlanAction}
-          <th>Priorité</th>
-          <th>Échéance</th>
-          <th>Responsables</th>
-        {/if}
-        <th>Statut</th>
-      </tr>
-    {/if}
-  </thead>
-  <tbody>
-    {#if $nombreResultats.aucunResultat}
-      <AucunResultat
-        referentielStatuts={statuts}
-        onSupprimeFiltres={supprimeFiltres}
+<dsfr-table
+  caption="Mesures du service"
+  no-caption
+  rich
+  multiline
+  columns={colonnes}
+  rows={lignes}
+>
+  <div slot="empty">
+    <AucunResultat
+      referentielStatuts={statuts}
+      onSupprimeFiltres={supprimeFiltres}
+    />
+  </div>
+  {#each lignes as ligne, i (ligne.cle)}
+    {@const cibleLigne = cibleDeVisiteGuidee(
+      ciblage().securiser().celluleLigneMesure(i).id()
+    )}
+    {@const planDActionBloque =
+      estBloque || !planDActionDisponible(ligne.mesure.statut)}
+    <div slot="cell:titre:{i}" {@attach cibleLigne}>
+      <TitreMesure
+        mesure={ligne.mesure}
+        referentiel={ligne.referentiel}
+        indispensable={ligne.indispensable}
+        {afficheReferentielsExterne}
+        onclick={() =>
+          ouvreTiroirMesure({
+            mesure: { ...ligne.mesure },
+            metadonnees: ligne.metadonnees,
+          })}
       />
-    {:else}
-      {#each Object.entries($resultatsDeRecherche.mesuresGenerales).sort(([_, mesure1], [__, mesure2]) => parseInt(mesure1.identifiantNumerique) - parseInt(mesure2.identifiantNumerique)) as [id, mesure] (id)}
-        <LigneMesure
-          {id}
-          referentiel={mesure.referentiel}
-          indispensable={mesure.indispensable}
-          nom={mesure.description}
-          referentielStatuts={statuts}
+    </div>
+    {#if affichePlanAction}
+      <div slot="cell:priorite:{i}" {@attach cibleLigne}>
+        <SelectionPriorite
+          id={ligne.cle}
+          priorite={ligne.mesure.priorite}
           {priorites}
-          {service}
-          bind:mesure={$mesures.mesuresGenerales[id]}
-          onModificationStatut={(statut) => {
-            mesures.metAJourStatutMesureGenerale(id, statut);
-            metsAJourMesureGenerale(id, true);
-          }}
-          onModificationPriorite={(priorite) => {
-            mesures.metAJourPrioriteMesureGenerale(id, priorite);
-            metsAJourMesureGenerale(id);
-          }}
-          onModificationEcheance={(echeance) => {
-            mesures.metAJourEcheanceMesureGenerale(id, echeance);
-            metsAJourMesureGenerale(id);
-          }}
-          onModificationResponsables={(responsables) => {
-            mesures.metAJourResponsablesMesureGenerale(id, responsables);
-            metsAJourMesureGenerale(id);
-          }}
-          onclick={() =>
-            ouvreTiroirMesure({
-              mesure: { ...mesure },
-              metadonnees: { typeMesure: 'GENERALE', idMesure: id },
-            })}
-          estLectureSeule={estLectureSeule || etatEnregistrement === EnCours}
-          {affichePlanAction}
-          {afficheReferentielsExterne}
+          estLectureSeule={planDActionBloque}
+          onPrioriteModifiee={ligne.modifiePriorite}
         />
-      {/each}
-      {#each $resultatsDeRecherche.mesuresSpecifiques as mesure, index (index)}
-        {@const indexReel = $mesures.mesuresSpecifiques.indexOf(mesure)}
-        <LigneMesure
-          id={`specifique-${index}`}
-          referentiel={Referentiel.SPECIFIQUE}
-          nom={mesure.description}
-          referentielStatuts={statuts}
-          {priorites}
-          {service}
-          bind:mesure={$mesures.mesuresSpecifiques[indexReel]}
-          onModificationStatut={(statut) => {
-            mesures.metAJourStatutMesureSpecifique(indexReel, statut);
-            metsAJourMesureSpecifique(indexReel, true);
-          }}
-          onModificationPriorite={(priorite) => {
-            mesures.metAJourPrioriteMesureSpecifique(indexReel, priorite);
-            metsAJourMesureSpecifique(indexReel);
-          }}
-          onModificationEcheance={(echeance) => {
-            mesures.metAJourEcheanceMesureSpecifique(indexReel, echeance);
-            metsAJourMesureSpecifique(indexReel);
-          }}
-          onModificationResponsables={(responsables) => {
-            mesures.metAJourResponsablesMesureSpecifique(
-              indexReel,
-              responsables
-            );
-            metsAJourMesureSpecifique(indexReel);
-          }}
-          onclick={() =>
-            ouvreTiroirMesure({
-              mesure: { ...mesure },
-              metadonnees: { typeMesure: 'SPECIFIQUE', idMesure: indexReel },
-            })}
-          estLectureSeule={estLectureSeule || etatEnregistrement === EnCours}
-          {affichePlanAction}
+      </div>
+      <div slot="cell:echeance:{i}" {@attach cibleLigne}>
+        <SelectionEcheance
+          echeance={ligne.mesure.echeance}
+          estLectureSeule={planDActionBloque}
+          onModificationEcheance={ligne.modifieEcheance}
         />
-      {/each}
+      </div>
+      <div slot="cell:responsables:{i}" {@attach cibleLigne}>
+        <SelectionResponsables
+          responsables={ligne.mesure.responsables}
+          estLectureSeule={planDActionBloque}
+          surligne={responsablesSurlignes(ligne.mesure)}
+          {service}
+          onModificationResponsables={ligne.modifieResponsables}
+        />
+      </div>
     {/if}
-  </tbody>
-</table>
+    <div slot="cell:statut:{i}" {@attach cibleLigne}>
+      <SelectionStatut
+        id={ligne.cle}
+        statut={ligne.mesure.statut}
+        estLectureSeule={estBloque}
+        referentielStatuts={statuts}
+        requis
+        label="Statut"
+        onStatutChange={ligne.modifieStatut}
+      />
+    </div>
+  {/each}
+</dsfr-table>
 
 {#if afficheLaModaleExplicationRisquesV2}
   <ModaleExplicationRisquesV2
@@ -411,21 +447,8 @@
 {/if}
 
 <style>
-  .tableau-des-mesures {
-    border-collapse: collapse;
-    width: 100%;
-  }
-
-  thead tr.titres {
-    border: 1px solid var(--liseres-fonce);
-  }
-
-  thead tr.titres th {
-    padding: 9px 0 9px 32px;
-    font-size: 0.875rem;
-    font-weight: normal;
-    text-align: left;
-    color: var(--texte-clair);
+  dsfr-table :global(label) {
+    margin-bottom: 0 !important;
   }
 
   .info-ancien-référentiel {

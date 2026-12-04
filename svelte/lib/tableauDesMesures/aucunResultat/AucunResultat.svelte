@@ -18,45 +18,34 @@
   };
 </script>
 
-<tr class="ligne-aucun-resultat">
-  <td>
-    <div class="aucun-resultat">
-      {#if $nombreResultats.aDesFiltresAppliques || $rechercheTextuelle}
-        <img
-          src="/statique/assets/images/illustration_recherche_vide.svg"
-          alt=""
-        />
-        Aucune mesure ne correspond à la recherche.
-        <button
-          class="bouton bouton-secondaire"
-          onclick={supprimeRechercheEtFiltres}
-        >
-          Effacer la recherche
-        </button>
-      {:else}
-        <img src="/statique/assets/images/dossiers.png" alt="" />
-        <div class="avancements">
-          Aucune mesure ne possède le statut
-          {#if $rechercheParAvancement === 'enAction'}
-            <TagStatutMesure statut="aLancer" {referentielStatuts} />
-            ou
-            <TagStatutMesure statut="enCours" {referentielStatuts} />
-          {:else if $rechercheParAvancement === 'traite'}
-            <TagStatutMesure statut="fait" {referentielStatuts} />
-            ou
-            <TagStatutMesure statut="nonFait" {referentielStatuts} />
-          {/if}
-        </div>
+<div class="aucun-resultat">
+  {#if $nombreResultats.aDesFiltresAppliques || $rechercheTextuelle}
+    <img src="/statique/assets/images/illustration_recherche_vide.svg" alt="" />
+    Aucune mesure ne correspond à la recherche.
+    <button
+      class="bouton bouton-secondaire"
+      onclick={supprimeRechercheEtFiltres}
+    >
+      Effacer la recherche
+    </button>
+  {:else}
+    <img src="/statique/assets/images/dossiers.png" alt="" />
+    <div class="avancements">
+      Aucune mesure ne possède le statut
+      {#if $rechercheParAvancement === 'enAction'}
+        <TagStatutMesure statut="aLancer" {referentielStatuts} />
+        ou
+        <TagStatutMesure statut="enCours" {referentielStatuts} />
+      {:else if $rechercheParAvancement === 'traite'}
+        <TagStatutMesure statut="fait" {referentielStatuts} />
+        ou
+        <TagStatutMesure statut="nonFait" {referentielStatuts} />
       {/if}
     </div>
-  </td>
-</tr>
+  {/if}
+</div>
 
 <style>
-  .ligne-aucun-resultat {
-    border: 1px solid var(--liseres-fonce);
-  }
-
   .aucun-resultat {
     padding: 64px 0;
     display: flex;
