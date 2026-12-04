@@ -1,4 +1,7 @@
 /* eslint-disable no-console */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-await-in-loop */
+
 import axios from 'axios';
 import { inspect } from 'util';
 import { AdaptateurProfilAnssi } from '@lab-anssi/lib';
@@ -301,7 +304,6 @@ class ConsoleAdministration {
           `🚚 Paquet de ${offset} à ${(i + 1) * taillePaquet}… ${url}\n`
         );
 
-        // eslint-disable-next-line no-await-in-loop
         const paquet = (await axios.get(url, config)).data.contacts;
         contacts.push(...paquet);
       }
@@ -365,11 +367,9 @@ class ConsoleAdministration {
   ) {
     let rapportExecution = '';
     let iteration = 1;
-    // eslint-disable-next-line no-restricted-syntax
     for (const item of collectionARattraper) {
       process.stdout.write(`\r${iteration}/${collectionARattraper.length}`);
       try {
-        // eslint-disable-next-line no-await-in-loop
         await fonctionRattrapage(item);
       } catch (e) {
         let raisonErreur;
@@ -556,7 +556,6 @@ class ConsoleAdministration {
       adaptateurHorloge: this.adaptateurHorloge,
     });
 
-    /* eslint-disable no-restricted-syntax, no-await-in-loop */
     for (const idService of idsServices) {
       const service = await this.service(idService);
       const dossierActif = service?.dossiers.dossierActif();
@@ -569,7 +568,6 @@ class ConsoleAdministration {
         log.vert(`Notifications régénérées : ${idService}\n`);
       }
     }
-    /* eslint-enable no-restricted-syntax, no-await-in-loop */
   }
 
   async ajouteProprietaireAuService(idService, emailNouveauProprietaire) {
@@ -603,7 +601,6 @@ class ConsoleAdministration {
     const autorisationsProprietaire = autorisations.filter(
       (autorisation) => autorisation.estProprietaire
     );
-    // eslint-disable-next-line no-restricted-syntax
     for (const autorisationExistante of autorisationsProprietaire) {
       const { idService } = autorisationExistante;
       const nouvelleAutorisation =
@@ -611,7 +608,6 @@ class ConsoleAdministration {
           idUtilisateur: nouveauProprietaire.id,
           idService,
         });
-      // eslint-disable-next-line no-await-in-loop
       await this.depotDonnees.ajouteContributeurAuService(nouvelleAutorisation);
       console.log(`Droit de propriété ajouté au service ${idService}`);
     }
@@ -648,9 +644,7 @@ class ConsoleAdministration {
     const procedureSuppressionContributeur =
       new ProcedureSuppressionContributeur({ depotDonnees: this.depotDonnees });
 
-    // eslint-disable-next-line no-restricted-syntax
     for (const autorisationExistante of autorisations) {
-      // eslint-disable-next-line no-await-in-loop
       await procedureSuppressionContributeur.execute(
         utilisateur.id,
         autorisationExistante.idService,
@@ -720,7 +714,6 @@ class ConsoleAdministration {
           `service ${indexService}/${nbServices}   `
       );
 
-    /* eslint-disable no-restricted-syntax, no-await-in-loop */
     for (const [index, idSuperviseur] of idsSuperviseurs.entries()) {
       const services =
         await serviceAdminOrgas.servicesSupervisesPar(idSuperviseur);
@@ -743,7 +736,6 @@ class ConsoleAdministration {
         servicesATraiter.length
       );
     }
-    /* eslint-enable no-restricted-syntax, no-await-in-loop */
 
     log.jaune(`\n${idsServicesTraites.size} services traités\n`);
     if (erreurs.length === 0) {
@@ -916,9 +908,7 @@ class ConsoleAdministration {
 
     console.log('| Email | Nombre de parrainages |');
     console.log('| --- | --- |');
-    // eslint-disable-next-line no-restricted-syntax
     for (const resultat of resultats) {
-      // eslint-disable-next-line no-await-in-loop
       const parrain = await this.depotDonnees.utilisateur(
         resultat.id_utilisateur_parrain
       );
