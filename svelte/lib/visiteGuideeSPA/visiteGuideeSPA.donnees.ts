@@ -142,8 +142,7 @@ export const donneesEtapesVisiteGuidee: Record<
     callbackAvantOuverture: async () => {
       tiroirStore.ferme();
       await detecteElementHTML(
-        ciblage().securiser().deuxiemeLigneMesure().query(),
-        1
+        ciblage().securiser().deuxiemeLigneMesure().query()
       );
     },
     positionModale: 'bas',

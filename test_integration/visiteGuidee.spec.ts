@@ -22,7 +22,7 @@ test(`La visite guidée est fonctionnelle`, async ({ page }) => {
 
   await expect(page.getByText('Étape 3 sur 4').first()).toBeVisible();
   await expect(
-    page.locator('tr[data-visite-guidee-id="ligne-de-mesure"]').first()
+    page.locator('[data-visite-guidee-id="ligne-de-mesure-1"]').first()
   ).toBeVisible();
   await page.click('text=Suivant');
 

@@ -82,7 +82,13 @@ export const ciblage = () => ({
       new CibleVisiteGuidee(`besoins-securite-${id}`),
   }),
   securiser: () => ({
-    deuxiemeLigneMesure: () => new CibleVisiteGuidee('ligne-de-mesure', 1),
+    celluleLigneMesure: (index: number) =>
+      new CibleVisiteGuidee(`ligne-de-mesure-${index}`),
+    deuxiemeLigneMesure: () =>
+      new CibleVisiteGuideeEnglobante(
+        '[data-visite-guidee-id="ligne-de-mesure-1"]',
+        '[data-visite-guidee-id="ligne-de-mesure-1"]'
+      ),
     matriceRisquesV2: () => new CibleVisiteGuidee('matrice-risques-v2'),
     ligneRisque: (index: number) =>
       new CibleVisiteGuidee(`ligne-risque-${index}`),

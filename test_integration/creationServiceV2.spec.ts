@@ -128,13 +128,11 @@ test.describe.serial('Création de service v2', () => {
         navigueSurPageConnectee(`/service/${idService}/mesures`, page),
       ]);
 
-      await page.getByRole('button', { name: 'Toutes les mesures' }).click();
+      await page.getByRole('tab', { name: /Toutes les mesures/ }).click();
 
-      const premiereLigne = page.locator('tr.ligne-de-mesure').first();
-      await expect(premiereLigne).toBeVisible();
-      const idLigne = await premiereLigne
-        .locator('select[id^="statut-"]')
-        .getAttribute('id');
+      const premierStatut = page.locator('select[id^="statut-"]').first();
+      await expect(premierStatut).toBeVisible();
+      const idLigne = await premierStatut.getAttribute('id');
 
       const selectStatut = page.locator(`[id="${idLigne}"]`);
       await Promise.all([
