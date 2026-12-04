@@ -1019,4 +1019,3 @@ class ConsoleAdministration {
 }
 
 export default ConsoleAdministration;
-/* eslint-enable no-console */
