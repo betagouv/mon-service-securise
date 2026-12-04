@@ -130,11 +130,9 @@ test.describe.serial('Création de service v2', () => {
 
       await page.getByRole('radio', { name: /Toutes les mesures/ }).check();
 
-      const premiereLigne = page.locator('tr.ligne-de-mesure').first();
-      await expect(premiereLigne).toBeVisible();
-      const idLigne = await premiereLigne
-        .locator('select[id^="statut-"]')
-        .getAttribute('id');
+      const premierStatut = page.locator('select[id^="statut-"]').first();
+      await expect(premierStatut).toBeVisible();
+      const idLigne = await premierStatut.getAttribute('id');
 
       const selectStatut = page.locator(`[id="${idLigne}"]`);
       await Promise.all([
