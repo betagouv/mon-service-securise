@@ -17,7 +17,7 @@ import { IdMesureV1 } from '../../donneesConversionReferentielMesures.js';
 import { IdMesureV2 } from '../../donneesReferentielMesuresV2.js';
 import { DonneesIndiceCyber } from './indiceCyber.type.js';
 import { UUID } from '../typesBasiques.js';
-import { Tag, TagsMesure } from './tagsMesure.js';
+import { DonneesTagsMesure, Tag } from './tagsMesure.js';
 
 type IdMesure = IdMesureV1 | IdMesureV2;
 
@@ -33,14 +33,14 @@ class Mesures extends InformationsService {
   readonly mesuresSpecifiques: MesuresSpecifiques;
   readonly mesuresPersonnalisees: MesuresPersonnalisees;
   private readonly referentiel: TousReferentiels;
-  private readonly tags: TagsMesure[];
+  private readonly tags: DonneesTagsMesure[];
 
   constructor(
     donnees: Partial<DonneesMesures> = {},
     referentiel: TousReferentiels = creeReferentielVide(),
     mesuresPersonnalisees: MesuresPersonnalisees = {},
     modelesDisponiblesDeMesureSpecifique: ModelesDisponiblesMesureSpecifique = {},
-    tags: TagsMesure[] = []
+    tags: DonneesTagsMesure[] = []
   ) {
     super();
 
@@ -152,8 +152,8 @@ class Mesures extends InformationsService {
   }
 
   private tagsDeMesure(idMesure: IdMesure | UUID): Tag[] {
-    const tags = this.tags.find((t) => t.donnees().idMesure === idMesure);
-    return tags?.donnees().tags ?? [];
+    const tags = this.tags.find((t) => t.idMesure === idMesure);
+    return tags?.tags ?? [];
   }
 
   enrichiesAvecDonneesPersonnalisees() {

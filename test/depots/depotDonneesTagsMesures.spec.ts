@@ -15,13 +15,11 @@ describe('Le dépôt de données des tags de mesures', () => {
 
   describe("sur demande des tags des mesures d'un service", () => {
     it('renvoie les tags de chaque mesure taguée du service', async () => {
-      await persistance.sauvegardeTagsMesure({
-        idService: unUUID('1'),
+      await persistance.sauvegardeTagsMesure(unUUID('1'), {
         idMesure: 'RECENSEMENT.1',
         tags: ['Pentest'],
       });
-      await persistance.sauvegardeTagsMesure({
-        idService: unUUID('2'),
+      await persistance.sauvegardeTagsMesure(unUUID('2'), {
         idMesure: 'RECENSEMENT.1',
         tags: ['Autre'],
       });
@@ -40,8 +38,7 @@ describe('Le dépôt de données des tags de mesures', () => {
 
   describe("sur demande de sauvegarde des tags d'une mesure", () => {
     it('persiste les tags', async () => {
-      const tags = TagsMesure.hydrate({
-        idService: unUUID('1'),
+      const tags = TagsMesure.hydrate(unUUID('1'), {
         idMesure: 'RECENSEMENT.1',
         tags: ['Backend'],
       });
@@ -52,11 +49,7 @@ describe('Le dépôt de données des tags de mesures', () => {
         unUUID('1')
       );
       expect(tagsPersistes).toEqual([
-        {
-          idService: unUUID('1'),
-          idMesure: 'RECENSEMENT.1',
-          tags: ['Backend'],
-        },
+        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
       ]);
     });
   });

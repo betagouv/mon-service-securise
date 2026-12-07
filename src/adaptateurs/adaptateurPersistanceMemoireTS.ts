@@ -17,7 +17,7 @@ type DonneesPersistanceMemoire = {
   clesApi: DonneesCleApi[];
   groupesServices: DonneesGroupeServices[];
   groupesEntites: DonneesGroupeEntites[];
-  tagsMesures: DonneesTagsMesure[];
+  tagsMesures: Map<UUID, DonneesTagsMesure[]>;
 };
 
 export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
@@ -28,7 +28,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     clesApi: [],
     groupesServices: [],
     groupesEntites: [],
-    tagsMesures: [],
+    tagsMesures: new Map<UUID, DonneesTagsMesure[]>(),
   };
 
   constructor(donnees?: Partial<DonneesPersistanceMemoire>) {
@@ -41,7 +41,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
         clesApi: donnees.clesApi ?? [],
         groupesServices: donnees.groupesServices ?? [],
         groupesEntites: donnees.groupesEntites ?? [],
-        tagsMesures: donnees.tagsMesures ?? [],
+        tagsMesures: donnees.tagsMesures ?? new Map(),
       };
   }
 
@@ -322,16 +322,16 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
   }
 
   async lisTagsMesuresDuService(idService: UUID): Promise<DonneesTagsMesure[]> {
-    return this.donnees.tagsMesures
-      .filter((t) => t.idService === idService)
-      .map((t) => ({ ...t, tags: [...t.tags] }));
+    return this.donnees.tagsMesures.get(idService) ?? [];
   }
 
-  async sauvegardeTagsMesure(donnees: DonneesTagsMesure): Promise<void> {
-    this.donnees.tagsMesures = this.donnees.tagsMesures.filter(
-      (t) =>
-        !(t.idService === donnees.idService && t.idMesure === donnees.idMesure)
-    );
-    this.donnees.tagsMesures.push({ ...donnees, tags: [...donnees.tags] });
+  async sauvegardeTagsMesure(
+    idService: UUID,
+    donnees: DonneesTagsMesure
+  ): Promise<void> {
+    this.donnees.tagsMesures.set(idService, [
+      ...(this.donnees.tagsMesures.get(idService) ?? []),
+      donnees,
+    ]);
   }
 }
