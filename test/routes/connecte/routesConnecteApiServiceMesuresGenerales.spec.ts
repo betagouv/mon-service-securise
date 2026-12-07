@@ -68,6 +68,7 @@ describe('Les routes API des mesures générales des services', () => {
             modalites: 'un commentaire',
             referentiel: 'ANSSI',
             responsables: [],
+            tags: [],
           },
         },
         mesuresSpecifiques: [],
