@@ -6,6 +6,7 @@ import { NombreNotificationsParType } from '../notifications/rapportHebdomadaire
 import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
+import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 
 export interface PersistanceTS {
   lisAdminOrganisations: (
@@ -70,6 +71,8 @@ export interface PersistanceTS {
     idGroupe: UUID,
     sirets: string[]
   ) => Promise<void>;
+  lisTagsMesuresDuService: (idService: UUID) => Promise<DonneesTagsMesure[]>;
+  sauvegardeTagsMesure: (donnees: DonneesTagsMesure) => Promise<void>;
   tousLesAdmins: () => Promise<DonneesAdminOrganisations[]>;
   tousLesSuperviseurs: () => Promise<DonneesSuperviseur[]>;
 }
