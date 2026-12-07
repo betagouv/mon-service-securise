@@ -290,6 +290,7 @@ describe('Le serveur MSS des routes privées /api/*', () => {
           idModele: 'MOD-1',
           statut: 'enCours',
           responsables: [],
+          tags: [],
         },
       ]);
     });
