@@ -17,6 +17,7 @@ import { IdMesureV1 } from '../../donneesConversionReferentielMesures.js';
 import { IdMesureV2 } from '../../donneesReferentielMesuresV2.js';
 import { DonneesIndiceCyber } from './indiceCyber.type.js';
 import { UUID } from '../typesBasiques.js';
+import { Tag, TagsMesure } from './tagsMesure.js';
 
 type IdMesure = IdMesureV1 | IdMesureV2;
 
@@ -32,12 +33,14 @@ class Mesures extends InformationsService {
   readonly mesuresSpecifiques: MesuresSpecifiques;
   readonly mesuresPersonnalisees: MesuresPersonnalisees;
   private readonly referentiel: TousReferentiels;
+  private readonly tags: TagsMesure[];
 
   constructor(
     donnees: Partial<DonneesMesures> = {},
     referentiel: TousReferentiels = creeReferentielVide(),
     mesuresPersonnalisees: MesuresPersonnalisees = {},
-    modelesDisponiblesDeMesureSpecifique: ModelesDisponiblesMesureSpecifique = {}
+    modelesDisponiblesDeMesureSpecifique: ModelesDisponiblesMesureSpecifique = {},
+    tags: TagsMesure[] = []
   ) {
     super();
 
@@ -54,6 +57,7 @@ class Mesures extends InformationsService {
 
     this.referentiel = referentiel;
     this.mesuresPersonnalisees = mesuresPersonnalisees;
+    this.tags = tags;
   }
 
   private idsMesuresPersonnalisees() {
@@ -147,6 +151,11 @@ class Mesures extends InformationsService {
       : Mesures.A_COMPLETER;
   }
 
+  private tagsDeMesure(idMesure: IdMesure | UUID): Tag[] {
+    const tags = this.tags.find((t) => t.donnees().idMesure === idMesure);
+    return tags?.donnees().tags ?? [];
+  }
+
   enrichiesAvecDonneesPersonnalisees() {
     const mesuresEnrichies = Object.fromEntries(
       this.idsMesuresPersonnalisees().map((id) => {
@@ -161,6 +170,7 @@ class Mesures extends InformationsService {
         const thematique = this.referentiel.thematiqueDeMesure(idV2);
         const mesuresReferentielsExternes =
           this.referentiel.referentielsExternesDeMesure(idV2);
+        const tags = this.tagsDeMesure(id);
 
         return [
           id,
@@ -170,14 +180,23 @@ class Mesures extends InformationsService {
             ...(porteursSinguliers && { porteursSinguliers }),
             ...(thematique && { thematique }),
             ...(mesuresReferentielsExternes && { mesuresReferentielsExternes }),
+            tags,
           },
         ];
       })
     );
 
+    const mesuresSpecifiques = this.mesuresSpecifiques.toJSON().map((json) => {
+      const mesure = json as DonneesMesureSpecifique;
+      return {
+        ...json,
+        tags: this.tagsDeMesure(mesure.id),
+      };
+    });
+
     return {
       mesuresGenerales: mesuresEnrichies,
-      mesuresSpecifiques: this.mesuresSpecifiques.toJSON(),
+      mesuresSpecifiques,
     };
   }
 
