@@ -158,8 +158,8 @@
   }
 
   :global(.selection-categorie .svelte-menu-flottant.parDessusDeclencheur) {
-    width: 100%;
-    left: 0;
+    width: var(--declencheur-largeur);
+    left: var(--declencheur-gauche);
     transform: translate(0, 0) !important;
   }
 

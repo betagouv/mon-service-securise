@@ -1,6 +1,4 @@
 <script lang="ts">
-  import FermetureSurClicEnDehors from './FermetureSurClicEnDehors.svelte';
-
   interface Props {
     parDessusDeclencheur?: boolean;
     fermeMenuSiClicInterne?: boolean;
@@ -40,6 +38,48 @@
   export const focusDeclencheur = () => {
     declencheurEl?.focus();
   };
+
+  const positionneSousLeDeclencheur = () => {
+    if (!declencheurEl || !contenuEl) return;
+    const { top, left, width } = declencheurEl.getBoundingClientRect();
+    contenuEl.style.setProperty('--declencheur-haut', `${top}px`);
+    contenuEl.style.setProperty('--declencheur-gauche', `${left}px`);
+    contenuEl.style.setProperty('--declencheur-largeur', `${width}px`);
+  };
+
+  const synchroniseAvecLePopover = (e: ToggleEvent) => {
+    menuOuvert = e.newState === 'open';
+  };
+
+  const fermeSiClicInterne = () => {
+    if (fermeMenuSiClicInterne) menuOuvert = false;
+  };
+
+  $effect(() => {
+    if (!contenuEl) return;
+    const popoverOuvert = contenuEl.matches(':popover-open');
+    if (menuOuvert && !popoverOuvert) {
+      positionneSousLeDeclencheur();
+      contenuEl.showPopover();
+    } else if (!menuOuvert && popoverOuvert) {
+      contenuEl.hidePopover();
+    }
+  });
+
+  $effect(() => {
+    if (!menuOuvert) return;
+    const options = { capture: true, passive: true };
+    window.addEventListener('scroll', positionneSousLeDeclencheur, options);
+    window.addEventListener('resize', positionneSousLeDeclencheur);
+    return () => {
+      window.removeEventListener(
+        'scroll',
+        positionneSousLeDeclencheur,
+        options
+      );
+      window.removeEventListener('resize', positionneSousLeDeclencheur);
+    };
+  });
 </script>
 
 <div class="conteneur {classePersonnalisee}">
@@ -54,20 +94,18 @@
   >
     {@render declencheur?.()}
   </button>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     class="svelte-menu-flottant"
+    popover="auto"
     bind:this={contenuEl}
-    class:invisible={!menuOuvert}
     class:parDessusDeclencheur
+    onbeforetoggle={synchroniseAvecLePopover}
+    onclick={fermeSiClicInterne}
   >
     {@render children?.()}
   </div>
 </div>
-
-<FermetureSurClicEnDehors
-  bind:doitEtreOuvert={menuOuvert}
-  elements={[declencheurEl, ...(fermeMenuSiClicInterne ? [] : [contenuEl])]}
-/>
 
 <style>
   .conteneur {
@@ -77,18 +115,21 @@
   }
 
   .svelte-menu-flottant {
-    position: absolute;
-    left: -2px;
+    position: fixed;
+    inset: auto;
+    top: var(--declencheur-haut);
+    left: calc(var(--declencheur-gauche) - 2px);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+    color: inherit;
     transform: translateX(-100%);
-    z-index: 100;
   }
 
   .svelte-menu-flottant.parDessusDeclencheur {
     transform: translate(0, -1px);
-  }
-
-  .invisible {
-    display: none;
   }
 
   button {
