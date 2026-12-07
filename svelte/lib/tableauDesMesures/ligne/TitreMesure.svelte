@@ -11,6 +11,7 @@
   import EncartReferentielsExternes from '../../referentielsExternesDeMesures/EncartReferentielsExternes.svelte';
   import CartouchesMesure from '../../ui/CartouchesMesure.svelte';
   import { echappePourRegExp } from '../../outils/string';
+  import TagsMesure from './TagsMesure.svelte';
 
   interface Props {
     mesure: MesureSpecifique | MesureGenerale;
@@ -62,6 +63,7 @@
     thematique={mesure.thematique}
     identifiantNumerique={mesure.identifiantNumerique}
   />
+  <TagsMesure tags={mesure.tags ?? []} />
   {#if afficheReferentielsExterne}
     <EncartReferentielsExternes
       donnees={(mesure as MesureGenerale).mesuresReferentielsExternes!}

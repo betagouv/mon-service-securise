@@ -53,6 +53,7 @@ export type MesureGenerale = {
     AE2690: Array<{ id: string }>;
     CyFun23: Array<{ id: string }>;
   };
+  tags?: string[];
 };
 
 export type MesureSpecifique = {
@@ -69,6 +70,7 @@ export type MesureSpecifique = {
   responsables?: IdUtilisateur[];
   thematique?: IdThematique;
   partieResponsable?: undefined;
+  tags?: string[];
 };
 
 export type MesureAEditer = {
