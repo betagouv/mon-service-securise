@@ -367,16 +367,6 @@
   </div>
 {/if}
 
-{#if !estLectureSeule}
-  <BandeauActions
-    {etatEnregistrement}
-    {categories}
-    {idService}
-    avecReferentielsExternes={afficheReferentielsExterne}
-    onAjouterMesure={() => ouvreTiroirMesure()}
-  />
-{/if}
-
 <!-- #key pour une hauteur toujours correcte. Voir `git log`. -->
 {#key avancements.join()}
   <dsfr-tabs
@@ -397,6 +387,15 @@
       </div>
     {/each}
     <div slot="panel-{indexOngletActif + 1}">
+      {#if !estLectureSeule}
+        <BandeauActions
+          {etatEnregistrement}
+          {categories}
+          {idService}
+          avecReferentielsExternes={afficheReferentielsExterne}
+          onAjouterMesure={() => ouvreTiroirMesure()}
+        />
+      {/if}
       <dsfr-table
         caption="Mesures du service"
         no-caption
