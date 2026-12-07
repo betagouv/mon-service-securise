@@ -12,7 +12,7 @@ import {
 } from '../constructeurs/mesuresDeTest.ts';
 import { Referentiel } from '../../src/referentiel.interface.js';
 import MesuresSpecifiques from '../../src/modeles/mesuresSpecifiques.js';
-import { TagsMesure } from '../../src/modeles/tagsMesure.ts';
+import { DonneesTagsMesure } from '../../src/modeles/tagsMesure.ts';
 import { unUUID } from '../constructeurs/UUID.ts';
 
 const { A_COMPLETER, COMPLETES } = InformationsService;
@@ -900,17 +900,9 @@ describe('Les mesures liées à un service', () => {
 
     describe('concernant les tags', () => {
       it('incluent les tags (générales et spécifiques) quand il y en a', () => {
-        const tagsMesure1 = TagsMesure.hydrate({
-          idService: unUUID('S'),
-          idMesure: 'mesure1',
-          tags: ['backend'],
-        });
+        const tagsMesure1 = { idMesure: 'mesure1', tags: ['backend'] };
         const idMesureSpe = unUUID('MS-1');
-        const tagsMesureSpe = TagsMesure.hydrate({
-          idService: unUUID('S'),
-          idMesure: idMesureSpe,
-          tags: ['spécifique'],
-        });
+        const tagsMesureSpe = { idMesure: idMesureSpe, tags: ['spécifique'] };
 
         const mesures = new Mesures(
           {
@@ -937,7 +929,7 @@ describe('Les mesures liées à un service', () => {
       });
 
       it("reste robuste en l'absence de tags", () => {
-        const sansTags: TagsMesure[] = [];
+        const sansTags: DonneesTagsMesure[] = [];
         const idMesureSpe = unUUID('MS-1');
 
         const mesures = new Mesures(

@@ -3,8 +3,7 @@ import { TagsMesure } from '../../src/modeles/tagsMesure.ts';
 
 describe("Les tags d'une mesure", () => {
   it('sont liés à un service, et une mesure', () => {
-    const tags = TagsMesure.hydrate({
-      idService: unUUID('S'),
+    const tags = TagsMesure.hydrate(unUUID('S'), {
       idMesure: 'RECENSEMENT.1',
       tags: ['Pentest', 'API'],
     });
@@ -17,8 +16,7 @@ describe("Les tags d'une mesure", () => {
   });
 
   it('savent remplacer leur contenu par un autre', () => {
-    const tags = TagsMesure.hydrate({
-      idService: unUUID('S'),
+    const tags = TagsMesure.hydrate(unUUID('S'), {
       idMesure: 'RECENSEMENT.1',
       tags: ['Pentest', 'API'],
     });

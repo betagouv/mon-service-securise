@@ -4,24 +4,25 @@ import { IdMesure } from './service.types.js';
 export type Tag = string;
 
 export type DonneesTagsMesure = {
-  idService: UUID;
   idMesure: IdMesure | UUID;
   tags: Tag[];
 };
 
 export class TagsMesure {
+  readonly #idService: UUID;
   readonly #donnees: DonneesTagsMesure;
 
-  private constructor(donnees: DonneesTagsMesure) {
+  private constructor(idService: UUID, donnees: DonneesTagsMesure) {
+    this.#idService = idService;
     this.#donnees = donnees;
   }
 
-  static hydrate(donnees: DonneesTagsMesure) {
-    return new TagsMesure(donnees);
+  static hydrate(idService: UUID, donnees: DonneesTagsMesure) {
+    return new TagsMesure(idService, donnees);
   }
 
-  donnees() {
-    return this.#donnees;
+  donnees(): DonneesTagsMesure & { idService: UUID } {
+    return { ...this.#donnees, idService: this.#idService };
   }
 
   applique(tags: Tag[]) {

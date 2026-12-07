@@ -11,10 +11,11 @@ export class DepotDonneesTagsMesures {
 
   async tagsDesMesuresDuService(idService: UUID): Promise<TagsMesure[]> {
     const donnees = await this.persistance.lisTagsMesuresDuService(idService);
-    return donnees.map((d) => TagsMesure.hydrate(d));
+    return donnees.map((d) => TagsMesure.hydrate(idService, d));
   }
 
   async sauvegarde(tagsMesure: TagsMesure): Promise<void> {
-    await this.persistance.sauvegardeTagsMesure(tagsMesure.donnees());
+    const { idService, ...donnees } = tagsMesure.donnees();
+    await this.persistance.sauvegardeTagsMesure(idService, donnees);
   }
 }
