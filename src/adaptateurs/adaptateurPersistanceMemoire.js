@@ -25,6 +25,7 @@ const nouvelAdaptateur = (
   donnees.simulationsMigrationReferentiel ||= [];
   donnees.revocationsJwt ||= [];
   donnees.adminsOrganisations ||= [];
+  donnees.tagsMesures ||= [];
 
   const ajouteTeleversementServices = async (
     idUtilisateur,
@@ -170,6 +171,9 @@ const nouvelAdaptateur = (
             idUtilisateur: u,
           })
         ),
+        tagsMesures: donnees.tagsMesures
+          .filter((t) => t.idService === unService.id)
+          .map(({ idMesure, tags }) => ({ idMesure, tags })),
       };
     });
   };

@@ -122,6 +122,7 @@ class Service {
       modelesDisponiblesDeMesureSpecifique = {},
       aUneSimulationMigrationReferentiel = false,
       risquesV2 = {},
+      tagsMesures = [],
     } = donnees;
 
     this.id = id;
@@ -157,7 +158,8 @@ class Service {
       },
       referentiel,
       mesuresPersonnalisees,
-      modelesDisponiblesDeMesureSpecifique
+      modelesDisponiblesDeMesureSpecifique,
+      tagsMesures
     );
 
     this.rolesResponsabilites = new RolesResponsabilites(

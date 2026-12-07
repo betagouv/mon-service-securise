@@ -380,6 +380,31 @@ describe('Le dépôt de données des services', () => {
     });
   });
 
+  it('renseigne les tags des mesures du service', async () => {
+    const referentiel = Referentiel.creeReferentiel({
+      categoriesMesures: { gouvernance: 'Gouvernance' },
+      mesures: { identifiantMesure: { categorie: 'gouvernance' } },
+      reglesPersonnalisation: { mesuresBase: ['identifiantMesure'] },
+    });
+    const depot = unDepotDeDonneesServices()
+      .avecConstructeurDePersistance(
+        unePersistanceMemoire()
+          .ajouteUnService({ id: '123', descriptionService: {} })
+          .avecDesTagsMesure('123', {
+            idMesure: 'identifiantMesure',
+            tags: ['Pentest'],
+          })
+      )
+      .avecReferentiel(referentiel)
+      .construis();
+
+    const service = await depot.service('123');
+
+    const { mesuresGenerales } =
+      service.mesures.enrichiesAvecDonneesPersonnalisees();
+    expect(mesuresGenerales.identifiantMesure.tags).to.eql(['Pentest']);
+  });
+
   it('renseigne les mesures générales associées à un service', async () => {
     const referentiel = Referentiel.creeReferentiel({
       categoriesMesures: { gouvernance: 'Gouvernance' },

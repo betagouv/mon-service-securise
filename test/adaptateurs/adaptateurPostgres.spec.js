@@ -26,17 +26,17 @@ describe("L'adaptateur persistance Postgres", () => {
   });
 
   afterEach(async () => {
-    await Promise.all(
-      [
-        'services',
-        'suggestions_actions',
-        'utilisateurs',
-        'autorisations',
-        'modeles_mesure_specifique',
-        'modeles_mesure_specifique_association_aux_services',
-        'admins_organisations',
-      ].map((table) => knex(table).truncate())
-    );
+    const tables = [
+      'tags_mesures',
+      'services',
+      'suggestions_actions',
+      'utilisateurs',
+      'autorisations',
+      'modeles_mesure_specifique',
+      'modeles_mesure_specifique_association_aux_services',
+      'admins_organisations',
+    ];
+    await knex.raw(`TRUNCATE ${tables.map(() => '??').join(', ')}`, tables);
   });
 
   afterAll(async () => {
@@ -235,6 +235,33 @@ describe("L'adaptateur persistance Postgres", () => {
           idUtilisateur,
         },
       ]);
+    });
+
+    it("sait lire les tags des mesures d'un service", async () => {
+      const idService = await insereService('siret-1');
+      const autreService = await insereService('siret-2');
+      await persistanceTS.sauvegardeTagsMesure(idService, {
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Pentest', 'API'],
+      });
+      await persistanceTS.sauvegardeTagsMesure(autreService, {
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Autre'],
+      });
+
+      const services = await persistance.servicesComplets({ idService });
+
+      expect(services[0].tagsMesures).to.eql([
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+      ]);
+    });
+
+    it("renvoie une liste vide de tags si aucune mesure du service n'est taguée", async () => {
+      const idService = await insereService('siret-1');
+
+      const services = await persistance.servicesComplets({ idService });
+
+      expect(services[0].tagsMesures).to.eql([]);
     });
 
     it('sait lire la version du service', async () => {

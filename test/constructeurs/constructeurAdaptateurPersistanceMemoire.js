@@ -16,6 +16,7 @@ class ConstructeurAdaptateurPersistanceMemoire {
     this.associationModelesMesureSpecifiqueServices = [];
     this.brouillonsServices = [];
     this.simulationsMigrationReferentiel = [];
+    this.tagsMesures = [];
     this.adaptateurChiffrement = adaptateurChiffrement;
   }
 
@@ -68,6 +69,11 @@ class ConstructeurAdaptateurPersistanceMemoire {
 
   avecUneActiviteMesure(donneesActivite) {
     this.activitesMesure.push(donneesActivite);
+    return this;
+  }
+
+  avecDesTagsMesure(idService, donneesTagsMesure) {
+    this.tagsMesures.push({ idService, ...donneesTagsMesure });
     return this;
   }
 
@@ -130,6 +136,7 @@ class ConstructeurAdaptateurPersistanceMemoire {
         this.associationModelesMesureSpecifiqueServices,
       brouillonServices: this.brouillonsServices,
       simulationsMigrationReferentiel: this.simulationsMigrationReferentiel,
+      tagsMesures: this.tagsMesures,
     });
   }
 }
