@@ -35,33 +35,39 @@
 </script>
 
 <div class="actions">
-  <button
-    class="bouton-action-mesure association-modeles"
-    onclick={() => afficheTiroirAssociationModeles()}
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+  <dsfr-button
+    label="Ajouter des mesures depuis ma liste"
+    icon="list-unordered"
+    icon-place="left"
+    kind="tertiary-no-outline"
+    has-icon
     disabled={etatEnregistrement === EnCours}
-  >
-    <img src="/statique/assets/images/icone_ajout_liste.svg" alt="" />
-    Ajouter des mesures depuis ma liste
-  </button>
-  <button
-    class="bouton-action-mesure"
+    onclick={afficheTiroirAssociationModeles}
+  ></dsfr-button>
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+  <dsfr-button
+    label="Ajouter une mesure"
+    icon="add-line"
+    icon-place="left"
+    kind="tertiary-no-outline"
+    has-icon
+    disabled={etatEnregistrement === EnCours}
     onclick={onAjouterMesure}
-    disabled={etatEnregistrement === EnCours}
-  >
-    <img src="/statique/assets/images/icone_plus_gris.svg" alt="" />
-    Ajouter une mesure
-  </button>
-  <button
-    class="bouton-action-mesure"
+  ></dsfr-button>
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+  <dsfr-button
+    label="Exporter la liste des mesures"
+    icon="file-download-line"
+    icon-place="left"
+    kind="tertiary-no-outline"
+    has-icon
     onclick={() =>
       tiroirStore.afficheContenu(TiroirExportMesures, {
         idService,
         avecReferentielsExternes,
       })}
-  >
-    <img src="/statique/assets/images/icone_export_gris.svg" alt="" />
-    Exporter la liste des mesures
-  </button>
+  ></dsfr-button>
   {#if etatEnregistrement === EnCours}
     <p class="enregistrement-en-cours">Enregistrement en cours ...</p>
   {/if}
@@ -94,44 +100,13 @@
     }
   }
 
-  .bouton-action-mesure {
-    padding: 6px 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 500;
-    color: var(--gris-fonce);
-    cursor: pointer;
-    background: none;
-    border: none;
-    border-radius: 4px;
-  }
-
-  .bouton-action-mesure:hover {
-    background: var(--fond-gris-pale);
-    color: var(--bleu-anssi);
-  }
-
-  .bouton-action-mesure:hover img {
-    filter: brightness(0) invert(21%) sepia(87%) saturate(646%)
-      hue-rotate(168deg) brightness(89%) contrast(103%);
-  }
-
-  .bouton-action-mesure.association-modeles img {
-    filter: brightness(0) invert(7%) sepia(11%) saturate(0%) hue-rotate(275deg)
-      brightness(89%) contrast(79%);
-  }
-
-  .bouton-action-mesure.association-modeles:hover img {
-    filter: brightness(0) invert(19%) sepia(91%) saturate(862%)
-      hue-rotate(175deg) brightness(89%) contrast(99%);
-  }
-
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    padding: 18px 0;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
   }
 
   .actions p {
