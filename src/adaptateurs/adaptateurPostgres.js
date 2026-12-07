@@ -220,6 +220,7 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
                COALESCE(suggestions_du_service.suggestions, '[]')   AS suggestions,
                COALESCE(utilisateurs_du_service.utilisateurs, '[]') AS utilisateurs,
                COALESCE(modeles_de_mesure_specifique.tous_les_modeles_disponibles, '[]') AS "modelesDisponiblesDeMesureSpecifique",
+               COALESCE(tags_du_service.tags_mesures, '[]') AS "tagsMesures",
                EXISTS (
                   SELECT 1
                   FROM simulation_migration_referentiel simulation
@@ -243,6 +244,12 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
                                   FROM autorisations a
                                          JOIN modeles_mesure_specifique m ON (a.donnees ->> 'idUtilisateur')::uuid = m.id_utilisateur
                                   WHERE (a.donnees ->> 'idService')::uuid = s.id) modeles_de_mesure_specifique ON TRUE
+
+               LEFT JOIN LATERAL (SELECT json_agg(
+                                        json_build_object('idMesure', t.id_mesure, 'tags', t.tags)
+                                  ) AS tags_mesures
+                                  FROM tags_mesures t
+                                  WHERE t.id_service = s.id) tags_du_service ON TRUE
           ${where()};
       `,
       { idUtilisateur, idService, hashSirets }

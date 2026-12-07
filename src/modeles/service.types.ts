@@ -20,6 +20,7 @@ import { DonneesRolesResponsabilites } from './rolesResponsabilites.js';
 import { DonneesSuggestionAction } from './suggestionAction.js';
 import { DonneesRisquesV2 } from '../moteurRisques/v2/risquesV2.types.js';
 import { DonneesRisqueSpecifiqueV2 } from '../moteurRisques/v2/risqueSpecifiqueV2.js';
+import { DonneesTagsMesure } from './tagsMesure.js';
 
 export type IdMesure = IdMesureV1 | IdMesureV2;
 
@@ -40,6 +41,7 @@ export type DonneesService = {
   prochainIdNumeriqueDeRisqueSpecifiqueV2: number;
   modelesDisponiblesDeMesureSpecifique: ModelesDisponiblesMesureSpecifique;
   aUneSimulationMigrationReferentiel: boolean;
+  tagsMesures: DonneesTagsMesure[];
   risquesV2: {
     risquesGeneraux?: DonneesRisquesV2;
     risquesSpecifiques?: DonneesRisqueSpecifiqueV2[];
