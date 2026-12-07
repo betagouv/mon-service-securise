@@ -39,10 +39,15 @@
     declencheurEl?.focus();
   };
 
-  const positionneSousLeDeclencheur = () => {
+  const positionneContreLeDeclencheur = () => {
     if (!declencheurEl || !contenuEl) return;
-    const { top, left, width } = declencheurEl.getBoundingClientRect();
-    contenuEl.style.setProperty('--declencheur-haut', `${top}px`);
+    const { top, bottom, left, width } = declencheurEl.getBoundingClientRect();
+    const hauteurMenu = contenuEl.offsetHeight;
+    const depasseEnBas = top + hauteurMenu > window.innerHeight;
+    const tientAuDessus = bottom - hauteurMenu >= 0;
+    const hautDuMenu =
+      depasseEnBas && tientAuDessus ? bottom - hauteurMenu : top;
+    contenuEl.style.setProperty('--menu-haut', `${hautDuMenu}px`);
     contenuEl.style.setProperty('--declencheur-gauche', `${left}px`);
     contenuEl.style.setProperty('--declencheur-largeur', `${width}px`);
   };
@@ -59,8 +64,8 @@
     if (!contenuEl) return;
     const popoverOuvert = contenuEl.matches(':popover-open');
     if (menuOuvert && !popoverOuvert) {
-      positionneSousLeDeclencheur();
       contenuEl.showPopover();
+      positionneContreLeDeclencheur();
     } else if (!menuOuvert && popoverOuvert) {
       contenuEl.hidePopover();
     }
@@ -69,15 +74,15 @@
   $effect(() => {
     if (!menuOuvert) return;
     const options = { capture: true, passive: true };
-    window.addEventListener('scroll', positionneSousLeDeclencheur, options);
-    window.addEventListener('resize', positionneSousLeDeclencheur);
+    window.addEventListener('scroll', positionneContreLeDeclencheur, options);
+    window.addEventListener('resize', positionneContreLeDeclencheur);
     return () => {
       window.removeEventListener(
         'scroll',
-        positionneSousLeDeclencheur,
+        positionneContreLeDeclencheur,
         options
       );
-      window.removeEventListener('resize', positionneSousLeDeclencheur);
+      window.removeEventListener('resize', positionneContreLeDeclencheur);
     };
   });
 </script>
@@ -117,7 +122,7 @@
   .svelte-menu-flottant {
     position: fixed;
     inset: auto;
-    top: var(--declencheur-haut);
+    top: var(--menu-haut);
     left: calc(var(--declencheur-gauche) - 2px);
     margin: 0;
     padding: 0;
