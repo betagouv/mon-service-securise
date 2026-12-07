@@ -138,6 +138,9 @@ const testeurMss = () => {
       oidc: () => ({
         desactiveMFA: () => true,
       }),
+      featureFlag: () => ({
+        avecTagsMesures: () => false,
+      }),
     };
     adaptateurProtection = {
       protectionCsrf: () => (_requete, _reponse, suite) => suite(),
