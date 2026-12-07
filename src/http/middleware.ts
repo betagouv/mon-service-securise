@@ -463,7 +463,9 @@ const middleware = (configuration: ConfigurationMiddleware) => {
   };
 
   const chargeFeatureFlags: RequestHandler = (_requete, reponse, suite) => {
-    reponse.locals.featureFlags = {};
+    reponse.locals.featureFlags = {
+      avecTagsMesures: adaptateurEnvironnement.featureFlag().avecTagsMesures(),
+    };
     suite();
   };
 

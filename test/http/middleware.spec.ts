@@ -1053,6 +1053,17 @@ describe('Le middleware MSS', () => {
 
       expect(reponse.locals.featureFlags).not.toBe(undefined);
     });
+
+    it("expose le feature flag des tags de mesures lu dans l'adaptateur d'environnement", async () => {
+      const adaptateurEnvironnement = {
+        featureFlag: () => ({ avecTagsMesures: () => true }),
+      } as unknown as AdaptateurEnvironnement;
+      const middleware = leMiddleware({ adaptateurEnvironnement });
+
+      middleware.chargeFeatureFlags(requete, reponse, () => {});
+
+      expect(reponse.locals.featureFlags.avecTagsMesures).toBe(true);
+    });
   });
 
   describe("sur demande de chargement de l'explication des risques v2", () => {
