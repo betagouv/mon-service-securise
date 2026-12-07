@@ -18,6 +18,7 @@ export type DonneesMesureSpecifique = {
   descriptionLongue?: string;
   idModele?: UUID;
   responsables?: Array<UUID>;
+  tags?: string[];
 };
 
 class MesureSpecifique extends Mesure {

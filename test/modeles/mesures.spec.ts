@@ -12,6 +12,8 @@ import {
 } from '../constructeurs/mesuresDeTest.ts';
 import { Referentiel } from '../../src/referentiel.interface.js';
 import MesuresSpecifiques from '../../src/modeles/mesuresSpecifiques.js';
+import { TagsMesure } from '../../src/modeles/tagsMesure.ts';
+import { unUUID } from '../constructeurs/UUID.ts';
 
 const { A_COMPLETER, COMPLETES } = InformationsService;
 
@@ -349,6 +351,7 @@ describe('Les mesures liées à un service', () => {
             categorie: 'categorie1',
             indispensable: true,
             responsables: [],
+            tags: [],
           },
         },
         mesuresSpecifiques: [],
@@ -384,7 +387,12 @@ describe('Les mesures liées à un service', () => {
       expect(mesures.enrichiesAvecDonneesPersonnalisees()).toEqual({
         mesuresGenerales: {},
         mesuresSpecifiques: mesuresSpecifiquesDeTest([
-          { statut: 'fait', categorie: 'categorie1', responsables: [] },
+          {
+            statut: 'fait',
+            categorie: 'categorie1',
+            responsables: [],
+            tags: [],
+          },
         ]),
       });
     });
@@ -547,31 +555,19 @@ describe('Les mesures liées à un service', () => {
                       entitesConcernees: ['EE'],
                     },
                   },
-                  liens: {
-                    mesure1: ['ID_MESURE_RECYF_1'],
-                  },
+                  liens: { mesure1: ['ID_MESURE_RECYF_1'] },
                 },
                 ISO2700X: {
                   mesures: {
-                    ID_MESURE_ISO_1: {
-                      description: 'Une description ISO1',
-                    },
-                    ID_MESURE_ISO_2: {
-                      description: 'Une description ISO2',
-                    },
+                    ID_MESURE_ISO_1: { description: 'Une description ISO1' },
+                    ID_MESURE_ISO_2: { description: 'Une description ISO2' },
                   },
                   liens: {
                     ID_MESURE_RECYF_1: ['ID_MESURE_ISO_1', 'ID_MESURE_ISO_2'],
                   },
                 },
-                AE2690: {
-                  mesures: {},
-                  liens: {},
-                },
-                CyFun23: {
-                  mesures: {},
-                  liens: {},
-                },
+                AE2690: { mesures: {}, liens: {} },
+                CyFun23: { mesures: {}, liens: {} },
               },
             })
           );
@@ -586,14 +582,8 @@ describe('Les mesures liées à un service', () => {
 
           const { mesure1 } = enrichies.mesuresGenerales;
           expect(mesure1.mesuresReferentielsExternes?.ISO2700X).toEqual([
-            {
-              id: 'ID_MESURE_ISO_1',
-              description: 'Une description ISO1',
-            },
-            {
-              id: 'ID_MESURE_ISO_2',
-              description: 'Une description ISO2',
-            },
+            { id: 'ID_MESURE_ISO_1', description: 'Une description ISO1' },
+            { id: 'ID_MESURE_ISO_2', description: 'Une description ISO2' },
           ]);
         });
 
@@ -813,14 +803,8 @@ describe('Les mesures liées à un service', () => {
                     mesure1: ['ID_MESURE_RECYF_1'],
                   },
                 },
-                ISO2700X: {
-                  mesures: {},
-                  liens: {},
-                },
-                AE2690: {
-                  mesures: {},
-                  liens: {},
-                },
+                ISO2700X: { mesures: {}, liens: {} },
+                AE2690: { mesures: {}, liens: {} },
                 CyFun23: {
                   mesures: {
                     ID_MESURE_CYFUN_1: {
@@ -851,14 +835,8 @@ describe('Les mesures liées à un service', () => {
 
           const { mesure1 } = enrichies.mesuresGenerales;
           expect(mesure1.mesuresReferentielsExternes?.CyFun23).toEqual([
-            {
-              id: 'ID_MESURE_CYFUN_1',
-              description: 'Une description CyFun1',
-            },
-            {
-              id: 'ID_MESURE_CYFUN_2',
-              description: 'Une description CyFun2',
-            },
+            { id: 'ID_MESURE_CYFUN_1', description: 'Une description CyFun1' },
+            { id: 'ID_MESURE_CYFUN_2', description: 'Une description CyFun2' },
           ]);
         });
 
@@ -889,14 +867,8 @@ describe('Les mesures liées à un service', () => {
                     mesure1: ['ID_MESURE_RECYF_1', 'ID_MESURE_RECYF_2'],
                   },
                 },
-                ISO2700X: {
-                  mesures: {},
-                  liens: {},
-                },
-                AE2690: {
-                  mesures: {},
-                  liens: {},
-                },
+                ISO2700X: { mesures: {}, liens: {} },
+                AE2690: { mesures: {}, liens: {} },
                 CyFun23: {
                   mesures: {
                     ID_MESURE_CYFUN_1: {
@@ -924,6 +896,74 @@ describe('Les mesures liées à un service', () => {
           expect(mesure1.mesuresReferentielsExternes?.CyFun23.length).toBe(1);
         });
       });
+    });
+
+    describe('concernant les tags', () => {
+      it('incluent les tags (générales et spécifiques) quand il y en a', () => {
+        const tagsMesure1 = TagsMesure.hydrate({
+          idService: unUUID('S'),
+          idMesure: 'mesure1',
+          tags: ['backend'],
+        });
+        const idMesureSpe = unUUID('MS-1');
+        const tagsMesureSpe = TagsMesure.hydrate({
+          idService: unUUID('S'),
+          idMesure: idMesureSpe,
+          tags: ['spécifique'],
+        });
+
+        const mesures = new Mesures(
+          {
+            mesuresGenerales: [{ id: 'mesure1', statut: 'fait' }],
+            mesuresSpecifiques: mesuresSpecifiquesDeTest([
+              { id: idMesureSpe, categorie: 'categorie1' },
+            ]),
+          },
+          referentiel,
+          mesuresPersonnaliseesDeTest({
+            mesure1: { description: 'Mesure une', categorie: 'categorie1' },
+          }),
+          {},
+          [tagsMesure1, tagsMesureSpe]
+        );
+
+        const resultat = mesures.enrichiesAvecDonneesPersonnalisees();
+
+        expect(resultat.mesuresGenerales.mesure1.tags).toEqual(['backend']);
+        expect(
+          // @ts-expect-error On sait que l'id est présent
+          resultat.mesuresSpecifiques.find((ms) => ms.id === idMesureSpe)!.tags
+        ).toEqual(['spécifique']);
+      });
+
+      it("reste robuste en l'absence de tags", () => {
+        const sansTags: TagsMesure[] = [];
+        const idMesureSpe = unUUID('MS-1');
+
+        const mesures = new Mesures(
+          {
+            mesuresGenerales: [{ id: 'mesure1', statut: 'fait' }],
+            mesuresSpecifiques: mesuresSpecifiquesDeTest([
+              { id: idMesureSpe, categorie: 'categorie1' },
+            ]),
+          },
+          referentiel,
+          mesuresPersonnaliseesDeTest({
+            mesure1: { description: 'Mesure une', categorie: 'categorie1' },
+          }),
+          {},
+          sansTags
+        );
+
+        const resultat = mesures.enrichiesAvecDonneesPersonnalisees();
+        expect(resultat.mesuresGenerales.mesure1.tags).toEqual([]);
+        expect(
+          // @ts-expect-error On sait que l'ID est là
+          resultat.mesuresSpecifiques.find((ms) => ms.id === idMesureSpe)!.tags
+        ).toHaveLength(0);
+      });
+
+      it('tag aussi les mesures spécifiques', () => {});
     });
   });
 
