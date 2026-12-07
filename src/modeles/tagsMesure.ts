@@ -1,9 +1,9 @@
 import { UUID } from '../typesBasiques.js';
 import { IdMesure } from './service.types.js';
 
-type Tag = string;
+export type Tag = string;
 
-type DonneesTagsMesure = {
+export type DonneesTagsMesure = {
   idService: UUID;
   idMesure: IdMesure | UUID;
   tags: Tag[];

@@ -11,6 +11,7 @@ import { DonneesChiffrees, UUID } from '../typesBasiques.js';
 import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
+import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
@@ -21,6 +22,7 @@ enum TABLES {
   ASSOCIATION_GROUPES_SERVICES = 'groupes_services_association_aux_services',
   GROUPES_ENTITES = 'groupes_entites',
   ASSOCIATION_GROUPES_ENTITES = 'groupes_entites_association_aux_entites',
+  TAGS_MESURES = 'tags_mesures',
 }
 
 export class AdaptateurPostgresTS implements PersistanceTS {
@@ -618,5 +620,26 @@ export class AdaptateurPostgresTS implements PersistanceTS {
     await this.knex(TABLES.ASSOCIATION_GROUPES_ENTITES)
       .where({ id_groupe: idGroupe })
       .delete();
+  }
+
+  async lisTagsMesuresDuService(idService: UUID): Promise<DonneesTagsMesure[]> {
+    return this.knex(TABLES.TAGS_MESURES)
+      .select({
+        idService: 'id_service',
+        idMesure: 'id_mesure',
+        tags: 'tags',
+      })
+      .where({ id_service: idService });
+  }
+
+  async sauvegardeTagsMesure(donnees: DonneesTagsMesure): Promise<void> {
+    await this.knex(TABLES.TAGS_MESURES)
+      .insert({
+        id_service: donnees.idService,
+        id_mesure: donnees.idMesure,
+        tags: JSON.stringify(donnees.tags),
+      })
+      .onConflict(['id_service', 'id_mesure'])
+      .merge();
   }
 }

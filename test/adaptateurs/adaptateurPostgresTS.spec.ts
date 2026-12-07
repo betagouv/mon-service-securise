@@ -2,6 +2,7 @@ import Knex from 'knex';
 import ClientPgLite from 'knex-pglite';
 import 'tsx/esm'; // Pour que `knex.migrate.latest()` s'exécute dans un écosytème où il comprend typescript. Car dans les tests, `tsc` ne s'exécute jamais.
 import { unUUID, unUUIDRandom } from '../constructeurs/UUID.ts';
+import { UUID } from '../../src/typesBasiques.ts';
 import { AdaptateurPostgresTS } from '../../src/adaptateurs/adaptateurPostgresTS.ts';
 import { unAdaptateurChiffrementQuiWrap } from '../mocks/adaptateurChiffrementQuiWrap.ts';
 import { PersistanceTS } from '../../src/adaptateurs/persistanceTS.interface.js';
@@ -13,6 +14,7 @@ import { DonneesCleApi } from '../../src/modeles/cleApi.ts';
 import { DonneesGroupeServices } from '../../src/modeles/groupeServices.ts';
 import { DonneesGroupeEntites } from '../../src/modeles/groupeEntites.ts';
 import { DonneesEntite } from '../../src/modeles/entite.ts';
+import { DonneesTagsMesure } from '../../src/modeles/tagsMesure.ts';
 
 describe("L'adaptateur persistance Postgres", () => {
   let knex: Knex.Knex;
@@ -1337,6 +1339,107 @@ describe("L'adaptateur persistance Postgres", () => {
         .table('groupes_entites_association_aux_entites')
         .select();
       expect(lignes).toEqual([]);
+    });
+  });
+
+  const insereUnService = async (idService: UUID) => {
+    await trx
+      .table('services')
+      .insert({ id: idService, donnees: {}, nom_service_hash: idService });
+  };
+
+  describe('concernant les tags des mesures', () => {
+    beforeEach(async () => {
+      await insereUnService(unUUID('1'));
+      await insereUnService(unUUID('2'));
+    });
+
+    it('supprime les tags des mesures quand le service est supprimé', async () => {
+      await persistance.sauvegardeTagsMesure({
+        idService: unUUID('1'),
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Pentest'],
+      });
+
+      await trx
+        .table('services')
+        .where({ id: unUUID('1') })
+        .delete();
+
+      const lignes = await trx.table('tags_mesures').select();
+      expect(lignes).toEqual([]);
+    });
+
+    describe("sur demande de sauvegarde des tags d'une mesure", () => {
+      const desTagsMesure = (
+        donnees: Partial<DonneesTagsMesure> = {}
+      ): DonneesTagsMesure => ({
+        idService: unUUID('1'),
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Pentest', 'API'],
+        ...donnees,
+      });
+
+      it('persiste les tags en clair', async () => {
+        await persistance.sauvegardeTagsMesure(desTagsMesure());
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toEqual([
+          {
+            id_service: unUUID('1'),
+            id_mesure: 'RECENSEMENT.1',
+            tags: ['Pentest', 'API'],
+          },
+        ]);
+      });
+
+      it("remplace les tags d'une mesure déjà taguée", async () => {
+        await persistance.sauvegardeTagsMesure(desTagsMesure());
+
+        await persistance.sauvegardeTagsMesure(
+          desTagsMesure({ tags: ['Backend'] })
+        );
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toHaveLength(1);
+        expect(lignes[0].tags).toEqual(['Backend']);
+      });
+
+      it('peut supprimer tous les tags', async () => {
+        await persistance.sauvegardeTagsMesure(desTagsMesure());
+
+        await persistance.sauvegardeTagsMesure(desTagsMesure({ tags: [] }));
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toHaveLength(1);
+        expect(lignes[0].tags).toHaveLength(0);
+      });
+    });
+
+    describe("sur demande de lecture des tags des mesures d'un service", () => {
+      it('retourne uniquement les tags des mesures de ce service', async () => {
+        const tagsDuService: DonneesTagsMesure = {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Pentest'],
+        };
+        await persistance.sauvegardeTagsMesure(tagsDuService);
+        await persistance.sauvegardeTagsMesure({
+          idService: unUUID('2'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Autre'],
+        });
+
+        const tags = await persistance.lisTagsMesuresDuService(unUUID('1'));
+
+        expect(tags).toEqual([tagsDuService]);
+      });
+
+      it("retourne une liste vide si aucune mesure du service n'est taguée", async () => {
+        const tags = await persistance.lisTagsMesuresDuService(unUUID('1'));
+
+        expect(tags).toEqual([]);
+      });
     });
   });
 });

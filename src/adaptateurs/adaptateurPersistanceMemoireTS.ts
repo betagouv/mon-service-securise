@@ -8,6 +8,7 @@ import { IdNotificationTransactionnelle } from '../referentiel.types.js';
 import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
+import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
@@ -16,6 +17,7 @@ type DonneesPersistanceMemoire = {
   clesApi: DonneesCleApi[];
   groupesServices: DonneesGroupeServices[];
   groupesEntites: DonneesGroupeEntites[];
+  tagsMesures: DonneesTagsMesure[];
 };
 
 export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
@@ -26,6 +28,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     clesApi: [],
     groupesServices: [],
     groupesEntites: [],
+    tagsMesures: [],
   };
 
   constructor(donnees?: Partial<DonneesPersistanceMemoire>) {
@@ -38,6 +41,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
         clesApi: donnees.clesApi ?? [],
         groupesServices: donnees.groupesServices ?? [],
         groupesEntites: donnees.groupesEntites ?? [],
+        tagsMesures: donnees.tagsMesures ?? [],
       };
   }
 
@@ -315,5 +319,19 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     this.donnees.groupesEntites = this.donnees.groupesEntites.filter(
       (g) => g.id !== idGroupe
     );
+  }
+
+  async lisTagsMesuresDuService(idService: UUID): Promise<DonneesTagsMesure[]> {
+    return this.donnees.tagsMesures
+      .filter((t) => t.idService === idService)
+      .map((t) => ({ ...t, tags: [...t.tags] }));
+  }
+
+  async sauvegardeTagsMesure(donnees: DonneesTagsMesure): Promise<void> {
+    this.donnees.tagsMesures = this.donnees.tagsMesures.filter(
+      (t) =>
+        !(t.idService === donnees.idService && t.idMesure === donnees.idMesure)
+    );
+    this.donnees.tagsMesures.push({ ...donnees, tags: [...donnees.tags] });
   }
 }
