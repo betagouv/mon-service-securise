@@ -14,6 +14,7 @@
     BrouillonService,
     ServiceAvecIndiceCyber,
   } from './tableauDeBord.d';
+  import { Pagination } from './pagination.svelte';
 
   interface Props {
     indicesCyberCharges?: boolean;
@@ -47,25 +48,10 @@
     })),
   ]);
 
-  let pageCourante = $derived.by(() => {
-    void lignes;
-    return 1;
-  });
-
-  // Passé en `|| undefined` aux attributs du web component : un `false`
-  // deviendrait l'attribut "false", que dsfr-table lit comme vrai.
-  let aPlusieursPages = $derived(lignes.length > NOMBRE_LIGNES_PAR_PAGE);
-
-  let indexPremiereLigneDeLaPage = $derived(
-    (pageCourante - 1) * NOMBRE_LIGNES_PAR_PAGE
-  );
-
-  let lignesDeLaPage = $derived(
-    lignes.slice(
-      indexPremiereLigneDeLaPage,
-      indexPremiereLigneDeLaPage + NOMBRE_LIGNES_PAR_PAGE
-    )
-  );
+  // `pagination.aPlusieursPages || undefined` dans les attributs du web
+  // component : un `false` deviendrait l'attribut "false", que dsfr-table lit
+  // comme vrai.
+  const pagination = new Pagination(() => lignes, NOMBRE_LIGNES_PAR_PAGE);
 </script>
 
 {#key lignes}
@@ -79,16 +65,16 @@
       { key: 'homologation', label: 'Homologation' },
       { key: 'actionsRecommandees', label: 'Actions recommandées' },
     ]}
-    rows={lignesDeLaPage.map((ligne) =>
+    rows={pagination.lignesDeLaPage.map((ligne) =>
       ligne.type === 'brouillon' ? ligne.brouillon : ligne.service
     )}
     total-rows={lignes.length}
     items-per-page={JSON.stringify([NOMBRE_LIGNES_PAR_PAGE])}
-    has-footer={aPlusieursPages || undefined}
-    has-footer-select={aPlusieursPages || undefined}
-    has-footer-pagination={aPlusieursPages || undefined}
+    has-footer={pagination.aPlusieursPages || undefined}
+    has-footer-select={pagination.aPlusieursPages || undefined}
+    has-footer-pagination={pagination.aPlusieursPages || undefined}
     onpagechanged={(e: CustomEvent<number>) => {
-      pageCourante = e.detail;
+      pagination.pageCourante = e.detail;
     }}
     row-key="id"
     selectable
@@ -111,8 +97,8 @@
         {/if}
       </p>
     </div>
-    {#each lignesDeLaPage as ligne, i (ligne.id)}
-      {@const index = indexPremiereLigneDeLaPage + i}
+    {#each pagination.lignesDeLaPage as ligne, i (ligne.id)}
+      {@const index = pagination.indexPremiereLigneDeLaPage + i}
       {#if ligne.type === 'brouillon'}
         {@const brouillon = ligne.brouillon}
         <a
