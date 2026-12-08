@@ -329,9 +329,9 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     idService: UUID,
     donnees: DonneesTagsMesure
   ): Promise<void> {
-    this.donnees.tagsMesures.set(idService, [
-      ...(this.donnees.tagsMesures.get(idService) ?? []),
-      donnees,
-    ]);
+    const autresMesures = (
+      this.donnees.tagsMesures.get(idService) ?? []
+    ).filter((t) => t.idMesure !== donnees.idMesure);
+    this.donnees.tagsMesures.set(idService, [...autresMesures, donnees]);
   }
 }
