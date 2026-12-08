@@ -1400,6 +1400,7 @@ describe("L'adaptateur persistance Postgres", () => {
     beforeEach(async () => {
       await insereUnService(unUUID('1'));
       await insereUnService(unUUID('2'));
+      await insereUnService(unUUID('3'));
     });
 
     it('supprime les tags des mesures quand le service est supprimé', async () => {
@@ -1494,24 +1495,41 @@ describe("L'adaptateur persistance Postgres", () => {
       });
     });
 
-    describe("sur demande de lecture des tags des mesures d'un service", () => {
-      it('retourne uniquement les tags des mesures de ce service', async () => {
-        const tagsDuService: DonneesTagsMesure = {
+    describe('sur demande de lecture des tags des mesures de plusieurs services', () => {
+      it('retourne uniquement les tags des mesures de ces services', async () => {
+        const tagsDuService1: DonneesTagsMesure = {
           idMesure: 'RECENSEMENT.1',
           tags: ['Pentest'],
         };
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [tagsDuService]);
-        await persistance.sauvegardeTagsMesures(unUUID('2'), [
+        const tagsDuService2: DonneesTagsMesure = {
+          idMesure: 'RECENSEMENT.2',
+          tags: ['API'],
+        };
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [tagsDuService1]);
+        await persistance.sauvegardeTagsMesures(unUUID('2'), [tagsDuService2]);
+        await persistance.sauvegardeTagsMesures(unUUID('3'), [
           { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
         ]);
 
-        const tags = await persistance.lisTagsMesuresDuService(unUUID('1'));
+        const tags = await persistance.lisTagsMesuresDesServices([
+          unUUID('1'),
+          unUUID('2'),
+        ]);
 
-        expect(tags).toEqual([tagsDuService]);
+        expect(tags).toHaveLength(2);
+        expect(tags).toEqual(
+          expect.arrayContaining([tagsDuService1, tagsDuService2])
+        );
       });
 
-      it("retourne une liste vide si aucune mesure du service n'est taguée", async () => {
-        const tags = await persistance.lisTagsMesuresDuService(unUUID('1'));
+      it("retourne une liste vide si aucune mesure des services n'est taguée", async () => {
+        const tags = await persistance.lisTagsMesuresDesServices([unUUID('1')]);
+
+        expect(tags).toEqual([]);
+      });
+
+      it("retourne une liste vide si aucun service n'est demandé", async () => {
+        const tags = await persistance.lisTagsMesuresDesServices([]);
 
         expect(tags).toEqual([]);
       });
