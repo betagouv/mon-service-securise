@@ -414,7 +414,7 @@ const routesConnecteApi = ({
   routes.use(
     '/tags-mesures',
     middleware.verificationAcceptationCGU,
-    routesConnecteApiTagsMesures()
+    routesConnecteApiTagsMesures({ depotDonnees, middleware })
   );
 
   routes.use(
