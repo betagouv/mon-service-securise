@@ -31,6 +31,16 @@ const routesConnecteApiTagsMesures = ({
     suite();
   });
 
+  routes.get('/utilisateur', async (_requete, reponse) => {
+    reponse.json([
+      'Application web',
+      'Prioritaire',
+      'Hébergement externalisé',
+      'API',
+      'Données personnelles',
+    ]);
+  });
+
   routes.put(
     '/service/:id',
     middleware.trouveService({ [SECURISER]: ECRITURE }),
