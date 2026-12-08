@@ -628,16 +628,20 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       .where({ id_service: idService });
   }
 
-  async sauvegardeTagsMesure(
+  async sauvegardeTagsMesures(
     idService: UUID,
-    donnees: DonneesTagsMesure
+    donnees: DonneesTagsMesure[]
   ): Promise<void> {
+    if (donnees.length === 0) return;
+
     await this.knex(TABLES.TAGS_MESURES)
-      .insert({
-        id_service: idService,
-        id_mesure: donnees.idMesure,
-        tags: JSON.stringify(donnees.tags),
-      })
+      .insert(
+        donnees.map(({ idMesure, tags }) => ({
+          id_service: idService,
+          id_mesure: idMesure,
+          tags: JSON.stringify(tags),
+        }))
+      )
       .onConflict(['id_service', 'id_mesure'])
       .merge();
   }

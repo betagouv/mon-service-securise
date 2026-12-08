@@ -1355,10 +1355,9 @@ describe("L'adaptateur persistance Postgres", () => {
     });
 
     it('supprime les tags des mesures quand le service est supprimé', async () => {
-      await persistance.sauvegardeTagsMesure(unUUID('1'), {
-        idMesure: 'RECENSEMENT.1',
-        tags: ['Pentest'],
-      });
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
 
       await trx
         .table('services')
@@ -1379,7 +1378,7 @@ describe("L'adaptateur persistance Postgres", () => {
       });
 
       it('persiste les tags en clair', async () => {
-        await persistance.sauvegardeTagsMesure(unUUID('1'), desTagsMesure());
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
 
         const lignes = await trx.table('tags_mesures').select();
         expect(lignes).toEqual([
@@ -1392,12 +1391,11 @@ describe("L'adaptateur persistance Postgres", () => {
       });
 
       it("remplace les tags d'une mesure déjà taguée", async () => {
-        await persistance.sauvegardeTagsMesure(unUUID('1'), desTagsMesure());
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
 
-        await persistance.sauvegardeTagsMesure(
-          unUUID('1'),
-          desTagsMesure({ tags: ['Backend'] })
-        );
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [
+          desTagsMesure({ tags: ['Backend'] }),
+        ]);
 
         const lignes = await trx.table('tags_mesures').select();
         expect(lignes).toHaveLength(1);
@@ -1405,16 +1403,46 @@ describe("L'adaptateur persistance Postgres", () => {
       });
 
       it('peut supprimer tous les tags', async () => {
-        await persistance.sauvegardeTagsMesure(unUUID('1'), desTagsMesure());
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
 
-        await persistance.sauvegardeTagsMesure(
-          unUUID('1'),
-          desTagsMesure({ tags: [] })
-        );
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [
+          desTagsMesure({ tags: [] }),
+        ]);
 
         const lignes = await trx.table('tags_mesures').select();
         expect(lignes).toHaveLength(1);
         expect(lignes[0].tags).toHaveLength(0);
+      });
+
+      it('persiste les tags de plusieurs mesures en une fois', async () => {
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [
+          desTagsMesure({ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }),
+          desTagsMesure({ idMesure: 'RECENSEMENT.2', tags: ['API'] }),
+        ]);
+
+        const lignes = await trx
+          .table('tags_mesures')
+          .select()
+          .orderBy('id_mesure');
+        expect(lignes).toEqual([
+          {
+            id_service: unUUID('1'),
+            id_mesure: 'RECENSEMENT.1',
+            tags: ['Pentest'],
+          },
+          {
+            id_service: unUUID('1'),
+            id_mesure: 'RECENSEMENT.2',
+            tags: ['API'],
+          },
+        ]);
+      });
+
+      it("ne fait rien s'il n'y a aucune mesure à sauvegarder", async () => {
+        await persistance.sauvegardeTagsMesures(unUUID('1'), []);
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toEqual([]);
       });
     });
 
@@ -1424,11 +1452,10 @@ describe("L'adaptateur persistance Postgres", () => {
           idMesure: 'RECENSEMENT.1',
           tags: ['Pentest'],
         };
-        await persistance.sauvegardeTagsMesure(unUUID('1'), tagsDuService);
-        await persistance.sauvegardeTagsMesure(unUUID('2'), {
-          idMesure: 'RECENSEMENT.1',
-          tags: ['Autre'],
-        });
+        await persistance.sauvegardeTagsMesures(unUUID('1'), [tagsDuService]);
+        await persistance.sauvegardeTagsMesures(unUUID('2'), [
+          { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
+        ]);
 
         const tags = await persistance.lisTagsMesuresDuService(unUUID('1'));
 

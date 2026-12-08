@@ -72,9 +72,9 @@ export interface PersistanceTS {
     sirets: string[]
   ) => Promise<void>;
   lisTagsMesuresDuService: (idService: UUID) => Promise<DonneesTagsMesure[]>;
-  sauvegardeTagsMesure: (
+  sauvegardeTagsMesures: (
     idService: UUID,
-    donnees: DonneesTagsMesure
+    donnees: DonneesTagsMesure[]
   ) => Promise<void>;
   tousLesAdmins: () => Promise<DonneesAdminOrganisations[]>;
   tousLesSuperviseurs: () => Promise<DonneesSuperviseur[]>;
