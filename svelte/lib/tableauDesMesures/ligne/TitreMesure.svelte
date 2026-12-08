@@ -1,6 +1,7 @@
 <script lang="ts">
   import { encode } from 'html-entities';
   import type {
+    IdService,
     MesureGenerale,
     MesureSpecifique,
   } from '../tableauDesMesures.d';
@@ -15,6 +16,8 @@
   import { featureFlags } from '../../ui/stores/featureFlags.store';
 
   interface Props {
+    idService: IdService;
+    idMesure: string;
     mesure: MesureSpecifique | MesureGenerale;
     referentiel: Referentiel;
     indispensable?: boolean;
@@ -24,6 +27,8 @@
   }
 
   let {
+    idService,
+    idMesure,
     mesure,
     referentiel,
     indispensable = false,
@@ -67,7 +72,12 @@
     identifiantNumerique={mesure.identifiantNumerique}
   />
   {#if $featureFlags.avecTagsMesures}
-    <TagsMesure tags={mesure.tags ?? []} {estLectureSeule} />
+    <TagsMesure
+      {idService}
+      {idMesure}
+      tags={mesure.tags ?? []}
+      {estLectureSeule}
+    />
   {/if}
   {#if afficheReferentielsExterne}
     <EncartReferentielsExternes

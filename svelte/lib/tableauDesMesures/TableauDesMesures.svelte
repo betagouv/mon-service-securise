@@ -418,6 +418,8 @@
             estBloque || !planDActionDisponible(ligne.mesure.statut)}
           <div slot="cell:titre:{i}" {@attach cibleLigne}>
             <TitreMesure
+              {idService}
+              idMesure={ligne.idMesure}
               mesure={ligne.mesure}
               referentiel={ligne.referentiel}
               indispensable={ligne.indispensable}

@@ -1,17 +1,21 @@
 <script lang="ts">
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import TiroirTagsMesures from '../tags/TiroirTagsMesures.svelte';
+  import type { IdService } from '../tableauDesMesures.d';
 
   interface Props {
+    idService: IdService;
+    idMesure: string;
     tags: string[];
     estLectureSeule?: boolean;
   }
 
-  let { tags, estLectureSeule = false }: Props = $props();
+  let { idService, idMesure, tags, estLectureSeule = false }: Props = $props();
 
   const ouvreTiroirTags = (evenement: MouseEvent) => {
     evenement.stopPropagation();
-    tiroirStore.afficheContenu(TiroirTagsMesures, {});
+    evenement.preventDefault();
+    tiroirStore.afficheContenu(TiroirTagsMesures, { idService, idMesure });
   };
 </script>
 

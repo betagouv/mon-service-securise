@@ -15,6 +15,7 @@ import type {
 
 export type LigneMesure = {
   cle: string;
+  idMesure: string;
   mesure: MesureGenerale | MesureSpecifique;
   referentiel: Referentiel;
   indispensable: boolean;
@@ -33,6 +34,7 @@ export const ligneMesureGenerale = (
   enregistre: Enregistre<IdMesureGenerale>
 ): LigneMesure => ({
   cle: id,
+  idMesure: id,
   mesure,
   referentiel: mesure.referentiel,
   indispensable: mesure.indispensable,
@@ -63,6 +65,7 @@ export const ligneMesureSpecifique = (
   const indexReel = toutesLesMesuresSpecifiques.indexOf(mesure);
   return {
     cle: `specifique-${indexReel}`,
+    idMesure: mesure.id,
     mesure,
     referentiel: Referentiel.SPECIFIQUE,
     indispensable: false,
