@@ -39,6 +39,7 @@ export const schemaPutMesureSpecifique = (
     .optional(),
   echeance: schemaPlanActionMesure.echeance().or(z.literal('')).optional(),
   responsables: schemaPlanActionMesure.responsables().optional(),
+  tags: z.array(z.string()).optional(),
 });
 
 export const schemaPutRisqueGeneral = (referentielV2: ReferentielV2) => ({

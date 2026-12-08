@@ -17,4 +17,5 @@ export const schemaPutMesureGenerale = (
     .optional(),
   echeance: schemaPlanActionMesure.echeance().or(z.literal('')).optional(),
   responsables: schemaPlanActionMesure.responsables().optional(),
+  tags: z.array(z.string()).optional(),
 });
