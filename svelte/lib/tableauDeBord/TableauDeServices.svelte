@@ -27,148 +27,202 @@
     brouillonsAAfficher,
     avecMentionGroupeVide = false,
   }: Props = $props();
+
+  const NOMBRE_LIGNES_PAR_PAGE = 50;
+
+  type Ligne =
+    | { id: string; type: 'brouillon'; brouillon: BrouillonService }
+    | { id: string; type: 'service'; service: ServiceAvecIndiceCyber };
+
+  let lignes: Ligne[] = $derived([
+    ...brouillonsAAfficher.map((brouillon) => ({
+      id: brouillon.id,
+      type: 'brouillon' as const,
+      brouillon,
+    })),
+    ...servicesAAfficher.map((service) => ({
+      id: service.id,
+      type: 'service' as const,
+      service,
+    })),
+  ]);
+
+  let pageCourante = $derived.by(() => {
+    void lignes;
+    return 1;
+  });
+
+  let indexPremiereLigneDeLaPage = $derived(
+    (pageCourante - 1) * NOMBRE_LIGNES_PAR_PAGE
+  );
+
+  let lignesDeLaPage = $derived(
+    lignes.slice(
+      indexPremiereLigneDeLaPage,
+      indexPremiereLigneDeLaPage + NOMBRE_LIGNES_PAR_PAGE
+    )
+  );
 </script>
 
-<dsfr-table
-  columns={[
-    { key: 'nom', label: 'Nom du service' },
-    { key: 'contributeurs', label: 'Contributeurs' },
-    { key: 'besoinsSecurite', label: 'Besoins de sécurité' },
-    { key: 'completion', label: 'Complétion' },
-    { key: 'indiceCyber', label: 'Indice cyber' },
-    { key: 'homologation', label: 'Homologation' },
-    { key: 'actionsRecommandees', label: 'Actions recommandées' },
-  ]}
-  rows={[...brouillonsAAfficher, ...servicesAAfficher]}
-  row-key="id"
-  selectable
-  rich
-  select-all
-  selected-row-keys={JSON.stringify($selectionIdsServices)}
-  onselectionchanged={(
-    e: CustomEvent<{ keys: string[]; rows: Record<string, unknown>[] }>
-  ) => {
-    $selectionIdsServices = e.detail.keys;
-  }}
->
-  <div slot="empty">
-    <p class="tableau-vide">
-      {#if avecMentionGroupeVide}
-        Votre groupe ne contient aucun service
-      {:else}
-        Aucun service ne correspond à votre recherche et aux filtres dans ce
-        groupe.
-      {/if}
-    </p>
-  </div>
-  {#each brouillonsAAfficher as brouillon, i (brouillon.id)}
-    <a
-      slot="cell:nom:{i}"
-      class="cellule-noms"
-      href="/service/v2/creation?id={brouillon.id}"
-    >
-      <span class="denomination-service">
-        <span class="indicateur-brouillon">Brouillon en cours</span>
-        <span class="nom-service">{brouillon.nomService}</span>
-      </span>
-      <lab-anssi-icone nom="arrow-right-line" taille="sm"></lab-anssi-icone>
-    </a>
-    <div slot="cell:contributeurs:{i}">-</div>
-    <div slot="cell:besoinsSecurite:{i}">-</div>
-    <div slot="cell:completion:{i}">-</div>
-    <div slot="cell:indiceCyber:{i}">-</div>
-    <div slot="cell:homologation:{i}">-</div>
-    <div slot="cell:actionsRecommandees:{i}">
-      <dsfr-button
-        label="Continuer la création"
-        kind="secondary"
-        markup="a"
-        href="/service/v2/creation?id={brouillon.id}"
-        size="sm"
-        has-icon
-        icon="edit-box-line"
-      ></dsfr-button>
-    </div>
-  {/each}
-  {#each servicesAAfficher as service, i (service.id)}
-    {@const idService = service.id}
-    {@const indiceCyberDuService = service.indiceCyber}
-    {@const index = i + brouillonsAAfficher.length}
-    <a slot="cell:nom:{index}" class="cellule-noms" href="/service/{idService}">
-      <span class="denomination-service">
-        {#if service.estAdmin}
-          <dsfr-badge
-            label="Admin"
-            type="accent"
-            accent="blue-cumulus"
-            size="sm"
-          ></dsfr-badge>
-        {:else if service.estSuperviseur}
-          <dsfr-badge
-            label="Superviseur"
-            type="accent"
-            accent="orange-terre-battue"
-            size="sm"
-          ></dsfr-badge>
-        {:else if service.estProprietaire}
-          <EtiquetteProprietaire />
+{#key lignes}
+  <dsfr-table
+    columns={[
+      { key: 'nom', label: 'Nom du service' },
+      { key: 'contributeurs', label: 'Contributeurs' },
+      { key: 'besoinsSecurite', label: 'Besoins de sécurité' },
+      { key: 'completion', label: 'Complétion' },
+      { key: 'indiceCyber', label: 'Indice cyber' },
+      { key: 'homologation', label: 'Homologation' },
+      { key: 'actionsRecommandees', label: 'Actions recommandées' },
+    ]}
+    rows={lignesDeLaPage.map((ligne) =>
+      ligne.type === 'brouillon' ? ligne.brouillon : ligne.service
+    )}
+    total-rows={lignes.length}
+    items-per-page={JSON.stringify([NOMBRE_LIGNES_PAR_PAGE])}
+    has-footer
+    has-footer-select
+    has-footer-pagination
+    onpagechanged={(e: CustomEvent<number>) => {
+      pageCourante = e.detail;
+    }}
+    row-key="id"
+    selectable
+    rich
+    select-all
+    selected-row-keys={JSON.stringify($selectionIdsServices)}
+    onselectionchanged={(
+      e: CustomEvent<{ keys: string[]; rows: Record<string, unknown>[] }>
+    ) => {
+      $selectionIdsServices = e.detail.keys;
+    }}
+  >
+    <div slot="empty">
+      <p class="tableau-vide">
+        {#if avecMentionGroupeVide}
+          Votre groupe ne contient aucun service
+        {:else}
+          Aucun service ne correspond à votre recherche et aux filtres dans ce
+          groupe.
         {/if}
-        <span class="nom-service">{service.nomService}</span>
-        <span class="nom-organisation">
-          {service.organisationResponsable}
-        </span>
-      </span>
-      <lab-anssi-icone nom="arrow-right-line" taille="sm"></lab-anssi-icone>
-    </a>
-    <div slot="cell:contributeurs:{index}">
-      <EtiquetteContributeurs
-        nombreContributeurs={service.nombreContributeurs}
-        onclick={() =>
-          tiroirStore.afficheContenu(TiroirGestionContributeurs, {
-            services: [service],
-          })}
-      />
+      </p>
     </div>
-    <div slot="cell:besoinsSecurite:{index}">
-      {#if service.niveauSecurite}
-        <dsfr-link
-          label={referentielNiveauxSecurite[service.niveauSecurite]}
-          href="/service/{idService}/descriptionService?etape=3"
-          size="sm"
-        ></dsfr-link>
+    {#each lignesDeLaPage as ligne, i (ligne.id)}
+      {@const index = indexPremiereLigneDeLaPage + i}
+      {#if ligne.type === 'brouillon'}
+        {@const brouillon = ligne.brouillon}
+        <a
+          slot="cell:nom:{index}"
+          class="cellule-noms"
+          href="/service/v2/creation?id={brouillon.id}"
+        >
+          <span class="denomination-service">
+            <span class="indicateur-brouillon">Brouillon en cours</span>
+            <span class="nom-service">{brouillon.nomService}</span>
+          </span>
+          <lab-anssi-icone nom="arrow-right-line" taille="sm"></lab-anssi-icone>
+        </a>
+        <div slot="cell:contributeurs:{index}">-</div>
+        <div slot="cell:besoinsSecurite:{index}">-</div>
+        <div slot="cell:completion:{index}">-</div>
+        <div slot="cell:indiceCyber:{index}">-</div>
+        <div slot="cell:homologation:{index}">-</div>
+        <div slot="cell:actionsRecommandees:{index}">
+          <dsfr-button
+            label="Continuer la création"
+            kind="secondary"
+            markup="a"
+            href="/service/v2/creation?id={brouillon.id}"
+            size="sm"
+            has-icon
+            icon="edit-box-line"
+          ></dsfr-button>
+        </div>
+      {:else}
+        {@const service = ligne.service}
+        {@const idService = service.id}
+        {@const indiceCyberDuService = service.indiceCyber}
+        <a
+          slot="cell:nom:{index}"
+          class="cellule-noms"
+          href="/service/{idService}"
+        >
+          <span class="denomination-service">
+            {#if service.estAdmin}
+              <dsfr-badge
+                label="Admin"
+                type="accent"
+                accent="blue-cumulus"
+                size="sm"
+              ></dsfr-badge>
+            {:else if service.estSuperviseur}
+              <dsfr-badge
+                label="Superviseur"
+                type="accent"
+                accent="orange-terre-battue"
+                size="sm"
+              ></dsfr-badge>
+            {:else if service.estProprietaire}
+              <EtiquetteProprietaire />
+            {/if}
+            <span class="nom-service">{service.nomService}</span>
+            <span class="nom-organisation">
+              {service.organisationResponsable}
+            </span>
+          </span>
+          <lab-anssi-icone nom="arrow-right-line" taille="sm"></lab-anssi-icone>
+        </a>
+        <div slot="cell:contributeurs:{index}">
+          <EtiquetteContributeurs
+            nombreContributeurs={service.nombreContributeurs}
+            onclick={() =>
+              tiroirStore.afficheContenu(TiroirGestionContributeurs, {
+                services: [service],
+              })}
+          />
+        </div>
+        <div slot="cell:besoinsSecurite:{index}">
+          {#if service.niveauSecurite}
+            <dsfr-link
+              label={referentielNiveauxSecurite[service.niveauSecurite]}
+              href="/service/{idService}/descriptionService?etape=3"
+              size="sm"
+            ></dsfr-link>
+          {/if}
+        </div>
+        <div slot="cell:completion:{index}">
+          {#if service.pourcentageCompletude !== undefined}
+            <EtiquetteCompletude
+              pourcentageCompletude={service.pourcentageCompletude}
+            />
+          {/if}
+        </div>
+        <div slot="cell:indiceCyber:{index}">
+          {#if indiceCyberDuService !== undefined}
+            <EtiquetteIndiceCyber score={indiceCyberDuService} {idService} />
+          {:else if !indicesCyberCharges}
+            <IconeChargementEnCours />
+          {/if}
+        </div>
+        <div slot="cell:homologation:{index}">
+          {#if service.statutHomologation}
+            <EtiquetteHomologation
+              statutHomologation={service.statutHomologation.id}
+              label={service.statutHomologation.libelle}
+              dateExpiration={service.statutHomologation.dateExpiration}
+              {idService}
+            />
+          {/if}
+        </div>
+        <div slot="cell:actionsRecommandees:{index}">
+          {#if service.actionRecommandee}
+            <ActionRecommandee action={service.actionRecommandee} {service} />
+          {/if}
+        </div>
       {/if}
-    </div>
-    <div slot="cell:completion:{index}">
-      {#if service.pourcentageCompletude !== undefined}
-        <EtiquetteCompletude
-          pourcentageCompletude={service.pourcentageCompletude}
-        />
-      {/if}
-    </div>
-    <div slot="cell:indiceCyber:{index}">
-      {#if indiceCyberDuService !== undefined}
-        <EtiquetteIndiceCyber score={indiceCyberDuService} {idService} />
-      {:else if !indicesCyberCharges}
-        <IconeChargementEnCours />
-      {/if}
-    </div>
-    <div slot="cell:homologation:{index}">
-      {#if service.statutHomologation}
-        <EtiquetteHomologation
-          statutHomologation={service.statutHomologation.id}
-          label={service.statutHomologation.libelle}
-          dateExpiration={service.statutHomologation.dateExpiration}
-          {idService}
-        />
-      {/if}
-    </div>
-    <div slot="cell:actionsRecommandees:{index}">
-      {#if service.actionRecommandee}
-        <ActionRecommandee action={service.actionRecommandee} {service} />
-      {/if}
-    </div>
-  {/each}
-</dsfr-table>
+    {/each}
+  </dsfr-table>
+{/key}
 
 <style lang="scss">
   .cellule-noms {
