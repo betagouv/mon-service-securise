@@ -39,6 +39,7 @@ import { ServiceCgu } from './serviceCgu.interface.js';
 import { DepotDonneesNotificationsTransactionnelles } from './depots/depotDonneesNotificationsTransactionnelles.js';
 import { DepotDonneesClesApi } from './depots/depotDonneesClesApi.js';
 import { DepotDonneesGroupesServices } from './depots/depotDonneesGroupesServices.js';
+import { DepotDonneesTagsMesures } from './depots/depotDonneesTagsMesures.js';
 import { DepotDonneesGroupesEntites } from './depots/depotDonneesGroupesEntites.js';
 
 export type ConfigDepotDonnees = {
@@ -214,6 +215,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     persistance: adaptateurPersistanceTS,
     depotAutorisations,
     busEvenements,
+  });
+
+  const depotTagsMesures = new DepotDonneesTagsMesures({
+    persistance: adaptateurPersistanceTS,
   });
 
   const depotGroupesEntites = new DepotDonneesGroupesEntites({
@@ -556,6 +561,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
       depotGroupesServices.supprimeAssociationServicesAuGroupe.bind(
         depotGroupesServices
       ),
+    sauvegardeTagsMesures: depotTagsMesures.sauvegarde.bind(depotTagsMesures),
     nouveauGroupeEntites:
       depotGroupesEntites.nouveauGroupeEntites.bind(depotGroupesEntites),
     lisGroupesEntitesDe:
