@@ -15,7 +15,11 @@
   const ouvreTiroirTags = (evenement: MouseEvent) => {
     evenement.stopPropagation();
     evenement.preventDefault();
-    tiroirStore.afficheContenu(TiroirTagsMesures, { idService, idMesure });
+    tiroirStore.afficheContenu(TiroirTagsMesures, {
+      idService,
+      idMesure,
+      tagsActuels: tags,
+    });
   };
 </script>
 
