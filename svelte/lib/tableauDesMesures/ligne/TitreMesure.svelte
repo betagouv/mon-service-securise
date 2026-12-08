@@ -18,6 +18,7 @@
     referentiel: Referentiel;
     indispensable?: boolean;
     afficheReferentielsExterne?: boolean;
+    estLectureSeule?: boolean;
     onclick: (e: MouseEvent) => void;
   }
 
@@ -26,6 +27,7 @@
     referentiel,
     indispensable = false,
     afficheReferentielsExterne = false,
+    estLectureSeule = false,
     onclick,
   }: Props = $props();
 
@@ -63,7 +65,7 @@
     thematique={mesure.thematique}
     identifiantNumerique={mesure.identifiantNumerique}
   />
-  <TagsMesure tags={mesure.tags ?? []} />
+  <TagsMesure tags={mesure.tags ?? []} {estLectureSeule} />
   {#if afficheReferentielsExterne}
     <EncartReferentielsExternes
       donnees={(mesure as MesureGenerale).mesuresReferentielsExternes!}

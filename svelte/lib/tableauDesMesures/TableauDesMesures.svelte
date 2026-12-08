@@ -422,6 +422,7 @@
               referentiel={ligne.referentiel}
               indispensable={ligne.indispensable}
               {afficheReferentielsExterne}
+              {estLectureSeule}
               onclick={() =>
                 ouvreTiroirMesure({
                   mesure: { ...ligne.mesure },
