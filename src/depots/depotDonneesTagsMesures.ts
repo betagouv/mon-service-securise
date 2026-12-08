@@ -1,6 +1,6 @@
 import { UUID } from '../typesBasiques.js';
 import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
-import { TagsMesure } from '../modeles/tagsMesure.js';
+import { Tag, TagsMesure } from '../modeles/tagsMesure.js';
 import { DepotDonneesAutorisation } from './depotDonneesAutorisations.interface.js';
 import { Autorisation } from '../modeles/autorisations/autorisation.js';
 import {
@@ -27,23 +27,23 @@ export class DepotDonneesTagsMesures {
   }
 
   async tagsDesMesuresDuService(idService: UUID): Promise<TagsMesure[]> {
-    const donnees = await this.persistance.lisTagsMesuresDuService(idService);
+    const donnees = await this.persistance.lisTagsMesuresDesServices([
+      idService,
+    ]);
     return donnees.map((d) => TagsMesure.hydrate(idService, d));
   }
 
-  async tagsDeUtilisateur(idUtilisateur: UUID): Promise<string[]> {
+  async tagsDeUtilisateur(idUtilisateur: UUID): Promise<Tag[]> {
     const autorisations: Autorisation[] =
       await this.depotAutorisations.autorisations(idUtilisateur);
     const idsServicesEnEcriture = autorisations
       .filter((a) => a.aLaPermission(ECRITURE, SECURISER))
       .map((a) => a.idService);
 
-    const tagsParService = await Promise.all(
-      idsServicesEnEcriture.map((id) =>
-        this.persistance.lisTagsMesuresDuService(id)
-      )
+    const tagsMesures = await this.persistance.lisTagsMesuresDesServices(
+      idsServicesEnEcriture
     );
-    const tousLesTags = tagsParService.flat().flatMap(({ tags }) => tags);
+    const tousLesTags = tagsMesures.flatMap(({ tags }) => tags);
 
     return [...new Set(tousLesTags)].sort((a, b) => a.localeCompare(b, 'fr'));
   }

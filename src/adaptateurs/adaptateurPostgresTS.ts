@@ -631,10 +631,14 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       .delete();
   }
 
-  async lisTagsMesuresDuService(idService: UUID): Promise<DonneesTagsMesure[]> {
+  async lisTagsMesuresDesServices(
+    idsServices: UUID[]
+  ): Promise<DonneesTagsMesure[]> {
+    if (idsServices.length === 0) return [];
+
     return this.knex(TABLES.TAGS_MESURES)
       .select({ idMesure: 'id_mesure', tags: 'tags' })
-      .where({ id_service: idService });
+      .whereIn('id_service', idsServices);
   }
 
   async sauvegardeTagsMesures(

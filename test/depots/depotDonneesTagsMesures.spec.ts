@@ -122,9 +122,9 @@ describe('Le dépôt de données des tags de mesures', () => {
 
       await unDepot().sauvegarde(unUUID('1'), [tags]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
       ]);
@@ -142,9 +142,9 @@ describe('Le dépôt de données des tags de mesures', () => {
         }),
       ]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
         { idMesure: 'RECENSEMENT.2', tags: ['Frontend'] },
@@ -161,9 +161,9 @@ describe('Le dépôt de données des tags de mesures', () => {
       tags.applique(['Frontend']);
       await unDepot().sauvegarde(unUUID('1'), [tags]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Frontend'] },
       ]);
