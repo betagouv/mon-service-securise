@@ -16,10 +16,14 @@ const creeDepot = (config = {}) => {
     adaptateurPersistance.nouveautesPourUtilisateur(idUtilisateur);
 
   const tachesDesServices = async (idUtilisateur) => {
-    const servicesUtilisateur = await depotServices.services(idUtilisateur);
-
     const taches =
       await adaptateurPersistance.tachesDeServicePour(idUtilisateur);
+
+    const idsServicesConcernes = [...new Set(taches.map((t) => t.idService))];
+    const servicesUtilisateur = await depotServices.servicesParmi(
+      idUtilisateur,
+      idsServicesConcernes
+    );
 
     return taches.map((t) => {
       const service = servicesUtilisateur.find((s) => s.id === t.idService);

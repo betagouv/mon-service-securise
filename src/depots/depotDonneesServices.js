@@ -159,6 +159,16 @@ const fabriquePersistance = (
           s1.nomService().localeCompare(s2.nomService())
         );
       },
+      ceuxDeUtilisateurParmi: async (idUtilisateur, idsServices) => {
+        if (idsServices.length === 0) return [];
+
+        const donnees = await adaptateurPersistance.servicesComplets({
+          idUtilisateur,
+          idsServices,
+        });
+
+        return Promise.all(donnees.map((d) => mappeDonneesVersDomaine(d)));
+      },
       nombreDeUtilisateur: async (idUtilisateur) =>
         adaptateurPersistance.nombreServices(idUtilisateur),
       tous: async () => {
@@ -340,6 +350,9 @@ const creeDepot = (config = {}) => {
     metsAJourProprieteService('rolesResponsabilites', ...params);
 
   const services = (idUtilisateur) => p.lis.ceuxDeUtilisateur(idUtilisateur);
+
+  const servicesParmi = (idUtilisateur, idsServices) =>
+    p.lis.ceuxDeUtilisateurParmi(idUtilisateur, idsServices);
 
   const nombreServices = (idUtilisateur) =>
     p.lis.nombreDeUtilisateur(idUtilisateur);
@@ -891,6 +904,7 @@ const creeDepot = (config = {}) => {
     service,
     serviceExiste,
     services,
+    servicesParmi,
     supprimeContributeur,
     supprimeMesureSpecifiqueDuService,
     supprimeRisqueSpecifiqueDuService,

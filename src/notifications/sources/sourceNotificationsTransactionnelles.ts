@@ -25,18 +25,28 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
   ) {}
 
   async notificationsPour(idUtilisateur: UUID): Promise<Notification[]> {
-    const notifications =
-      await this.depotDonnees.lisNotifications(idUtilisateur);
-
-    const lesServices = await this.depotDonnees.services(idUtilisateur);
-
-    return notifications
-      .filter((n) => n.donnees().date <= this.adaptateurHorloge.maintenant())
+    const maintenant = this.adaptateurHorloge.maintenant();
+    const notificationsAAfficher = (
+      await this.depotDonnees.lisNotifications(idUtilisateur)
+    )
+      .filter((n) => n.donnees().date <= maintenant)
       .filter(
         (n) =>
           !n.donnees().dateExpiration ||
-          n.donnees().dateExpiration! > this.adaptateurHorloge.maintenant()
-      )
+          n.donnees().dateExpiration! > maintenant
+      );
+
+    const idsServicesConcernes = [
+      ...new Set(
+        notificationsAAfficher.map((n) => n.donnees().metadonnees.idService)
+      ),
+    ];
+    const lesServices = await this.depotDonnees.servicesParmi(
+      idUtilisateur,
+      idsServicesConcernes
+    );
+
+    return notificationsAAfficher
       .map((n) => {
         const { idService } = n.donnees().metadonnees;
         const service = lesServices.find((s) => s.id === idService);

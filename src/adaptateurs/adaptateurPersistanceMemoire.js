@@ -117,6 +117,7 @@ const nouvelAdaptateur = (
 
   const servicesComplets = async ({
     idUtilisateur,
+    idsServices,
     idService,
     hashSirets,
     tous,
@@ -128,7 +129,11 @@ const nouvelAdaptateur = (
       if (parId) servicesRetenus.push(parId);
     } else if (idUtilisateur) {
       const deUtilisateur = await services(idUtilisateur);
-      servicesRetenus.push(...deUtilisateur);
+      servicesRetenus.push(
+        ...deUtilisateur.filter(
+          (s) => !idsServices || idsServices.includes(s.id)
+        )
+      );
     } else if (hashSirets) {
       const desSirets = donnees.services.filter((s) =>
         hashSirets.includes(s.siretHash)

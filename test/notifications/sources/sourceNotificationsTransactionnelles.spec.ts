@@ -39,7 +39,7 @@ describe('Les notifications transactionnelles', () => {
       maintenant: () => new Date(),
     };
 
-    depotDonnees.services = async () => [
+    depotDonnees.servicesParmi = async () => [
       unServiceV2()
         .avecNomService('Mairie de Bordeaux')
         .avecId(idService)
@@ -186,7 +186,7 @@ describe('Les notifications transactionnelles', () => {
       });
 
       it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-        depotDonnees.services = async () => [];
+        depotDonnees.servicesParmi = async () => [];
 
         const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -256,7 +256,7 @@ describe('Les notifications transactionnelles', () => {
       });
 
       it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-        depotDonnees.services = async () => [];
+        depotDonnees.servicesParmi = async () => [];
 
         const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -353,7 +353,7 @@ describe('Les notifications transactionnelles', () => {
       });
 
       it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-        depotDonnees.services = async () => [];
+        depotDonnees.servicesParmi = async () => [];
 
         const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -423,7 +423,7 @@ describe('Les notifications transactionnelles', () => {
       });
 
       it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-        depotDonnees.services = async () => [];
+        depotDonnees.servicesParmi = async () => [];
 
         const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -497,7 +497,7 @@ describe('Les notifications transactionnelles', () => {
     });
 
     it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-      depotDonnees.services = async () => [];
+      depotDonnees.servicesParmi = async () => [];
 
       const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -554,7 +554,7 @@ describe('Les notifications transactionnelles', () => {
     });
 
     it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-      depotDonnees.services = async () => [];
+      depotDonnees.servicesParmi = async () => [];
 
       const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -603,7 +603,7 @@ describe('Les notifications transactionnelles', () => {
     });
 
     it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
-      depotDonnees.services = async () => [];
+      depotDonnees.servicesParmi = async () => [];
 
       const notifications = await laSource().notificationsPour(idUtilisateur);
 
@@ -633,5 +633,36 @@ describe('Les notifications transactionnelles', () => {
     const notifications = await laSource().notificationsPour(idUtilisateur);
 
     expect(notifications).toHaveLength(0);
+  });
+
+  it('ne lit, une seule fois chacun, que les services des notifications à afficher', async () => {
+    await depotDonnees.sauvegardeNotificationTransactionnelle(
+      notificationInvitationService()
+    );
+    await depotDonnees.sauvegardeNotificationTransactionnelle(
+      notificationMesureGenerale('mentionDansMesure')
+    );
+    await depotDonnees.sauvegardeNotificationTransactionnelle(
+      NotificationTransactionnelle.nouveau({
+        idActeur: idUtilisateur,
+        idDestinataire: idUtilisateur,
+        type: 'invitationService',
+        date: dateNotif,
+        metadonnees: { idService: unUUID('S2') },
+        dateExpiration: new Date('2025-01-01'),
+      })
+    );
+    let servicesLus: { idUtilisateur: string; idsServices: string[] };
+    depotDonnees.servicesParmi = async (idUtilisateurLu, idsServicesLus) => {
+      servicesLus = {
+        idUtilisateur: idUtilisateurLu,
+        idsServices: idsServicesLus,
+      };
+      return [];
+    };
+
+    await laSource().notificationsPour(idUtilisateur);
+
+    expect(servicesLus!).toEqual({ idUtilisateur, idsServices: [idService] });
   });
 });

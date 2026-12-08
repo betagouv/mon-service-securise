@@ -96,6 +96,38 @@ describe('Le dépôt de données des notifications', () => {
       expect(idUtilisateurUtilise).to.be('U1');
     });
 
+    it('ne lit, une seule fois chacun, que les services concernés par les tâches', async () => {
+      let lectureDemandee;
+      adaptateurPersistance.servicesComplets = async (configuration) => {
+        lectureDemandee = configuration;
+        return [];
+      };
+      adaptateurPersistance.tachesDeServicePour = async (_) => [
+        { idService: 'S1' },
+        { idService: 'S1' },
+      ];
+
+      await depotNotifications.tachesDesServices('U1');
+
+      expect(lectureDemandee).to.eql({
+        idUtilisateur: 'U1',
+        idsServices: ['S1'],
+      });
+    });
+
+    it("ne lit aucun service quand l'utilisateur n'a pas de tâche", async () => {
+      let serviceLu = false;
+      adaptateurPersistance.servicesComplets = async () => {
+        serviceLu = true;
+        return [];
+      };
+      adaptateurPersistance.tachesDeServicePour = async (_) => [];
+
+      await depotNotifications.tachesDesServices('U1');
+
+      expect(serviceLu).to.be(false);
+    });
+
     it('complète chaque tâche avec son service', async () => {
       await adaptateurPersistance.ajouteUtilisateur(
         'U1',
