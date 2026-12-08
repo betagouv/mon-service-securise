@@ -15,14 +15,12 @@ describe('Le dépôt de données des tags de mesures', () => {
 
   describe("sur demande des tags des mesures d'un service", () => {
     it('renvoie les tags de chaque mesure taguée du service', async () => {
-      await persistance.sauvegardeTagsMesure(unUUID('1'), {
-        idMesure: 'RECENSEMENT.1',
-        tags: ['Pentest'],
-      });
-      await persistance.sauvegardeTagsMesure(unUUID('2'), {
-        idMesure: 'RECENSEMENT.1',
-        tags: ['Autre'],
-      });
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+      await persistance.sauvegardeTagsMesures(unUUID('2'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
+      ]);
 
       const tags = await unDepot().tagsDesMesuresDuService(unUUID('1'));
 
@@ -43,13 +41,52 @@ describe('Le dépôt de données des tags de mesures', () => {
         tags: ['Backend'],
       });
 
-      await unDepot().sauvegarde(tags);
+      await unDepot().sauvegarde(unUUID('1'), [tags]);
 
       const tagsPersistes = await persistance.lisTagsMesuresDuService(
         unUUID('1')
       );
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
+      ]);
+    });
+
+    it('persiste les tags de plusieurs mesures', async () => {
+      await unDepot().sauvegarde(unUUID('1'), [
+        TagsMesure.hydrate(unUUID('1'), {
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Backend'],
+        }),
+        TagsMesure.hydrate(unUUID('1'), {
+          idMesure: 'RECENSEMENT.2',
+          tags: ['Frontend'],
+        }),
+      ]);
+
+      const tagsPersistes = await persistance.lisTagsMesuresDuService(
+        unUUID('1')
+      );
+      expect(tagsPersistes).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['Frontend'] },
+      ]);
+    });
+
+    it("remplace les tags d'une mesure déjà taguée", async () => {
+      const tags = TagsMesure.hydrate(unUUID('1'), {
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Backend'],
+      });
+      await unDepot().sauvegarde(unUUID('1'), [tags]);
+
+      tags.applique(['Frontend']);
+      await unDepot().sauvegarde(unUUID('1'), [tags]);
+
+      const tagsPersistes = await persistance.lisTagsMesuresDuService(
+        unUUID('1')
+      );
+      expect(tagsPersistes).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['Frontend'] },
       ]);
     });
   });

@@ -14,8 +14,13 @@ export class DepotDonneesTagsMesures {
     return donnees.map((d) => TagsMesure.hydrate(idService, d));
   }
 
-  async sauvegarde(tagsMesure: TagsMesure): Promise<void> {
-    const { idService, ...donnees } = tagsMesure.donnees();
-    await this.persistance.sauvegardeTagsMesure(idService, donnees);
+  async sauvegarde(idService: UUID, tagsMesures: TagsMesure[]): Promise<void> {
+    await this.persistance.sauvegardeTagsMesures(
+      idService,
+      tagsMesures.map((t) => {
+        const { idMesure, tags } = t.donnees();
+        return { idMesure, tags };
+      })
+    );
   }
 }
