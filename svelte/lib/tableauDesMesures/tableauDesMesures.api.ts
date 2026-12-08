@@ -63,3 +63,10 @@ export const associeModelesMesureSpecifiqueAuService = async (
     idsModeles,
   });
 };
+
+export const appliqueTagsMesures = async (
+  idService: IdService,
+  mesures: { idMesure: string; tags: string[] }[]
+) => {
+  await axios.put(`/api/tags-mesures/service/${idService}`, { mesures });
+};
