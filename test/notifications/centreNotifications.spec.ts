@@ -282,7 +282,7 @@ describe('Le centre de notifications', () => {
       it('marque toutes les notifications comme lues', async () => {
         const idService = unUUID('S');
         const idActeur = unUUIDRandom();
-        depotDonnees.services = async () => [
+        depotDonnees.servicesParmi = async () => [
           unServiceV2()
             .avecNContributeurs(1, [idActeur])
             .avecId(idService)

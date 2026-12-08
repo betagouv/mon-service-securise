@@ -127,6 +127,20 @@ describe('Le dépôt de données des services', () => {
       expect(services[0].suggestionsActions[0].nature).to.equal('siret');
     });
 
+    it("ne lit, parmi les services demandés, que ceux d'un utilisateur donné", async () => {
+      const services = await depot.servicesParmi('456', ['123', '789']);
+
+      expect(services.length).to.equal(1);
+      expect(services[0]).to.be.a(Service);
+      expect(services[0].id).to.equal('123');
+    });
+
+    it("ne lit aucun service quand aucun n'est demandé", async () => {
+      const services = await depot.servicesParmi('456', []);
+
+      expect(services).to.eql([]);
+    });
+
     it("connaît le nombre de services d'un utilisateur donné", async () => {
       const nombreServices = await depot.nombreServices('456');
 

@@ -339,6 +339,37 @@ describe("L'adaptateur persistance Postgres", () => {
       );
     });
 
+    it("sait lire, parmi les services demandés, uniquement ceux auxquels l'utilisateur a accès", async () => {
+      const idUtilisateur = await insereUtilisateur();
+      const idAutreUtilisateur = await insereUtilisateur();
+      const idServiceDemande = await insereService('siret-1');
+      const idServiceNonDemande = await insereService('siret-2');
+      const idServiceInaccessible = await insereService('siret-3');
+      await insereAutorisation(idUtilisateur, idServiceDemande);
+      await insereAutorisation(idUtilisateur, idServiceNonDemande);
+      await insereAutorisation(idAutreUtilisateur, idServiceInaccessible);
+
+      const services = await persistance.servicesComplets({
+        idUtilisateur,
+        idsServices: [idServiceDemande, idServiceInaccessible],
+      });
+
+      expect(services.map((s) => s.id)).to.eql([idServiceDemande]);
+    });
+
+    it("ne lit aucun service de l'utilisateur si la liste de services demandés est vide", async () => {
+      const idUtilisateur = await insereUtilisateur();
+      const idService = await insereService('siret-1');
+      await insereAutorisation(idUtilisateur, idService);
+
+      const services = await persistance.servicesComplets({
+        idUtilisateur,
+        idsServices: [],
+      });
+
+      expect(services.length).to.be(0);
+    });
+
     it("sait lire tous les contributeurs des services d'un utilisateur, sans ceux des autres services", async () => {
       const idUtilisateur = await insereUtilisateur();
       const idContributeur = await insereUtilisateur();

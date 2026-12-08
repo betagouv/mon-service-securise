@@ -187,7 +187,8 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     )[0].count >= 1;
 
   const servicesComplets = async (configurationDuWhere) => {
-    const { idUtilisateur, idService, hashSirets, tous } = configurationDuWhere;
+    const { idUtilisateur, idsServices, idService, hashSirets, tous } =
+      configurationDuWhere;
 
     const erreurDeConfiguration = () => {
       const json = JSON.stringify(configurationDuWhere);
@@ -197,13 +198,17 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     };
 
     const where = () => {
-      if (idUtilisateur)
-        return `
+      const servicesDeUtilisateur = `
             WHERE s.id IN (
                 SELECT (a.donnees->>'idService')::uuid
                 FROM autorisations a
                 WHERE (a.donnees->>'idUtilisateur')::uuid = :idUtilisateur
             )`;
+
+      if (idUtilisateur && idsServices)
+        return `${servicesDeUtilisateur} AND s.id = ANY(:idsServices::uuid[])`;
+
+      if (idUtilisateur) return servicesDeUtilisateur;
 
       if (idService) return `WHERE s.id = :idService`;
 
@@ -252,7 +257,7 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
                                   WHERE t.id_service = s.id) tags_du_service ON TRUE
           ${where()};
       `,
-      { idUtilisateur, idService, hashSirets }
+      { idUtilisateur, idsServices, idService, hashSirets }
     );
 
     return requete.rows.map((s) => ({
