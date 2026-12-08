@@ -52,6 +52,10 @@
     return 1;
   });
 
+  // Passé en `|| undefined` aux attributs du web component : un `false`
+  // deviendrait l'attribut "false", que dsfr-table lit comme vrai.
+  let aPlusieursPages = $derived(lignes.length > NOMBRE_LIGNES_PAR_PAGE);
+
   let indexPremiereLigneDeLaPage = $derived(
     (pageCourante - 1) * NOMBRE_LIGNES_PAR_PAGE
   );
@@ -80,9 +84,9 @@
     )}
     total-rows={lignes.length}
     items-per-page={JSON.stringify([NOMBRE_LIGNES_PAR_PAGE])}
-    has-footer
-    has-footer-select
-    has-footer-pagination
+    has-footer={aPlusieursPages || undefined}
+    has-footer-select={aPlusieursPages || undefined}
+    has-footer-pagination={aPlusieursPages || undefined}
     onpagechanged={(e: CustomEvent<number>) => {
       pageCourante = e.detail;
     }}
