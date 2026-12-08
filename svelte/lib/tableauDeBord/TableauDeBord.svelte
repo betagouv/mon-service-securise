@@ -254,11 +254,13 @@
           />
         </div>
         <div slot="panel-{index + 1}">
-          <TableauxDesServicesAvecActions
-            indicesCyberCharges={indiceCyberMoyen !== undefined}
-            groupes={groupesServices}
-            {idGroupeOuvert}
-          />
+          {#if idTabActive === index}
+            <TableauxDesServicesAvecActions
+              indicesCyberCharges={indiceCyberMoyen !== undefined}
+              groupes={groupesServices}
+              {idGroupeOuvert}
+            />
+          {/if}
         </div>
       {/each}
     </dsfr-tabs>
