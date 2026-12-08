@@ -12,6 +12,7 @@
   import CartouchesMesure from '../../ui/CartouchesMesure.svelte';
   import { echappePourRegExp } from '../../outils/string';
   import TagsMesure from './TagsMesure.svelte';
+  import { featureFlags } from '../../ui/stores/featureFlags.store';
 
   interface Props {
     mesure: MesureSpecifique | MesureGenerale;
@@ -65,7 +66,9 @@
     thematique={mesure.thematique}
     identifiantNumerique={mesure.identifiantNumerique}
   />
-  <TagsMesure tags={mesure.tags ?? []} {estLectureSeule} />
+  {#if $featureFlags.avecTagsMesures}
+    <TagsMesure tags={mesure.tags ?? []} {estLectureSeule} />
+  {/if}
   {#if afficheReferentielsExterne}
     <EncartReferentielsExternes
       donnees={(mesure as MesureGenerale).mesuresReferentielsExternes!}
