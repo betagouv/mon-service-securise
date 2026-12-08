@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
@@ -14,9 +15,10 @@
   interface Props {
     idService: IdService;
     idMesure: string;
+    tagsActuels: string[];
   }
 
-  let { idService, idMesure }: Props = $props();
+  let { idService, idMesure, tagsActuels }: Props = $props();
 
   let tagsUtilisateur: string[] = $state([]);
 
@@ -24,10 +26,17 @@
     tagsUtilisateur = await api.recupereTagsUtilisateur();
   });
 
-  const tags = ['API', 'Pentest'];
+  const tagsCoches = new SvelteSet<string>(untrack(() => tagsActuels));
+
+  const basculeTag = (tag: string, estCoche: boolean) => {
+    if (estCoche) tagsCoches.add(tag);
+    else tagsCoches.delete(tag);
+  };
 
   const appliqueLesTags = async () => {
-    await api.appliqueTagsMesures(idService, [{ idMesure, tags }]);
+    await api.appliqueTagsMesures(idService, [
+      { idMesure, tags: [...tagsCoches] },
+    ]);
     tiroirStore.ferme();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
@@ -41,7 +50,13 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
-      <dsfr-checkbox id="tag-{tag}" name="tag-{tag}" label={tag} size="md"
+      <dsfr-checkbox
+        id="tag-{tag}"
+        name="tag-{tag}"
+        label={tag}
+        size="md"
+        checked={tagsCoches.has(tag)}
+        onvaluechanged={(e: CustomEvent<boolean>) => basculeTag(tag, e.detail)}
       ></dsfr-checkbox>
     {/each}
   </div>
