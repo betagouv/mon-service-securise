@@ -33,6 +33,28 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
     });
   });
 
+  describe('quand requête GET sur `/api/tags-mesures/utilisateur`', () => {
+    beforeEach(() => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'U1',
+        featureFlags: { avecTagsMesures: true },
+      });
+    });
+
+    it("renvoie les tags de l'utilisateur", async () => {
+      const reponse = await testeur.get('/api/tags-mesures/utilisateur');
+
+      expect(reponse.status).toBe(200);
+      expect(reponse.body).toEqual([
+        'Application web',
+        'Prioritaire',
+        'Hébergement externalisé',
+        'API',
+        'Données personnelles',
+      ]);
+    });
+  });
+
   describe('quand requête PUT sur `/api/tags-mesures/service/:id`', () => {
     const idService = unUUID('S');
     const url = `/api/tags-mesures/service/${idService}`;

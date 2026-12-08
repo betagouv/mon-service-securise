@@ -64,6 +64,11 @@ export const associeModelesMesureSpecifiqueAuService = async (
   });
 };
 
+export const recupereTagsUtilisateur = async () => {
+  const reponse = await axios.get<string[]>('/api/tags-mesures/utilisateur');
+  return reponse.data;
+};
+
 export const appliqueTagsMesures = async (
   idService: IdService,
   mesures: { idMesure: string; tags: string[] }[]

@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import { toasterStore } from '../../ui/stores/toaster.store';
-  import { appliqueTagsMesures } from '../tableauDesMesures.api';
+  import * as api from '../tableauDesMesures.api';
   import type { IdService } from '../tableauDesMesures.d';
 
   export const titre = 'Taguer 1 mesure';
@@ -17,10 +18,16 @@
 
   let { idService, idMesure }: Props = $props();
 
+  let tagsUtilisateur: string[] = $state([]);
+
+  onMount(async () => {
+    tagsUtilisateur = await api.recupereTagsUtilisateur();
+  });
+
   const tags = ['API', 'Pentest'];
 
   const appliqueLesTags = async () => {
-    await appliqueTagsMesures(idService, [{ idMesure, tags }]);
+    await api.appliqueTagsMesures(idService, [{ idMesure, tags }]);
     tiroirStore.ferme();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
@@ -30,7 +37,15 @@
   };
 </script>
 
-<ContenuTiroir />
+<ContenuTiroir>
+  <h4>Tags</h4>
+  <div class="conteneur-tags">
+    {#each tagsUtilisateur as tag (tag)}
+      <dsfr-checkbox id="tag-{tag}" name="tag-{tag}" label={tag} size="md"
+      ></dsfr-checkbox>
+    {/each}
+  </div>
+</ContenuTiroir>
 <ActionsTiroir>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button
@@ -45,3 +60,19 @@
     onclick={appliqueLesTags}
   ></dsfr-button>
 </ActionsTiroir>
+
+<style lang="scss">
+  h4 {
+    color: #161616;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 2rem;
+    margin: 0;
+  }
+
+  .conteneur-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+</style>
