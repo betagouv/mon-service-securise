@@ -219,6 +219,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
 
   const depotTagsMesures = new DepotDonneesTagsMesures({
     persistance: adaptateurPersistanceTS,
+    depotAutorisations,
   });
 
   const depotGroupesEntites = new DepotDonneesGroupesEntites({
