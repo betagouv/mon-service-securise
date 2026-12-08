@@ -1,18 +1,34 @@
 <script lang="ts">
+  import { tiroirStore } from '../../ui/stores/tiroir.store';
+  import TiroirTagsMesures from '../tags/TiroirTagsMesures.svelte';
+
   interface Props {
     tags: string[];
   }
 
   let { tags }: Props = $props();
+
+  const ouvreTiroirTags = (evenement: MouseEvent) => {
+    evenement.stopPropagation();
+    tiroirStore.afficheContenu(TiroirTagsMesures, {});
+  };
 </script>
 
-{#if tags.length > 0}
-  <div class="tags-mesure">
-    {#each tags as tag (tag)}
-      <dsfr-tag label={tag} size="sm" hasIcon icon="hashtag"></dsfr-tag>
-    {/each}
-  </div>
-{/if}
+<div class="tags-mesure">
+  {#each tags as tag (tag)}
+    <dsfr-tag label={tag} size="sm" has-icon icon="hashtag"></dsfr-tag>
+  {/each}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <dsfr-tag
+    label="Ajouter des tags"
+    type="clickable"
+    href="#"
+    size="sm"
+    has-icon
+    icon="add-line"
+    onclick={ouvreTiroirTags}
+  ></dsfr-tag>
+</div>
 
 <style lang="scss">
   .tags-mesure {
