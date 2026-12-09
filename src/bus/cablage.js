@@ -82,6 +82,7 @@ import { consigneNotificationTransactionnelleModifieeDansJournal } from './abonn
 import { consigneNotificationModificationResponsable } from './abonnements/consigneNotificationModificationResponsable.js';
 import { consigneNotificationEcheanceMesureBientotExpiree } from './abonnements/consigneNotificationEcheanceMesureBientotExpiree.js';
 import { supprimeNotificationsTransactionnelles } from './abonnements/supprimeNotificationsTransactionnellesService.js';
+import { supprimeNotificationsMesuresGeneralesServiceMigre } from './abonnements/supprimeNotificationsMesuresGeneralesServiceMigre.js';
 import { consigneNotificationsExpirationHomologation } from './abonnements/consigneNotificationsExpirationHomologation.js';
 import { EvenementContributeurAjoute } from './evenementContributeurAjoute.js';
 import { consigneNotificationInvitationsServices } from './abonnements/consigneNotificationInvitationsServices.js';
@@ -325,6 +326,7 @@ const cableTousLesAbonnes = (
   busEvenements.abonnePlusieurs(EvenementServiceV1MigreEnV2, [
     consigneServiceV1MigreEnV2({ adaptateurJournal }),
     consigneCompletudeDansJournal({ adaptateurJournal }),
+    supprimeNotificationsMesuresGeneralesServiceMigre({ depotDonnees }),
   ]);
 
   busEvenements.abonne(

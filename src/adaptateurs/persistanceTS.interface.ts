@@ -42,6 +42,9 @@ export interface PersistanceTS {
   supprimeNotificationsTransactionnellesDuService: (
     idService: UUID
   ) => Promise<void>;
+  supprimeNotificationsMesuresGeneralesDuService: (
+    idService: UUID
+  ) => Promise<void>;
   lisClesApiDe: (idUtilisateur: UUID) => Promise<DonneesCleApi[]>;
   lisCleApiParEmpreinte: (
     empreinte: string

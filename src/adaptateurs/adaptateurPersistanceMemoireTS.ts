@@ -194,6 +194,22 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
       );
   }
 
+  async supprimeNotificationsMesuresGeneralesDuService(
+    idService: UUID
+  ): Promise<void> {
+    const estMesureGeneraleDuService = (
+      n: DonneesNotificationTransactionnelle
+    ) =>
+      n.metadonnees.idService === idService &&
+      'typeMesure' in n.metadonnees &&
+      n.metadonnees.typeMesure === 'generale';
+
+    this.donnees.notificationsTransactionnelles =
+      this.donnees.notificationsTransactionnelles.filter(
+        (n) => !estMesureGeneraleDuService(n)
+      );
+  }
+
   async lisClesApiDe(idUtilisateur: UUID): Promise<DonneesCleApi[]> {
     return this.donnees.clesApi.filter(
       (c) => c.idUtilisateur === idUtilisateur

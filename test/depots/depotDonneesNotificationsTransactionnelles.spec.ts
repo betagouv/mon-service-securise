@@ -202,4 +202,38 @@ describe('Le dépôt de données des notifications transactionnelles', () => {
       );
     });
   });
+
+  describe("sur demande de suppression des notifications de mesures générales d'un service", () => {
+    it('ne conserve que les notifications qui ne concernent pas une mesure générale', async () => {
+      const notificationMesureGenerale = uneNotification();
+      const notificationMesureSpecifique = NotificationTransactionnelle.nouveau(
+        {
+          idActeur: unUUID('A'),
+          idDestinataire: unUUID('D'),
+          type: 'mentionDansMesure',
+          date: new Date(),
+          metadonnees: {
+            idService: unUUID('S'),
+            typeMesure: 'specifique',
+            idMesure: unUUID('M'),
+          },
+        }
+      );
+      await persistance.sauvegardeNotificationTransactionnelle(
+        notificationMesureGenerale.donnees()
+      );
+      await persistance.sauvegardeNotificationTransactionnelle(
+        notificationMesureSpecifique.donnees()
+      );
+
+      await unDepot().supprimeNotificationsMesuresGeneralesDuService(
+        unUUID('S')
+      );
+
+      const restantes = await persistance.lisNotificationsDe(unUUID('D'));
+      expect(restantes.map((n) => n.id)).toEqual([
+        notificationMesureSpecifique.donnees().id,
+      ]);
+    });
+  });
 });

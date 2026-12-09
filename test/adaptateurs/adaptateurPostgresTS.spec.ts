@@ -892,6 +892,54 @@ describe("L'adaptateur persistance Postgres", () => {
     });
   });
 
+  describe("sur demande de suppression des notifications de mesures générales d'un service", () => {
+    it('ne supprime que les notifications de mesures générales du service', async () => {
+      const idService = unUUIDRandom();
+      const idAutreService = unUUIDRandom();
+      await insereUneNotification({
+        metadonnees: {
+          idService,
+          idMesure: 'analyseProtectionDonnees',
+          typeMesure: 'generale',
+        },
+      });
+      await insereUneNotification({
+        metadonnees: {
+          idService,
+          idMesure: unUUIDRandom(),
+          typeMesure: 'specifique',
+        },
+      });
+      await insereUneNotification({
+        type: 'invitationService',
+        metadonnees: { idService },
+      });
+      await insereUneNotification({
+        metadonnees: {
+          idService: idAutreService,
+          idMesure: 'analyseProtectionDonnees',
+          typeMesure: 'generale',
+        },
+      });
+
+      await persistance.supprimeNotificationsMesuresGeneralesDuService(
+        idService
+      );
+
+      const restantes = await trx
+        .table('notifications_transactionnelles')
+        .select();
+      expect(restantes).toHaveLength(3);
+      expect(
+        restantes.filter(
+          (n) =>
+            n.metadonnees.idService === idService &&
+            n.metadonnees.typeMesure === 'generale'
+        )
+      ).toHaveLength(0);
+    });
+  });
+
   describe("sur demande de sauvegarde d'une clé d'API", () => {
     it('insère une nouvelle clé', async () => {
       const cle = uneCleApi();
