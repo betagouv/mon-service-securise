@@ -18,6 +18,19 @@ import {
 import Service from '../../modeles/service.js';
 import { IdMesure } from '../../referentiel.types.js';
 
+const concerneUneMesureGeneraleInconnue = (
+  n: NotificationTransactionnelle,
+  service: Service
+) => {
+  const { metadonnees } = n.donnees();
+  if (!('typeMesure' in metadonnees) || metadonnees.typeMesure !== 'generale')
+    return false;
+
+  return !service.referentiel.estIdentifiantMesureConnu(
+    metadonnees.idMesure as IdMesure
+  );
+};
+
 export class SourceNotificationsTransactionnelles implements SourceNotifications {
   constructor(
     private readonly depotDonnees: DepotDonnees,
@@ -51,6 +64,7 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
         const { idService } = n.donnees().metadonnees;
         const service = lesServices.find((s) => s.id === idService);
         if (!service) return undefined;
+        if (concerneUneMesureGeneraleInconnue(n, service)) return undefined;
 
         let donnees;
         const typeNotification = n.donnees().type;

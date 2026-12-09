@@ -635,6 +635,31 @@ describe('Les notifications transactionnelles', () => {
     expect(notifications).toHaveLength(0);
   });
 
+  it("filtre les notifications d'une mesure générale absente du référentiel du service", async () => {
+    const notificationMesureV1 = NotificationTransactionnelle.nouveau({
+      idActeur,
+      idDestinataire: idUtilisateur,
+      type: 'responsableMesure',
+      date: dateNotif,
+      metadonnees: {
+        idService,
+        idMesure: 'identificationDonneesSensibles',
+        typeMesure: 'generale',
+      },
+    });
+    await depotDonnees.sauvegardeNotificationTransactionnelle(
+      notificationMesureV1
+    );
+    await depotDonnees.sauvegardeNotificationTransactionnelle(
+      notificationMesureGenerale('mentionDansMesure')
+    );
+
+    const notifications = await laSource().notificationsPour(idUtilisateur);
+
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].type).toBe('mention');
+  });
+
   it('ne lit, une seule fois chacun, que les services des notifications à afficher', async () => {
     await depotDonnees.sauvegardeNotificationTransactionnelle(
       notificationInvitationService()
