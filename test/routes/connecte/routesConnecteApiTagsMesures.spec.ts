@@ -41,17 +41,20 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
       });
     });
 
-    it("renvoie les tags de l'utilisateur", async () => {
+    it("renvoie les tags de l'utilisateur courant", async () => {
+      let idUtilisateurRecu: UUID | undefined;
+      testeur.depotDonnees().tagsDeUtilisateur = async (
+        idUtilisateur: UUID
+      ) => {
+        idUtilisateurRecu = idUtilisateur;
+        return ['API', 'Pentest'];
+      };
+
       const reponse = await testeur.get('/api/tags-mesures/utilisateur');
 
       expect(reponse.status).toBe(200);
-      expect(reponse.body).toEqual([
-        'Application web',
-        'Prioritaire',
-        'Hébergement externalisé',
-        'API',
-        'Données personnelles',
-      ]);
+      expect(idUtilisateurRecu).toBe('U1');
+      expect(reponse.body).toEqual(['API', 'Pentest']);
     });
   });
 
