@@ -3,6 +3,7 @@
   import { SvelteSet } from 'svelte/reactivity';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
+  import CreerTag from './CreerTag.svelte';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import { toasterStore } from '../../ui/stores/toaster.store';
   import * as api from '../tableauDesMesures.api';
@@ -33,6 +34,13 @@
     else tagsCoches.delete(tag);
   };
 
+  let creationTagEnCours = $state(false);
+
+  const ajouteTagCree = (tag: string) => {
+    if (!tagsUtilisateur.includes(tag)) tagsUtilisateur.push(tag);
+    tagsCoches.add(tag);
+  };
+
   const appliqueLesTags = async () => {
     await api.appliqueTagsMesures(idService, [
       { idMesure, tags: [...tagsCoches] },
@@ -60,6 +68,7 @@
       ></dsfr-checkbox>
     {/each}
   </div>
+  <CreerTag bind:enCreation={creationTagEnCours} onSubmit={ajouteTagCree} />
 </ContenuTiroir>
 <ActionsTiroir>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -72,6 +81,7 @@
   <dsfr-button
     label="Appliquer les tags"
     kind="primary"
+    disabled={creationTagEnCours}
     onclick={appliqueLesTags}
   ></dsfr-button>
 </ActionsTiroir>
