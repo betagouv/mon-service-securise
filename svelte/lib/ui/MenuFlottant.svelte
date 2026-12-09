@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FermetureSurClicEnDehors from './FermetureSurClicEnDehors.svelte';
+
   interface Props {
     parDessusDeclencheur?: boolean;
     fermeMenuSiClicInterne?: boolean;
@@ -22,6 +24,8 @@
     declencheur,
     children,
   }: Props = $props();
+
+  const popoverSupporte = 'showPopover' in HTMLElement.prototype;
 
   let declencheurEl: HTMLButtonElement | undefined = $state();
   let contenuEl: HTMLDivElement | undefined = $state();
@@ -62,6 +66,10 @@
 
   $effect(() => {
     if (!contenuEl) return;
+    if (!popoverSupporte) {
+      if (menuOuvert) positionneContreLeDeclencheur();
+      return;
+    }
     const popoverOuvert = contenuEl.matches(':popover-open');
     if (menuOuvert && !popoverOuvert) {
       contenuEl.showPopover();
@@ -101,16 +109,25 @@
   </button>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="svelte-menu-flottant"
-    popover="auto"
+    class={[
+      'svelte-menu-flottant',
+      { parDessusDeclencheur, invisible: !popoverSupporte && !menuOuvert },
+    ]}
+    popover={popoverSupporte ? 'auto' : undefined}
     bind:this={contenuEl}
-    class:parDessusDeclencheur
     onbeforetoggle={synchroniseAvecLePopover}
     onclick={fermeSiClicInterne}
   >
     {@render children?.()}
   </div>
 </div>
+
+{#if !popoverSupporte && declencheurEl && contenuEl}
+  <FermetureSurClicEnDehors
+    bind:doitEtreOuvert={menuOuvert}
+    elements={[declencheurEl, contenuEl]}
+  />
+{/if}
 
 <style>
   .conteneur {
@@ -131,10 +148,15 @@
     overflow: visible;
     color: inherit;
     transform: translateX(-100%);
+    z-index: 100;
   }
 
   .svelte-menu-flottant.parDessusDeclencheur {
     transform: translate(0, -1px);
+  }
+
+  .invisible {
+    display: none;
   }
 
   button {
