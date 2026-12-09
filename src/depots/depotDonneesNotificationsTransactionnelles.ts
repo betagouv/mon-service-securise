@@ -23,6 +23,9 @@ export type PersistanceNotificationTransactionnelle = {
   supprimeNotificationsTransactionnellesDuService(
     idService: UUID
   ): Promise<void>;
+  supprimeNotificationsMesuresGeneralesDuService(
+    idService: UUID
+  ): Promise<void>;
 };
 
 export class DepotDonneesNotificationsTransactionnelles {
@@ -91,6 +94,12 @@ export class DepotDonneesNotificationsTransactionnelles {
 
   async supprimeNotificationsTransactionnellesDuService(idService: UUID) {
     await this.persistance.supprimeNotificationsTransactionnellesDuService(
+      idService
+    );
+  }
+
+  async supprimeNotificationsMesuresGeneralesDuService(idService: UUID) {
+    await this.persistance.supprimeNotificationsMesuresGeneralesDuService(
       idService
     );
   }

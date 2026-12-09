@@ -529,6 +529,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
       depotNotificationsTransactionnelles.supprimeNotificationsTransactionnellesDuService.bind(
         depotNotificationsTransactionnelles
       ),
+    supprimeNotificationsMesuresGeneralesDuService:
+      depotNotificationsTransactionnelles.supprimeNotificationsMesuresGeneralesDuService.bind(
+        depotNotificationsTransactionnelles
+      ),
     lisAdminOrganisations: depotAdminsOrganisations.lisAdminOrganisations.bind(
       depotAdminsOrganisations
     ),

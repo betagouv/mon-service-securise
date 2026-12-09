@@ -392,6 +392,15 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       .delete();
   }
 
+  async supprimeNotificationsMesuresGeneralesDuService(
+    idService: UUID
+  ): Promise<void> {
+    await this.knex(TABLES.NOTIFICATIONS_TRANSACTIONNELLES)
+      .whereRaw("metadonnees->>'idService' = ?", [idService])
+      .whereRaw("metadonnees->>'typeMesure' = 'generale'")
+      .delete();
+  }
+
   async lisClesApiDe(idUtilisateur: UUID): Promise<DonneesCleApi[]> {
     const lignes = await this.knex(TABLES.CLES_API)
       .select({
