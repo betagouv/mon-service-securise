@@ -10,6 +10,11 @@ const CLES_SENSIBLES = [
 
 const JETON_BEARER = /Bearer\s+\S+/g;
 
+const PAIRE_JSON_SENSIBLE = new RegExp(
+  `"(${CLES_SENSIBLES.join('|')})"\\s*:\\s*"(?:[^"\\\\]|\\\\.)*?("|(?=\\.\\.\\.$))`,
+  'gi'
+);
+
 const estUneCleSensible = (cle: string) =>
   CLES_SENSIBLES.some(
     (sensible) => sensible.toLowerCase() === cle.toLowerCase()
@@ -41,7 +46,9 @@ const scrubDonnee = (donnee: unknown): unknown => {
     const estUnJSONStringifie = structureJson !== undefined;
     if (estUnJSONStringifie) return JSON.stringify(scrubDonnee(structureJson));
 
-    return donnee.replace(JETON_BEARER, `Bearer ${VALEUR_FILTREE}`);
+    return donnee
+      .replace(PAIRE_JSON_SENSIBLE, `"$1":"${VALEUR_FILTREE}$2`)
+      .replace(JETON_BEARER, `Bearer ${VALEUR_FILTREE}`);
   }
   return donnee;
 };

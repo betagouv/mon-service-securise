@@ -50,6 +50,34 @@ describe('Le scrubbing des événements Sentry sur le body brut de la requête',
       autoriteHomologation: { nom: '[Filtré]', fonction: 'DSI' },
     });
   });
+
+  it('remplace les clés sensibles dans un body JSON tronqué par Sentry', () => {
+    const evenement = {
+      request: {
+        data: '{"autoriteHomologation":{"nom":"Jean Dupont","fonction":"DSI"},"piloteProjet":{"no...',
+      },
+    };
+
+    const resultat = scrubEvenementSentry(evenement);
+
+    expect(resultat.request.data).toBe(
+      '{"autoriteHomologation":{"nom":"[Filtré]","fonction":"DSI"},"piloteProjet":{"no...'
+    );
+  });
+
+  it('remplace les clés sensibles partiellement tronquées dans un body JSON tronqué par Sentry', () => {
+    const evenement = {
+      request: {
+        data: '{"autoriteHomologation":{"nom":"Jean Dupon...',
+      },
+    };
+
+    const resultat = scrubEvenementSentry(evenement);
+
+    expect(resultat.request.data).toBe(
+      '{"autoriteHomologation":{"nom":"[Filtré]...'
+    );
+  });
 });
 
 describe('Le scrubbing des événements Sentry dans les tableaux', () => {
