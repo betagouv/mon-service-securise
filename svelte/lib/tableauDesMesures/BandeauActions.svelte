@@ -7,11 +7,13 @@
   import { tiroirStore } from '../ui/stores/tiroir.store';
   import TiroirAssociationModelesMesureSpecifiqueAuService from './mesuresSpecifiques/TiroirAssociationModelesMesureSpecifiqueAuService.svelte';
   import TiroirExportMesures from '../ui/tiroirs/TiroirExportMesures.svelte';
+  import { singulierPluriel } from '../outils/string';
 
   const { EnCours } = EtatEnregistrement;
 
   interface Props {
     etatEnregistrement: EtatEnregistrement;
+    nombreMesuresSelectionnees: number;
     categories: Record<IdCategorie, string>;
     idService: IdService;
     avecReferentielsExternes: boolean;
@@ -20,6 +22,7 @@
 
   let {
     etatEnregistrement,
+    nombreMesuresSelectionnees,
     categories,
     avecReferentielsExternes,
     idService,
@@ -35,6 +38,16 @@
 </script>
 
 <div class="actions">
+  <span class="nombre-selection">
+    {#if nombreMesuresSelectionnees > 0}
+      {nombreMesuresSelectionnees}
+      {singulierPluriel(
+        'mesure sélectionnée',
+        'mesures sélectionnées',
+        nombreMesuresSelectionnees
+      )}
+    {/if}
+  </span>
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <dsfr-button
     label="Ajouter des mesures depuis ma liste"
@@ -107,6 +120,14 @@
     justify-content: flex-end;
     gap: 16px;
     margin-bottom: 24px;
+  }
+
+  .nombre-selection {
+    margin-right: auto;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: #666666;
+    white-space: nowrap;
   }
 
   .actions p {
