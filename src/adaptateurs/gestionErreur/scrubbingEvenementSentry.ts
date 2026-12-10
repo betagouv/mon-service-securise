@@ -18,6 +18,15 @@ const estUneCleSensible = (cle: string) =>
 const estUnObjet = (valeur: unknown): valeur is Record<string, unknown> =>
   typeof valeur === 'object' && valeur !== null;
 
+const parseJsonStructure = (chaine: string): unknown => {
+  try {
+    const resultat: unknown = JSON.parse(chaine);
+    return estUnObjet(resultat) ? resultat : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const scrubDonnee = (donnee: unknown): unknown => {
   if (Array.isArray(donnee)) return donnee.map(scrubDonnee);
   if (estUnObjet(donnee))
@@ -27,8 +36,13 @@ const scrubDonnee = (donnee: unknown): unknown => {
         estUneCleSensible(cle) ? VALEUR_FILTREE : scrubDonnee(valeur),
       ])
     );
-  if (typeof donnee === 'string')
+  if (typeof donnee === 'string') {
+    const structureJson = parseJsonStructure(donnee);
+    const estUnJSONStringifie = structureJson !== undefined;
+    if (estUnJSONStringifie) return JSON.stringify(scrubDonnee(structureJson));
+
     return donnee.replace(JETON_BEARER, `Bearer ${VALEUR_FILTREE}`);
+  }
   return donnee;
 };
 

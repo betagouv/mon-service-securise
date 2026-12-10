@@ -34,6 +34,24 @@ describe('Le scrubbing des événements Sentry', () => {
   });
 });
 
+describe('Le scrubbing des événements Sentry sur le body brut de la requête', () => {
+  it('remplace les clés sensibles dans un body JSON sérialisé en chaîne', () => {
+    const evenement = {
+      request: {
+        data: JSON.stringify({
+          autoriteHomologation: { nom: 'Jean Dupont', fonction: 'DSI' },
+        }),
+      },
+    };
+
+    const resultat = scrubEvenementSentry(evenement);
+
+    expect(JSON.parse(resultat.request.data)).toEqual({
+      autoriteHomologation: { nom: '[Filtré]', fonction: 'DSI' },
+    });
+  });
+});
+
 describe('Le scrubbing des événements Sentry dans les tableaux', () => {
   it('conserve les tableaux et y remplace les clés sensibles', () => {
     const evenement = {
