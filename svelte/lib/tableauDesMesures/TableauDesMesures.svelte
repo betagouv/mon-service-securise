@@ -299,6 +299,8 @@
     ),
   ]);
 
+  let clesSelectionnees: string[] = $state([]);
+
   const colonnes = $derived([
     { key: 'titre', label: 'Mesure' },
     ...(affichePlanAction
@@ -390,6 +392,7 @@
       {#if !estLectureSeule}
         <BandeauActions
           {etatEnregistrement}
+          nombreMesuresSelectionnees={clesSelectionnees.length}
           {categories}
           {idService}
           avecReferentielsExternes={afficheReferentielsExterne}
@@ -403,6 +406,12 @@
         multiline
         columns={colonnes}
         rows={lignes}
+        row-key="cle"
+        selectable={!estLectureSeule || undefined}
+        select-all={!estLectureSeule || undefined}
+        selected-row-keys={JSON.stringify(clesSelectionnees)}
+        onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
+          (clesSelectionnees = e.detail.keys)}
       >
         <div slot="empty">
           <AucunResultat
