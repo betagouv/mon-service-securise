@@ -2,11 +2,12 @@
   import InputDSFR from '../../ui/InputDSFR.svelte';
 
   interface Props {
-    enCreation: boolean;
     onSubmit: (tag: string) => void;
   }
 
-  let { enCreation = $bindable(false), onSubmit }: Props = $props();
+  let { onSubmit }: Props = $props();
+
+  let enCreation = $state(false);
 
   let nomNouveauTag = $state('');
 

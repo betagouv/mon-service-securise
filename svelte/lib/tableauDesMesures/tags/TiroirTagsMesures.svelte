@@ -34,17 +34,24 @@
     else tagsCoches.delete(tag);
   };
 
-  let creationTagEnCours = $state(false);
-
   const ajouteTagCree = (tag: string) => {
     if (!tagsUtilisateur.includes(tag)) tagsUtilisateur.push(tag);
     tagsCoches.add(tag);
   };
 
+  let enregistrementEnCours = false;
+
   const appliqueLesTags = async () => {
-    await api.appliqueTagsMesures(idService, [
-      { idMesure, tags: [...tagsCoches] },
-    ]);
+    if (enregistrementEnCours) return;
+
+    enregistrementEnCours = true;
+    try {
+      await api.appliqueTagsMesures(idService, [
+        { idMesure, tags: [...tagsCoches] },
+      ]);
+    } finally {
+      enregistrementEnCours = false;
+    }
     tiroirStore.ferme();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
@@ -68,7 +75,7 @@
       ></dsfr-checkbox>
     {/each}
   </div>
-  <CreerTag bind:enCreation={creationTagEnCours} onSubmit={ajouteTagCree} />
+  <CreerTag onSubmit={ajouteTagCree} />
 </ContenuTiroir>
 <ActionsTiroir>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -81,7 +88,6 @@
   <dsfr-button
     label="Appliquer les tags"
     kind="primary"
-    disabled={creationTagEnCours}
     onclick={appliqueLesTags}
   ></dsfr-button>
 </ActionsTiroir>
