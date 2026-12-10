@@ -73,6 +73,7 @@
   import ModaleExplicationRisquesV2 from '../risquesV2/modale/ModaleExplicationRisquesV2.svelte';
   import NavigationSecuriser from '../pagesService/kit/NavigationSecuriser.svelte';
   import type { EtapeService } from '../menuNavigationService/menuNavigationService.d';
+  import { centreLesCasesACocherDuTableau } from '../ui/directives/centreLesCasesACocherDuTableau';
 
   const { Jamais, EnCours, Fait } = EtatEnregistrement;
 
@@ -404,6 +405,7 @@
         no-caption
         rich
         multiline
+        {@attach centreLesCasesACocherDuTableau}
         columns={colonnes}
         rows={lignes}
         row-key="cle"
