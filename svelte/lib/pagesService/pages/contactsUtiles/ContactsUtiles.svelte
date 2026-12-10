@@ -94,11 +94,13 @@
       <InputDSFR
         id="nomAutoriteHomologation"
         label="Prénom / Nom"
+        maxlength={200}
         bind:value={contactsUtiles.autoriteHomologation.nom}
       ></InputDSFR>
       <InputDSFR
         id="fonctionAutoriteHomologation"
         label="Fonction"
+        maxlength={200}
         bind:value={contactsUtiles.autoriteHomologation.fonction}
       ></InputDSFR>
     </CarteFormulaire>
@@ -107,11 +109,13 @@
       <InputDSFR
         id="nomExpertCyber"
         label="Prénom / Nom"
+        maxlength={200}
         bind:value={contactsUtiles.expertCybersecurite.nom}
       ></InputDSFR>
       <InputDSFR
         id="fonctionExpertCyber"
         label="Fonction"
+        maxlength={200}
         bind:value={contactsUtiles.expertCybersecurite.fonction}
       ></InputDSFR>
     </CarteFormulaire>
@@ -122,11 +126,13 @@
       <InputDSFR
         id="nomDelegueProtectionDonnees"
         label="Prénom / Nom"
+        maxlength={200}
         bind:value={contactsUtiles.delegueProtectionDonnees.nom}
       ></InputDSFR>
       <InputDSFR
         id="fonctionDelegueProtectionDonnees"
         label="Fonction"
+        maxlength={200}
         bind:value={contactsUtiles.delegueProtectionDonnees.fonction}
       ></InputDSFR>
     </CarteFormulaire>
@@ -135,11 +141,13 @@
       <InputDSFR
         id="nomPiloteProjet"
         label="Prénom / Nom"
+        maxlength={200}
         bind:value={contactsUtiles.piloteProjet.nom}
       ></InputDSFR>
       <InputDSFR
         id="fonctionPiloteProjet"
         label="Fonction"
+        maxlength={200}
         bind:value={contactsUtiles.piloteProjet.fonction}
       ></InputDSFR>
     </CarteFormulaire>
@@ -149,31 +157,36 @@
         <InputDSFR
           id="roleActeur{index}"
           label="Rôle au regard du projet"
+          maxlength={200}
           bind:value={contactsUtiles.acteursHomologation[index].role}
         ></InputDSFR>
         <InputDSFR
           id="nomActeur{index}"
           label="Prénom / Nom"
+          maxlength={200}
           bind:value={contactsUtiles.acteursHomologation[index].nom}
         ></InputDSFR>
         <InputDSFR
           id="fonctionActeur{index}"
           label="Fonction"
+          maxlength={200}
           bind:value={contactsUtiles.acteursHomologation[index].fonction}
         ></InputDSFR>
       </CarteFormulaire>
     {/each}
 
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <dsfr-button
-      label="Ajouter un acteur"
-      kind="tertiary-no-outline"
-      has-icon
-      icon="add-line"
-      icon-place="left"
-      size="md"
-      onclick={ajouteActeur}
-    ></dsfr-button>
+    {#if contactsUtiles.acteursHomologation.length < 50}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button
+        label="Ajouter un acteur"
+        kind="tertiary-no-outline"
+        has-icon
+        icon="add-line"
+        icon-place="left"
+        size="md"
+        onclick={ajouteActeur}
+      ></dsfr-button>
+    {/if}
   </div>
 
   <div slot="panel-2" class="conteneur-onglet">
@@ -182,11 +195,13 @@
         <InputDSFR
           id="nomEntite{typePartiePrenante}"
           label="Nom de l'entité externe ou interne"
+          maxlength={200}
           bind:value={contactsUtiles.partiesPrenantes[typePartiePrenante].nom}
         ></InputDSFR>
         <InputDSFR
           id="natureAccesEntite{typePartiePrenante}"
           label="Nature de l'accès au service numérique"
+          maxlength={200}
           bind:value={
             contactsUtiles.partiesPrenantes[typePartiePrenante].natureAcces
           }
@@ -194,6 +209,7 @@
         <InputDSFR
           id="pointContactEntite{typePartiePrenante}"
           label="Point de contact"
+          maxlength={200}
           bind:value={
             contactsUtiles.partiesPrenantes[typePartiePrenante].pointContact
           }
@@ -206,11 +222,13 @@
         <InputDSFR
           id="nomPartiePrenante{index}"
           label="Nom de l'entité"
+          maxlength={200}
           bind:value={contactsUtiles.partiesPrenantesSpecifiques[index].nom}
         ></InputDSFR>
         <InputDSFR
           id="natureAccesPartiePrenante{index}"
           label="Nature de l'accès au service numérique"
+          maxlength={200}
           bind:value={
             contactsUtiles.partiesPrenantesSpecifiques[index].natureAcces
           }
@@ -218,6 +236,7 @@
         <InputDSFR
           id="pointContactPartiePrenante{index}"
           label="Point de contact"
+          maxlength={200}
           bind:value={
             contactsUtiles.partiesPrenantesSpecifiques[index].pointContact
           }
@@ -225,16 +244,18 @@
       </CarteFormulaire>
     {/each}
 
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <dsfr-button
-      label="Ajouter une partie prenante"
-      kind="tertiary-no-outline"
-      has-icon
-      icon="add-line"
-      icon-place="left"
-      size="md"
-      onclick={ajoutePartiePrenante}
-    ></dsfr-button>
+    {#if contactsUtiles.partiesPrenantesSpecifiques.length < 50}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <dsfr-button
+        label="Ajouter une partie prenante"
+        kind="tertiary-no-outline"
+        has-icon
+        icon="add-line"
+        icon-place="left"
+        size="md"
+        onclick={ajoutePartiePrenante}
+      ></dsfr-button>
+    {/if}
   </div>
 </dsfr-tabs>
 
