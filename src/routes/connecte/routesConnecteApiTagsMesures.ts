@@ -7,10 +7,7 @@ import {
   Rubriques,
 } from '../../modeles/autorisations/gestionDroits.js';
 import { valideBody } from '../../http/validePayloads.js';
-import {
-  RequestRouteConnecte,
-  RequestRouteConnecteService,
-} from './routesConnecte.types.js';
+import { RequestRouteConnecteService } from './routesConnecte.types.js';
 import { DonneesTagsMesure, TagsMesure } from '../../modeles/tagsMesure.js';
 import { schemaPutTagsMesures } from './routesConnecteApiTagsMesures.schema.js';
 
@@ -32,11 +29,6 @@ const routesConnecteApiTagsMesures = ({
       return;
     }
     suite();
-  });
-
-  routes.get('/utilisateur', async (requete, reponse) => {
-    const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-    reponse.json(await depotDonnees.tagsDeUtilisateur(idUtilisateurCourant));
   });
 
   routes.put(

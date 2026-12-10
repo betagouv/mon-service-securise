@@ -24,6 +24,7 @@ import {
 import { TokenMSSPourCreationUtilisateur } from '../../utilisateur/tokenMSSPourCreationUtilisateur.js';
 import { Middleware } from '../../http/middleware.interface.js';
 import { TousReferentiels } from '../../referentiel.interface.js';
+import { RequestRouteConnecte } from './routesConnecte.types.js';
 
 export const routesConnecteApiUtilisateur = ({
   adaptateurJWT,
@@ -164,6 +165,20 @@ export const routesConnecteApiUtilisateur = ({
       )) as Utilisateur;
 
       reponse.status(200).send(utilisateur.preferencesRecapitulatif());
+    }
+  );
+
+  routes.get(
+    '/utilisateur/tags-mesures',
+    middleware.verificationAcceptationCGU,
+    async (requete, reponse) => {
+      if (!reponse.locals.featureFlags?.avecTagsMesures) {
+        reponse.sendStatus(404);
+        return;
+      }
+
+      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
+      reponse.json(await depotDonnees.tagsDeUtilisateur(idUtilisateurCourant));
     }
   );
 
