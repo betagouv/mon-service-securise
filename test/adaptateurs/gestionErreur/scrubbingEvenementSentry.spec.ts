@@ -9,6 +9,20 @@ describe('Le scrubbing des événements Sentry', () => {
     expect(resultat).toEqual({ nomService: '[Filtré]' });
   });
 
+  it("remplace le point de contact d'une partie prenante", () => {
+    const evenement = {
+      natureAcces: 'Accès administrateur',
+      pointContact: 'jean.dupont@hebergeur.fr',
+    };
+
+    const resultat = scrubEvenementSentry(evenement);
+
+    expect(resultat).toEqual({
+      natureAcces: 'Accès administrateur',
+      pointContact: '[Filtré]',
+    });
+  });
+
   it('remplace les clés sensibles dans les objets imbriqués', () => {
     const evenement = {
       extra: {

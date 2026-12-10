@@ -4,6 +4,7 @@ const CLES_SENSIBLES = [
   'nomService',
   'nom',
   'siret',
+  'pointContact',
   'authorization',
   'cookie',
 ];
