@@ -3,15 +3,94 @@ import { PersistanceTS } from '../../src/adaptateurs/persistanceTS.interface.ts'
 import { AdaptateurPersistanceMemoireTS } from '../../src/adaptateurs/adaptateurPersistanceMemoireTS.ts';
 import { TagsMesure } from '../../src/modeles/tagsMesure.ts';
 import { unUUID } from '../constructeurs/UUID.ts';
+import { creeDepot as creeDepotAutorisation } from '../../src/depots/depotDonneesAutorisations.js';
+import { DepotDonneesAutorisation } from '../../src/depots/depotDonneesAutorisations.interface.ts';
+import { unePersistanceMemoire } from '../constructeurs/constructeurAdaptateurPersistanceMemoire.js';
+import { uneAutorisation } from '../constructeurs/constructeurAutorisation.js';
+import { fabriqueBusPourLesTests } from '../bus/aides/busPourLesTests.js';
+import {
+  Permissions,
+  Rubriques,
+} from '../../src/modeles/autorisations/gestionDroits.ts';
+
+const { ECRITURE, LECTURE } = Permissions;
+const { SECURISER } = Rubriques;
 
 describe('Le dépôt de données des tags de mesures', () => {
   let persistance: PersistanceTS;
+  let depotAutorisations: DepotDonneesAutorisation;
 
   beforeEach(() => {
     persistance = new AdaptateurPersistanceMemoireTS();
+    depotAutorisations = creeDepotAutorisation({
+      adaptateurPersistance: unePersistanceMemoire().construis(),
+      busEvenements: fabriqueBusPourLesTests(),
+    });
   });
 
-  const unDepot = () => new DepotDonneesTagsMesures({ persistance });
+  const unDepot = () =>
+    new DepotDonneesTagsMesures({ persistance, depotAutorisations });
+
+  describe("sur demande des tags d'un utilisateur", () => {
+    const idUtilisateur = unUUID('U');
+
+    it('renvoie les tags dédoublonnés et triés de toutes les mesures de ses services', async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(idUtilisateur, unUUID('1')).construis()
+      );
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('2'))
+          .avecDroits({ [SECURISER]: ECRITURE })
+          .construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['Backend'] },
+      ]);
+      await persistance.sauvegardeTagsMesures(unUUID('2'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['API', 'Données personnelles'] },
+      ]);
+
+      const tags = await unDepot().tagsDeUtilisateur(idUtilisateur);
+
+      expect(tags).toEqual([
+        'API',
+        'Backend',
+        'Données personnelles',
+        'Pentest',
+      ]);
+    });
+
+    it("ignore les services sur lesquels l'utilisateur n'a pas le droit d'écriture sur SÉCURISER", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('1'))
+          .avecDroits({ [SECURISER]: LECTURE })
+          .construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+
+      const tags = await unDepot().tagsDeUtilisateur(idUtilisateur);
+
+      expect(tags).toEqual([]);
+    });
+
+    it("ignore les services auxquels l'utilisateur n'a pas accès", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(unUUID('A'), unUUID('1')).construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+
+      const tags = await unDepot().tagsDeUtilisateur(idUtilisateur);
+
+      expect(tags).toEqual([]);
+    });
+  });
 
   describe("sur demande des tags des mesures d'un service", () => {
     it('renvoie les tags de chaque mesure taguée du service', async () => {
@@ -43,9 +122,9 @@ describe('Le dépôt de données des tags de mesures', () => {
 
       await unDepot().sauvegarde(unUUID('1'), [tags]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
       ]);
@@ -63,9 +142,9 @@ describe('Le dépôt de données des tags de mesures', () => {
         }),
       ]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
         { idMesure: 'RECENSEMENT.2', tags: ['Frontend'] },
@@ -82,9 +161,9 @@ describe('Le dépôt de données des tags de mesures', () => {
       tags.applique(['Frontend']);
       await unDepot().sauvegarde(unUUID('1'), [tags]);
 
-      const tagsPersistes = await persistance.lisTagsMesuresDuService(
-        unUUID('1')
-      );
+      const tagsPersistes = await persistance.lisTagsMesuresDesServices([
+        unUUID('1'),
+      ]);
       expect(tagsPersistes).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Frontend'] },
       ]);

@@ -490,4 +490,49 @@ describe("Les routes connectées d'API pour l'utilisateur", () => {
       });
     });
   });
+
+  describe('quand requête GET sur `/api/utilisateur/tags-mesures`', () => {
+    beforeEach(() => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'U1',
+        featureFlags: { avecTagsMesures: true },
+      });
+    });
+
+    it("vérifie que l'utilisateur a accepté les CGU", async () => {
+      await testeur
+        .middleware()
+        .verifieRequeteExigeAcceptationCGU(
+          testeur.app(),
+          '/api/utilisateur/tags-mesures'
+        );
+    });
+
+    it('répond 404 si le feature flag des tags de mesures est désactivé', async () => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'U1',
+        featureFlags: { avecTagsMesures: false },
+      });
+
+      const reponse = await testeur.get('/api/utilisateur/tags-mesures');
+
+      expect(reponse.status).toBe(404);
+    });
+
+    it("renvoie les tags de l'utilisateur courant", async () => {
+      let idUtilisateurRecu: UUID | undefined;
+      testeur.depotDonnees().tagsDeUtilisateur = async (
+        idUtilisateurDemande: UUID
+      ) => {
+        idUtilisateurRecu = idUtilisateurDemande;
+        return ['API', 'Pentest'];
+      };
+
+      const reponse = await testeur.get('/api/utilisateur/tags-mesures');
+
+      expect(reponse.status).toBe(200);
+      expect(idUtilisateurRecu).toBe('U1');
+      expect(reponse.body).toEqual(['API', 'Pentest']);
+    });
+  });
 });

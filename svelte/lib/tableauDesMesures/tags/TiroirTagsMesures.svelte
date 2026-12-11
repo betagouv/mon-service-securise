@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
+  import CreerTag from './CreerTag.svelte';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import { toasterStore } from '../../ui/stores/toaster.store';
-  import { appliqueTagsMesures } from '../tableauDesMesures.api';
+  import * as api from '../tableauDesMesures.api';
   import type { IdService } from '../tableauDesMesures.d';
 
   export const titre = 'Taguer 1 mesure';
@@ -13,14 +16,42 @@
   interface Props {
     idService: IdService;
     idMesure: string;
+    tagsActuels: string[];
   }
 
-  let { idService, idMesure }: Props = $props();
+  let { idService, idMesure, tagsActuels }: Props = $props();
 
-  const tags = ['API', 'Pentest'];
+  let tagsUtilisateur: string[] = $state([]);
+
+  onMount(async () => {
+    tagsUtilisateur = await api.recupereTagsUtilisateur();
+  });
+
+  const tagsCoches = new SvelteSet<string>(untrack(() => tagsActuels));
+
+  const basculeTag = (tag: string, estCoche: boolean) => {
+    if (estCoche) tagsCoches.add(tag);
+    else tagsCoches.delete(tag);
+  };
+
+  const ajouteTagCree = (tag: string) => {
+    if (!tagsUtilisateur.includes(tag)) tagsUtilisateur.push(tag);
+    tagsCoches.add(tag);
+  };
+
+  let enregistrementEnCours = false;
 
   const appliqueLesTags = async () => {
-    await appliqueTagsMesures(idService, [{ idMesure, tags }]);
+    if (enregistrementEnCours) return;
+
+    enregistrementEnCours = true;
+    try {
+      await api.appliqueTagsMesures(idService, [
+        { idMesure, tags: [...tagsCoches] },
+      ]);
+    } finally {
+      enregistrementEnCours = false;
+    }
     tiroirStore.ferme();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
@@ -30,7 +61,22 @@
   };
 </script>
 
-<ContenuTiroir />
+<ContenuTiroir>
+  <h4>Tags</h4>
+  <div class="conteneur-tags">
+    {#each tagsUtilisateur as tag (tag)}
+      <dsfr-checkbox
+        id="tag-{tag}"
+        name="tag-{tag}"
+        label={tag}
+        size="md"
+        checked={tagsCoches.has(tag)}
+        onvaluechanged={(e: CustomEvent<boolean>) => basculeTag(tag, e.detail)}
+      ></dsfr-checkbox>
+    {/each}
+  </div>
+  <CreerTag onSubmit={ajouteTagCree} />
+</ContenuTiroir>
 <ActionsTiroir>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button
@@ -45,3 +91,19 @@
     onclick={appliqueLesTags}
   ></dsfr-button>
 </ActionsTiroir>
+
+<style lang="scss">
+  h4 {
+    color: #161616;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 2rem;
+    margin: 0;
+  }
+
+  .conteneur-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+</style>

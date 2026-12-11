@@ -337,8 +337,10 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     );
   }
 
-  async lisTagsMesuresDuService(idService: UUID): Promise<DonneesTagsMesure[]> {
-    return this.donnees.tagsMesures.get(idService) ?? [];
+  async lisTagsMesuresDesServices(
+    idsServices: UUID[]
+  ): Promise<DonneesTagsMesure[]> {
+    return idsServices.flatMap((id) => this.donnees.tagsMesures.get(id) ?? []);
   }
 
   async sauvegardeTagsMesures(

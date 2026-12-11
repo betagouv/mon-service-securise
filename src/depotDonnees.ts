@@ -219,6 +219,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
 
   const depotTagsMesures = new DepotDonneesTagsMesures({
     persistance: adaptateurPersistanceTS,
+    depotAutorisations,
   });
 
   const depotGroupesEntites = new DepotDonneesGroupesEntites({
@@ -568,6 +569,8 @@ const creeDepot = (config: ConfigDepotDonnees) => {
         depotGroupesServices
       ),
     sauvegardeTagsMesures: depotTagsMesures.sauvegarde.bind(depotTagsMesures),
+    tagsDeUtilisateur:
+      depotTagsMesures.tagsDeUtilisateur.bind(depotTagsMesures),
     nouveauGroupeEntites:
       depotGroupesEntites.nouveauGroupeEntites.bind(depotGroupesEntites),
     lisGroupesEntitesDe:
