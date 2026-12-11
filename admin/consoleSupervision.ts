@@ -22,6 +22,15 @@ import { ServiceAdministrationOrganisations } from '../src/supervision/serviceAd
 import ServiceSupervision from '../src/supervision/serviceSupervision.js';
 import { UUID } from '../src/typesBasiques.js';
 
+const idConsoleAdmin = (): UUID => {
+  const id = adaptateurEnvironnement.consoleAdmin().idConsoleAdmin();
+  if (!id)
+    throw new Error(
+      "Aucun identifiant de console admin récupéré depuis l'environnement (GESTION_ORGANISATIONS_ID_CONSOLE_ADMIN)."
+    );
+  return id as UUID;
+};
+
 export class ConsoleSupervision {
   private readonly depotDonnees: TypeDepotDonnees;
 
@@ -113,25 +122,12 @@ export class ConsoleSupervision {
     const siretsSupervises = superviseur
       .donnees()
       .entitesSupervisees.map((e) => e.siret);
-    const admin = await this.depotDonnees.lisAdminOrganisations(utilisateur.id);
-    const siretsDejaAdministres = new Set(
-      admin?.donnees().entitesAdministrees.map((e) => e.siret) ?? []
-    );
-    const siretsAAjouter = siretsSupervises.filter(
-      (siret) => !siretsDejaAdministres.has(siret)
-    );
-
     console.log(`SIRET supervisés : ${JSON.stringify(siretsSupervises)}`);
-    console.log(
-      `${siretsAAjouter.length} SIRET à ajouter au périmètre admin (${siretsDejaAdministres.size} déjà administrés)`
-    );
 
-    console.log('Révocation du superviseur…');
-    await this.serviceAdministrationOrganisations.revoqueSuperviseur(
+    await this.serviceAdministrationOrganisations.migreSuperviseurVersAdmin(
+      idConsoleAdmin(),
       utilisateur.id
     );
-
-    await this.ajouteSiretsAAdmin(emailSuperviseur, siretsAAjouter);
     console.log('Migration terminée');
   }
 
@@ -142,17 +138,9 @@ export class ConsoleSupervision {
         `Impossible de trouve l'utilisateur avec l'email ${emailAdmin}`
       );
 
-    const idConsoleAdmin = adaptateurEnvironnement
-      .consoleAdmin()
-      .idConsoleAdmin();
-    if (!idConsoleAdmin)
-      throw new Error(
-        "Aucun identifiant de console admin récupéré depuis l'environnement (GESTION_ORGANISATIONS_ID_CONSOLE_ADMIN)."
-      );
-
     console.log(`Ajout de ${sirets.length} SIRET`);
     await this.serviceAdministrationOrganisations.assignePerimetre(
-      idConsoleAdmin as UUID,
+      idConsoleAdmin(),
       admin.id,
       sirets,
       []
