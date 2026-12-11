@@ -96,6 +96,45 @@ export class ConsoleSupervision {
     );
   }
 
+  async migreSuperviseurVersAdmin(emailSuperviseur: string) {
+    const utilisateur =
+      await this.depotDonnees.utilisateurAvecEmail(emailSuperviseur);
+    if (!utilisateur)
+      throw new Error(
+        `Impossible de trouve l'utilisateur avec l'email ${emailSuperviseur}`
+      );
+
+    const superviseur = await this.depotDonnees.lisSuperviseur(utilisateur.id);
+    if (!superviseur)
+      throw new Error(
+        `L'utilisateur ${emailSuperviseur} n'est pas superviseur`
+      );
+
+    const siretsSupervises = superviseur
+      .donnees()
+      .entitesSupervisees.map((e) => e.siret);
+    const admin = await this.depotDonnees.lisAdminOrganisations(utilisateur.id);
+    const siretsDejaAdministres = new Set(
+      admin?.donnees().entitesAdministrees.map((e) => e.siret) ?? []
+    );
+    const siretsAAjouter = siretsSupervises.filter(
+      (siret) => !siretsDejaAdministres.has(siret)
+    );
+
+    console.log(`SIRET supervisés : ${JSON.stringify(siretsSupervises)}`);
+    console.log(
+      `${siretsAAjouter.length} SIRET à ajouter au périmètre admin (${siretsDejaAdministres.size} déjà administrés)`
+    );
+
+    console.log('Révocation du superviseur…');
+    await this.serviceAdministrationOrganisations.revoqueSuperviseur(
+      utilisateur.id
+    );
+
+    await this.ajouteSiretsAAdmin(emailSuperviseur, siretsAAjouter);
+    console.log('Migration terminée');
+  }
+
   async ajouteSiretsAAdmin(emailAdmin: string, sirets: string[]) {
     const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
     if (!admin)
