@@ -126,6 +126,39 @@ export class ServiceAdministrationOrganisations {
     );
   }
 
+  async migreSuperviseurVersAdmin(idActeur: UUID, idSuperviseur: UUID) {
+    const siretsSupervises = await this.siretsSupervisesPar(idSuperviseur);
+    const servicesSupervises = await this.servicesDesEntites(siretsSupervises);
+    const dejaAdmin =
+      await this.depotDonnees.lisAdminOrganisations(idSuperviseur);
+    const siretsNouvellementAdministres = siretsSupervises.filter(
+      (siret) => !dejaAdmin?.estAdminDuPerimetre([siret])
+    );
+
+    await this.serviceSupervision.revoqueSuperviseur(idSuperviseur);
+    await this.metsAJourPerimetre(
+      idActeur,
+      idSuperviseur,
+      siretsNouvellementAdministres,
+      []
+    );
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const service of servicesSupervises) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.rattacheLesAdministrateursDe(service);
+      // eslint-disable-next-line no-await-in-loop
+      await this.rattacheLesSuperviseursDe(service);
+    }
+
+    await this.notifieChangementDePerimetre(
+      idActeur,
+      idSuperviseur,
+      siretsNouvellementAdministres,
+      []
+    );
+  }
+
   private async servicesDesEntites(sirets: string[]): Promise<Service[]> {
     const servicesParSiret =
       await this.depotDonnees.tousLesServicesAvecSirets(sirets);

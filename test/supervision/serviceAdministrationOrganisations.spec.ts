@@ -549,6 +549,108 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
   });
 
+  describe("sur demande de migration d'un superviseur en admin", () => {
+    const idSuperviseur = unUUID('5');
+
+    const unDepotOuLeSuperviseurEstSeulSurUnService = () =>
+      unDepotComplet({
+        adaptateurPersistance: unePersistanceMemoire()
+          .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
+          .ajouteUnService(
+            unServiceV2()
+              .avecId(idService2)
+              .avecOrganisationResponsable(entite2).donnees
+          )
+          .construis() as AdaptateurPersistance,
+      });
+
+    it("le rend admin des services de ses entités, même s'il en était le dernier 'propriétaire'", async () => {
+      depotComplet = unDepotOuLeSuperviseurEstSeulSurUnService();
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+      await administrationOrganisations.ajouteEntitesAuSuperviseur(
+        idSuperviseur,
+        [entite2.siret]
+      );
+
+      await administrationOrganisations.migreSuperviseurVersAdmin(
+        idActeurConsoleAdmin,
+        idSuperviseur
+      );
+
+      expect(await depotComplet.lisSuperviseur(idSuperviseur)).toBeUndefined();
+      const admin = await depotComplet.lisAdminOrganisations(idSuperviseur);
+      expect(admin?.estAdminDuPerimetre([entite2.siret])).toBe(true);
+      const autorisation = await depotComplet.autorisationPour(
+        idSuperviseur,
+        idService2
+      );
+      expect(autorisation.estUnAdmin()).toBe(true);
+    });
+
+    it("publie un évènement d'admin nommé uniquement pour les entités qu'il n'administrait pas déjà", async () => {
+      depotComplet = unDepotComplet({
+        adaptateurPersistance: unePersistanceMemoire()
+          .ajouteUnUtilisateur(unUtilisateur().avecId(idAdmin).donnees)
+          .construis() as AdaptateurPersistance,
+      });
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+      await administrationOrganisations.ajouteEntitesAuSuperviseur(idAdmin, [
+        entite.siret,
+        entite2.siret,
+      ]);
+
+      await administrationOrganisations.migreSuperviseurVersAdmin(
+        idActeurConsoleAdmin,
+        idAdmin
+      );
+
+      const evenements: EvenementAdminNommeSurOrganisation[] =
+        busEvenements.recupereEvenements(EvenementAdminNommeSurOrganisation);
+      expect(evenements.map((e) => e.siret)).toEqual([entite2.siret]);
+    });
+
+    it("conserve les droits qu'il avait sur un service avant de devenir superviseur", async () => {
+      const droitsAvantPerimetre = {
+        estProprietaire: true,
+        droits: tousDroitsEnEcriture(),
+      };
+      depotComplet = unDepotComplet({
+        adaptateurPersistance: unePersistanceMemoire()
+          .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
+          .ajouteUnService(
+            unServiceV2().avecId(idService).avecOrganisationResponsable(entite)
+              .donnees
+          )
+          .construis() as AdaptateurPersistance,
+      });
+      await depotComplet.sauvegardeAutorisation(
+        uneAutorisation()
+          .deSuperviseur(idSuperviseur, idService)
+          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
+          .construis()
+      );
+      await depotComplet.sauvegardeSuperviseur(
+        Superviseur.hydrate({
+          idUtilisateur: idSuperviseur,
+          entitesSupervisees: [entite],
+        })
+      );
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.migreSuperviseurVersAdmin(
+        idActeurConsoleAdmin,
+        idSuperviseur
+      );
+
+      const autorisation = await depotComplet.autorisationPour(
+        idSuperviseur,
+        idService
+      );
+      expect(autorisation.estUnAdmin()).toBe(true);
+      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
+    });
+  });
+
   describe("sur demande de nommage d'un admin sur une entité", () => {
     let administrationOrganisations: ServiceAdministrationOrganisations;
     const idSuperviseur = unUUID('SU1');
