@@ -9,9 +9,18 @@
     idMesure: string;
     tags: string[];
     estLectureSeule?: boolean;
+    onTagsAppliques?: (tags: string[]) => void;
+    onTermine?: () => void;
   }
 
-  let { idService, idMesure, tags, estLectureSeule = false }: Props = $props();
+  let {
+    idService,
+    idMesure,
+    tags,
+    estLectureSeule = false,
+    onTagsAppliques,
+    onTermine,
+  }: Props = $props();
 
   const ouvreTiroirTags = (evenement: MouseEvent) => {
     evenement.stopPropagation();
@@ -20,6 +29,8 @@
       idService,
       idMesure,
       tagsActuels: tags,
+      onTagsAppliques,
+      onTermine,
     });
   };
 </script>

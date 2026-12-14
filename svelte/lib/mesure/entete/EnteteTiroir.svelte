@@ -1,8 +1,20 @@
 <script lang="ts">
   import { configurationAffichage, store } from '../mesure.store';
   import CartouchesMesure from '../../ui/CartouchesMesure.svelte';
-  import ListeTags from '../../ui/ListeTags.svelte';
+  import TagsMesure from '../../tableauDesMesures/ligne/TagsMesure.svelte';
   import { featureFlags } from '../../ui/stores/featureFlags.store';
+
+  interface Props {
+    idService?: string;
+    estLectureSeule?: boolean;
+    onRetourALaMesure?: () => void;
+  }
+
+  let {
+    idService,
+    estLectureSeule = false,
+    onRetourALaMesure,
+  }: Props = $props();
 
   const {
     referentiel,
@@ -13,6 +25,16 @@
   } = $configurationAffichage;
 
   let tags = $derived($store.mesureEditee.mesure.tags ?? []);
+  let idMesure = $derived(
+    $store.mesureEditee.metadonnees.typeMesure === 'GENERALE'
+      ? ($store.mesureEditee.metadonnees.idMesure as string)
+      : $store.mesureEditee.mesure.id
+  );
+  let afficheTags = $derived(
+    $featureFlags.avecTagsMesures &&
+      $store.etape !== 'Creation' &&
+      (tags.length > 0 || !estLectureSeule)
+  );
 </script>
 
 <div class="entete-mesure">
@@ -23,8 +45,15 @@
     {categorie}
     {thematique}
   />
-  {#if $featureFlags.avecTagsMesures && tags.length > 0}
-    <ListeTags {tags} />
+  {#if afficheTags && idService}
+    <TagsMesure
+      {idService}
+      {idMesure}
+      {tags}
+      {estLectureSeule}
+      onTagsAppliques={store.metsAJourTags}
+      onTermine={onRetourALaMesure}
+    />
   {/if}
 </div>
 
