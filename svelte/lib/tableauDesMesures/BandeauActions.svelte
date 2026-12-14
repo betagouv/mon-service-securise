@@ -52,16 +52,6 @@
   </span>
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <dsfr-button
-    label="Ajouter des mesures depuis ma liste"
-    icon="list-unordered"
-    icon-place="left"
-    kind="tertiary-no-outline"
-    has-icon
-    disabled={etatEnregistrement === EnCours}
-    onclick={afficheTiroirAssociationModeles}
-  ></dsfr-button>
-  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-  <dsfr-button
     label="Ajouter une mesure"
     icon="add-line"
     icon-place="left"
@@ -72,7 +62,17 @@
   ></dsfr-button>
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <dsfr-button
-    label="Exporter la liste des mesures"
+    label="Ajouter depuis ma liste"
+    icon="list-unordered"
+    icon-place="left"
+    kind="tertiary-no-outline"
+    has-icon
+    disabled={etatEnregistrement === EnCours}
+    onclick={afficheTiroirAssociationModeles}
+  ></dsfr-button>
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+  <dsfr-button
+    label="Exporter"
     icon="file-download-line"
     icon-place="left"
     kind="tertiary-no-outline"
@@ -85,7 +85,7 @@
   ></dsfr-button>
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <dsfr-button
-    label="Taguer les mesures"
+    label="Taguer"
     icon="hashtag"
     icon-place="left"
     kind="tertiary-no-outline"
