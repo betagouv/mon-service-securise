@@ -58,6 +58,14 @@ export const store = {
       mesureEditee: mesureEditeeAvecModalites as MesureEditeeAvecModalites,
     });
   },
+  metsAJourTags: (tags: string[]) =>
+    update((etat) => ({
+      ...etat,
+      mesureEditee: {
+        ...etat.mesureEditee,
+        mesure: { ...etat.mesureEditee.mesure, tags },
+      },
+    })),
   afficheEtapeSuppression: () =>
     update((etat) => ({ ...etat, etape: 'SuppressionSpecifique' })),
   afficheEtapeEditionSpecifique: () =>

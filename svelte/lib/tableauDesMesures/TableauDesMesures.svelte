@@ -129,11 +129,7 @@
       await storeVraisemblanceRisqueV2.rafraichis(idService);
   };
 
-  const ouvreTiroirMesure = (
-    mesureAEditer?: MesureAEditer,
-    onglet?: string
-  ) => {
-    mesureStore.reinitialise(mesureAEditer as MesureEditee | undefined);
+  const afficheTiroirMesure = (onglet?: string) => {
     tiroirStore.afficheContenu(Mesure, {
       service,
       categories,
@@ -145,7 +141,16 @@
       nonce,
       versionService,
       onglet,
+      onRetourALaMesure: () => afficheTiroirMesure(),
     });
+  };
+
+  const ouvreTiroirMesure = (
+    mesureAEditer?: MesureAEditer,
+    onglet?: string
+  ) => {
+    mesureStore.reinitialise(mesureAEditer as MesureEditee | undefined);
+    afficheTiroirMesure(onglet);
   };
 
   const rafraichisService = async () => {

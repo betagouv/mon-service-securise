@@ -17,9 +17,17 @@
     idService: IdService;
     idMesure: string;
     tagsActuels: string[];
+    onTagsAppliques?: (tags: string[]) => void;
+    onTermine?: () => void;
   }
 
-  let { idService, idMesure, tagsActuels }: Props = $props();
+  let {
+    idService,
+    idMesure,
+    tagsActuels,
+    onTagsAppliques,
+    onTermine = tiroirStore.ferme,
+  }: Props = $props();
 
   let tagsUtilisateur: string[] = $state([]);
 
@@ -45,14 +53,14 @@
     if (enregistrementEnCours) return;
 
     enregistrementEnCours = true;
+    const tags = [...tagsCoches];
     try {
-      await api.appliqueTagsMesures(idService, [
-        { idMesure, tags: [...tagsCoches] },
-      ]);
+      await api.appliqueTagsMesures(idService, [{ idMesure, tags }]);
     } finally {
       enregistrementEnCours = false;
     }
-    tiroirStore.ferme();
+    onTagsAppliques?.(tags);
+    onTermine();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
       ''
@@ -82,7 +90,7 @@
   <dsfr-button
     label="Annuler"
     kind="tertiary-no-outline"
-    onclick={() => tiroirStore.ferme()}
+    onclick={() => onTermine()}
   ></dsfr-button>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button

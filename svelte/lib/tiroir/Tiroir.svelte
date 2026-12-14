@@ -57,7 +57,7 @@
           </div>
           {#if configuration?.composantEntete}
             {@const ComposantEntete = configuration.composantEntete}
-            <ComposantEntete {...configuration.propsComposantEntete} />
+            <ComposantEntete {...configuration?.propsComposantEntete} />
           {/if}
         </div>
       </div>

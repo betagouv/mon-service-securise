@@ -46,6 +46,7 @@
     nonce: string;
     versionService: VersionService;
     onglet?: string;
+    onRetourALaMesure: () => void;
   }
 
   let {
@@ -59,6 +60,7 @@
     nonce,
     versionService,
     onglet,
+    onRetourALaMesure,
   }: Props = $props();
 
   export const titre =
@@ -66,6 +68,11 @@
       ? 'Ajouter une mesure'
       : $store.mesureEditee.mesure.description;
   export const composantEntete = EnteteTiroir;
+  export const propsComposantEntete = untrack(() => ({
+    idService: service?.id,
+    estLectureSeule,
+    onRetourALaMesure,
+  }));
   export const taille = 'large';
 
   const statutInitial = $store.mesureEditee.mesure.statut;
