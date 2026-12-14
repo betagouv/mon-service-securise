@@ -15,15 +15,13 @@
 
   interface Props {
     idService: IdService;
-    idMesure: string;
-    tagsActuels: string[];
+    tagsActuels: { idMesure: string; tags: string[] }[];
     onTagsAppliques?: (tags: string[]) => void;
     onTermine?: () => void;
   }
 
   let {
     idService,
-    idMesure,
     tagsActuels,
     onTagsAppliques,
     onTermine = tiroirStore.ferme,
@@ -35,7 +33,9 @@
     tagsUtilisateur = await api.recupereTagsUtilisateur();
   });
 
-  const tagsCoches = new SvelteSet<string>(untrack(() => tagsActuels));
+  const tagsCoches = new SvelteSet<string>(
+    untrack(() => tagsActuels.flatMap(({ tags }) => tags))
+  );
 
   const basculeTag = (tag: string, estCoche: boolean) => {
     if (estCoche) tagsCoches.add(tag);
@@ -55,7 +55,10 @@
     enregistrementEnCours = true;
     const tags = [...tagsCoches];
     try {
-      await api.appliqueTagsMesures(idService, [{ idMesure, tags }]);
+      await api.appliqueTagsMesures(
+        idService,
+        tagsActuels.map(({ idMesure }) => ({ idMesure, tags }))
+      );
     } finally {
       enregistrementEnCours = false;
     }
