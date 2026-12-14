@@ -51,7 +51,12 @@
       {idMesure}
       {tags}
       {estLectureSeule}
-      onMesureTaguee={store.metsAJourTags}
+      onMesuresTaguees={(mesuresTaguees) => {
+        const mesureTaguee = mesuresTaguees.find(
+          ({ idMesure: idMesureTaguee }) => idMesureTaguee === idMesure
+        );
+        store.metsAJourTags(mesureTaguee!.tags);
+      }}
       onTermine={onRetourALaMesure}
     />
   {/if}
