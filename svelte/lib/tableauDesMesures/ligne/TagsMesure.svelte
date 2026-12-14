@@ -11,6 +11,7 @@
     estLectureSeule?: boolean;
     onTagsAppliques?: (tags: string[]) => void;
     onTermine?: () => void;
+    desactive?: boolean;
   }
 
   let {
@@ -18,6 +19,7 @@
     idMesure,
     tags,
     estLectureSeule = false,
+    desactive = false,
     onTagsAppliques,
     onTermine,
   }: Props = $props();
@@ -43,6 +45,7 @@
       href="#"
       size="sm"
       has-icon
+      disabled={desactive}
       icon="add-line"
       onclick={ouvreTiroirTags}
     ></dsfr-tag>

@@ -456,6 +456,7 @@
               indispensable={ligne.indispensable}
               {afficheReferentielsExterne}
               {estLectureSeule}
+              desactiveActionTags={clesSelectionnees.length > 1}
               onclick={() =>
                 ouvreTiroirMesure({
                   mesure: { ...ligne.mesure },
