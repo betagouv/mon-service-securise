@@ -15,7 +15,7 @@
   let { service }: Props = $props();
   export const titre = 'Dupliquer';
   export const sousTitre =
-    "Créer une ou plusieurs copies du services sélectionné. Cette copie n'inclut pas les données concernant son homologation.";
+    "Créer une ou plusieurs copies du service sélectionné. Cette copie n'inclut pas les données concernant son homologation.";
 
   let nombreCopies: number = $state(1);
   let enCoursEnvoi = $state(false);
