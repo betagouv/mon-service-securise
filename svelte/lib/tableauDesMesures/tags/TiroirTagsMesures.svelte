@@ -8,10 +8,7 @@
   import { toasterStore } from '../../ui/stores/toaster.store';
   import * as api from '../tableauDesMesures.api';
   import type { IdService } from '../tableauDesMesures.d';
-
-  export const titre = 'Taguer 1 mesure';
-  export const sousTitre =
-    'Cochez les tags à appliquer, décochez ceux à retirer. Vos tags sont partagés entre tous vos services.';
+  import { singulierPluriel } from '../../outils/string';
 
   interface Props {
     idService: IdService;
@@ -28,6 +25,13 @@
   }: Props = $props();
 
   let tagsUtilisateur: string[] = $state([]);
+
+  export const titre = untrack(
+    () =>
+      `Taguer ${singulierPluriel('une mesure', `${tagsActuels.length} mesures`, tagsActuels.length)}`
+  );
+  export const sousTitre =
+    'Cochez les tags à appliquer, décochez ceux à retirer. Vos tags sont partagés entre tous vos services.';
 
   onMount(async () => {
     tagsUtilisateur = await api.recupereTagsUtilisateur();
