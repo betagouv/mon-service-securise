@@ -316,8 +316,12 @@
 
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
-      idMesure: premiereLigneSelectionnee.idMesure,
-      tagsActuels: premiereLigneSelectionnee.mesure.tags ?? [],
+      tagsActuels: [
+        {
+          idMesure: premiereLigneSelectionnee.idMesure,
+          tags: premiereLigneSelectionnee.mesure.tags ?? [],
+        },
+      ],
     });
   };
 

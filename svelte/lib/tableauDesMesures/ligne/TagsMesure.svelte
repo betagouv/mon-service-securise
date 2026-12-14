@@ -27,8 +27,7 @@
     evenement.preventDefault();
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
-      idMesure,
-      tagsActuels: tags,
+      tagsActuels: [{ idMesure, tags }],
       onTagsAppliques,
       onTermine,
     });
