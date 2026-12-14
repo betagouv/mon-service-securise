@@ -55,6 +55,7 @@ export type MesureGeneraleEnrichie = MesureGenerale & {
   porteursSinguliers?: string[];
   thematique?: string;
   mesuresReferentielsExternes?: MesuresReferentielsExternes;
+  tags?: string[];
 };
 
 export type MesureSpecifique = PlanAction & {
@@ -68,6 +69,7 @@ export type MesureSpecifique = PlanAction & {
   identifiantNumerique: string;
   porteursSinguliers?: undefined;
   thematique?: undefined;
+  tags?: string[];
 };
 
 export type MesureEditee = {

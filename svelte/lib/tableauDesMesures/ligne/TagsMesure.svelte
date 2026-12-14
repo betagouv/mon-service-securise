@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tiroirStore } from '../../ui/stores/tiroir.store';
+  import ListeTags from '../../ui/ListeTags.svelte';
   import TiroirTagsMesures from '../tags/TiroirTagsMesures.svelte';
   import type { IdService } from '../tableauDesMesures.d';
 
@@ -23,10 +24,7 @@
   };
 </script>
 
-<div class="tags-mesure">
-  {#each tags as tag (tag)}
-    <dsfr-tag label={tag} size="sm" has-icon icon="hashtag"></dsfr-tag>
-  {/each}
+<ListeTags {tags}>
   {#if !estLectureSeule}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <dsfr-tag
@@ -39,18 +37,4 @@
       onclick={ouvreTiroirTags}
     ></dsfr-tag>
   {/if}
-</div>
-
-<style lang="scss">
-  .tags-mesure {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    dsfr-tag {
-      white-space: nowrap;
-    }
-  }
-</style>
+</ListeTags>
