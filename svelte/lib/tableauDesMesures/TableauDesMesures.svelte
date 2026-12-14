@@ -311,7 +311,7 @@
   const ouvreTiroirTagsDeLaSelection = () => {
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
-      tagsActuels: clesSelectionnees.map((cle) => {
+      mesuresTaguees: clesSelectionnees.map((cle) => {
         const ligne = lignes.find((ligne) => ligne.cle === cle);
         return {
           idMesure: ligne!.idMesure,

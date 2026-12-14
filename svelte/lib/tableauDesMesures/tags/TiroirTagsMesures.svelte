@@ -11,14 +11,14 @@
 
   interface Props {
     idService: IdService;
-    tagsActuels: { idMesure: string; tags: string[] }[];
+    mesuresTaguees: { idMesure: string; tags: string[] }[];
     onTagsAppliques?: (tags: string[]) => void;
     onTermine?: () => void;
   }
 
   let {
     idService,
-    tagsActuels,
+    mesuresTaguees,
     onTagsAppliques,
     onTermine = tiroirStore.ferme,
   }: Props = $props();
@@ -27,7 +27,7 @@
 
   export const titre = untrack(
     () =>
-      `Taguer ${singulierPluriel('une mesure', `${tagsActuels.length} mesures`, tagsActuels.length)}`
+      `Taguer ${singulierPluriel('une mesure', `${mesuresTaguees.length} mesures`, mesuresTaguees.length)}`
   );
   export const sousTitre =
     'Cochez les tags à appliquer, décochez ceux à retirer. Vos tags sont partagés entre tous vos services.';
@@ -36,7 +36,7 @@
     tagsUtilisateur = await api.recupereTagsUtilisateur();
   });
 
-  const tagsCoches = $state(untrack(() => tagsActuels));
+  const tagsCoches = $state(untrack(() => mesuresTaguees));
 
   const nombreMesuresConcerneesParTags: Record<string, number> = $derived(
     Object.fromEntries(
@@ -79,7 +79,7 @@
     } finally {
       enregistrementEnCours = false;
     }
-    if (tagsActuels.length === 1) {
+    if (mesuresTaguees.length === 1) {
       onTagsAppliques?.(Object.values(tagsCoches)[0].tags);
     }
     onTermine();
@@ -97,7 +97,7 @@
     {#each tagsUtilisateur as tag (tag)}
       {@const nombreMesuresConcernees = nombreMesuresConcerneesParTags[tag]}
       {@const estIndetermine =
-        nombreMesuresConcernees < tagsActuels.length &&
+        nombreMesuresConcernees < mesuresTaguees.length &&
         nombreMesuresConcernees > 0}
       <dsfr-checkbox
         id="tag-{tag}"
@@ -105,9 +105,9 @@
         label={tag}
         size="md"
         hint={estIndetermine
-          ? `Déjà sur ${nombreMesuresConcernees} ${singulierPluriel('mesure', 'mesures', nombreMesuresConcernees)} sur ${tagsActuels.length}`
+          ? `Déjà sur ${nombreMesuresConcernees} ${singulierPluriel('mesure', 'mesures', nombreMesuresConcernees)} sur ${mesuresTaguees.length}`
           : undefined}
-        checked={nombreMesuresConcernees === tagsActuels.length}
+        checked={nombreMesuresConcernees === mesuresTaguees.length}
         indeterminate={estIndetermine}
         onvaluechanged={(e: CustomEvent<boolean>) => basculeTag(tag, e.detail)}
       ></dsfr-checkbox>
