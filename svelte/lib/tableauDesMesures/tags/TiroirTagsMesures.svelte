@@ -9,17 +9,19 @@
   import type { IdService } from '../tableauDesMesures.d';
   import { singulierPluriel } from '../../outils/string';
 
+  export type MesureTaguee = { idMesure: string; tags: string[] };
+
   interface Props {
     idService: IdService;
-    mesuresTaguees: { idMesure: string; tags: string[] }[];
-    onMesureTaguee?: (tags: string[]) => void;
+    mesuresTaguees: MesureTaguee[];
+    onMesuresTaguees?: (mesuresTaguees: MesureTaguee[]) => void;
     onTermine?: () => void;
   }
 
   let {
     idService,
     mesuresTaguees,
-    onMesureTaguee,
+    onMesuresTaguees,
     onTermine = tiroirStore.ferme,
   }: Props = $props();
 
@@ -79,9 +81,7 @@
     } finally {
       enregistrementEnCours = false;
     }
-    if (mesuresTaguees.length === 1) {
-      onMesureTaguee?.(Object.values(tagsCoches)[0].tags);
-    }
+    onMesuresTaguees?.(tagsCoches);
     onTermine();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',

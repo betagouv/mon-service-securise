@@ -1,7 +1,9 @@
 <script lang="ts">
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import ListeTags from '../../ui/ListeTags.svelte';
-  import TiroirTagsMesures from '../tags/TiroirTagsMesures.svelte';
+  import TiroirTagsMesures, {
+    type MesureTaguee,
+  } from '../tags/TiroirTagsMesures.svelte';
   import type { IdService } from '../tableauDesMesures.d';
 
   interface Props {
@@ -9,7 +11,7 @@
     idMesure: string;
     tags: string[];
     estLectureSeule?: boolean;
-    onMesureTaguee?: (tags: string[]) => void;
+    onMesuresTaguees?: (tags: MesureTaguee[]) => void;
     onTermine?: () => void;
     desactive?: boolean;
   }
@@ -20,7 +22,7 @@
     tags,
     estLectureSeule = false,
     desactive = false,
-    onMesureTaguee,
+    onMesuresTaguees,
     onTermine,
   }: Props = $props();
 
@@ -30,7 +32,7 @@
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
       mesuresTaguees: [{ idMesure, tags }],
-      onMesureTaguee,
+      onMesuresTaguees,
       onTermine,
     });
   };
