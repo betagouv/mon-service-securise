@@ -7,10 +7,12 @@
   }
 
   let { tags, children }: Props = $props();
+
+  let tagTries = $derived([...tags].sort());
 </script>
 
 <div class="liste-tags">
-  {#each tags as tag (tag)}
+  {#each tagTries as tag (tag)}
     <dsfr-tag label={tag} size="sm" has-icon icon="hashtag"></dsfr-tag>
   {/each}
   {@render children?.()}
