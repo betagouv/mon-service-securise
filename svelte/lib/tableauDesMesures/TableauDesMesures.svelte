@@ -309,19 +309,15 @@
   let clesSelectionnees: string[] = $state([]);
 
   const ouvreTiroirTagsDeLaSelection = () => {
-    const premiereLigneSelectionnee = lignes.find(
-      (ligne) => ligne.cle === clesSelectionnees[0]
-    );
-    if (!premiereLigneSelectionnee) return;
-
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
-      tagsActuels: [
-        {
-          idMesure: premiereLigneSelectionnee.idMesure,
-          tags: premiereLigneSelectionnee.mesure.tags ?? [],
-        },
-      ],
+      tagsActuels: clesSelectionnees.map((cle) => {
+        const ligne = lignes.find((ligne) => ligne.cle === cle);
+        return {
+          idMesure: ligne!.idMesure,
+          tags: ligne!.mesure.tags ?? [],
+        };
+      }),
     });
   };
 

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { SvelteSet } from 'svelte/reactivity';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
   import CreerTag from './CreerTag.svelte';
@@ -37,18 +36,36 @@
     tagsUtilisateur = await api.recupereTagsUtilisateur();
   });
 
-  const tagsCoches = new SvelteSet<string>(
-    untrack(() => tagsActuels.flatMap(({ tags }) => tags))
+  const tagsCoches = $state(untrack(() => tagsActuels));
+
+  const nombreMesuresConcerneesParTags: Record<string, number> = $derived(
+    Object.fromEntries(
+      tagsUtilisateur.map((tag) => {
+        const nombreMesures = tagsCoches.filter(({ tags }) =>
+          tags.includes(tag)
+        ).length;
+        return [tag, nombreMesures];
+      })
+    )
   );
 
   const basculeTag = (tag: string, estCoche: boolean) => {
-    if (estCoche) tagsCoches.add(tag);
-    else tagsCoches.delete(tag);
+    if (estCoche) {
+      tagsCoches.forEach(({ tags }) => {
+        if (!tags.includes(tag)) tags.push(tag);
+      });
+    } else {
+      tagsCoches.forEach(({ tags }) => {
+        if (tags.includes(tag)) tags.splice(tags.indexOf(tag), 1);
+      });
+    }
   };
 
   const ajouteTagCree = (tag: string) => {
     if (!tagsUtilisateur.includes(tag)) tagsUtilisateur.push(tag);
-    tagsCoches.add(tag);
+    tagsCoches.forEach(({ tags }) => {
+      if (!tags.includes(tag)) tags.push(tag);
+    });
   };
 
   let enregistrementEnCours = false;
@@ -57,16 +74,14 @@
     if (enregistrementEnCours) return;
 
     enregistrementEnCours = true;
-    const tags = [...tagsCoches];
     try {
-      await api.appliqueTagsMesures(
-        idService,
-        tagsActuels.map(({ idMesure }) => ({ idMesure, tags }))
-      );
+      await api.appliqueTagsMesures(idService, tagsCoches);
     } finally {
       enregistrementEnCours = false;
     }
-    onTagsAppliques?.(tags);
+    if (tagsActuels.length === 1) {
+      onTagsAppliques?.(Object.values(tagsCoches)[0].tags);
+    }
     onTermine();
     toasterStore.succes(
       'Les modifications des tags ont bien été prises en compte.',
@@ -80,12 +95,20 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
+      {@const nombreMesuresConcernees = nombreMesuresConcerneesParTags[tag]}
+      {@const estIndetermine =
+        nombreMesuresConcernees < tagsActuels.length &&
+        nombreMesuresConcernees > 0}
       <dsfr-checkbox
         id="tag-{tag}"
         name="tag-{tag}"
         label={tag}
         size="md"
-        checked={tagsCoches.has(tag)}
+        hint={estIndetermine
+          ? `Déjà sur ${nombreMesuresConcernees} ${singulierPluriel('mesure', 'mesures', nombreMesuresConcernees)} sur ${tagsActuels.length}`
+          : undefined}
+        checked={nombreMesuresConcernees === tagsActuels.length}
+        indeterminate={estIndetermine}
         onvaluechanged={(e: CustomEvent<boolean>) => basculeTag(tag, e.detail)}
       ></dsfr-checkbox>
     {/each}
