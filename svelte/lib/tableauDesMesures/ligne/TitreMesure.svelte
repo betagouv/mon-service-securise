@@ -24,6 +24,7 @@
     afficheReferentielsExterne?: boolean;
     estLectureSeule?: boolean;
     onclick: (e: MouseEvent) => void;
+    desactiveActionTags: boolean;
   }
 
   let {
@@ -31,6 +32,7 @@
     idMesure,
     mesure,
     referentiel,
+    desactiveActionTags,
     indispensable = false,
     afficheReferentielsExterne = false,
     estLectureSeule = false,
@@ -77,6 +79,7 @@
       {idMesure}
       tags={mesure.tags ?? []}
       {estLectureSeule}
+      desactive={desactiveActionTags}
     />
   {/if}
   {#if afficheReferentielsExterne}
