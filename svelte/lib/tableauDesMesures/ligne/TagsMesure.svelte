@@ -9,7 +9,7 @@
     idMesure: string;
     tags: string[];
     estLectureSeule?: boolean;
-    onTagsAppliques?: (tags: string[]) => void;
+    onMesureTaguee?: (tags: string[]) => void;
     onTermine?: () => void;
     desactive?: boolean;
   }
@@ -20,7 +20,7 @@
     tags,
     estLectureSeule = false,
     desactive = false,
-    onTagsAppliques,
+    onMesureTaguee,
     onTermine,
   }: Props = $props();
 
@@ -30,7 +30,7 @@
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
       mesuresTaguees: [{ idMesure, tags }],
-      onTagsAppliques,
+      onMesureTaguee,
       onTermine,
     });
   };

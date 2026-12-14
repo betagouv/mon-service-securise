@@ -51,7 +51,7 @@
       {idMesure}
       {tags}
       {estLectureSeule}
-      onTagsAppliques={store.metsAJourTags}
+      onMesureTaguee={store.metsAJourTags}
       onTermine={onRetourALaMesure}
     />
   {/if}

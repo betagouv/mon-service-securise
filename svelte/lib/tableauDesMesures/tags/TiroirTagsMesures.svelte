@@ -12,14 +12,14 @@
   interface Props {
     idService: IdService;
     mesuresTaguees: { idMesure: string; tags: string[] }[];
-    onTagsAppliques?: (tags: string[]) => void;
+    onMesureTaguee?: (tags: string[]) => void;
     onTermine?: () => void;
   }
 
   let {
     idService,
     mesuresTaguees,
-    onTagsAppliques,
+    onMesureTaguee,
     onTermine = tiroirStore.ferme,
   }: Props = $props();
 
@@ -80,7 +80,7 @@
       enregistrementEnCours = false;
     }
     if (mesuresTaguees.length === 1) {
-      onTagsAppliques?.(Object.values(tagsCoches)[0].tags);
+      onMesureTaguee?.(Object.values(tagsCoches)[0].tags);
     }
     onTermine();
     toasterStore.succes(
