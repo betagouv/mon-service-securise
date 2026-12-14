@@ -49,6 +49,7 @@
   import AucunResultat from './aucunResultat/AucunResultat.svelte';
   import { volumetrieMesures } from './stores/volumetrieMesures.store';
   import BandeauActions from './BandeauActions.svelte';
+  import TiroirTagsMesures from './tags/TiroirTagsMesures.svelte';
   import type { MesureAEditer } from './tableauDesMesures.d';
   import type { MesureEditee } from '../mesure/mesure.d';
   import Mesure from '../mesure/Mesure.svelte';
@@ -307,6 +308,19 @@
 
   let clesSelectionnees: string[] = $state([]);
 
+  const ouvreTiroirTagsDeLaSelection = () => {
+    const premiereLigneSelectionnee = lignes.find(
+      (ligne) => ligne.cle === clesSelectionnees[0]
+    );
+    if (!premiereLigneSelectionnee) return;
+
+    tiroirStore.afficheContenu(TiroirTagsMesures, {
+      idService,
+      idMesure: premiereLigneSelectionnee.idMesure,
+      tagsActuels: premiereLigneSelectionnee.mesure.tags ?? [],
+    });
+  };
+
   const colonnes = $derived([
     { key: 'titre', label: 'Mesure' },
     ...(affichePlanAction
@@ -403,6 +417,7 @@
           {idService}
           avecReferentielsExternes={afficheReferentielsExterne}
           onAjouterMesure={() => ouvreTiroirMesure()}
+          onTaguerMesures={ouvreTiroirTagsDeLaSelection}
         />
       {/if}
       <dsfr-table
