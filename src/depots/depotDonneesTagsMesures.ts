@@ -7,10 +7,15 @@ import {
   Permissions,
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
-import { TagDetaille } from '../modeles/tagsMesure.types.js';
+import {
+  DonneesTagsMesureDuService,
+  TagDetaille,
+} from '../modeles/tagsMesure.types.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
+
+const parOrdreAlphabetique = (a: Tag, b: Tag) => a.localeCompare(b, 'fr');
 
 export class DepotDonneesTagsMesures {
   private readonly persistance: PersistanceTS;
@@ -37,31 +42,52 @@ export class DepotDonneesTagsMesures {
   }
 
   async tagsDeUtilisateur(idUtilisateur: UUID): Promise<Tag[]> {
+    const tagsMesures =
+      await this.tagsMesuresDesServicesEnEcriture(idUtilisateur);
+
+    const tousLesTags = tagsMesures.flatMap(({ tags }) => tags);
+
+    return [...new Set(tousLesTags)].sort(parOrdreAlphabetique);
+  }
+
+  async tagsDetaillesDeUtilisateur(
+    idUtilisateur: UUID
+  ): Promise<TagDetaille[]> {
+    const tagsMesures =
+      await this.tagsMesuresDesServicesEnEcriture(idUtilisateur);
+
+    const detailsParTag = new Map<Tag, TagDetaille>();
+
+    tagsMesures.forEach(({ idService, tags }) => {
+      tags.forEach((tag) => {
+        const detail = detailsParTag.get(tag) ?? {
+          tag,
+          idServices: [],
+          nombreMesures: 0,
+        };
+
+        if (!detail.idServices.includes(idService))
+          detail.idServices.push(idService);
+
+        detail.nombreMesures += 1;
+
+        detailsParTag.set(tag, detail);
+      });
+    });
+
+    return [...detailsParTag.values()];
+  }
+
+  private async tagsMesuresDesServicesEnEcriture(
+    idUtilisateur: UUID
+  ): Promise<DonneesTagsMesureDuService[]> {
     const autorisations: Autorisation[] =
       await this.depotAutorisations.autorisations(idUtilisateur);
     const idsServicesEnEcriture = autorisations
       .filter((a) => a.aLaPermission(ECRITURE, SECURISER))
       .map((a) => a.idService);
 
-    const tagsMesures = await this.persistance.lisTagsMesuresDesServices(
-      idsServicesEnEcriture
-    );
-    const tousLesTags = tagsMesures.flatMap(({ tags }) => tags);
-
-    return [...new Set(tousLesTags)].sort((a, b) => a.localeCompare(b, 'fr'));
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async tagsDetaillesDeUtilisateur(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    _idUtilisateur: UUID
-  ): Promise<TagDetaille[]> {
-    const idEnDur = 'df5c1899-5458-44b6-9844-f089d9fcee31';
-    return [
-      { tag: 'API', idServices: [idEnDur, idEnDur], nombreMesures: 8 },
-      { tag: 'Hébergement', idServices: [idEnDur], nombreMesures: 10 },
-      { tag: 'Données personnelles', idServices: [idEnDur], nombreMesures: 13 },
-    ];
+    return this.persistance.lisTagsMesuresDesServices(idsServicesEnEcriture);
   }
 
   async sauvegarde(idService: UUID, tagsMesures: TagsMesure[]): Promise<void> {
