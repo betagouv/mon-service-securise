@@ -8,7 +8,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
     this.adminsOrganisations = [];
     this.autorisations = [];
     this.services = [];
-    this.superviseurs = [];
     this.utilisateurs = [];
     this.suggestionsActions = [];
     this.activitesMesure = [];
@@ -111,17 +110,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
     return this;
   }
 
-  ajouteSuperviseurSurPerimetre(idSuperviseur, siretsDuPerimetre) {
-    const lignes = siretsDuPerimetre.map((siret) => ({
-      idSuperviseur,
-      siretHash: this.adaptateurChiffrement.hacheSha256(siret),
-    }));
-
-    this.superviseurs.push(...lignes);
-
-    return this;
-  }
-
   construis() {
     return AdaptateurPersistanceMemoire.nouvelAdaptateur({
       adminsOrganisations: this.adminsOrganisations,
@@ -129,7 +117,6 @@ class ConstructeurAdaptateurPersistanceMemoire {
       services: this.services,
       utilisateurs: this.utilisateurs,
       suggestionsActions: this.suggestionsActions,
-      superviseurs: this.superviseurs,
       activitesMesure: this.activitesMesure,
       modelesMesureSpecifique: this.modelesMesureSpecifique,
       associationModelesMesureSpecifiqueServices:

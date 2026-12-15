@@ -83,21 +83,6 @@ describe("L'adaptateur persistance Postgres", () => {
     return idUtilisateur;
   }
 
-  async function ajouteEntiteAuPerimetreSuperviseur(idSuperviseur, siret) {
-    await knex('superviseurs').insert({
-      id_superviseur: idSuperviseur,
-      siret_hash: chiffrement.hacheSha256(siret),
-      donnees: await chiffrement.chiffre({ siret }),
-    });
-  }
-
-  async function ajouteAdminAvecEntite(idUtilisateur, ...sirets) {
-    await persistanceTS.sauvegardeAdminOrganisations({
-      idUtilisateur,
-      entitesAdministrees: sirets.map((s) => ({ siret: s })),
-    });
-  }
-
   async function insereAutorisation(idUtilisateur, idService) {
     const idAutorisation = genereUUID();
     const autorisation = Autorisation.NouvelleAutorisationProprietaire({
@@ -813,100 +798,6 @@ describe("L'adaptateur persistance Postgres", () => {
         id: idAutorisationU2,
         idService: idService2,
         idUtilisateur: u2,
-        droits: {
-          CONTACTS: 2,
-          DECRIRE: 2,
-          HOMOLOGUER: 2,
-          RISQUES: 2,
-          SECURISER: 2,
-        },
-      });
-    });
-  });
-
-  describe('concernant la lecture des utilisateurs supervisés par un utilisateur', () => {
-    let superviseur;
-    let admin1;
-    let admin2;
-
-    beforeEach(async () => {
-      superviseur = await insereUtilisateur();
-      admin1 = await insereUtilisateur();
-      admin2 = await insereUtilisateur();
-      await ajouteEntiteAuPerimetreSuperviseur(superviseur, 'siret-1');
-      await ajouteAdminAvecEntite(admin1, 'siret-1');
-      await ajouteAdminAvecEntite(admin2, 'siret-1');
-    });
-
-    it('retourne les administrateurs sur le périmètre du superviseur', async () => {
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.map((u) => u.id)).to.contain(admin1);
-      expect(admins.map((u) => u.id)).to.contain(admin2);
-    });
-
-    it("ne retourne pas l'utilisateur superviseur lui-même, même s'il est admin", async () => {
-      // C'est un cas rare, mais certains superviseurs seront aussi admin
-      await ajouteAdminAvecEntite(superviseur, 'siret-1');
-
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.map((u) => u.id)).not.to.contain(superviseur);
-    });
-
-    it('retourne les admins sans doublon', async () => {
-      // superviseur supervise déjà siret-1
-      await ajouteEntiteAuPerimetreSuperviseur(superviseur, 'siret-2');
-      await ajouteAdminAvecEntite(admin1, 'siret-1', 'siret-2');
-      await ajouteAdminAvecEntite(admin2, 'siret-1');
-
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.length).to.be(2);
-    });
-
-    it("précise le nombre d'entités distinctes du périmètre du superviseur sur lesquelles l'utilisateur est administrateur", async () => {
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.find((u) => u.id === admin1).nombreEntites).to.be(1);
-      expect(admins.find((u) => u.id === admin2).nombreEntites).to.be(1);
-    });
-
-    it("précise les donnees de l'utilisateur correspondant", async () => {
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.find((u) => u.id === admin1).donnees).to.eql({
-        email: 'unEmail',
-      });
-    });
-
-    it("précise les autorisations de service du périmètre du superviseur sur lesquels l'utilisateur est contributeur", async () => {
-      const idServiceAdministre = await insereService(
-        chiffrement.hacheSha256('siret-1')
-      );
-      const idServicePasAdministre = await insereService(
-        chiffrement.hacheSha256('autre-siret')
-      );
-      await insereAutorisationAdmin(admin1, idServicePasAdministre);
-      const idAutorisation = await insereAutorisationAdmin(
-        admin1,
-        idServiceAdministre
-      );
-
-      const admins = await persistance.utilisateursSupervisesPar(superviseur);
-
-      expect(admins.find((u) => u.id === admin2).autorisations.length).to.be(0);
-      expect(admins.find((u) => u.id === admin1).autorisations.length).to.be(1);
-      const autorisationsAdmin = admins.find(
-        (u) => u.id === admin1
-      ).autorisations;
-      expect(autorisationsAdmin.length).to.be(1);
-      expect(autorisationsAdmin[0]).to.eql({
-        estAdmin: true,
-        estProprietaire: true,
-        id: idAutorisation,
-        idService: idServiceAdministre,
-        idUtilisateur: admin1,
         droits: {
           CONTACTS: 2,
           DECRIRE: 2,
