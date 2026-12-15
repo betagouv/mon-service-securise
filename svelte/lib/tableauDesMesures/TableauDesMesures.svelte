@@ -75,6 +75,7 @@
   import NavigationSecuriser from '../pagesService/kit/NavigationSecuriser.svelte';
   import type { EtapeService } from '../menuNavigationService/menuNavigationService.d';
   import { centreLesCasesACocherDuTableau } from '../ui/directives/centreLesCasesACocherDuTableau';
+  import { featureFlags } from '../ui/stores/featureFlags.store';
 
   const { Jamais, EnCours, Fait } = EtatEnregistrement;
 
@@ -308,6 +309,10 @@
 
   let clesSelectionnees: string[] = $state([]);
 
+  const estSelectionnable = $derived(
+    !estLectureSeule && $featureFlags.avecTagsMesures
+  );
+
   const ouvreTiroirTagsDeLaSelection = () => {
     tiroirStore.afficheContenu(TiroirTagsMesures, {
       idService,
@@ -429,8 +434,8 @@
         columns={colonnes}
         rows={lignes}
         row-key="cle"
-        selectable={!estLectureSeule || undefined}
-        select-all={!estLectureSeule || undefined}
+        selectable={estSelectionnable || undefined}
+        select-all={estSelectionnable || undefined}
         selected-row-keys={JSON.stringify(clesSelectionnees)}
         onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
           (clesSelectionnees = e.detail.keys)}
