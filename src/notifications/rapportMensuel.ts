@@ -1,7 +1,6 @@
 import { UUID } from '../typesBasiques.js';
 import Utilisateur from '../modeles/utilisateur.js';
 import { AdminOrganisations } from '../modeles/gestionOrganisations/adminOrganisations.js';
-import Superviseur from '../modeles/superviseur.js';
 import Service from '../modeles/service.js';
 import { AdaptateurChiffrement } from '../adaptateurs/adaptateurChiffrement.interface.js';
 import { ServicesSansMesuresAppliquees } from './servicesSansMesuresAppliquees.js';
@@ -19,7 +18,6 @@ export type DonneesRapportMensuel = {
 export type Configuration = {
   depotDonnees: {
     tousLesAdmins: () => Promise<AdminOrganisations[]>;
-    tousLesSuperviseurs: () => Promise<Superviseur[]>;
     utilisateur: (id: UUID) => Promise<Utilisateur | undefined>;
     tousLesServicesAvecSirets: (
       sirets: string[]
@@ -53,23 +51,13 @@ export class RapportMensuel {
     fin: Date;
   }): Promise<DonneesRapportMensuel[]> {
     const admins = await this.depotDonnees.tousLesAdmins();
-    const superviseurs = await this.depotDonnees.tousLesSuperviseurs();
     const idAdmins = admins.map((admin) => admin.donnees().idUtilisateur);
-    const idsSuperviseurs = superviseurs.map(
-      (superviseur) => superviseur.donnees().idUtilisateur
-    );
-
-    const idsUniques = [...new Set([...idAdmins, ...idsSuperviseurs])];
-    const utilisateurs = await this.recupereLesUtilisateurs(idsUniques);
+    const utilisateurs = await this.recupereLesUtilisateurs(idAdmins);
 
     const resultat: DonneesRapportMensuel[] = [];
 
     for (const utilisateur of utilisateurs) {
-      const perimetre = this.#perimetreUtilisateur(
-        utilisateur,
-        admins,
-        superviseurs
-      );
+      const perimetre = this.#perimetreUtilisateur(utilisateur, admins);
 
       const services =
         await this.depotDonnees.tousLesServicesAvecSirets(perimetre);
@@ -134,27 +122,11 @@ export class RapportMensuel {
 
   #perimetreUtilisateur(
     utilisateur: Utilisateur,
-    admins: AdminOrganisations[],
-    superviseurs: Superviseur[]
+    admins: AdminOrganisations[]
   ): string[] {
-    const perimetre = [];
-
     const admin = admins.find(
       (a) => a.donnees().idUtilisateur === utilisateur.id
     );
-    if (admin)
-      perimetre.push(
-        ...admin!.donnees().entitesAdministrees.map((e) => e.siret)
-      );
-
-    const superviseur = superviseurs.find(
-      (s) => s.donnees().idUtilisateur === utilisateur.id
-    );
-    if (superviseur)
-      perimetre.push(
-        ...superviseur!.donnees().entitesSupervisees.map((e) => e.siret)
-      );
-
-    return perimetre;
+    return admin?.donnees().entitesAdministrees.map((e) => e.siret) ?? [];
   }
 }

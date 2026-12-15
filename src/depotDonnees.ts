@@ -225,7 +225,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
   const depotGroupesEntites = new DepotDonneesGroupesEntites({
     persistance: adaptateurPersistanceTS,
     depotAdminsOrganisations,
-    depotSuperviseurs,
     busEvenements,
   });
 

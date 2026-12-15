@@ -4,7 +4,6 @@ import { unePersistanceMemoireTS } from '../constructeurs/constructeurAdaptateur
 import { unUUID } from '../constructeurs/UUID.ts';
 import { GroupeEntites } from '../../src/modeles/groupeEntites.ts';
 import { DepotDonneesAdminsOrganisations } from '../../src/depots/depotDonneesAdminsOrganisations.ts';
-import { DepotDonneesSuperviseurs } from '../../src/depots/depotDonneesSuperviseurs.ts';
 import {
   ErreurGroupeEntitesDejaExistant,
   ErreurEntiteNonAdministre,
@@ -31,7 +30,6 @@ describe("Le dépôt de données des groupes d'entités", () => {
       depotAdminsOrganisations: new DepotDonneesAdminsOrganisations({
         persistance,
       }),
-      depotSuperviseurs: new DepotDonneesSuperviseurs({ persistance }),
       busEvenements: busEvenements as unknown as BusEvenements,
     });
 
@@ -85,49 +83,6 @@ describe("Le dépôt de données des groupes d'entités", () => {
     it("renvoie pour un admin les SIRET associés qu'il administre", async () => {
       persistance = unePersistanceMemoireTS()
         .ajouteAdminSurPerimetre(unUUID('U'), [{ siret: '11111111100011' }])
-        .construis();
-      const depot = unDepot();
-      const groupe = await depot.nouveauGroupeEntites(
-        unUUID('U'),
-        'Région Nord'
-      );
-      await persistance.associeEntitesAuGroupe(groupe.donnees().id, [
-        '11111111100011',
-        '22222222200022',
-      ]);
-
-      const [groupeLu] = await depot.lisGroupesEntitesDe(unUUID('U'));
-
-      expect(groupeLu.donnees().siretsAssocies).toEqual(['11111111100011']);
-    });
-
-    it("renvoie pour un superviseur les SIRET associés qu'il supervise", async () => {
-      persistance = unePersistanceMemoireTS()
-        .ajouteSuperviseurSurPerimetre(unUUID('U'), [
-          { siret: '11111111100011' },
-        ])
-        .construis();
-      const depot = unDepot();
-      const groupe = await depot.nouveauGroupeEntites(
-        unUUID('U'),
-        'Région Nord'
-      );
-      await persistance.associeEntitesAuGroupe(groupe.donnees().id, [
-        '11111111100011',
-        '22222222200022',
-      ]);
-
-      const [groupeLu] = await depot.lisGroupesEntitesDe(unUUID('U'));
-
-      expect(groupeLu.donnees().siretsAssocies).toEqual(['11111111100011']);
-    });
-
-    it('renvoie uniquement les SIRET administrés pour un utilisateur à la fois admin et superviseur', async () => {
-      persistance = unePersistanceMemoireTS()
-        .ajouteAdminSurPerimetre(unUUID('U'), [{ siret: '11111111100011' }])
-        .ajouteSuperviseurSurPerimetre(unUUID('U'), [
-          { siret: '22222222200022' },
-        ])
         .construis();
       const depot = unDepot();
       const groupe = await depot.nouveauGroupeEntites(
