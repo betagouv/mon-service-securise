@@ -18,3 +18,14 @@ export const supprimeTag = async ({ tag, idServices }: TagDetaille) => {
     data: { tag, idServices },
   });
 };
+
+export const renommeTag = async (
+  { tag, idServices }: TagDetaille,
+  nouveauNom: string
+) => {
+  await axios.patch('/api/utilisateur/tags-mesures', {
+    avant: tag,
+    apres: nouveauNom,
+    idServices,
+  });
+};
