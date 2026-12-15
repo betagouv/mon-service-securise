@@ -18,7 +18,7 @@ const inventaire: Record<
     couvertPar: 'migreLesHashDeMss',
   },
   'src/adaptateurs/adaptateurPostgresTS.ts': {
-    occurrences: 7,
+    occurrences: 5,
     couvertPar: 'migreLesHashDeMss',
   },
   'src/depots/depotDonneesClesApi.ts': {
@@ -174,7 +174,7 @@ const inventaire: Record<
     couvertPar: 'aucun hash persisté',
   },
   'src/adaptateurs/adaptateurPersistanceMemoireTestsAccessibilite.ts': {
-    occurrences: 14,
+    occurrences: 13,
     couvertPar: 'aucun hash persisté',
   },
   'src/notifications/rapportMensuel.ts': {

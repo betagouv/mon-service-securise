@@ -1,7 +1,6 @@
 import Knex from 'knex';
 import { DonneesAdminOrganisations } from '../modeles/gestionOrganisations/adminOrganisations.js';
 import { DonneesEntite } from '../modeles/entite.js';
-import { DonneesSuperviseur } from '../modeles/superviseur.js';
 import { AdaptateurChiffrement } from './adaptateurChiffrement.interface.js';
 import { PersistanceTS } from './persistanceTS.interface.js';
 import { DonneesNotificationTransactionnelle } from '../modeles/notificationsTransactionnelles/notificationTransactionnelle.js';
@@ -15,7 +14,6 @@ import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
-  SUPERVISEURS = 'superviseurs',
   NOTIFICATIONS_TRANSACTIONNELLES = 'notifications_transactionnelles',
   CLES_API = 'cles_api',
   GROUPES_SERVICES = 'groupes_services',
@@ -108,109 +106,6 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       idUtilisateur,
       entitesAdministrees,
     }));
-  }
-
-  async tousLesSuperviseurs(): Promise<DonneesSuperviseur[]> {
-    const chaqueLigne: { idSuperviseur: UUID; donnees: DonneesChiffrees }[] =
-      await this.knex(TABLES.SUPERVISEURS)
-        .select({ idSuperviseur: 'id_superviseur', donnees: 'donnees' })
-        .orderBy('id_superviseur');
-
-    const lignesDechiffrees = await Promise.all(
-      chaqueLigne.map(async ({ idSuperviseur, donnees }) => ({
-        idSuperviseur,
-        entite: await this.chiffrement.dechiffre<DonneesEntite>(donnees),
-      }))
-    );
-
-    const entitesParSuperviseur = lignesDechiffrees.reduce(
-      (parSuperviseur, { idSuperviseur, entite }) =>
-        parSuperviseur.set(idSuperviseur, [
-          ...(parSuperviseur.get(idSuperviseur) ?? []),
-          entite,
-        ]),
-      new Map<UUID, DonneesEntite[]>()
-    );
-
-    return [...entitesParSuperviseur].map(
-      ([idUtilisateur, entitesSupervisees]) => ({
-        idUtilisateur,
-        entitesSupervisees,
-      })
-    );
-  }
-
-  async lisSuperviseur(
-    idUtilisateur: UUID
-  ): Promise<DonneesSuperviseur | undefined> {
-    const chaqueLigne = await this.knex(TABLES.SUPERVISEURS)
-      .select({ donnees: 'donnees' })
-      .where({ id_superviseur: idUtilisateur });
-
-    if (chaqueLigne.length === 0) return undefined;
-
-    const entitesDechiffrees = await Promise.all<DonneesEntite>(
-      chaqueLigne.map((c) => this.chiffrement.dechiffre(c.donnees))
-    );
-
-    return { idUtilisateur, entitesSupervisees: entitesDechiffrees };
-  }
-
-  async estSuperviseur(idUtilisateur: UUID): Promise<boolean> {
-    const uneLigne = await this.knex(TABLES.SUPERVISEURS)
-      .select('id_superviseur')
-      .where({ id_superviseur: idUtilisateur })
-      .first();
-
-    return uneLigne !== undefined;
-  }
-
-  async sauvegardeSuperviseur(donnees: DonneesSuperviseur): Promise<void> {
-    if (donnees.entitesSupervisees.length === 0) {
-      await this.supprimeSuperviseur(donnees.idUtilisateur);
-      return;
-    }
-
-    const donneesAInserer = await Promise.all(
-      donnees.entitesSupervisees.map(async (d) => ({
-        id_superviseur: donnees.idUtilisateur,
-        siret_hash: this.chiffrement.hacheSha256(d.siret),
-        donnees: await this.chiffrement.chiffre(d),
-      }))
-    );
-    const siretsHashAConserver = donneesAInserer.map((d) => d.siret_hash);
-    await this.knex(TABLES.SUPERVISEURS)
-      .where({ id_superviseur: donnees.idUtilisateur })
-      .whereNotIn('siret_hash', siretsHashAConserver)
-      .delete();
-    await this.knex(TABLES.SUPERVISEURS)
-      .insert(donneesAInserer)
-      .onConflict()
-      .ignore();
-  }
-
-  async lisSuperviseursOrganisation(
-    siret: string
-  ): Promise<Array<DonneesSuperviseur>> {
-    const siretHache = this.chiffrement.hacheSha256(siret);
-    const chaqueLigne: { idSuperviseur: UUID }[] = await this.knex(
-      TABLES.SUPERVISEURS
-    )
-      .select({ idSuperviseur: 'id_superviseur' })
-      .where({ siret_hash: siretHache });
-
-    return Promise.all(
-      chaqueLigne.map(
-        ({ idSuperviseur }) =>
-          this.lisSuperviseur(idSuperviseur) as unknown as DonneesSuperviseur
-      )
-    );
-  }
-
-  async supprimeSuperviseur(idUtilisateur: UUID): Promise<void> {
-    await this.knex(TABLES.SUPERVISEURS)
-      .where({ id_superviseur: idUtilisateur })
-      .delete();
   }
 
   async lisAdminsOrganisations(

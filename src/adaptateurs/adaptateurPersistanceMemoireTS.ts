@@ -1,6 +1,5 @@
 import { UUID } from '../typesBasiques.js';
 import { DonneesAdminOrganisations } from '../modeles/gestionOrganisations/adminOrganisations.js';
-import { DonneesSuperviseur } from '../modeles/superviseur.js';
 import { PersistanceTS } from './persistanceTS.interface.js';
 import { DonneesNotificationTransactionnelle } from '../modeles/notificationsTransactionnelles/notificationTransactionnelle.js';
 import { NombreNotificationsParType } from '../notifications/rapportHebdomadaire.js';
@@ -12,7 +11,6 @@ import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
-  superviseurs: DonneesSuperviseur[];
   notificationsTransactionnelles: DonneesNotificationTransactionnelle[];
   clesApi: DonneesCleApi[];
   groupesServices: DonneesGroupeServices[];
@@ -23,7 +21,6 @@ type DonneesPersistanceMemoire = {
 export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
   private readonly donnees: DonneesPersistanceMemoire = {
     adminsOrganisations: [],
-    superviseurs: [],
     notificationsTransactionnelles: [],
     clesApi: [],
     groupesServices: [],
@@ -35,7 +32,6 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     if (donnees)
       this.donnees = {
         adminsOrganisations: donnees.adminsOrganisations ?? [],
-        superviseurs: donnees.superviseurs ?? [],
         notificationsTransactionnelles:
           donnees.notificationsTransactionnelles ?? [],
         clesApi: donnees.clesApi ?? [],
@@ -77,45 +73,6 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
       (d) => d.idUtilisateur !== donnees.idUtilisateur
     );
     this.donnees.adminsOrganisations.push(donnees);
-  }
-
-  async lisSuperviseur(
-    idUtilisateur: UUID
-  ): Promise<DonneesSuperviseur | undefined> {
-    return this.donnees.superviseurs.find(
-      (s) => s.idUtilisateur === idUtilisateur
-    );
-  }
-
-  async tousLesSuperviseurs(): Promise<DonneesSuperviseur[]> {
-    return structuredClone(this.donnees.superviseurs);
-  }
-
-  async estSuperviseur(idUtilisateur: UUID): Promise<boolean> {
-    return this.donnees.superviseurs.some(
-      (s) => s.idUtilisateur === idUtilisateur
-    );
-  }
-
-  async sauvegardeSuperviseur(donnees: DonneesSuperviseur): Promise<void> {
-    this.donnees.superviseurs = this.donnees.superviseurs.filter(
-      (s) => s.idUtilisateur !== donnees.idUtilisateur
-    );
-    this.donnees.superviseurs.push(donnees);
-  }
-
-  async lisSuperviseursOrganisation(
-    siret: string
-  ): Promise<Array<DonneesSuperviseur>> {
-    return this.donnees.superviseurs.filter((s) =>
-      s.entitesSupervisees.map((e) => e.siret).includes(siret)
-    );
-  }
-
-  async supprimeSuperviseur(idUtilisateur: UUID): Promise<void> {
-    this.donnees.superviseurs = this.donnees.superviseurs.filter(
-      (s) => s.idUtilisateur !== idUtilisateur
-    );
   }
 
   async lisNotificationsDe(

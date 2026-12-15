@@ -25,7 +25,6 @@ import * as depotSimulationMigrationReferentiel from './depots/depotDonneesSimul
 import * as depotDonneesSession from './depots/depotDonneesSession.js';
 import { fabriqueAdaptateurPersistanceTS } from './adaptateurs/fabriqueAdaptateurPersistanceTS.js';
 import { DepotDonneesAdminsOrganisations } from './depots/depotDonneesAdminsOrganisations.js';
-import { DepotDonneesSuperviseurs } from './depots/depotDonneesSuperviseurs.js';
 import { AdaptateurChiffrement } from './adaptateurs/adaptateurChiffrement.interface.js';
 import { AdaptateurEnvironnement } from './adaptateurs/adaptateurEnvironnement.interface.js';
 import { AdaptateurJWT } from './adaptateurs/adaptateurJWT.interface.js';
@@ -192,10 +191,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
   });
 
   const depotAdminsOrganisations = new DepotDonneesAdminsOrganisations({
-    persistance: adaptateurPersistanceTS,
-  });
-
-  const depotSuperviseurs = new DepotDonneesSuperviseurs({
     persistance: adaptateurPersistanceTS,
   });
 
@@ -494,16 +489,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     valideAcceptationCGUPourUtilisateur,
     verifieLaCoherenceDesSels,
     versionsServiceUtiliseesParUtilisateur,
-    lisSuperviseur: depotSuperviseurs.lisSuperviseur.bind(depotSuperviseurs),
-    sauvegardeSuperviseur:
-      depotSuperviseurs.sauvegardeSuperviseur.bind(depotSuperviseurs),
-    estSuperviseur: depotSuperviseurs.estSuperviseur.bind(depotSuperviseurs),
-    lisSuperviseursPour:
-      depotSuperviseurs.lisSuperviseursPour.bind(depotSuperviseurs),
-    tousLesSuperviseurs:
-      depotSuperviseurs.tousLesSuperviseurs.bind(depotSuperviseurs),
-    supprimeSuperviseur:
-      depotSuperviseurs.supprimeSuperviseur.bind(depotSuperviseurs),
     lisNotifications: depotNotificationsTransactionnelles.lisNotifications.bind(
       depotNotificationsTransactionnelles
     ),
