@@ -3,6 +3,7 @@
   import type { ReferentielPriorite } from '../ui/types.d';
   import type { VersionService } from '../../../src/modeles/versionService';
   import MenuFiltres from './filtres/MenuFiltres.svelte';
+  import BarreDeRecherche from '../ui/BarreDeRecherche.svelte';
   import { rechercheTextuelle } from './stores/rechercheTextuelle.store';
   import { rechercheParReferentielExterne } from './stores/rechercheParReferentielExterne.store';
 
@@ -24,18 +25,10 @@
 </script>
 
 <div class="barre-filtres">
-  <div class="conteneur-recherche">
-    <img
-      src="/statique/assets/images/icone_recherche.svg"
-      alt="Icône de recherche"
-    />
-    <input
-      type="search"
-      id="recherche"
-      bind:value={$rechercheTextuelle}
-      placeholder="Rechercher par intitulé, description, ID, responsable"
-    />
-  </div>
+  <BarreDeRecherche
+    bind:recherche={$rechercheTextuelle}
+    placeholder="Rechercher"
+  />
   <MenuFiltres
     {categories}
     {priorites}
@@ -62,23 +55,6 @@
     gap: 16px;
     align-items: center;
     margin-bottom: 32px;
-  }
-
-  .conteneur-recherche {
-    border: 1px solid var(--liseres-fonce);
-    display: flex;
-    gap: 6px;
-    border-radius: 4px;
-    color: var(--texte-clair);
-    width: 410px;
-    padding: 6px;
-  }
-
-  #recherche {
-    border: none;
-    flex: 1;
-    font-family: 'Marianne';
-    padding: 0;
   }
 
   dsfr-toggle {
