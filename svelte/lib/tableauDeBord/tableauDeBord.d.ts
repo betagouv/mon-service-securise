@@ -40,7 +40,6 @@ export type Service = {
   nombreContributeurs: number;
   estProprietaire: boolean;
   estAdmin: boolean;
-  estSuperviseur: boolean;
   documentsDisponibles: string[];
   permissions: {
     gestionContributeurs: boolean;

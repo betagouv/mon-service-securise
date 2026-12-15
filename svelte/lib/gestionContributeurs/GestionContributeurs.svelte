@@ -32,12 +32,10 @@
           {@const contributeurPasSoiMeme = !contributeur.estUtilisateurCourant}
           {@const utilisateurPeutGererLesContributeurs =
             $serviceUnique.permissions.gestionContributeurs}
-          {@const contributeurNeDecoulePasDUnPerimetre =
-            !contributeur.estAdmin && !contributeur.estSuperviseur}
           <LigneContributeur
             droitsModifiables={contributeurPasSoiMeme &&
               utilisateurPeutGererLesContributeurs &&
-              contributeurNeDecoulePasDUnPerimetre}
+              !contributeur.estAdmin}
             utilisateur={contributeur}
           />
         {/each}
