@@ -17,6 +17,10 @@
   let tagARenommer = $state<TagDetaille | null>(null);
   let tagASupprimer = $state<TagDetaille | null>(null);
 
+  const rechargeTags = async () => {
+    tags = await lisTagsDetailles();
+  };
+
   const retireTag = (supprime: TagDetaille) => {
     tags = tags.filter((t) => t.tag !== supprime.tag);
   };
@@ -82,7 +86,11 @@
   </dsfr-table>
 {/if}
 
-<ModaleRenommageTag tag={tagARenommer} onFerme={() => (tagARenommer = null)} />
+<ModaleRenommageTag
+  tag={tagARenommer}
+  onRenomme={rechargeTags}
+  onFerme={() => (tagARenommer = null)}
+/>
 
 <ModaleSuppressionTag
   tag={tagASupprimer}

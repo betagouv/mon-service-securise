@@ -1,13 +1,18 @@
 <script lang="ts">
+  import { toasterStore } from '../ui/stores/toaster.store';
+  import * as api from './api/tagsMesures.api';
   import type { TagDetaille } from './api/tagsMesures.api';
   import { singulierPluriel } from '../outils/string';
 
   interface Props {
     tag: TagDetaille | null;
+    onRenomme: () => void;
     onFerme: () => void;
   }
 
-  let { tag, onFerme }: Props = $props();
+  let { tag, onRenomme, onFerme }: Props = $props();
+
+  let enCours = $state(false);
 
   let nouveauNom = $derived(tag?.tag ?? '');
   let mesuresConcernees = $derived(
@@ -18,8 +23,23 @@
     )
   );
 
-  const renomme = () => {
-    onFerme();
+  const renomme = async () => {
+    if (!tag || !nouveauNom.trim()) return;
+
+    enCours = true;
+    try {
+      await api.renommeTag(tag, nouveauNom);
+      onRenomme();
+      toasterStore.succes('Succès', 'Le tag a été renommé.');
+      onFerme();
+    } catch {
+      toasterStore.erreur(
+        'Erreur',
+        "Le tag n'a pas pu être renommé, veuillez réessayer."
+      );
+    } finally {
+      enCours = false;
+    }
   };
 </script>
 
@@ -55,7 +75,7 @@
       kind="primary"
       size="md"
       type="button"
-      disabled={!nouveauNom.trim()}
+      disabled={enCours || !nouveauNom.trim()}
       onclick={renomme}
     ></dsfr-button>
   </div>
