@@ -4,6 +4,11 @@ import { valideBody } from '../../http/validePayloads.js';
 import { schemaDeleteTagMesures } from './routesConnecteApiUtilisateurTagsMesures.schema.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { RequestRouteConnecte } from './routesConnecte.types.js';
+import { Tag } from '../../modeles/tagsMesure.js';
+import { UUID } from '../../typesBasiques.js';
+
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-restricted-syntax */
 
 const routesConnecteApiUtilisateurTagsMesures = ({
   depotDonnees,
@@ -35,7 +40,24 @@ const routesConnecteApiUtilisateurTagsMesures = ({
   routes.delete(
     '/',
     valideBody(z.strictObject(schemaDeleteTagMesures())),
-    async (_requete, reponse) => {
+    async (requete, reponse) => {
+      const { tag, idServices } = requete.body as {
+        tag: Tag;
+        idServices: UUID[];
+      };
+
+      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
+      const tagsMesures = await depotDonnees.tagsDesMesuresDesServices(
+        idUtilisateurCourant,
+        idServices
+      );
+
+      for (const tagsMesure of tagsMesures) {
+        tagsMesure.supprime(tag);
+        const { idService } = tagsMesure.donnees();
+        await depotDonnees.sauvegardeTagsMesures(idService, [tagsMesure]);
+      }
+
       reponse.sendStatus(200);
     }
   );

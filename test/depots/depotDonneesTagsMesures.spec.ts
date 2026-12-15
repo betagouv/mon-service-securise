@@ -143,7 +143,18 @@ describe('Le dépôt de données des tags de mesures', () => {
   });
 
   describe('sur demande des tags des mesures de plusieurs services', () => {
-    it('renvoie les tags de chaque mesure taguée de ces services', async () => {
+    const idUtilisateur = unUUID('U');
+
+    it("renvoie les tags de chaque mesure taguée de ces services sur lesquels l'utilisateur a le droit d'écriture sur SÉCURISER", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(idUtilisateur, unUUID('1')).construis()
+      );
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('2'))
+          .avecDroits({ [SECURISER]: ECRITURE })
+          .construis()
+      );
       await persistance.sauvegardeTagsMesures(unUUID('1'), [
         { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
       ]);
@@ -154,7 +165,7 @@ describe('Le dépôt de données des tags de mesures', () => {
         { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
       ]);
 
-      const tags = await unDepot().tagsDesMesuresDesServices([
+      const tags = await unDepot().tagsDesMesuresDesServices(idUtilisateur, [
         unUUID('1'),
         unUUID('2'),
       ]);
@@ -169,6 +180,39 @@ describe('Le dépôt de données des tags de mesures', () => {
         },
         { idService: unUUID('2'), idMesure: 'RECENSEMENT.2', tags: ['API'] },
       ]);
+    });
+
+    it("ignore les services demandés sur lesquels l'utilisateur n'a pas le droit d'écriture sur SÉCURISER", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('1'))
+          .avecDroits({ [SECURISER]: LECTURE })
+          .construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+
+      const tags = await unDepot().tagsDesMesuresDesServices(idUtilisateur, [
+        unUUID('1'),
+      ]);
+
+      expect(tags).toEqual([]);
+    });
+
+    it("ignore les services demandés auxquels l'utilisateur n'a pas accès", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(unUUID('A'), unUUID('1')).construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+
+      const tags = await unDepot().tagsDesMesuresDesServices(idUtilisateur, [
+        unUUID('1'),
+      ]);
+
+      expect(tags).toEqual([]);
     });
   });
 
