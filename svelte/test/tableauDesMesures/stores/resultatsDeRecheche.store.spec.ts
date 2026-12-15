@@ -11,6 +11,7 @@ import type {
   MesureGenerale,
 } from '../../../lib/tableauDesMesures/tableauDesMesures.d';
 import { contributeurs } from '../../../lib/tableauDesMesures/stores/contributeurs.store';
+import { rechercheParTags } from '../../../lib/tableauDesMesures/stores/rechercheParTags.store';
 
 const creeMesureGenerale = ({
   priorite = 'p1',
@@ -48,6 +49,7 @@ describe('Le store dérivé des résultats de recherche de mesure', () => {
     rechercheParPriorite.set([]);
     rechercheMesMesures.set(false);
     rechercheParReferentielExterne.set([]);
+    rechercheParTags.set([]);
   });
 
   describe("sur application d'un filtre de priorité", () => {
@@ -62,6 +64,22 @@ describe('Le store dérivé des résultats de recherche de mesure', () => {
       const { mesuresGenerales } = get(resultatsDeRecherche);
 
       expect(Object.keys(mesuresGenerales).length).toBe(0);
+    });
+  });
+
+  describe("sur application d'un filtre de tags", () => {
+    it('conserve uniquement les mesures portant un des tags sélectionnés', () => {
+      const avecTag = { ...creeMesureGenerale({}), tags: ['API'] };
+      const sansTag = creeMesureGenerale({});
+      mesures.reinitialise({
+        mesuresGenerales: { avecTag, sansTag },
+        mesuresSpecifiques: [],
+      });
+      rechercheParTags.set(['API']);
+
+      const { mesuresGenerales } = get(resultatsDeRecherche);
+
+      expect(Object.keys(mesuresGenerales)).toEqual(['avecTag']);
     });
   });
 

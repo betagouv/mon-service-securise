@@ -70,6 +70,7 @@
   import type { VersionService } from '../../../src/modeles/versionService';
   import { rechercheParThematique } from './stores/rechercheParThematique.store';
   import { rechercheParPartieResponsable } from './stores/rechercheParPartieResponsable.store';
+  import { rechercheParTags } from './stores/rechercheParTags.store';
   import { storeVraisemblanceRisqueV2 } from '../ui/stores/vraisemblanceRisqueV2.store';
   import ModaleExplicationRisquesV2 from '../risquesV2/modale/ModaleExplicationRisquesV2.svelte';
   import NavigationSecuriser from '../pagesService/kit/NavigationSecuriser.svelte';
@@ -281,6 +282,7 @@
     $rechercheParPriorite = [];
     $rechercheMesMesures = false;
     $rechercheParPartieResponsable = [];
+    $rechercheParTags = [];
   };
 
   let afficheReferentielsExterne: boolean = $state(false);

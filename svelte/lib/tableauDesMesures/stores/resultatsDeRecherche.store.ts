@@ -50,6 +50,10 @@ import {
   rechercheParReferentielExterne,
 } from './rechercheParReferentielExterne.store';
 import type { ReferentielExterne } from '../../referentielsExternesDeMesures/referentielsExternes';
+import {
+  appliqueFiltreParTags,
+  rechercheParTags,
+} from './rechercheParTags.store';
 
 type Filtre = (mesure: MesureSpecifique | MesureGenerale) => boolean;
 type Predicats = {
@@ -67,6 +71,7 @@ const construisFiltres = (
   thematiques: IdThematique[],
   partiesResponsables: PartieResponsable[],
   referentielsExternes: ReferentielExterne[],
+  tags: string[],
   nomsDesResponsables: Record<IdUtilisateur, string>
 ) => {
   const filtres: Filtre[] = [];
@@ -117,6 +122,11 @@ const construisFiltres = (
       appliqueFiltreParReferentielExterne(mesure, referentielsExternes)
     );
 
+  if (tags.length > 0)
+    filtres.push((mesure: MesureSpecifique | MesureGenerale) =>
+      appliqueFiltreParTags(mesure, tags)
+    );
+
   return filtres;
 };
 
@@ -131,6 +141,7 @@ const predicats = derived<
     typeof rechercheParThematique,
     typeof rechercheParPartieResponsable,
     typeof rechercheParReferentielExterne,
+    typeof rechercheParTags,
     typeof nomsDesContributeursParId,
   ],
   Predicats
@@ -145,6 +156,7 @@ const predicats = derived<
     rechercheParThematique,
     rechercheParPartieResponsable,
     rechercheParReferentielExterne,
+    rechercheParTags,
     nomsDesContributeursParId,
   ],
   ([
@@ -157,6 +169,7 @@ const predicats = derived<
     $rechercheParThematique,
     $rechercheParPartieResponsable,
     $rechercheParReferentielExterne,
+    $rechercheParTags,
     $nomsDesResponsables,
   ]) => ({
     filtres: construisFiltres(
@@ -169,6 +182,7 @@ const predicats = derived<
       $rechercheParThematique,
       $rechercheParPartieResponsable,
       $rechercheParReferentielExterne,
+      $rechercheParTags,
       $nomsDesResponsables
     ),
     substitueAvancement: (avancementDeSimulation: Avancement) => ({
@@ -182,6 +196,7 @@ const predicats = derived<
         $rechercheParThematique,
         $rechercheParPartieResponsable,
         $rechercheParReferentielExterne,
+        $rechercheParTags,
         $nomsDesResponsables
       ),
     }),

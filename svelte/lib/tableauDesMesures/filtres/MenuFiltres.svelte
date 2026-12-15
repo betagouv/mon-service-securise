@@ -22,6 +22,9 @@
   } from '../../referentielsExternesDeMesures/referentielsExternes';
   import { nombreDeFiltresSelectionnes } from '../stores/nombreDeFiltresSelectionnes.store';
   import { singulierPluriel } from '../../outils/string';
+  import { featureFlags } from '../../ui/stores/featureFlags.store';
+  import { rechercheParTags } from '../stores/rechercheParTags.store';
+  import { recupereTagsUtilisateur } from '../tableauDesMesures.api';
 
   interface Props {
     categories: Record<IdCategorie, string>;
@@ -62,6 +65,31 @@
     return `${total} ${singulierPluriel('filtre sélectionné', 'filtres sélectionnés', total)}`;
   });
 
+  const NOMBRE_DE_TAGS_VISIBLES_PAR_DEFAUT = 5;
+  let tagsUtilisateur: string[] = $state([]);
+  let menuOuvert = $state(false);
+  let afficheTousLesTags = $state(false);
+
+  const chargeTagsUtilisateur = async () => {
+    if (!$featureFlags.avecTagsMesures) return;
+    const tags = await recupereTagsUtilisateur();
+    tagsUtilisateur = [...tags].sort();
+  };
+
+  const basculeMenu = (ouvert: boolean) => {
+    menuOuvert = ouvert;
+    if (ouvert) chargeTagsUtilisateur();
+  };
+
+  let tagsAffiches = $derived(
+    afficheTousLesTags
+      ? tagsUtilisateur
+      : tagsUtilisateur.slice(0, NOMBRE_DE_TAGS_VISIBLES_PAR_DEFAUT)
+  );
+  let resteDesTagsMasques = $derived(
+    tagsUtilisateur.length > tagsAffiches.length
+  );
+
   const avecNombre = (libelle: string, nombre: number) =>
     nombre > 0 ? `${libelle} (${nombre})` : libelle;
 
@@ -88,7 +116,11 @@
     ));
 </script>
 
-<MenuFlottant sousLeDeclencheur classePersonnalisee="menu-filtres">
+<MenuFlottant
+  sousLeDeclencheur
+  classePersonnalisee="menu-filtres"
+  bind:menuOuvert={() => menuOuvert, basculeMenu}
+>
   {#snippet declencheur()}
     <span class="faux-select">
       <span class="libelle">{libelleDeclencheur}</span>
@@ -111,6 +143,36 @@
         onclick={onSupprimeFiltres}
       ></dsfr-button>
     </div>
+
+    {#if $featureFlags.avecTagsMesures && tagsUtilisateur.length > 0}
+      <dsfr-accordion
+        label={avecNombre('Mes tags', $nombreDeFiltresSelectionnes.tags)}
+      >
+        <div class="cases">
+          {#each tagsAffiches as tag, index (tag)}
+            <dsfr-checkbox
+              id="filtre-tag-{index}"
+              name="filtre-tag-{index}"
+              label={tag}
+              size="md"
+              checked={$rechercheParTags.includes(tag)}
+              onvaluechanged={(e: CustomEvent<boolean>) =>
+                ($rechercheParTags = bascule($rechercheParTags, tag, e.detail))}
+            ></dsfr-checkbox>
+          {/each}
+          {#if resteDesTagsMasques}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+            <dsfr-button
+              label="Voir tous les tags ({tagsUtilisateur.length})"
+              kind="tertiary-no-outline"
+              size="md"
+              type="button"
+              onclick={() => (afficheTousLesTags = true)}
+            ></dsfr-button>
+          {/if}
+        </div>
+      </dsfr-accordion>
+    {/if}
 
     <dsfr-accordion
       label={avecNombre(
