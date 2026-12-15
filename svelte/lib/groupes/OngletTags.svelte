@@ -3,6 +3,7 @@
   import Loader from '../ui/Loader.svelte';
   import { lisTagsDetailles, type TagDetaille } from './api/tagsMesures.api';
   import ModaleSuppressionTag from './ModaleSuppressionTag.svelte';
+  import ModaleRenommageTag from './ModaleRenommageTag.svelte';
   import { singulierPluriel } from '../outils/string';
 
   let tags = $state.raw<TagDetaille[]>([]);
@@ -13,6 +14,7 @@
     enCoursChargement = false;
   });
 
+  let tagARenommer = $state<TagDetaille | null>(null);
   let tagASupprimer = $state<TagDetaille | null>(null);
 
   const retireTag = (supprime: TagDetaille) => {
@@ -59,7 +61,13 @@
         ></dsfr-link>
       </div>
       <div slot="cell:actions:{i}" class="conteneur-actions">
-        <dsfr-button label="Renommer" kind="secondary" size="sm" type="button"
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <dsfr-button
+          label="Renommer"
+          kind="secondary"
+          size="sm"
+          type="button"
+          onclick={() => (tagARenommer = tag)}
         ></dsfr-button>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <dsfr-button
@@ -73,6 +81,8 @@
     {/each}
   </dsfr-table>
 {/if}
+
+<ModaleRenommageTag tag={tagARenommer} onFerme={() => (tagARenommer = null)} />
 
 <ModaleSuppressionTag
   tag={tagASupprimer}
