@@ -222,4 +222,107 @@ describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () 
       });
     });
   });
+
+  describe('quand requête PATCH sur `/api/utilisateur/tags-mesures`', () => {
+    const url = '/api/utilisateur/tags-mesures';
+    const unePayloadValide = () => ({
+      avant: 'API',
+      apres: 'Interface API',
+      idServices: [unUUIDRandom()],
+    });
+
+    beforeEach(() => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'U1',
+        featureFlags: { avecTagsMesures: true },
+      });
+    });
+
+    it("vérifie que l'utilisateur a accepté les CGU", async () => {
+      await testeur
+        .middleware()
+        .verifieRequeteExigeAcceptationCGU(testeur.app(), {
+          method: 'patch',
+          url,
+        });
+    });
+
+    it('répond 404 si le feature flag des tags de mesures est désactivé', async () => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'U1',
+        featureFlags: { avecTagsMesures: false },
+      });
+
+      const reponse = await testeur.patch(url, unePayloadValide());
+
+      expect(reponse.status).toBe(404);
+    });
+
+    it('répond 200 si la payload est valide', async () => {
+      const reponse = await testeur.patch(url, unePayloadValide());
+
+      expect(reponse.status).toBe(200);
+    });
+
+    describe('jette une erreur 400 si…', () => {
+      it.each([
+        {
+          cas: "l'ancien nom est absent",
+          payload: { apres: 'Interface API', idServices: [unUUIDRandom()] },
+        },
+        {
+          cas: "l'ancien nom n'est pas une chaîne",
+          payload: { ...unePayloadValide(), avant: 12 },
+        },
+        {
+          cas: "l'ancien nom est vide",
+          payload: { ...unePayloadValide(), avant: '' },
+        },
+        {
+          cas: "l'ancien nom dépasse 50 caractères",
+          payload: { ...unePayloadValide(), avant: 'a'.repeat(51) },
+        },
+        {
+          cas: 'le nouveau nom est absent',
+          payload: { avant: 'API', idServices: [unUUIDRandom()] },
+        },
+        {
+          cas: "le nouveau nom n'est pas une chaîne",
+          payload: { ...unePayloadValide(), apres: 12 },
+        },
+        {
+          cas: 'le nouveau nom est vide',
+          payload: { ...unePayloadValide(), apres: '  ' },
+        },
+        {
+          cas: 'le nouveau nom dépasse 50 caractères',
+          payload: { ...unePayloadValide(), apres: 'a'.repeat(51) },
+        },
+        {
+          cas: 'les ids de services sont absents',
+          payload: { avant: 'API', apres: 'Interface API' },
+        },
+        {
+          cas: 'les ids de services ne sont pas une liste',
+          payload: { ...unePayloadValide(), idServices: unUUIDRandom() },
+        },
+        {
+          cas: 'les ids de services sont vides',
+          payload: { ...unePayloadValide(), idServices: [] },
+        },
+        {
+          cas: "un id de service n'est pas un UUID",
+          payload: { ...unePayloadValide(), idServices: ['pas-un-uuid'] },
+        },
+        {
+          cas: 'la payload contient une propriété inattendue',
+          payload: { ...unePayloadValide(), autre: 'x' },
+        },
+      ])('$cas', async ({ payload }) => {
+        const reponse = await testeur.patch(url, payload);
+
+        expect(reponse.status).toBe(400);
+      });
+    });
+  });
 });

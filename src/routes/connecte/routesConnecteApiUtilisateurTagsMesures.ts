@@ -1,7 +1,10 @@
 import express from 'express';
 import { z } from 'zod';
 import { valideBody } from '../../http/validePayloads.js';
-import { schemaDeleteTagMesures } from './routesConnecteApiUtilisateurTagsMesures.schema.js';
+import {
+  schemaDeleteTagMesures,
+  schemaPatchTagMesures,
+} from './routesConnecteApiUtilisateurTagsMesures.schema.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { RequestRouteConnecte } from './routesConnecte.types.js';
 import { Tag } from '../../modeles/tagsMesure.js';
@@ -58,6 +61,14 @@ const routesConnecteApiUtilisateurTagsMesures = ({
         await depotDonnees.sauvegardeTagsMesures(idService, [tagsMesure]);
       }
 
+      reponse.sendStatus(200);
+    }
+  );
+
+  routes.patch(
+    '/',
+    valideBody(z.strictObject(schemaPatchTagMesures())),
+    async (_requete, reponse) => {
       reponse.sendStatus(200);
     }
   );
