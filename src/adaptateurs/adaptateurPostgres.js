@@ -502,7 +502,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
           JOIN utilisateurs AS u
         ON u.id = (a.donnees->>'idUtilisateur')::uuid
         WHERE (a.donnees->>'idService')::uuid IN (SELECT "ids_services" FROM mes_services)
-          AND a.donnees->>'estAdmin' <> 'true'
           AND (a.donnees->>'idUtilisateur')::uuid != ?
       `,
       [idProprietaire, idProprietaire]

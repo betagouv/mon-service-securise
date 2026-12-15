@@ -696,19 +696,6 @@ describe("L'adaptateur persistance Postgres", () => {
       expect(lesContributeurs.length).to.be(1);
       expect(lesContributeurs[0].id).to.be(autreContributeur);
     });
-
-    it('exclue les autorisations admin dans un souci de confidentialité', async () => {
-      const idService = await insereService('siret-1');
-      const proprietaire = await insereUtilisateur();
-      await insereAutorisation(proprietaire, idService);
-      const admin = await insereUtilisateur();
-      await insereAutorisationAdmin(admin, idService);
-
-      const lesContributeurs =
-        await persistance.contributeursDesServicesDe(proprietaire);
-
-      expect(lesContributeurs.length).to.be(0);
-    });
   });
 
   describe('concernant la lecture des utilisateurs administrés par un utilisateur', () => {
