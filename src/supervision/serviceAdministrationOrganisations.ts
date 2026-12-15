@@ -33,7 +33,6 @@ import { ProcedureSuppressionContributeurDePerimetre } from '../modeles/autorisa
 import { EvenementAdminNommeSurOrganisation } from '../bus/evenementAdminNommeSurOrganisation.js';
 import { EvenementAdminRetireDeOrganisation } from '../bus/evenementAdminRetireDeOrganisation.js';
 import { AdaptateurEnvironnement } from '../adaptateurs/adaptateurEnvironnement.interface.js';
-import ServiceSupervision from './serviceSupervision.js';
 
 export type DonneesEntiteSupervisee = DonneesEntite & {
   administrateurs: Array<{
@@ -53,7 +52,6 @@ export class ServiceAdministrationOrganisations {
   private readonly adaptateurMail: AdaptateurMail;
   private readonly busEvenements: BusEvenements;
   private readonly adaptateurEnvironnement: AdaptateurEnvironnement;
-  private readonly serviceSupervision: ServiceSupervision;
   private readonly procedureSuppressionContributeurDePerimetre: ProcedureSuppressionContributeurDePerimetre;
 
   constructor({
@@ -63,7 +61,6 @@ export class ServiceAdministrationOrganisations {
     adaptateurMail,
     busEvenements,
     adaptateurEnvironnement,
-    serviceSupervision,
   }: {
     depotDonnees: DepotDonnees;
     adaptateurRechercheEntite: AdaptateurRechercheEntreprise;
@@ -71,7 +68,6 @@ export class ServiceAdministrationOrganisations {
     adaptateurMail: AdaptateurMail;
     busEvenements: BusEvenements;
     adaptateurEnvironnement: AdaptateurEnvironnement;
-    serviceSupervision: ServiceSupervision;
   }) {
     this.depotDonnees = depotDonnees;
     this.adaptateurRechercheEntite = adaptateurRechercheEntite;
@@ -79,7 +75,6 @@ export class ServiceAdministrationOrganisations {
     this.adaptateurMail = adaptateurMail;
     this.busEvenements = busEvenements;
     this.adaptateurEnvironnement = adaptateurEnvironnement;
-    this.serviceSupervision = serviceSupervision;
     this.procedureSuppressionContributeurDePerimetre =
       new ProcedureSuppressionContributeurDePerimetre({ depotDonnees });
   }
@@ -92,133 +87,6 @@ export class ServiceAdministrationOrganisations {
     await this.supprimeAutorisationsAdminObsoletes(service);
   }
 
-  async ajouteEntitesAuSuperviseur(idSuperviseur: UUID, sirets: string[]) {
-    await this.serviceSupervision.rattacheEntitesAuSuperviseur(
-      sirets,
-      idSuperviseur
-    );
-
-    await this.rattacheLesServicesDesEntites(sirets);
-  }
-
-  async servicesSupervisesPar(idSuperviseur: UUID): Promise<Service[]> {
-    return this.servicesDesEntites(
-      await this.siretsSupervisesPar(idSuperviseur)
-    );
-  }
-
-  private async siretsSupervisesPar(idSuperviseur: UUID): Promise<string[]> {
-    const superviseur = await this.depotDonnees.lisSuperviseur(idSuperviseur);
-    return superviseur?.donnees().entitesSupervisees.map((e) => e.siret) ?? [];
-  }
-
-  async revoqueSuperviseur(idSuperviseur: UUID) {
-    const servicesSupervises = await this.servicesSupervisesPar(idSuperviseur);
-    ServiceAdministrationOrganisations.verifieNEstPasSeulProprietaireDesServices(
-      servicesSupervises,
-      idSuperviseur
-    );
-
-    await this.serviceSupervision.revoqueSuperviseur(idSuperviseur);
-
-    await this.rattacheLesSuperviseursEtLesAdministrateursDesServices(
-      servicesSupervises
-    );
-  }
-
-  async migreSuperviseurVersAdmin(idActeur: UUID, idSuperviseur: UUID) {
-    const siretsSupervises = await this.siretsSupervisesPar(idSuperviseur);
-    const servicesSupervises = await this.servicesDesEntites(siretsSupervises);
-    const dejaAdmin =
-      await this.depotDonnees.lisAdminOrganisations(idSuperviseur);
-    const siretsNouvellementAdministres = siretsSupervises.filter(
-      (siret) => !dejaAdmin?.estAdminDuPerimetre([siret])
-    );
-
-    await this.serviceSupervision.revoqueSuperviseur(idSuperviseur);
-    await this.metsAJourPerimetre(
-      idActeur,
-      idSuperviseur,
-      siretsNouvellementAdministres,
-      []
-    );
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const service of servicesSupervises) {
-      // eslint-disable-next-line no-await-in-loop
-      await this.rattacheLesAdministrateursDe(service);
-      // eslint-disable-next-line no-await-in-loop
-      await this.rattacheLesSuperviseursDe(service);
-    }
-
-    await this.notifieChangementDePerimetre(
-      idActeur,
-      idSuperviseur,
-      siretsNouvellementAdministres,
-      []
-    );
-  }
-
-  private async servicesDesEntites(sirets: string[]): Promise<Service[]> {
-    const servicesParSiret =
-      await this.depotDonnees.tousLesServicesAvecSirets(sirets);
-    return [...servicesParSiret.values()].flat();
-  }
-
-  private async rattacheLesServicesDesEntites(sirets: string[]) {
-    const services = await this.servicesDesEntites(sirets);
-
-    await this.rattacheLesSuperviseursEtLesAdministrateursDesServices(services);
-  }
-
-  private async rattacheLesSuperviseursEtLesAdministrateursDesServices(
-    services: Service[]
-  ) {
-    await Promise.all(
-      services.map((service) =>
-        this.rattacheLesSuperviseursEtLesAdministrateursDe(service)
-      )
-    );
-  }
-
-  async rattacheLesSuperviseursEtLesAdministrateursDe(service: Service) {
-    await this.rattacheLesSuperviseursDe(service);
-    await this.rattacheLesAdministrateursDe(service);
-  }
-
-  async rattacheLesSuperviseursDe(service: Service) {
-    const lesSuperviseurs = await this.depotDonnees.lisSuperviseursPour(
-      service.siretDeOrganisation()
-    );
-    const autorisationsExistantes: Autorisation[] =
-      await this.depotDonnees.autorisationsDuService(service.id);
-
-    const nouvellesAutorisations = lesSuperviseurs
-      .map((superviseur) => {
-        const idSuperviseur = superviseur.donnees().idUtilisateur;
-        const existante = autorisationsExistantes.find((a) =>
-          a.designeUtilisateur(idSuperviseur)
-        );
-
-        const dejaSuperviseur = existante?.estUnSuperviseur();
-        if (dejaSuperviseur) return null;
-
-        return Autorisation.NouvelleAutorisationSuperviseur({
-          id: existante ? existante.id : this.adaptateurUUID.genereUUID(),
-          idService: service.id,
-          idUtilisateur: idSuperviseur,
-          droitsAvantPerimetre: existante?.droitsHorsPerimetre(),
-        });
-      })
-      .filter((a) => a !== null);
-
-    await this.sauvegardeAutorisations(nouvellesAutorisations);
-    await this.supprimeAutorisationsSuperviseurObsoletes(
-      service,
-      lesSuperviseurs.map((s) => s.donnees().idUtilisateur)
-    );
-  }
-
   private async supprimeAutorisationsAdminObsoletes(service: Service) {
     const adminsActuels = await this.depotDonnees.lisAdminsPour(
       service.siretDeOrganisation()
@@ -228,17 +96,6 @@ export class ServiceAdministrationOrganisations {
       service,
       (a) => a.estUnAdmin(),
       adminsActuels.map((admin) => admin.donnees().idUtilisateur)
-    );
-  }
-
-  private async supprimeAutorisationsSuperviseurObsoletes(
-    service: Service,
-    idSuperviseursActuels: UUID[]
-  ) {
-    await this.supprimeAutorisationsObsoletes(
-      service,
-      (a) => a.estUnSuperviseur(),
-      idSuperviseursActuels
     );
   }
 
@@ -277,21 +134,13 @@ export class ServiceAdministrationOrganisations {
   }
 
   private async fabriqueAutorisationsAdminPourService(service: Service) {
-    const siret = service.siretDeOrganisation();
-    const [lesAdmins, lesSuperviseurs] = await Promise.all([
-      this.depotDonnees.lisAdminsPour(siret),
-      this.depotDonnees.lisSuperviseursPour(siret),
-    ]);
-    const idSuperviseurs = lesSuperviseurs.map(
-      (s) => s.donnees().idUtilisateur
-    );
-    const lesAdminsNonSuperviseurs = lesAdmins.filter(
-      (admin) => !idSuperviseurs.includes(admin.donnees().idUtilisateur)
+    const lesAdmins = await this.depotDonnees.lisAdminsPour(
+      service.siretDeOrganisation()
     );
     const autorisationsExistantes =
       await this.depotDonnees.autorisationsDuService(service.id);
 
-    return lesAdminsNonSuperviseurs
+    return lesAdmins
       .map((admin) => {
         const idAdmin = admin.donnees().idUtilisateur;
         const existante = autorisationsExistantes.find((a: Autorisation) =>
@@ -364,20 +213,9 @@ export class ServiceAdministrationOrganisations {
     idUtilisateur: UUID
   ): Promise<Array<DonneesEntiteSupervisee>> {
     const admin = await this.depotDonnees.lisAdminOrganisations(idUtilisateur);
-    if (admin) {
-      return this.enrichisEntitesSupervisees(
-        admin.donnees().entitesAdministrees
-      );
-    }
+    if (!admin) return [];
 
-    const superviseur = await this.depotDonnees.lisSuperviseur(idUtilisateur);
-    if (superviseur) {
-      return this.enrichisEntitesSupervisees(
-        superviseur.donnees().entitesSupervisees
-      );
-    }
-
-    return [];
+    return this.enrichisEntitesSupervisees(admin.donnees().entitesAdministrees);
   }
 
   private async enrichisEntitesSupervisees(
@@ -428,10 +266,7 @@ export class ServiceAdministrationOrganisations {
   async utilisateursDansLePerimetreDe(
     idUtilisateur: UUID
   ): Promise<Array<UtilisateurAdministre>> {
-    if (await this.depotDonnees.estAdmin(idUtilisateur))
-      return this.depotDonnees.utilisateursAdministresPar(idUtilisateur);
-
-    return this.depotDonnees.utilisateursSupervisesPar(idUtilisateur);
+    return this.depotDonnees.utilisateursAdministresPar(idUtilisateur);
   }
 
   async attribueRoleAUtilisateurAdministre(
@@ -591,16 +426,8 @@ export class ServiceAdministrationOrganisations {
       return;
 
     const acteurAdmin = await this.depotDonnees.lisAdminOrganisations(idActeur);
-    const acteurSuperviseur = await this.depotDonnees.lisSuperviseur(idActeur);
 
-    if (
-      (!acteurAdmin && !acteurSuperviseur) ||
-      !(
-        (acteurAdmin && acteurAdmin.estAdminDuPerimetre(sirets)) ||
-        (acteurSuperviseur &&
-          acteurSuperviseur.estSuperviseurDuPerimetre(sirets))
-      )
-    ) {
+    if (!acteurAdmin?.estAdminDuPerimetre(sirets)) {
       throw new ErreurEntiteNonAdministre();
     }
   }

@@ -3,7 +3,7 @@ import DescriptionService from '../../modeles/descriptionService.js';
 import { DescriptionServiceV2 } from '../../modeles/descriptionServiceV2.js';
 import { ServiceAdministrationOrganisations } from '../../supervision/serviceAdministrationOrganisations.js';
 
-function modifieRattachementServiceAuxSuperviseursEtAdmins({
+function modifieRattachementServiceAuxAdmins({
   serviceAdministrationOrganisations,
 }: {
   serviceAdministrationOrganisations: ServiceAdministrationOrganisations;
@@ -20,10 +20,10 @@ function modifieRattachementServiceAuxSuperviseursEtAdmins({
       ancienneDescription.organisationResponsable.siret
     )
       return;
-    await serviceAdministrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
+    await serviceAdministrationOrganisations.rattacheLesAdministrateursDe(
       service
     );
   };
 }
 
-export { modifieRattachementServiceAuxSuperviseursEtAdmins };
+export { modifieRattachementServiceAuxAdmins };

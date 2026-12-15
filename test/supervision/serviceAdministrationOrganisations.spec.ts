@@ -19,7 +19,6 @@ import { DepotDonnees } from '../../src/depotDonnees.interface.ts';
 import BusEvenements from '../../src/bus/busEvenements.js';
 import { creeReferentielV2 } from '../../src/referentielV2.ts';
 import { PersistanceTS } from '../../src/adaptateurs/persistanceTS.interface.ts';
-import Superviseur from '../../src/modeles/superviseur.ts';
 import { AdminOrganisations } from '../../src/modeles/gestionOrganisations/adminOrganisations.ts';
 import {
   EchecAutorisation,
@@ -29,17 +28,12 @@ import {
   ErreurUtilisateurNonAdministre,
 } from '../../src/erreurs.ts';
 import { Autorisation } from '../../src/modeles/autorisations/autorisation.ts';
-import {
-  Permissions,
-  tousDroitsEnEcriture,
-} from '../../src/modeles/autorisations/gestionDroits.ts';
+import { Permissions } from '../../src/modeles/autorisations/gestionDroits.ts';
 import { EvenementRoleUtilisateurAdministreAttribue } from '../../src/bus/evenementRoleUtilisateurAdministreAttribue.js';
 import { EvenementAccesUtilisateurAdministreRetires } from '../../src/bus/evenementAccesUtilisateurAdministreRetires.js';
 import { EvenementAdminNommeSurOrganisation } from '../../src/bus/evenementAdminNommeSurOrganisation.ts';
 import { EvenementAdminRetireDeOrganisation } from '../../src/bus/evenementAdminRetireDeOrganisation.ts';
 import { AdaptateurEnvironnement } from '../../src/adaptateurs/adaptateurEnvironnement.interface.ts';
-import ServiceSupervision from '../../src/supervision/serviceSupervision.ts';
-import { AdaptateurSupervision } from '../../src/adaptateurs/adaptateurSupervision.interface.ts';
 import { AdaptateurRechercheEntreprise } from '../../src/adaptateurs/adaptateurRechercheEntreprise.interface.ts';
 
 const { LECTURE } = Permissions;
@@ -98,18 +92,6 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
   };
 
-  const unServiceDeSupervision = () =>
-    new ServiceSupervision({
-      depotDonnees: depotComplet,
-      adaptateurSupervision: {
-        revoqueSuperviseur: async () => {},
-        relieSuperviseursAService: async () => {},
-        delieServiceDesSuperviseurs: async () => {},
-      } as unknown as AdaptateurSupervision,
-      adaptateurRechercheEntite:
-        fauxAdaptateurRechercheEntreprise() as AdaptateurRechercheEntreprise,
-    });
-
   const leServiceDAdministrationDesOrgas = (surcharge: Surcharge = {}) =>
     new ServiceAdministrationOrganisations({
       adaptateurUUID: fabriqueAdaptateurUUID(),
@@ -119,7 +101,6 @@ describe("Le service de gestion des admins d'organisation", () => {
       adaptateurMail: fabriqueAdaptateurMailMemoire(),
       busEvenements: busEvenements as unknown as BusEvenements,
       adaptateurEnvironnement,
-      serviceSupervision: unServiceDeSupervision(),
       ...surcharge,
     });
 
@@ -238,191 +219,19 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
   });
 
-  describe("sur demande de rattachement d'un service à ses superviseurs", () => {
-    const idSuperviseur = unUUID('5');
-
-    beforeEach(async () => {
-      await depotComplet.sauvegardeSuperviseur(
-        Superviseur.hydrate({
-          idUtilisateur: idSuperviseur,
-          entitesSupervisees: [entite],
-        })
-      );
-    });
-
-    it('crée les autorisations superviseurs correspondantes', async () => {
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService
-      );
-      expect(autorisation.estUnSuperviseur()).toBe(true);
-    });
-
-    it('transforme en autorisation de superviseur une autorisation existante', async () => {
-      const autorisationExistante = uneAutorisation()
-        .deProprietaire(idSuperviseur, idService)
-        .construis();
-      await depotComplet.sauvegardeAutorisation(autorisationExistante);
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-
-      const autorisationsDuSuperviseur = (
-        await depotComplet.autorisationsDuService(idService)
-      ).filter((a: Autorisation) => a.designeUtilisateur(idSuperviseur));
-      expect(autorisationsDuSuperviseur).toHaveLength(1);
-      expect(autorisationsDuSuperviseur[0].id).toBe(autorisationExistante.id);
-      expect(autorisationsDuSuperviseur[0].estUnSuperviseur()).toBe(true);
-    });
-
-    it("conserve les droits d'origine d'un admin qui devient superviseur", async () => {
-      const droitsAvantPerimetre = {
-        estProprietaire: false,
-        droits: droitsEnLecture,
-      };
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation()
-          .dAdmin(idSuperviseur, idService)
-          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
-          .construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService
-      );
-      expect(autorisation.estUnSuperviseur()).toBe(true);
-      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
-    });
-
-    it("rend à un ancien superviseur les droits qu'il avait avant de devenir superviseur", async () => {
-      const idAncienSuperviseur = unUUIDRandom();
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation()
-          .deSuperviseur(idAncienSuperviseur, idService)
-          .avecDroitsAvantPerimetre({
-            estProprietaire: true,
-            droits: tousDroitsEnEcriture(),
-          })
-          .construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idAncienSuperviseur,
-        idService
-      );
-      expect(autorisation.resumeNiveauDroit()).toBe('PROPRIETAIRE');
-    });
-
-    it('supprime les autorisations des anciens superviseurs', async () => {
-      const idAncienSuperviseur = unUUIDRandom();
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation()
-          .deSuperviseur(idAncienSuperviseur, idService)
-          .construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-
-      const autorisationSupprimee = await depotComplet.autorisationPour(
-        idAncienSuperviseur,
-        idService
-      );
-      expect(autorisationSupprimee).toBeUndefined();
-    });
-
-    it("l'emporte sur le rattachement d'un admin qui est aussi superviseur de l'entité", async () => {
-      await depotComplet.sauvegardeSuperviseur(
-        Superviseur.hydrate({
-          idUtilisateur: idAdmin,
-          entitesSupervisees: [entite],
-        })
-      );
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation().deProprietaire(idAdmin, idService).construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursDe(unService);
-      await administrationOrganisations.rattacheLesAdministrateursDe(unService);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idAdmin,
-        idService
-      );
-      expect(autorisation.estUnSuperviseur()).toBe(true);
-      expect(autorisation.estUnAdmin()).toBe(false);
-    });
-  });
-
-  describe("sur demande de rattachement d'un service à ses superviseurs et à ses admins", () => {
-    it("rend son autorisation d'admin à un admin qui n'est plus superviseur de l'entité", async () => {
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation().deSuperviseur(idAdmin, idService).construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
-        unService
-      );
-
-      const autorisation = await depotComplet.autorisationPour(
-        idAdmin,
-        idService
-      );
-      expect(autorisation.estUnAdmin()).toBe(true);
-    });
-
-    it("conserve les droits d'origine d'un admin qui n'est plus superviseur de l'entité", async () => {
-      const droitsAvantPerimetre = {
-        estProprietaire: true,
-        droits: tousDroitsEnEcriture(),
-      };
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation()
-          .deSuperviseur(idAdmin, idService)
-          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
-          .construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
-        unService
-      );
-
-      const autorisation = await depotComplet.autorisationPour(
-        idAdmin,
-        idService
-      );
-      expect(autorisation.estUnAdmin()).toBe(true);
-      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
-    });
-
+  describe("sur demande de rattachement d'un service qui change d'entité", () => {
     it("laisse propriétaire l'admin qui a créé un service puis l'a rattaché à une autre entité", async () => {
       await depotComplet.sauvegardeAutorisation(
         uneAutorisation().deProprietaire(idAdmin, idService).construis()
       );
       const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
-        unService
-      );
+      await administrationOrganisations.rattacheLesAdministrateursDe(unService);
       const serviceRattacheAUneAutreEntite = unServiceV2()
         .avecId(idService)
         .avecOrganisationResponsable(entite2)
         .construis();
 
-      await administrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe(
+      await administrationOrganisations.rattacheLesAdministrateursDe(
         serviceRattacheAUneAutreEntite
       );
 
@@ -435,226 +244,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
   });
 
-  describe("sur demande d'ajout d'entités à un superviseur", () => {
-    const idSuperviseur = unUUID('5');
-
-    it('rattache le superviseur aux services de ces entités', async () => {
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(
-        idSuperviseur,
-        [entite.siret]
-      );
-
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService
-      );
-      expect(autorisation.estUnSuperviseur()).toBe(true);
-    });
-  });
-
-  describe('sur demande des services supervisés par un superviseur', () => {
-    const idSuperviseur = unUUID('5');
-
-    it('retourne les services de ses entités', async () => {
-      await depotComplet.sauvegardeSuperviseur(
-        Superviseur.hydrate({
-          idUtilisateur: idSuperviseur,
-          entitesSupervisees: [entite],
-        })
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      const services =
-        await administrationOrganisations.servicesSupervisesPar(idSuperviseur);
-
-      expect(services.map((s) => s.id)).toEqual([idService]);
-    });
-
-    it("retourne une liste vide si l'utilisateur n'est pas superviseur", async () => {
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      const services =
-        await administrationOrganisations.servicesSupervisesPar(unUUIDRandom());
-
-      expect(services).toEqual([]);
-    });
-  });
-
-  describe("sur demande de révocation d'un superviseur", () => {
-    const idSuperviseur = unUUID('5');
-
-    it("jette une erreur, sans rien révoquer, si le superviseur est dernier 'propriétaire' d'un des services de ses entités", async () => {
-      depotComplet = unDepotComplet({
-        adaptateurPersistance: unePersistanceMemoire()
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
-          .ajouteUnService(
-            unServiceV2()
-              .avecId(idService2)
-              .avecOrganisationResponsable(entite2).donnees
-          )
-          .construis() as AdaptateurPersistance,
-      });
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(
-        idSuperviseur,
-        [entite2.siret]
-      );
-
-      await expect(
-        administrationOrganisations.revoqueSuperviseur(idSuperviseur)
-      ).rejects.toThrow(ErreurSuppressionImpossible);
-
-      expect(await depotComplet.lisSuperviseur(idSuperviseur)).toBeDefined();
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService2
-      );
-      expect(autorisation.estUnSuperviseur()).toBe(true);
-    });
-
-    it('supprime ses autorisations sur les services de ses anciennes entités', async () => {
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(
-        idSuperviseur,
-        [entite.siret]
-      );
-
-      await administrationOrganisations.revoqueSuperviseur(idSuperviseur);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService
-      );
-      expect(autorisation).toBeUndefined();
-    });
-
-    it("rend son autorisation d'admin à un superviseur qui est aussi admin de l'entité", async () => {
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation().deProprietaire(unUUIDRandom(), idService).construis()
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(idAdmin, [
-        entite.siret,
-      ]);
-
-      await administrationOrganisations.revoqueSuperviseur(idAdmin);
-
-      const autorisation = await depotComplet.autorisationPour(
-        idAdmin,
-        idService
-      );
-      expect(autorisation.estUnAdmin()).toBe(true);
-    });
-  });
-
-  describe("sur demande de migration d'un superviseur en admin", () => {
-    const idSuperviseur = unUUID('5');
-
-    const unDepotOuLeSuperviseurEstSeulSurUnService = () =>
-      unDepotComplet({
-        adaptateurPersistance: unePersistanceMemoire()
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
-          .ajouteUnService(
-            unServiceV2()
-              .avecId(idService2)
-              .avecOrganisationResponsable(entite2).donnees
-          )
-          .construis() as AdaptateurPersistance,
-      });
-
-    it("le rend admin des services de ses entités, même s'il en était le dernier 'propriétaire'", async () => {
-      depotComplet = unDepotOuLeSuperviseurEstSeulSurUnService();
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(
-        idSuperviseur,
-        [entite2.siret]
-      );
-
-      await administrationOrganisations.migreSuperviseurVersAdmin(
-        idActeurConsoleAdmin,
-        idSuperviseur
-      );
-
-      expect(await depotComplet.lisSuperviseur(idSuperviseur)).toBeUndefined();
-      const admin = await depotComplet.lisAdminOrganisations(idSuperviseur);
-      expect(admin?.estAdminDuPerimetre([entite2.siret])).toBe(true);
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService2
-      );
-      expect(autorisation.estUnAdmin()).toBe(true);
-    });
-
-    it("publie un évènement d'admin nommé uniquement pour les entités qu'il n'administrait pas déjà", async () => {
-      depotComplet = unDepotComplet({
-        adaptateurPersistance: unePersistanceMemoire()
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idAdmin).donnees)
-          .construis() as AdaptateurPersistance,
-      });
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-      await administrationOrganisations.ajouteEntitesAuSuperviseur(idAdmin, [
-        entite.siret,
-        entite2.siret,
-      ]);
-
-      await administrationOrganisations.migreSuperviseurVersAdmin(
-        idActeurConsoleAdmin,
-        idAdmin
-      );
-
-      const evenements: EvenementAdminNommeSurOrganisation[] =
-        busEvenements.recupereEvenements(EvenementAdminNommeSurOrganisation);
-      expect(evenements.map((e) => e.siret)).toEqual([entite2.siret]);
-    });
-
-    it("conserve les droits qu'il avait sur un service avant de devenir superviseur", async () => {
-      const droitsAvantPerimetre = {
-        estProprietaire: true,
-        droits: tousDroitsEnEcriture(),
-      };
-      depotComplet = unDepotComplet({
-        adaptateurPersistance: unePersistanceMemoire()
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
-          .ajouteUnService(
-            unServiceV2().avecId(idService).avecOrganisationResponsable(entite)
-              .donnees
-          )
-          .construis() as AdaptateurPersistance,
-      });
-      await depotComplet.sauvegardeAutorisation(
-        uneAutorisation()
-          .deSuperviseur(idSuperviseur, idService)
-          .avecDroitsAvantPerimetre(droitsAvantPerimetre)
-          .construis()
-      );
-      await depotComplet.sauvegardeSuperviseur(
-        Superviseur.hydrate({
-          idUtilisateur: idSuperviseur,
-          entitesSupervisees: [entite],
-        })
-      );
-      const administrationOrganisations = leServiceDAdministrationDesOrgas();
-
-      await administrationOrganisations.migreSuperviseurVersAdmin(
-        idActeurConsoleAdmin,
-        idSuperviseur
-      );
-
-      const autorisation = await depotComplet.autorisationPour(
-        idSuperviseur,
-        idService
-      );
-      expect(autorisation.estUnAdmin()).toBe(true);
-      expect(autorisation.droitsAvantPerimetre).toEqual(droitsAvantPerimetre);
-    });
-  });
-
   describe("sur demande de nommage d'un admin sur une entité", () => {
     let administrationOrganisations: ServiceAdministrationOrganisations;
-    const idSuperviseur = unUUID('SU1');
-    const siretSupervise = 'SIRET-567';
+    const idAdminActeur = unUUID('SU1');
+    const siretAdministre = 'SIRET-567';
     const siretAvecUnProprietaire = '4567';
 
     beforeEach(() => {
@@ -662,12 +255,12 @@ describe("Le service de gestion des admins d'organisation", () => {
         .ajouteUnService(
           unServiceV2()
             .avecId(unUUID('s1'))
-            .avecOrganisationResponsable({ siret: siretSupervise }).donnees
+            .avecOrganisationResponsable({ siret: siretAdministre }).donnees
         )
         .ajouteUnService(
           unServiceV2()
             .avecId(unUUID('s2'))
-            .avecOrganisationResponsable({ siret: siretSupervise }).donnees
+            .avecOrganisationResponsable({ siret: siretAdministre }).donnees
         )
         .ajouteUnService(
           unServiceV2()
@@ -676,7 +269,7 @@ describe("Le service de gestion des admins d'organisation", () => {
             .donnees
         )
         .ajouteUnUtilisateur(unUtilisateur().avecId(unUUID('P')).donnees)
-        .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
+        .ajouteUnUtilisateur(unUtilisateur().avecId(idAdminActeur).donnees)
         .ajouteUnUtilisateur(
           unUtilisateur().avecId(unUUID('A')).avecEmail('nouvel-admin@mail.fr')
             .donnees
@@ -688,9 +281,9 @@ describe("Le service de gestion des admins d'organisation", () => {
         .construis() as unknown as AdaptateurPersistance;
       adaptateurPersistanceTS = unePersistanceMemoireTS()
         .ajouteAdminSurPerimetre(idAdmin, [entite])
-        .ajouteAdminSurPerimetre(idSuperviseur, [
+        .ajouteAdminSurPerimetre(idAdminActeur, [
           entite,
-          { siret: siretSupervise },
+          { siret: siretAdministre },
           { siret: siretAvecUnProprietaire },
         ])
         .construis();
@@ -703,7 +296,7 @@ describe("Le service de gestion des admins d'organisation", () => {
       administrationOrganisations = leServiceDAdministrationDesOrgas();
     });
 
-    it("jette une erreur si l'acteur n'est ni superviseur ni admin", async () => {
+    it("jette une erreur si l'acteur n'est pas admin", async () => {
       const idActeur = unUUIDRandom();
       await expect(
         administrationOrganisations.nommeAdmins(idActeur, 'UN-SIRET', [
@@ -712,30 +305,20 @@ describe("Le service de gestion des admins d'organisation", () => {
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
-    it("jette une erreur si l'acteur n'est pas superviseur de l'entité demandée", async () => {
-      await expect(
-        administrationOrganisations.nommeAdmins(
-          idSuperviseur,
-          'UN-SIRET-PAS-SUPERVISÉ',
-          [unUUID('P')]
-        )
-      ).rejects.toThrow(ErreurEntiteNonAdministre);
-    });
-
     it("jette une erreur si l'acteur n'est pas admin de l'entité demandée", async () => {
       await expect(
         administrationOrganisations.nommeAdmins(
           idAdmin,
-          'UN-SIRET-PAS-SUPERVISÉ',
+          'UN-SIRET-NON-ADMINISTRÉ',
           [unUUID('P')]
         )
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
-    it('jette une erreur si le superviseur essaye de se nommer admin soi-même', async () => {
+    it("jette une erreur si l'admin essaye de se nommer admin soi-même", async () => {
       await expect(
-        administrationOrganisations.nommeAdmins(idSuperviseur, entite.siret, [
-          idSuperviseur,
+        administrationOrganisations.nommeAdmins(idAdminActeur, entite.siret, [
+          idAdminActeur,
         ])
       ).rejects.toThrow(EchecAutorisation);
     });
@@ -753,19 +336,19 @@ describe("Le service de gestion des admins d'organisation", () => {
 
     it("ajoute l'entité administrée à l'admin existant", async () => {
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
-        siretSupervise,
+        idAdminActeur,
+        siretAdministre,
         [idAdmin]
       );
 
-      const admins = await depotComplet.lisAdminsPour(siretSupervise);
+      const admins = await depotComplet.lisAdminsPour(siretAdministre);
       expect(admins.map((a) => a.donnees().idUtilisateur)).toContain(idAdmin);
     });
 
     it("complète les données de l'entité grâce à la recherche entreprise", async () => {
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
-        siretSupervise,
+        idAdminActeur,
+        siretAdministre,
         [idAdmin]
       );
 
@@ -776,8 +359,8 @@ describe("Le service de gestion des admins d'organisation", () => {
 
     it('ajoute les autorisations correspondantes', async () => {
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
-        siretSupervise,
+        idAdminActeur,
+        siretAdministre,
         [unUUID('A')]
       );
 
@@ -790,7 +373,7 @@ describe("Le service de gestion des admins d'organisation", () => {
 
     it("élève les droits au rôle d'admin si l'admin est un contributeur existant", async () => {
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
+        idAdminActeur,
         siretAvecUnProprietaire,
         [unUUID('P')]
       );
@@ -806,8 +389,8 @@ describe("Le service de gestion des admins d'organisation", () => {
       const idsAdmins = [unUUID('A'), unUUID('P'), idAdmin];
 
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
-        siretSupervise,
+        idAdminActeur,
+        siretAdministre,
         idsAdmins
       );
 
@@ -832,7 +415,7 @@ describe("Le service de gestion des admins d'organisation", () => {
 
       const service = leServiceDAdministrationDesOrgas({ adaptateurMail });
 
-      await service.nommeAdmins(idSuperviseur, siretSupervise, [unUUID('A')]);
+      await service.nommeAdmins(idAdminActeur, siretAdministre, [unUUID('A')]);
 
       expect(envoieMessageNominationAdmin).toHaveBeenCalledWith(
         'nouvel-admin@mail.fr'
@@ -841,8 +424,8 @@ describe("Le service de gestion des admins d'organisation", () => {
 
     it("publie un évènement d'admin nommé sur le bus", async () => {
       await administrationOrganisations.nommeAdmins(
-        idSuperviseur,
-        siretSupervise,
+        idAdminActeur,
+        siretAdministre,
         [idAdmin]
       );
 
@@ -851,28 +434,21 @@ describe("Le service de gestion des admins d'organisation", () => {
       ).toBe(true);
       const evenement: EvenementAdminNommeSurOrganisation =
         busEvenements.recupereEvenement(EvenementAdminNommeSurOrganisation);
-      expect(evenement.idActeur).toBe(idSuperviseur);
+      expect(evenement.idActeur).toBe(idAdminActeur);
       expect(evenement.idCible).toBe(idAdmin);
-      expect(evenement.siret).toBe(siretSupervise);
+      expect(evenement.siret).toBe(siretAdministre);
     });
   });
 
-  describe("sur demande des entités dans le périmètre d'un utilisateur, qu'il soit admin ou superviseur", () => {
+  describe("sur demande des entités dans le périmètre d'un admin", () => {
     let serviceAdministrationOrganisations: ServiceAdministrationOrganisations;
 
     beforeEach(async () => {
       const mairieDeX = { siret: 'SIRET-123', nom: 'Mon entité' };
-      const superviseur = Superviseur.hydrate({
-        idUtilisateur: unUUID('S'),
-        entitesSupervisees: [mairieDeX],
-      });
       const adminSurSiret123 = AdminOrganisations.hydrate({
         idUtilisateur: unUUID('A'),
         entitesAdministrees: [mairieDeX],
       });
-      await adaptateurPersistanceTS.sauvegardeSuperviseur(
-        superviseur.donnees()
-      );
       await adaptateurPersistanceTS.sauvegardeAdminOrganisations(
         adminSurSiret123.donnees()
       );
@@ -919,26 +495,6 @@ describe("Le service de gestion des admins d'organisation", () => {
       ]);
     });
 
-    it("sait renvoyer les entités du point-de-vue d'un superviseur (s'il n'est pas admin) : même structure que ci-dessus", async () => {
-      const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
-      );
-
-      expect(entitesDe).toHaveLength(1);
-      expect(entitesDe[0].siret).toBe('SIRET-123');
-      expect(entitesDe[0].nom).toBe('Mon entité');
-      expect(entitesDe[0].nombreServices).toBe(1);
-      expect(entitesDe[0].nombreUtilisateurs).toBe(1);
-      expect(entitesDe[0].administrateurs).toEqual([
-        {
-          id: unUUID('A'),
-          prenomNom: 'Jean Dujardin',
-          initiales: 'JD',
-          postes: 'RSSI',
-        },
-      ]);
-    });
-
     it("ne compte qu'une fois chaque utilisateur", async () => {
       await adaptateurPersistance.sauvegardeService(
         unUUID('S2'),
@@ -952,7 +508,7 @@ describe("Le service de gestion des admins d'organisation", () => {
       );
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe[0].nombreServices).toBe(2);
@@ -961,10 +517,10 @@ describe("Le service de gestion des admins d'organisation", () => {
 
     const mairieDeY = { siret: 'SIRET-456', nom: 'Une autre entité' };
 
-    const superviseLesDeuxEntites = async () => {
-      await adaptateurPersistanceTS.sauvegardeSuperviseur({
-        idUtilisateur: unUUID('S'),
-        entitesSupervisees: [
+    const administreLesDeuxEntites = async () => {
+      await adaptateurPersistanceTS.sauvegardeAdminOrganisations({
+        idUtilisateur: unUUID('A'),
+        entitesAdministrees: [
           { siret: 'SIRET-123', nom: 'Mon entité' },
           mairieDeY,
         ],
@@ -994,7 +550,7 @@ describe("Le service de gestion des admins d'organisation", () => {
     };
 
     it('associe à chaque entité ses propres services', async () => {
-      await superviseLesDeuxEntites();
+      await administreLesDeuxEntites();
       await ajouteUnServiceSur(
         unUUID('S3'),
         'SIRET-456-haché256',
@@ -1007,7 +563,7 @@ describe("Le service de gestion des admins d'organisation", () => {
       );
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe).toHaveLength(2);
@@ -1020,7 +576,7 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it('associe à chaque entité ses propres admins', async () => {
-      await superviseLesDeuxEntites();
+      await administreLesDeuxEntites();
       await adaptateurPersistanceTS.sauvegardeAdminOrganisations({
         idUtilisateur: unUUID('A2'),
         entitesAdministrees: [mairieDeY],
@@ -1031,7 +587,7 @@ describe("Le service de gestion des admins d'organisation", () => {
       );
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe[0].administrateurs).toEqual([
@@ -1042,28 +598,24 @@ describe("Le service de gestion des admins d'organisation", () => {
           postes: 'RSSI',
         },
       ]);
-      expect(entitesDe[1].administrateurs).toEqual([
-        {
-          id: unUUID('A2'),
-          prenomNom: 'Alice Martin',
-          initiales: 'AM',
-          postes: 'DPO',
-        },
-      ]);
+      expect(entitesDe[1].administrateurs).toHaveLength(2);
+      expect(entitesDe[1].administrateurs).toEqual(
+        expect.arrayContaining([
+          {
+            id: unUUID('A2'),
+            prenomNom: 'Alice Martin',
+            initiales: 'AM',
+            postes: 'DPO',
+          },
+        ])
+      );
     });
 
     it("fait apparaître un admin de plusieurs entités dans chacune d'elles", async () => {
-      await superviseLesDeuxEntites();
-      await adaptateurPersistanceTS.sauvegardeAdminOrganisations({
-        idUtilisateur: unUUID('A'),
-        entitesAdministrees: [
-          { siret: 'SIRET-123', nom: 'Mon entité' },
-          mairieDeY,
-        ],
-      });
+      await administreLesDeuxEntites();
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe[0].administrateurs.map((a) => a.id)).toEqual([
@@ -1074,37 +626,36 @@ describe("Le service de gestion des admins d'organisation", () => {
       ]);
     });
 
-    it("renvoie une entité sans service ni admin plutôt que de l'omettre", async () => {
-      await superviseLesDeuxEntites();
+    it("renvoie une entité sans service plutôt que de l'omettre", async () => {
+      await administreLesDeuxEntites();
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe[1].siret).toBe('SIRET-456');
       expect(entitesDe[1].nom).toBe('Une autre entité');
       expect(entitesDe[1].nombreServices).toBe(0);
       expect(entitesDe[1].nombreUtilisateurs).toBe(0);
-      expect(entitesDe[1].administrateurs).toEqual([]);
     });
 
     it("conserve l'ordre des entités du périmètre", async () => {
-      await adaptateurPersistanceTS.sauvegardeSuperviseur({
-        idUtilisateur: unUUID('S'),
-        entitesSupervisees: [
+      await adaptateurPersistanceTS.sauvegardeAdminOrganisations({
+        idUtilisateur: unUUID('A'),
+        entitesAdministrees: [
           mairieDeY,
           { siret: 'SIRET-123', nom: 'Mon entité' },
         ],
       });
 
       const entitesDe = await serviceAdministrationOrganisations.entitesDe(
-        unUUID('S')
+        unUUID('A')
       );
 
       expect(entitesDe.map((e) => e.siret)).toEqual(['SIRET-456', 'SIRET-123']);
     });
 
-    it("renvoie un tableau vide s'il n'est ni admin ni superviseur", async () => {
+    it("renvoie un tableau vide s'il n'est pas admin", async () => {
       const service = leServiceDAdministrationDesOrgas();
 
       const entitesDe = await service.entitesDe(unUUID('U'));
@@ -1125,7 +676,6 @@ describe("Le service de gestion des admins d'organisation", () => {
     beforeEach(() => {
       adaptateurPersistance = unePersistanceMemoire()
         .ajouteAdminSurPerimetre(idAdmin, ['SIRET-1'])
-        .ajouteSuperviseurSurPerimetre(idSuperviseur, ['SIRET-1'])
         .ajouteUnUtilisateur(unUtilisateur().avecId(idAdmin).donnees)
         .ajouteUnUtilisateur(unUtilisateur().avecId(idSuperviseur).donnees)
         .ajouteUnUtilisateur(unUtilisateur().avecId(idU1).donnees)
@@ -1139,12 +689,6 @@ describe("Le service de gestion des admins d'organisation", () => {
           unServiceV2()
             .avecId(idS2)
             .avecOrganisationResponsable({ siret: 'SIRET-1' }).donnees
-        )
-        .ajouteUneAutorisation(
-          uneAutorisation().deSuperviseur(idSuperviseur, idS1).donnees
-        )
-        .ajouteUneAutorisation(
-          uneAutorisation().deSuperviseur(idSuperviseur, idS2).donnees
         )
         .ajouteUneAutorisation(uneAutorisation().dAdmin(idAdmin, idS1).donnees)
         .ajouteUneAutorisation(uneAutorisation().dAdmin(idAdmin, idS2).donnees)
@@ -1178,66 +722,6 @@ describe("Le service de gestion des admins d'organisation", () => {
 
       expect(utilisateurs.map((u) => u.id)).not.toContain(idSuperviseur);
     });
-
-    it("retourne les administrateurs du périmètre d'un superviseur", async () => {
-      const utilisateurs =
-        await service.utilisateursDansLePerimetreDe(idSuperviseur);
-
-      expect(utilisateurs).toHaveLength(1);
-      expect(utilisateurs[0].id).toBe(idAdmin);
-    });
-
-    describe('dans le cas où un utilisateur est Admin ET Superviseur', () => {
-      const idAdminEtSuperviseur = unUUID('AS');
-
-      beforeEach(() => {
-        adaptateurPersistance = unePersistanceMemoire()
-          .ajouteAdminSurPerimetre(idAdminEtSuperviseur, ['SIRET-1'])
-          .ajouteSuperviseurSurPerimetre(idAdminEtSuperviseur, ['SIRET-1'])
-          .ajouteAdminSurPerimetre(idAdmin, ['SIRET-1'])
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idAdmin).donnees)
-          .ajouteUnUtilisateur(
-            unUtilisateur().avecId(idAdminEtSuperviseur).donnees
-          )
-          .ajouteUnUtilisateur(unUtilisateur().avecId(idU1).donnees)
-          .ajouteUnService(
-            unServiceV2()
-              .avecId(idS1)
-              .avecOrganisationResponsable({ siret: 'SIRET-1' }).donnees
-          )
-          .ajouteUneAutorisation({
-            ...uneAutorisation().deSuperviseur(idAdminEtSuperviseur, idS1)
-              .donnees,
-            estAdmin: true,
-          })
-          .ajouteUneAutorisation(
-            uneAutorisation().dAdmin(idAdmin, idS1).donnees
-          )
-          .ajouteUneAutorisation(
-            uneAutorisation().deContributeur(idU1, idS1).donnees
-          )
-          .construis() as unknown as AdaptateurPersistance;
-        adaptateurPersistanceTS = unePersistanceMemoireTS()
-          .ajouteAdminSurPerimetre(idAdminEtSuperviseur, [entite])
-          .ajouteSuperviseurSurPerimetre(idAdminEtSuperviseur, [entite])
-          .ajouteAdminSurPerimetre(idAdmin, [entite])
-          .construis();
-
-        depotComplet = unDepotComplet({
-          adaptateurPersistance,
-          adaptateurPersistanceTS,
-        });
-
-        service = leServiceDAdministrationDesOrgas();
-      });
-
-      it('ne retourne que les utilisateurs administrés', async () => {
-        const utilisateurs =
-          await service.utilisateursDansLePerimetreDe(idAdminEtSuperviseur);
-
-        expect(utilisateurs).toHaveLength(2);
-      });
-    });
   });
 
   describe("sur demande de retrait d'une entité administrée", () => {
@@ -1245,10 +729,10 @@ describe("Le service de gestion des admins d'organisation", () => {
     const siret = 'SIRET-1';
     const autreSiret = '12345';
     const siretSeulAdmin = 'SIRET-SEUL-ADMIN';
-    const siretPasSupervise = 'UN-SIRET-PAS-SUPERVISÉ';
+    const siretNonAdministre = 'UN-SIRET-NON-ADMINISTRÉ';
     const idContributeurS3 = unUUID('U3');
-    const idSuperviseur = unUUID('SU1');
-    const idAdminPasSupervise = unUUIDRandom();
+    const idAdminActeur = unUUID('SU1');
+    const idAdminDUneAutreEntite = unUUIDRandom();
 
     beforeEach(() => {
       adaptateurPersistance = unePersistanceMemoire()
@@ -1286,14 +770,14 @@ describe("Le service de gestion des admins d'organisation", () => {
         )
         .construis() as unknown as AdaptateurPersistance;
       adaptateurPersistanceTS = unePersistanceMemoireTS()
-        .ajouteAdminSurPerimetre(idAdminPasSupervise, [
-          { siret: siretPasSupervise },
+        .ajouteAdminSurPerimetre(idAdminDUneAutreEntite, [
+          { siret: siretNonAdministre },
         ])
         .ajouteAdminSurPerimetre(idAdmin, [
           { siret },
           { siret: siretSeulAdmin },
         ])
-        .ajouteSuperviseurSurPerimetre(idSuperviseur, [
+        .ajouteAdminSurPerimetre(idAdminActeur, [
           { siret },
           { siret: siretSeulAdmin },
         ])
@@ -1307,26 +791,16 @@ describe("Le service de gestion des admins d'organisation", () => {
       service = leServiceDAdministrationDesOrgas();
     });
 
-    it("jette une erreur si l'acteur n'est ni superviseur ni admin", async () => {
+    it("jette une erreur si l'acteur n'est pas admin", async () => {
       const idActeur = unUUIDRandom();
       await expect(
         service.retireAdmin(idActeur, siret, idAdmin)
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
-    it("jette une erreur si l'acteur n'est pas superviseur de l'entité demandée", async () => {
-      await expect(
-        service.retireAdmin(
-          idSuperviseur,
-          siretPasSupervise,
-          idAdminPasSupervise
-        )
-      ).rejects.toThrow(ErreurEntiteNonAdministre);
-    });
-
     it("jette une erreur si l'acteur n'est pas admin de l'entité demandée", async () => {
       await expect(
-        service.retireAdmin(idAdmin, siretPasSupervise, idAdminPasSupervise)
+        service.retireAdmin(idAdmin, siretNonAdministre, idAdminDUneAutreEntite)
       ).rejects.toThrow(ErreurEntiteNonAdministre);
     });
 
@@ -1343,14 +817,14 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("retire l'entité du périmètre de l'admin", async () => {
-      await service.retireAdmin(idSuperviseur, siret, idAdmin);
+      await service.retireAdmin(idAdminActeur, siret, idAdmin);
 
       const adminAJour = await depotComplet.lisAdminOrganisations(idAdmin);
       expect(adminAJour?.estAdminDe(siret)).toBe(false);
     });
 
     it('supprime les autorisations admin sur les services de ce siret', async () => {
-      await service.retireAdmin(idSuperviseur, siret, idAdmin);
+      await service.retireAdmin(idAdminActeur, siret, idAdmin);
 
       const autorisations = await depotComplet.autorisations(idAdmin);
       expect(autorisations).toHaveLength(2);
@@ -1358,21 +832,21 @@ describe("Le service de gestion des admins d'organisation", () => {
     });
 
     it("publie un évènement d'admin retiré sur le bus", async () => {
-      await service.retireAdmin(idSuperviseur, siret, idAdmin);
+      await service.retireAdmin(idAdminActeur, siret, idAdmin);
 
       expect(
         busEvenements.aRecuUnEvenement(EvenementAdminRetireDeOrganisation)
       ).toBe(true);
       const evenement: EvenementAdminRetireDeOrganisation =
         busEvenements.recupereEvenement(EvenementAdminRetireDeOrganisation);
-      expect(evenement.idActeur).toBe(idSuperviseur);
+      expect(evenement.idActeur).toBe(idAdminActeur);
       expect(evenement.idCible).toBe(idAdmin);
       expect(evenement.siret).toBe(siret);
     });
 
     it("jette une erreur si l'admin est dernier 'propriétaire' (ou admin) d'un des services administrés", async () => {
       await expect(
-        service.retireAdmin(idSuperviseur, siretSeulAdmin, idAdmin)
+        service.retireAdmin(idAdminActeur, siretSeulAdmin, idAdmin)
       ).rejects.toThrow(ErreurSuppressionImpossible);
     });
   });
