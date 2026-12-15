@@ -6,9 +6,9 @@ export type TagDetaille = {
   nombreMesures: number;
 };
 
-const idEnDur = 'df5c1899-5458-44b6-9844-f089d9fcee31';
-export const lisTagsDetailles = async (): Promise<TagDetaille[]> => [
-  { tag: 'API', idServices: [idEnDur, idEnDur], nombreMesures: 13 },
-  { tag: 'Hébergement', idServices: [idEnDur], nombreMesures: 13 },
-  { tag: 'Données personnelles', idServices: [idEnDur], nombreMesures: 13 },
-];
+export const lisTagsDetailles = async (): Promise<TagDetaille[]> => {
+  const reponse = await axios.get<TagDetaille[]>(
+    '/api/utilisateur/tags-mesures/details'
+  );
+  return reponse.data;
+};

@@ -553,6 +553,8 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     sauvegardeTagsMesures: depotTagsMesures.sauvegarde.bind(depotTagsMesures),
     tagsDeUtilisateur:
       depotTagsMesures.tagsDeUtilisateur.bind(depotTagsMesures),
+    tagsDetaillesDeUtilisateur:
+      depotTagsMesures.tagsDetaillesDeUtilisateur.bind(depotTagsMesures),
     nouveauGroupeEntites:
       depotGroupesEntites.nouveauGroupeEntites.bind(depotGroupesEntites),
     lisGroupesEntitesDe:
