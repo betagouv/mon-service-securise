@@ -45,18 +45,6 @@ const routesConnectePageAdmin = ({
     reponse.render('admin/utilisateurs');
   });
 
-  routes.get('/administrateurs', async (requete, reponse) => {
-    const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-    const estSuperviseur =
-      await depotDonnees.estSuperviseur(idUtilisateurCourant);
-    if (!estSuperviseur) {
-      reponse.status(404).render('404');
-      return;
-    }
-
-    reponse.render('admin/administrateurs');
-  });
-
   routes.get('/statistiques', async (_requete, reponse) => {
     reponse.render('admin/statistiques', {
       referentiel,
