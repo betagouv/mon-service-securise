@@ -7,9 +7,9 @@ import Utilisateur, {
 } from '../../../src/modeles/utilisateur.js';
 import { uneChaineDeCaracteres } from '../../constructeurs/String.ts';
 import { UUID } from '../../../src/typesBasiques.ts';
-import { TagDetaille } from '../../../src/modeles/tagsMesure.ts';
 import { CorpsRequetePutOuPostUtilisateur } from '../../../src/routes/mappeur/utilisateur.ts';
 import { creeReferentiel } from '../../../src/referentiel.ts';
+import { TagDetaille } from '../../../src/modeles/tagsMesure.types.ts';
 
 describe("Les routes connectées d'API pour l'utilisateur", () => {
   const testeur = testeurMSS();

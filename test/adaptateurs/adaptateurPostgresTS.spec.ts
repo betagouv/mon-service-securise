@@ -1275,7 +1275,10 @@ describe("L'adaptateur persistance Postgres", () => {
 
         expect(tags).toHaveLength(2);
         expect(tags).toEqual(
-          expect.arrayContaining([tagsDuService1, tagsDuService2])
+          expect.arrayContaining([
+            { idService: unUUID('1'), ...tagsDuService1 },
+            { idService: unUUID('2'), ...tagsDuService2 },
+          ])
         );
       });
 

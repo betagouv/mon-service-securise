@@ -8,6 +8,7 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
+import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
@@ -296,8 +297,13 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
 
   async lisTagsMesuresDesServices(
     idsServices: UUID[]
-  ): Promise<DonneesTagsMesure[]> {
-    return idsServices.flatMap((id) => this.donnees.tagsMesures.get(id) ?? []);
+  ): Promise<DonneesTagsMesureDuService[]> {
+    return idsServices.flatMap((idService) =>
+      (this.donnees.tagsMesures.get(idService) ?? []).map((donnees) => ({
+        idService,
+        ...donnees,
+      }))
+    );
   }
 
   async sauvegardeTagsMesures(

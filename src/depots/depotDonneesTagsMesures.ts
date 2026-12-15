@@ -1,12 +1,13 @@
 import { UUID } from '../typesBasiques.js';
 import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
-import { Tag, TagDetaille, TagsMesure } from '../modeles/tagsMesure.js';
+import { Tag, TagsMesure } from '../modeles/tagsMesure.js';
 import { DepotDonneesAutorisation } from './depotDonneesAutorisations.interface.js';
 import { Autorisation } from '../modeles/autorisations/autorisation.js';
 import {
   Permissions,
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
+import { TagDetaille } from '../modeles/tagsMesure.types.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -30,7 +31,9 @@ export class DepotDonneesTagsMesures {
     const donnees = await this.persistance.lisTagsMesuresDesServices([
       idService,
     ]);
-    return donnees.map((d) => TagsMesure.hydrate(idService, d));
+    return donnees.map(({ idMesure, tags }) =>
+      TagsMesure.hydrate(idService, { idMesure, tags })
+    );
   }
 
   async tagsDeUtilisateur(idUtilisateur: UUID): Promise<Tag[]> {

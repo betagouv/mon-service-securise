@@ -126,7 +126,11 @@ describe('Le dépôt de données des tags de mesures', () => {
         unUUID('1'),
       ]);
       expect(tagsPersistes).toEqual([
-        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
+        {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Backend'],
+        },
       ]);
     });
 
@@ -146,8 +150,16 @@ describe('Le dépôt de données des tags de mesures', () => {
         unUUID('1'),
       ]);
       expect(tagsPersistes).toEqual([
-        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
-        { idMesure: 'RECENSEMENT.2', tags: ['Frontend'] },
+        {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Backend'],
+        },
+        {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.2',
+          tags: ['Frontend'],
+        },
       ]);
     });
 
@@ -165,7 +177,11 @@ describe('Le dépôt de données des tags de mesures', () => {
         unUUID('1'),
       ]);
       expect(tagsPersistes).toEqual([
-        { idMesure: 'RECENSEMENT.1', tags: ['Frontend'] },
+        {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Frontend'],
+        },
       ]);
     });
   });
