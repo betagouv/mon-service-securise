@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 
 type Couverture =
   | 'migreLesHashDeMss'
-  | 'migreLesHashDeLaSupervision'
   | 'migreLesEvenementsDuJournal'
   | "il faut reset les données de l'observatoire"
   | 'aucun hash persisté';

@@ -2,6 +2,7 @@ import Knex from 'knex';
 import ClientPgLite from 'knex-pglite';
 import 'tsx/esm'; // Pour que `knex.migrate.latest()` s'exécute dans un écosytème où il comprend typescript. Car dans les tests, `tsc` ne s'exécute jamais.
 import { up } from '../../migrations/20261215151948_migreSuperviseursEnAdmins.js';
+import { down as recreeTableSuperviseurs } from '../../migrations/20261215170749_supprimeTableSuperviseurs.js';
 import { unUUID } from '../constructeurs/UUID.ts';
 
 describe('La migration des superviseurs en admins', () => {
@@ -38,6 +39,7 @@ describe('La migration des superviseurs en admins', () => {
     knex = Knex({ client: ClientPgLite, dialect: 'postgres', connection: {} });
     await knex.migrate.latest();
     await knex.schema.dropTable('superviseurs_migres_en_admin');
+    await recreeTableSuperviseurs(knex);
   });
 
   beforeEach(async () => {
