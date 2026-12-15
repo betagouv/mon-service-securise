@@ -36,4 +36,26 @@ describe("Les tags d'une mesure", () => {
 
     expect(tags.donnees().tags).toEqual(['Pentest']);
   });
+
+  it('savent renommer un tag', () => {
+    const tags = TagsMesure.hydrate(unUUID('S'), {
+      idMesure: 'RECENSEMENT.1',
+      tags: ['Pentest', 'API'],
+    });
+
+    tags.renomme('API', 'GraphQL');
+
+    expect(tags.donnees().tags).toEqual(['Pentest', 'GraphQL']);
+  });
+
+  it('savent renommer sans laisser de doublons', () => {
+    const tags = TagsMesure.hydrate(unUUID('S'), {
+      idMesure: 'RECENSEMENT.1',
+      tags: ['Pentest', 'API'],
+    });
+
+    tags.renomme('API', 'Pentest');
+
+    expect(tags.donnees().tags).toEqual(['Pentest']);
+  });
 });
