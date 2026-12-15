@@ -6,8 +6,10 @@ import { rechercheParReferentielExterne } from './rechercheParReferentielExterne
 import { rechercheParPriorite } from './rechercheParPriorite.store';
 import { rechercheMesMesures } from './rechercheMesMesures.store';
 import { rechercheParPartieResponsable } from './rechercheParPartieResponsable.store';
+import { rechercheParTags } from './rechercheParTags.store';
 
 type NombreDeFiltresSelectionnes = {
+  tags: number;
   categories: number;
   thematiques: number;
   referentiels: number;
@@ -26,6 +28,7 @@ export const nombreDeFiltresSelectionnes = derived(
     rechercheParPriorite,
     rechercheMesMesures,
     rechercheParPartieResponsable,
+    rechercheParTags,
   ],
   ([
     $categories,
@@ -35,8 +38,10 @@ export const nombreDeFiltresSelectionnes = derived(
     $priorites,
     $mesMesures,
     $partiesResponsables,
+    $tags,
   ]): NombreDeFiltresSelectionnes => {
     const parGroupe = {
+      tags: $tags.length,
       categories: $categories.length,
       thematiques: $thematiques.length,
       referentiels: $referentiels.length,

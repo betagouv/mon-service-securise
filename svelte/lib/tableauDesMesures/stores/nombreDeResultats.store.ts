@@ -5,6 +5,7 @@ import { resultatsDeRecherche } from './resultatsDeRecherche.store';
 import { rechercheParPriorite } from './rechercheParPriorite.store';
 import type { Avancement } from './rechercheParAvancement.store';
 import { rechercheMesMesures } from './rechercheMesMesures.store';
+import { rechercheParTags } from './rechercheParTags.store';
 
 type NombreResultats = {
   filtrees: number;
@@ -19,6 +20,7 @@ export const nombreResultats = derived<
     typeof rechercheParCategorie,
     typeof rechercheParPriorite,
     typeof rechercheMesMesures,
+    typeof rechercheParTags,
   ],
   NombreResultats
 >(
@@ -28,6 +30,7 @@ export const nombreResultats = derived<
     rechercheParCategorie,
     rechercheParPriorite,
     rechercheMesMesures,
+    rechercheParTags,
   ],
   ([
     $resultatsDeRecherche,
@@ -35,6 +38,7 @@ export const nombreResultats = derived<
     $rechercheParCategorie,
     $rechercheParPriorite,
     $rechercheMesMesures,
+    $rechercheParTags,
   ]) => {
     const nbMesuresGeneralesFiltrees = Object.keys(
       $resultatsDeRecherche.mesuresGenerales
@@ -51,7 +55,8 @@ export const nombreResultats = derived<
         $rechercheParReferentiel.length > 0 ||
         $rechercheParCategorie.length > 0 ||
         $rechercheParPriorite.length > 0 ||
-        $rechercheMesMesures,
+        $rechercheMesMesures ||
+        $rechercheParTags.length > 0,
       nombreParAvancement: {
         statutADefinir:
           $resultatsDeRecherche.parAvancement.statutADefinir.length,
