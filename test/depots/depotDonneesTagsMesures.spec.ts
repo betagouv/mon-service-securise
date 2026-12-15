@@ -142,24 +142,33 @@ describe('Le dépôt de données des tags de mesures', () => {
     });
   });
 
-  describe("sur demande des tags des mesures d'un service", () => {
-    it('renvoie les tags de chaque mesure taguée du service', async () => {
+  describe('sur demande des tags des mesures de plusieurs services', () => {
+    it('renvoie les tags de chaque mesure taguée de ces services', async () => {
       await persistance.sauvegardeTagsMesures(unUUID('1'), [
         { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
       ]);
       await persistance.sauvegardeTagsMesures(unUUID('2'), [
+        { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ]);
+      await persistance.sauvegardeTagsMesures(unUUID('3'), [
         { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
       ]);
 
-      const tags = await unDepot().tagsDesMesuresDuService(unUUID('1'));
+      const tags = await unDepot().tagsDesMesuresDesServices([
+        unUUID('1'),
+        unUUID('2'),
+      ]);
 
-      expect(tags).toHaveLength(1);
-      expect(tags[0]).toBeInstanceOf(TagsMesure);
-      expect(tags[0].donnees()).toEqual({
-        idService: unUUID('1'),
-        idMesure: 'RECENSEMENT.1',
-        tags: ['Pentest'],
-      });
+      expect(tags).toHaveLength(2);
+      tags.forEach((t) => expect(t).toBeInstanceOf(TagsMesure));
+      expect(tags.map((t) => t.donnees())).toEqual([
+        {
+          idService: unUUID('1'),
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Pentest'],
+        },
+        { idService: unUUID('2'), idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ]);
     });
   });
 

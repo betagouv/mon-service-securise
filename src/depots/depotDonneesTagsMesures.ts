@@ -32,11 +32,10 @@ export class DepotDonneesTagsMesures {
     this.depotAutorisations = depotAutorisations;
   }
 
-  async tagsDesMesuresDuService(idService: UUID): Promise<TagsMesure[]> {
-    const donnees = await this.persistance.lisTagsMesuresDesServices([
-      idService,
-    ]);
-    return donnees.map(({ idMesure, tags }) =>
+  async tagsDesMesuresDesServices(idsServices: UUID[]): Promise<TagsMesure[]> {
+    const donnees =
+      await this.persistance.lisTagsMesuresDesServices(idsServices);
+    return donnees.map(({ idService, idMesure, tags }) =>
       TagsMesure.hydrate(idService, { idMesure, tags })
     );
   }
