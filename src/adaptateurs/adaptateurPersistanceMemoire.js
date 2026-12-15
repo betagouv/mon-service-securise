@@ -369,7 +369,10 @@ const nouvelAdaptateur = (
       .map((a) => a.idService);
 
     const idUniquesContributeurs = donnees.autorisations
-      .filter((a) => idServices.includes(a.idService) && !a.estProprietaire)
+      .filter(
+        (a) =>
+          idServices.includes(a.idService) && a.idUtilisateur !== idProprietaire
+      )
       .map((a) => a.idUtilisateur);
 
     return donnees.utilisateurs.filter((u) =>
