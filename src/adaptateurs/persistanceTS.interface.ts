@@ -1,5 +1,4 @@
 import { DonneesAdminOrganisations } from '../modeles/gestionOrganisations/adminOrganisations.js';
-import { DonneesSuperviseur } from '../modeles/superviseur.js';
 import { UUID } from '../typesBasiques.js';
 import { DonneesNotificationTransactionnelle } from '../modeles/notificationsTransactionnelles/notificationTransactionnelle.js';
 import { NombreNotificationsParType } from '../notifications/rapportHebdomadaire.js';
@@ -18,15 +17,6 @@ export interface PersistanceTS {
   sauvegardeAdminOrganisations: (
     donnees: DonneesAdminOrganisations
   ) => Promise<void>;
-  lisSuperviseur: (
-    idUtilisateur: UUID
-  ) => Promise<DonneesSuperviseur | undefined>;
-  estSuperviseur: (idUtilisateur: UUID) => Promise<boolean>;
-  sauvegardeSuperviseur: (donnees: DonneesSuperviseur) => Promise<void>;
-  lisSuperviseursOrganisation: (
-    siret: string
-  ) => Promise<Array<DonneesSuperviseur>>;
-  supprimeSuperviseur: (idUtilisateur: UUID) => Promise<void>;
   lisNotificationDe: (
     idNotification: UUID,
     idDestinataire: UUID
@@ -82,5 +72,4 @@ export interface PersistanceTS {
     donnees: DonneesTagsMesure[]
   ) => Promise<void>;
   tousLesAdmins: () => Promise<DonneesAdminOrganisations[]>;
-  tousLesSuperviseurs: () => Promise<DonneesSuperviseur[]>;
 }

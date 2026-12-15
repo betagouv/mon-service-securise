@@ -18,16 +18,6 @@ const utilisateurAdmin = unUtilisateur()
   .quiSAppelle(`Administrateur ${emailAdmin}`)
   .donnees as unknown as DonneesUtilisateur;
 
-const emailSuperviseur = 'superviseur@mss.fr';
-const idSuperviseur = '5463b7c3-5b33-41e5-be2b-6d05bb09e93d';
-const utilisateurSuperviseur = unUtilisateur()
-  .avecId(idSuperviseur)
-  .avecEmail(emailSuperviseur)
-  .quiAccepteCGU(donnees.versionActuelleCgu)
-  .quiTravaillePourUneEntiteAvecSiret(siret)
-  .quiSAppelle(`Superviseur ${emailSuperviseur}`)
-  .donnees as unknown as DonneesUtilisateur;
-
 const emailUtilisateur = 'utilisateur@mss.fr';
 const idUtilisateur = unUUIDRandom();
 const utilisateurLambda = unUtilisateur()
@@ -80,7 +70,6 @@ export const donneesTestsAccessibilite = {
   entite,
   utilisateurAdmin,
   utilisateurLambda,
-  utilisateurSuperviseur,
   utilisateurFuturAdmin,
   utilisateurAvecCguObsoletes,
   utilisateurAdministre,

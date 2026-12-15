@@ -23,7 +23,6 @@ export const nouvelAdaptateur = () => {
     idServiceV1,
     idServiceV2,
     utilisateurFuturAdmin,
-    utilisateurSuperviseur,
     idServiceAdministration,
     utilisateurAdministre,
     utilisateurAInviterCommeAdmin,
@@ -52,12 +51,6 @@ export const nouvelAdaptateur = () => {
     utilisateurAdmin.id,
     utilisateurAdmin,
     chiffrement.hacheSha256(utilisateurAdmin.email)
-  );
-
-  persistance.ajouteUtilisateur(
-    utilisateurSuperviseur.id,
-    utilisateurSuperviseur,
-    chiffrement.hacheSha256(utilisateurSuperviseur.email)
   );
 
   persistance.ajouteUtilisateur(
