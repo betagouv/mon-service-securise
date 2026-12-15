@@ -277,7 +277,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     utilisateurExiste,
     utilisateurAvecEmail,
     utilisateursAdministresPar,
-    utilisateursSupervisesPar,
     valideAcceptationCGUPourUtilisateur,
   } = depotUtilisateurs;
 
@@ -492,7 +491,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     utilisateurExiste,
     utilisateurAvecEmail,
     utilisateursAdministresPar,
-    utilisateursSupervisesPar,
     valideAcceptationCGUPourUtilisateur,
     verifieLaCoherenceDesSels,
     versionsServiceUtiliseesParUtilisateur,

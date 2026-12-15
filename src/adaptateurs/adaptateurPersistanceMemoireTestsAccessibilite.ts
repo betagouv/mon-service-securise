@@ -35,9 +35,6 @@ export const nouvelAdaptateur = () => {
     adminsOrganisations: [
       { idAdmin: utilisateurAdmin.id, siretHash: siretHashEntite },
     ],
-    superviseurs: [
-      { idSuperviseur: utilisateurSuperviseur.id, siretHash: siretHashEntite },
-    ],
   });
 
   persistance.ajouteUtilisateur(

@@ -140,14 +140,6 @@ function fabriquePersistance({
           donneesUtilisateurs.map(dechiffreUtilisateurAdministre)
         );
       },
-      ceuxSupervisesPar: async (idUtilisateur) => {
-        const donneesUtilisateurs =
-          await adaptateurPersistance.utilisateursSupervisesPar(idUtilisateur);
-
-        return Promise.all(
-          donneesUtilisateurs.map(dechiffreUtilisateurAdministre)
-        );
-      },
     },
     ajoute: async (id, donneesUtilisateur) => {
       const emailHash = adaptateurChiffrement.hacheSha256(
@@ -368,9 +360,6 @@ const creeDepot = (config = {}) => {
   const utilisateursAdministresPar = async (idUtilisateur) =>
     p.lis.ceuxAdministresPar(idUtilisateur);
 
-  const utilisateursSupervisesPar = async (idUtilisateur) =>
-    p.lis.ceuxSupervisesPar(idUtilisateur);
-
   return {
     dechiffreUtilisateur,
     dechiffreDonneesContributeur,
@@ -384,7 +373,6 @@ const creeDepot = (config = {}) => {
     utilisateurExiste,
     utilisateurAvecEmail,
     utilisateursAdministresPar,
-    utilisateursSupervisesPar,
     valideAcceptationCGUPourUtilisateur,
   };
 };

@@ -17,7 +17,6 @@ const nouvelAdaptateur = (
   donnees.notifications ||= [];
   donnees.suggestionsActions ||= [];
   donnees.activitesMesure ||= [];
-  donnees.superviseurs ||= [];
   donnees.modelesMesureSpecifique ||= [];
   donnees.associationModelesMesureSpecifiqueServices ||= [];
   donnees.televersements = { modelesMesureSpecifique: [], services: [] };
@@ -747,42 +746,6 @@ const nouvelAdaptateur = (
     }));
   };
 
-  const utilisateursSupervisesPar = async (idUtilisateur) => {
-    const siretsDuPerimetre =
-      donnees.superviseurs.find((s) => s.idSuperviseur === idUtilisateur)
-        ?.siretHash || [];
-
-    const servicesSupervises = donnees.services
-      .filter((s) => siretsDuPerimetre.includes(s.siretHash))
-      .map((s) => s.id);
-
-    const lignesAdminSupervise = donnees.adminsOrganisations.filter((a) =>
-      siretsDuPerimetre.includes(a.siretHash)
-    );
-    const idAdminsSupervises = lignesAdminSupervise.map((a) => a.idAdmin);
-
-    const autorisationsDesAdmins = donnees.autorisations.filter(
-      (a) =>
-        idAdminsSupervises.includes(a.idUtilisateur) &&
-        servicesSupervises.includes(a.idService)
-    );
-
-    return idAdminsSupervises
-      .filter((id) => id !== idUtilisateur)
-      .map((id) => {
-        const utilisateurAdmin = donnees.utilisateurs.find((u) => u.id === id);
-        return {
-          ...utilisateurAdmin,
-          estAdmin: true,
-          nombreEntites: lignesAdminSupervise.filter((l) => l.idAdmin === id)
-            .length,
-          autorisations: autorisationsDesAdmins.filter(
-            (a) => a.idUtilisateur === id
-          ),
-        };
-      });
-  };
-
   return {
     activitesMesure,
     ajouteActiviteMesure,
@@ -860,7 +823,6 @@ const nouvelAdaptateur = (
     utilisateur,
     utilisateurAvecEmailHash,
     utilisateursAdministresPar,
-    utilisateursSupervisesPar,
     verifieModeleMesureSpecifiqueExiste,
     verifieServiceExiste,
     verifieTousLesServicesExistent,
