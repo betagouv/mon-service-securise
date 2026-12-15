@@ -120,20 +120,6 @@ class MigrationHash {
             })
       );
 
-      const superviseurs = await trx('superviseurs');
-
-      const majSuperviseurs = superviseurs.map(
-        ({ id_superviseur: idSuperviseur, siret_hash: siretHacheActuel }) =>
-          trx('superviseurs')
-            .where({
-              id_superviseur: idSuperviseur,
-              siret_hash: siretHacheActuel,
-            })
-            .update({
-              siret_hash: fonctionDeMigration(siretHacheActuel),
-            })
-      );
-
       const clesApi = await trx('cles_api');
 
       const majClesApi = clesApi.map(({ id, empreinte }) =>
@@ -165,44 +151,9 @@ class MigrationHash {
         ...majUtilisateurs,
         ...majAdmins,
         ...majAuditAdmins,
-        ...majSuperviseurs,
         ...majClesApi,
         ...majAssociationsGroupesEntites,
       ]);
-    });
-  }
-
-  async migreLesHashDeLaSupervision(fonctionDeMigration) {
-    await this.knexMSSJournal.transaction(async (trx) => {
-      const superviseurs = await trx('journal_mss.superviseurs');
-
-      const majSuperviseurs = superviseurs.map(
-        ({
-          id_service: idServiceHacheActuel,
-          id_superviseur: idSuperviseurHacheActuel,
-          siret_service: siretHacheActuel,
-        }) => {
-          const idServiceHacheV1 = fonctionDeMigration(idServiceHacheActuel);
-          const idSuperviseurHacheV1 = fonctionDeMigration(
-            idSuperviseurHacheActuel
-          );
-          const siretHacheV1 = fonctionDeMigration(siretHacheActuel);
-
-          return trx('journal_mss.superviseurs')
-            .where({
-              id_service: idServiceHacheActuel,
-              id_superviseur: idSuperviseurHacheActuel,
-              siret_service: siretHacheActuel,
-            })
-            .update({
-              id_service: idServiceHacheV1,
-              id_superviseur: idSuperviseurHacheV1,
-              siret_service: siretHacheV1,
-            });
-        }
-      );
-
-      await Promise.all(majSuperviseurs);
     });
   }
 
@@ -363,8 +314,6 @@ class MigrationHash {
     };
     console.log('Migration des Hash de MSS (utilisateurs et services)...');
     await this.migreLesHashDeMss(ajouteVersion1);
-    console.log('Migration des Hash de la supervision...');
-    await this.migreLesHashDeLaSupervision(ajouteVersion1);
     console.log('Migration des Hash des évènements du journal...');
     await this.migreLesEvenementsDuJournal(ajouteVersion1);
     console.log('Ajout de la version dans la table sels_de_hachage...');
@@ -405,8 +354,6 @@ class MigrationHash {
 
     console.log('Migration des Hash de MSS (utilisateurs et services)...');
     await this.migreLesHashDeMss(appliqueNouveauSel);
-    console.log('Migration des Hash de la supervision...');
-    await this.migreLesHashDeLaSupervision(appliqueNouveauSel);
     console.log('Migration des Hash des évènements du journal...');
     await this.migreLesEvenementsDuJournal(appliqueNouveauSel);
     console.log(
