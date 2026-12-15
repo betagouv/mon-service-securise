@@ -8,6 +8,7 @@
   import { singulierPluriel } from '../outils/string';
   import { services } from '../tableauDeBord/stores/services.store';
   import type { ReponseApiServices } from '../tableauDeBord/tableauDeBord.d';
+  import { featureFlags } from '../ui/stores/featureFlags.store';
 
   let { avecGroupesEntites }: GroupesProps = $props();
 
@@ -47,11 +48,21 @@
   };
 </script>
 
-<h1>Mes groupes</h1>
+<h1>
+  Mes groupes
+  {#if $featureFlags.avecTagsMesures}
+    et tags
+  {/if}
+</h1>
 
 <p class="introduction">
-  Organisez {elementsAOrganiser} en groupes pour faciliter leur classement et leur
-  gestion.
+  {#if $featureFlags.avecTagsMesures}
+    Classez vos services en groupes et créez des tags pour retrouver vos mesures
+    de sécurité. Vos tags sont partagés entre tous vos services.
+  {:else}
+    Organisez {elementsAOrganiser} en groupes pour faciliter leur classement et leur
+    gestion.
+  {/if}
 </p>
 
 {#snippet ongletServices()}
