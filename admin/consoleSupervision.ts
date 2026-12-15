@@ -19,7 +19,6 @@ import { cableTousLesAbonnes } from '../src/bus/cablage.js';
 import { fabriqueReferentiel } from '../src/fabriqueReferentiel.js';
 import { fabriqueServiceCgu } from '../src/serviceCgu.js';
 import { ServiceAdministrationOrganisations } from '../src/supervision/serviceAdministrationOrganisations.js';
-import ServiceSupervision from '../src/supervision/serviceSupervision.js';
 import { UUID } from '../src/typesBasiques.js';
 
 const idConsoleAdmin = (): UUID => {
@@ -82,11 +81,6 @@ export class ConsoleSupervision {
         adaptateurRechercheEntite: adaptateurRechercheEntrepriseAPI,
         busEvenements,
         adaptateurEnvironnement,
-        serviceSupervision: new ServiceSupervision({
-          depotDonnees: this.depotDonnees,
-          adaptateurSupervision,
-          adaptateurRechercheEntite: adaptateurRechercheEntrepriseAPI,
-        }),
       });
   }
 

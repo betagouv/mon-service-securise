@@ -1,14 +1,14 @@
 import { unService } from '../../constructeurs/constructeurService.js';
 import uneDescriptionValide from '../../constructeurs/constructeurDescriptionService.js';
 import { ServiceAdministrationOrganisations } from '../../../src/supervision/serviceAdministrationOrganisations.ts';
-import { modifieRattachementServiceAuxSuperviseursEtAdmins } from '../../../src/bus/abonnements/modifieRattachementServiceAuxSuperviseursEtAdmins.ts';
+import { modifieRattachementServiceAuxAdmins } from '../../../src/bus/abonnements/modifieRattachementServiceAuxAdmins.ts';
 
-describe("L'abonné en charge de modifier le rattachement entre un service modifié et ses superviseurs et admins", () => {
+describe("L'abonné en charge de modifier le rattachement entre un service modifié et ses admins", () => {
   let serviceAdministrationOrganisations: ServiceAdministrationOrganisations;
 
   beforeEach(() => {
     serviceAdministrationOrganisations = {
-      rattacheLesSuperviseursEtLesAdministrateursDe: vi.fn(),
+      rattacheLesAdministrateursDe: vi.fn(),
     } as unknown as ServiceAdministrationOrganisations;
   });
 
@@ -22,7 +22,7 @@ describe("L'abonné en charge de modifier le rattachement entre un service modif
       .deLOrganisation({ siret: 'unSIRET' })
       .construis();
 
-    await modifieRattachementServiceAuxSuperviseursEtAdmins({
+    await modifieRattachementServiceAuxAdmins({
       serviceAdministrationOrganisations,
     })({
       service,
@@ -30,11 +30,11 @@ describe("L'abonné en charge de modifier le rattachement entre un service modif
     });
 
     expect(
-      serviceAdministrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe
+      serviceAdministrationOrganisations.rattacheLesAdministrateursDe
     ).not.toHaveBeenCalled();
   });
 
-  it("délègue au service d'administration des organisations la modification du rattachement aux superviseurs et aux admins si le SIRET a changé", async () => {
+  it("délègue au service d'administration des organisations la modification du rattachement aux admins si le SIRET a changé", async () => {
     const service = unService()
       .avecId('S1')
       .avecOrganisationResponsable({
@@ -45,7 +45,7 @@ describe("L'abonné en charge de modifier le rattachement entre un service modif
       .deLOrganisation({ siret: 'unAutreSIRET' })
       .construis();
 
-    await modifieRattachementServiceAuxSuperviseursEtAdmins({
+    await modifieRattachementServiceAuxAdmins({
       serviceAdministrationOrganisations,
     })({
       service,
@@ -53,7 +53,7 @@ describe("L'abonné en charge de modifier le rattachement entre un service modif
     });
 
     expect(
-      serviceAdministrationOrganisations.rattacheLesSuperviseursEtLesAdministrateursDe
+      serviceAdministrationOrganisations.rattacheLesAdministrateursDe
     ).toHaveBeenCalledWith(service);
   });
 });
