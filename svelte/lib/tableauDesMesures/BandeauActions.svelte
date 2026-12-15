@@ -8,6 +8,7 @@
   import TiroirAssociationModelesMesureSpecifiqueAuService from './mesuresSpecifiques/TiroirAssociationModelesMesureSpecifiqueAuService.svelte';
   import TiroirExportMesures from '../ui/tiroirs/TiroirExportMesures.svelte';
   import { singulierPluriel } from '../outils/string';
+  import { featureFlags } from '../ui/stores/featureFlags.store';
 
   const { EnCours } = EtatEnregistrement;
 
@@ -83,16 +84,18 @@
         avecReferentielsExternes,
       })}
   ></dsfr-button>
-  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-  <dsfr-button
-    label="Taguer"
-    icon="hashtag"
-    icon-place="left"
-    kind="tertiary-no-outline"
-    has-icon
-    disabled={nombreMesuresSelectionnees === 0}
-    onclick={onTaguerMesures}
-  ></dsfr-button>
+  {#if $featureFlags.avecTagsMesures}
+    <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+    <dsfr-button
+      label="Taguer"
+      icon="hashtag"
+      icon-place="left"
+      kind="tertiary-no-outline"
+      has-icon
+      disabled={nombreMesuresSelectionnees === 0}
+      onclick={onTaguerMesures}
+    ></dsfr-button>
+  {/if}
   {#if etatEnregistrement === EnCours}
     <p class="enregistrement-en-cours">Enregistrement en cours ...</p>
   {/if}
