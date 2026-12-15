@@ -61,7 +61,7 @@ toute la page d'un coup.
   rend l'intention plus claire, plutôt que d'ajouter un commentaire.
 - Réserver les commentaires (`//-`) aux cas où l'intention n'est pas déductible du
   code (ex. provenance d'une valeur exacte reprise de la maquette).
-- Respecter `src/vues/CLAUDE.md` : indentation **2 espaces**, `block append
+- Respecter `src/vues/AGENTS.md` : indentation **2 espaces**, `block append
 scripts` / `block append styles` (jamais `block scripts` qui écrase), mixins
   purement locaux définis en haut de la page, français partout, pas d'`!important`
   ni de style inline, pas de `!{...}` sur une chaîne utilisateur.
@@ -122,7 +122,7 @@ routes.get('/ma-nouvelle-page', (_requete, reponse) => {
 
 Une landing statique ne prend aucune donnée. Si la page a besoin de données
 spécifiques, les passer en second argument de `render()` — pas dans
-`reponse.locals` (cf. `src/vues/CLAUDE.md`).
+`reponse.locals` (cf. `src/vues/AGENTS.md`).
 
 **c. Vue** — `src/vues/maNouvellePage.pug` :
 

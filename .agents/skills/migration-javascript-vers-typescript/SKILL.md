@@ -79,7 +79,7 @@ Vitest est configuré avec `globals: true` : `describe`, `it`, `expect`, `before
 
 ## Vérification
 
-À chaque item, la barrière verte est **`pnpm exec vitest run <chemins des specs concernés>`** (jamais `npx`, cf. `CLAUDE.md`). Le typecheck passe par `pnpm exec tsc --noEmit` (src) **et** `pnpm exec tsc --noEmit -p test` (tests, vérifiés en CI) — `pnpm test:types` lance les deux. `pnpm test` lance ESLint puis Vitest sur tout le projet.
+À chaque item, la barrière verte est **`pnpm exec vitest run <chemins des specs concernés>`** (jamais `npx`, cf. `AGENTS.md`). Le typecheck passe par `pnpm exec tsc --noEmit` (src) **et** `pnpm exec tsc --noEmit -p test` (tests, vérifiés en CI) — `pnpm test:types` lance les deux. `pnpm test` lance ESLint puis Vitest sur tout le projet.
 
 ## Références
 

@@ -14,7 +14,7 @@ description: >-
 Analyse le contenu réel d'une pull request Renovate (pas juste le numéro de version) et publie
 un commentaire de synthèse sur GitHub pour aider à décider si elle peut être mergée sans risque.
 
-Contexte projet : voir `CLAUDE.md` à la racine (Node.js/TypeScript, Express, PostgreSQL/Knex,
+Contexte projet : voir `AGENTS.md` à la racine (Node.js/TypeScript, Express, PostgreSQL/Knex,
 Svelte 5, tests Vitest). Les mises à jour sont groupées par manager et par type
 (`.github/renovate.json`) : une PR peut donc contenir **plusieurs dépendances**.
 

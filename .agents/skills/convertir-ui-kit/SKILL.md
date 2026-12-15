@@ -108,9 +108,9 @@ Puis lancer (le serveur de test est construit et démarré sur le port 3333 auto
 
 ```bash
 lsof -ti :3333 | xargs -r kill   # forcer un serveur à jour (sinon Playwright réutilise l'ancien)
-CAPTURES_SCENARIO=.claude/skills/convertir-ui-kit/captures/scenarios/<lot>.json \
+CAPTURES_SCENARIO=.agents/skills/convertir-ui-kit/captures/scenarios/<lot>.json \
 CAPTURES_PHASE=avant \
-pnpm exec playwright test --config=.claude/skills/convertir-ui-kit/captures/playwright.captures.config.ts
+pnpm exec playwright test --config=.agents/skills/convertir-ui-kit/captures/playwright.captures.config.ts
 ```
 
 Chaque page est capturée en **mobile (375), tablette (768) et desktop (1440)** : page entière
@@ -160,7 +160,7 @@ pnpm test:integration
 ```
 
 - Prettier en échec : `pnpm exec prettier --write <fichiers du lot>` (jamais sur tout le dépôt), puis relancer.
-- Les fichiers de `.claude/` sont aussi contrôlés par `prettier --check .` (scénarios JSON, spec, SKILL.md).
+- Les fichiers de `.agents/` sont aussi contrôlés par `prettier --check .` (scénarios JSON, spec, SKILL.md).
 - Vitest : **ne pas lancer les specs Postgres (pglite) et PowerPoint** : une conversion d'UI ne les
   concerne pas, et en suite complète ils tombent en timeout à cause de la charge (faux rouges). La commande
   ci-dessus les exclut (`--exclude` ne marche pas : les `projects` de `vitest.config.ts` l'écrasent).
@@ -227,7 +227,7 @@ pnpm test:integration
   WT=<scratchpad>/worktree-avant
   git worktree add --detach "$WT" HEAD
   ln -s "$PWD/node_modules" "$WT/node_modules"; ln -s "$PWD/svelte/node_modules" "$WT/svelte/node_modules"
-  mkdir -p "$WT/.claude/skills" && cp -r .claude/skills/convertir-ui-kit "$WT/.claude/skills/"
+  mkdir -p "$WT/.agents/skills" && cp -r .agents/skills/convertir-ui-kit "$WT/.agents/skills/"
   # dans $WT : lancer la capture avant avec CAPTURES_PAGES=…, puis recopier les PNG dans le dépôt
   rm "$WT/node_modules" "$WT/svelte/node_modules"; git worktree remove --force "$WT"
   ```
@@ -252,7 +252,7 @@ pnpm test:integration
   - Ajouter un utilisateur au seed a11y ajoute un appel `hacheSha256` : mettre à jour le compteur de
     `src/adaptateurs/adaptateurPersistanceMemoireTestsAccessibilite.ts` dans
     `test/sel/inventaireHachagesSha256.spec.ts` (catégorie « aucun hash persisté »).
-  - Tout fichier `*.spec.ts` est ramassé par vitest (projet `autres`), y compris sous `.claude/` : le spec
+  - Tout fichier `*.spec.ts` est ramassé par vitest (projet `autres`), y compris sous `.agents/` : le spec
     Playwright du skill s'appelle donc `captures.playwright.ts`.
   - Les fichiers TS du skill sont lintés par `eslint .` : `eslint.config.cjs` les autorise à importer
     `@playwright/test` comme les tests a11y.
