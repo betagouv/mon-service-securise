@@ -2,8 +2,8 @@ extends mssConnecte
 
 block title
   -
-    const estAdminOuSuperviseur = utilisateurConnecte && (utilisateurConnecte.estSuperviseur || utilisateurConnecte.estAdmin)
-  title #{estAdminOuSuperviseur ? 'Services' : 'Tableau de bord'} | MonServiceSécurisé
+    const estAdmin = utilisateurConnecte && utilisateurConnecte.estAdmin
+  title #{estAdmin ? 'Services' : 'Tableau de bord'} | MonServiceSécurisé
 
 block append styles
   +feuilleDeStyleAvecVersion('/statique/assets/styles/tiroir.css')
@@ -14,7 +14,7 @@ block append scripts
   +composantSvelte('tableauDeBord.js')
   +composantSvelte('explicationNouveauReferentiel.js')
   +donneesPartagees('etat-visite-guidee', etatVisiteGuidee || {})
-  +donneesPartagees('utilisateur-connecte', {estSuperviseur: utilisateurConnecte && utilisateurConnecte.estSuperviseur, estAdmin: utilisateurConnecte && utilisateurConnecte.estAdmin, prenomNom: utilisateurConnecte.prenomNom, aDejaVuEntierementVisiteGuidee: etatVisiteGuidee.dejaTerminee})
+  +donneesPartagees('utilisateur-connecte', {estAdmin, prenomNom: utilisateurConnecte.prenomNom, aDejaVuEntierementVisiteGuidee: etatVisiteGuidee.dejaTerminee})
   +donneesPartagees('affiche-explication-nouveau-referentiel', afficheExplicationNouveauReferentiel)
   +moduleAvecVersion('/statique/tableauDeBord.mjs')
 

@@ -10,13 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const { urlRedirection } = lisDonneesPartagees('url-redirection');
-  const estAdmin = lisDonneesPartagees('utilisateur-admin');
-  const estSuperviseur = lisDonneesPartagees('utilisateur-superviseur');
-
-  let urlParDefaut = '/tableauDeBord';
-  if (estSuperviseur && !estAdmin) {
-    urlParDefaut = '/admin/entites';
-  }
+  const urlParDefaut = '/tableauDeBord';
 
   const urlEstValide = (url) => {
     try {

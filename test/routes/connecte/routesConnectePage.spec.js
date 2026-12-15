@@ -9,7 +9,6 @@ import {
 } from '../../aides/verifieFichierServi.js';
 import { SourceAuthentification } from '../../../src/modeles/sourceAuthentification.js';
 import { AdminOrganisations } from '../../../src/modeles/gestionOrganisations/adminOrganisations.js';
-import Superviseur from '../../../src/modeles/superviseur.js';
 
 describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
   const testeur = testeurMSS();
@@ -165,7 +164,6 @@ describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
     it("délègue au dépôt de données la lecture des informations de l'utilisateur", async () => {
       let idRecu;
       let verifieSiEstAdmin;
-      let verifieSiEstSuperviseur;
 
       testeur.depotDonnees().utilisateur = (idUtilisateur) => {
         idRecu = idUtilisateur;
@@ -175,16 +173,11 @@ describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
         verifieSiEstAdmin = idUtilisateur;
         return false;
       };
-      testeur.depotDonnees().estSuperviseur = (idUtilisateur) => {
-        verifieSiEstSuperviseur = idUtilisateur;
-        return false;
-      };
 
       await testeur.get(`/preferences`);
 
       expect(idRecu).to.be('U1');
       expect(verifieSiEstAdmin).to.be('U1');
-      expect(verifieSiEstSuperviseur).to.be('U1');
     });
 
     it('passe les préférences de communication au rendu de la page', async () => {
@@ -300,20 +293,6 @@ describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
         testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       });
 
-      it('indique à la page de les afficher pour un superviseur', async () => {
-        await testeur.depotDonnees().sauvegardeSuperviseur(
-          Superviseur.hydrate({
-            idUtilisateur: 'U1',
-            entitesSupervisees: [{ siret: '11111111100011' }],
-          })
-        );
-
-        const reponse = await testeur.get('/profil/groupes');
-
-        const donnees = donneesPartagees(reponse.text, 'donnees-groupes');
-        expect(donnees.avecGroupesEntites).to.be(true);
-      });
-
       it("indique à la page de les afficher pour un admin d'organisations", async () => {
         await testeur.depotDonnees().sauvegardeAdminOrganisations(
           AdminOrganisations.hydrate({
@@ -328,7 +307,7 @@ describe('Le serveur MSS des pages pour un utilisateur "Connecté"', () => {
         expect(donnees.avecGroupesEntites).to.be(true);
       });
 
-      it('indique à la page de ne pas les afficher pour un utilisateur ni admin ni superviseur', async () => {
+      it('indique à la page de ne pas les afficher pour un utilisateur non admin', async () => {
         const reponse = await testeur.get('/profil/groupes');
 
         const donnees = donneesPartagees(reponse.text, 'donnees-groupes');

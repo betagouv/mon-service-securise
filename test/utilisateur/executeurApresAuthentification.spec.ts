@@ -90,7 +90,6 @@ describe("L'executeur après authentification", () => {
     depotDonnees = {
       enregistreNouvelleConnexionUtilisateur: () => {},
       estAdmin: async () => true,
-      estSuperviseur: async () => false,
     } as unknown as DepotDonnees;
   });
 
@@ -171,11 +170,10 @@ describe("L'executeur après authentification", () => {
         });
       });
 
-      it("ajoute l'info de si l'utilisateur est admin/superviseur aux locals", async () => {
+      it("ajoute l'info de si l'utilisateur est admin aux locals", async () => {
         await executeurDuTest(ordre, { urlRedirection: '/tableau-bord' });
 
         expect(reponse.locals.utilisateurConnecteEstAdmin).toEqual(true);
-        expect(reponse.locals.utilisateurConnecteEstSuperviseur).toEqual(false);
       });
     });
     describe("lorsqu'aucune donnée n'est fournie", () => {

@@ -26,7 +26,6 @@ export type ListeMesuresProps = {
   typesService: ReferentielTypesService;
   capaciteAjoutDeMesure: CapaciteAjoutDeMesure;
   utilisateurEstAdmin: boolean;
-  utilisateurEstSuperviseur: boolean;
 };
 
 export type RapportTeleversementProps = {

@@ -166,7 +166,6 @@
   {:else if pageFondVisiteGuidee === 'tableauDeBord'}
     <div class="avec-padding">
       <TableauDeBord
-        estSuperviseur={false}
         estAdmin={false}
         modeVisiteGuidee={true}
         aDejaVuEntierementVisiteGuidee={false}

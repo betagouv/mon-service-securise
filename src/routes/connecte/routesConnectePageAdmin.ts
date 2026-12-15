@@ -18,12 +18,9 @@ const routesConnectePageAdmin = ({
 
   routes.use(async (requete, reponse, suite) => {
     const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-    const [estAdmin, estSuperviseur] = await Promise.all([
-      depotDonnees.estAdmin(idUtilisateurCourant),
-      depotDonnees.estSuperviseur(idUtilisateurCourant),
-    ]);
+    const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
 
-    if (!estAdmin && !estSuperviseur) {
+    if (!estAdmin) {
       reponse.status(404).render('404');
       return;
     }
@@ -34,14 +31,7 @@ const routesConnectePageAdmin = ({
     reponse.render('admin/entites');
   });
 
-  routes.get('/utilisateurs', async (requete, reponse) => {
-    const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-    const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
-    if (!estAdmin) {
-      reponse.status(404).render('404');
-      return;
-    }
-
+  routes.get('/utilisateurs', async (_requete, reponse) => {
     reponse.render('admin/utilisateurs');
   });
 

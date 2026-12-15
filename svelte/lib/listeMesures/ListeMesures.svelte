@@ -59,7 +59,6 @@
     capaciteAjoutDeMesure: CapaciteAjoutDeMesure;
     modeVisiteGuidee?: boolean;
     utilisateurEstAdmin?: boolean;
-    utilisateurEstSuperviseur?: boolean;
   }
 
   let {
@@ -69,7 +68,6 @@
     capaciteAjoutDeMesure,
     modeVisiteGuidee = false,
     utilisateurEstAdmin = false,
-    utilisateurEstSuperviseur = false,
   }: Props = $props();
 
   onMount(async () => {
@@ -377,7 +375,7 @@
   referentielTypesService={typesService}
 />
 
-{#if (utilisateurEstAdmin || utilisateurEstSuperviseur) && !$servicesAvecMesuresAssocieesEnCoursDeChargement}
+{#if utilisateurEstAdmin && !$servicesAvecMesuresAssocieesEnCoursDeChargement}
   <EncartApplicationMesuresAServices referentielTypesService={typesService} />
 {/if}
 

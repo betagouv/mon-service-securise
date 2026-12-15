@@ -22,7 +22,6 @@ $(() => {
           nombreMaximum: nombreMaximumModelesMesureSpecifique,
         },
         utilisateurEstAdmin: utilisateurConnecte.estAdmin,
-        utilisateurEstSuperviseur: utilisateurConnecte.estSuperviseur,
       },
     })
   );
