@@ -1,5 +1,5 @@
 import type { AxiosError, AxiosResponse } from 'axios';
-import type { ApiGroupes, Groupe } from './groupes.d';
+import type { ApiGroupes, Groupe } from '../groupes.d';
 
 export const api: ApiGroupes<Groupe> = {
   lisGroupes: async (): Promise<Groupe[]> =>

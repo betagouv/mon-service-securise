@@ -11,7 +11,7 @@
   import { toasterStore } from '../stores/toaster.store';
   import { SvelteSet } from 'svelte/reactivity';
   import { selectionIdsServices } from '../../tableauDeBord/stores/selectionService.store';
-  import { api, estUnLibelleDejaUtilise } from '../../groupes/groupes.api';
+  import { api, estUnLibelleDejaUtilise } from '../../groupes/api/groupes.api';
 
   interface Props {
     services: Service[];

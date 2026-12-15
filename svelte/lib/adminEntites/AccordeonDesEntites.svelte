@@ -4,7 +4,7 @@
   import type { GroupeEntites } from '../groupes/groupes.d';
   import TableauDesEntites from './TableauDesEntites.svelte';
   import AccordeonGroupe from '../ui/AccordeonGroupe.svelte';
-  import { dissocieEntitesDuGroupe } from '../groupes/groupesEntites.api';
+  import { dissocieEntitesDuGroupe } from '../groupes/api/groupesEntites.api';
   import { singulierPluriel } from '../outils/string';
   import { toasterStore } from '../ui/stores/toaster.store';
 

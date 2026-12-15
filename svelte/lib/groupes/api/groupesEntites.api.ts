@@ -1,4 +1,4 @@
-import type { ApiGroupes, GroupeEntites } from './groupes.d';
+import type { ApiGroupes, GroupeEntites } from '../groupes.d';
 
 export const apiGroupesEntites: ApiGroupes<GroupeEntites> = {
   lisGroupes: async () =>

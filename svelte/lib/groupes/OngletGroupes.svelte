@@ -1,7 +1,7 @@
 <script lang="ts" generics="G extends GroupeAffichable">
   import { onMount } from 'svelte';
   import { toasterStore } from '../ui/stores/toaster.store';
-  import { estUnLibelleDejaUtilise } from './groupes.api';
+  import { estUnLibelleDejaUtilise } from './api/groupes.api';
   import type {
     ApiGroupes,
     GroupeAffichable,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { apiTagsMesures } from './tagsMesures.api';
+  import { apiTagsMesures } from './api/tagsMesures.api';
   import OngletGroupes from './OngletGroupes.svelte';
 </script>
 
