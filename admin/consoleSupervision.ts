@@ -90,47 +90,6 @@ export class ConsoleSupervision {
       });
   }
 
-  async ajouteSiretsAuSuperviseur(emailSuperviseur: string, sirets: string[]) {
-    const superviseur =
-      await this.depotDonnees.utilisateurAvecEmail(emailSuperviseur);
-    if (!superviseur)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailSuperviseur}`
-      );
-
-    console.log(`Ajout de ${sirets.length} SIRET`);
-    await this.serviceAdministrationOrganisations.ajouteEntitesAuSuperviseur(
-      superviseur.id,
-      sirets
-    );
-  }
-
-  async migreSuperviseurVersAdmin(emailSuperviseur: string) {
-    const utilisateur =
-      await this.depotDonnees.utilisateurAvecEmail(emailSuperviseur);
-    if (!utilisateur)
-      throw new Error(
-        `Impossible de trouve l'utilisateur avec l'email ${emailSuperviseur}`
-      );
-
-    const superviseur = await this.depotDonnees.lisSuperviseur(utilisateur.id);
-    if (!superviseur)
-      throw new Error(
-        `L'utilisateur ${emailSuperviseur} n'est pas superviseur`
-      );
-
-    const siretsSupervises = superviseur
-      .donnees()
-      .entitesSupervisees.map((e) => e.siret);
-    console.log(`SIRET supervisés : ${JSON.stringify(siretsSupervises)}`);
-
-    await this.serviceAdministrationOrganisations.migreSuperviseurVersAdmin(
-      idConsoleAdmin(),
-      utilisateur.id
-    );
-    console.log('Migration terminée');
-  }
-
   async ajouteSiretsAAdmin(emailAdmin: string, sirets: string[]) {
     const admin = await this.depotDonnees.utilisateurAvecEmail(emailAdmin);
     if (!admin)
