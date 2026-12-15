@@ -32,10 +32,6 @@ import EvenementNouvelleConnexionUtilisateur from './evenementNouvelleConnexionU
 import { sauvegardeEvolutionIndiceCyber } from './abonnements/sauvegardeEvolutionIndiceCyber.js';
 import EvenementRisqueServiceModifie from './evenementRisqueServiceModifie.js';
 import { consigneRisquesDansJournal } from './abonnements/consigneRisquesDansJournal.js';
-import { relieServiceEtSuperviseurs } from './abonnements/relieServiceEtSuperviseurs.js';
-import { delieServiceEtSuperviseurs } from './abonnements/delieServiceEtSuperviseurs.js';
-import ServiceSupervision from '../supervision/serviceSupervision.js';
-import { modifieLienServiceEtSuperviseurs } from './abonnements/modifieLienServiceEtSuperviseurs.js';
 import EvenementInvitationUtilisateurEnvoyee from './evenementInvitationUtilisateurEnvoyee.js';
 import { consigneNouveauParrainage } from './abonnements/consigneNouveauParrainage.js';
 import { metAJourParrainage } from './abonnements/metAJourParrainage.js';
@@ -116,7 +112,6 @@ const cableTousLesAbonnes = (
     adaptateurJournal,
     adaptateurRechercheEntreprise,
     adaptateurMail,
-    adaptateurSupervision,
     depotDonnees,
     referentiel,
     adaptateurAuditAdminOrganisations,
@@ -126,11 +121,6 @@ const cableTousLesAbonnes = (
   const crmBrevo = new CrmBrevo({
     adaptateurRechercheEntreprise,
     adaptateurMail,
-  });
-  const serviceSupervision = new ServiceSupervision({
-    adaptateurSupervision,
-    depotDonnees,
-    adaptateurRechercheEntite: adaptateurRechercheEntreprise,
   });
   const serviceAdministrationOrganisations =
     new ServiceAdministrationOrganisations({
@@ -152,7 +142,6 @@ const cableTousLesAbonnes = (
       crmBrevo,
       depotDonnees,
     }),
-    relieServiceEtSuperviseurs({ serviceSupervision }),
     rattacheServiceEtAdmins({ serviceAdministrationOrganisations }),
     metAJourNombreDeServicesDeLEntiteDansCrm({
       reportingCrm: adaptateurReportingCrm,
@@ -203,7 +192,6 @@ const cableTousLesAbonnes = (
       adaptateurJournal,
     }),
     envoieTrackingCompletude({ adaptateurTracking, depotDonnees }),
-    modifieLienServiceEtSuperviseurs({ serviceSupervision }),
     modifieRattachementServiceAuxAdmins({
       serviceAdministrationOrganisations,
     }),
@@ -282,7 +270,6 @@ const cableTousLesAbonnes = (
   busEvenements.abonnePlusieurs(EvenementServiceSupprime, [
     consigneServiceSupprimeDansJournal({ adaptateurJournal }),
     metAJourContactsBrevoDesContributeurs({ crmBrevo, depotDonnees }),
-    delieServiceEtSuperviseurs({ serviceSupervision }),
     supprimeSuggestionsActions({ depotDonnees }),
     supprimeNotificationsTransactionnelles({ depotDonnees }),
     metAJourNombreDeServicesDeLEntiteDansCrm({

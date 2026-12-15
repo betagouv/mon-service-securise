@@ -19,7 +19,6 @@ import { creeReferentielV2 } from '../../src/referentielV2.js';
 const testeurMss = () => {
   let serviceAnnuaire;
   let serviceGestionnaireSession;
-  let serviceSupervision;
   let serviceCgu;
   let adaptateurHorloge;
   let adaptateurMail;
@@ -84,7 +83,6 @@ const testeurMss = () => {
     referentielV1 = Referentiel.creeReferentielVide()
   ) => {
     serviceAnnuaire = {};
-    serviceSupervision = {};
     serviceAdministrationOrganisations = {};
     adaptateurHorloge = fabriqueAdaptateurHorloge();
     const contenuCrisp = {
@@ -205,7 +203,6 @@ const testeurMss = () => {
         adaptateurProfilAnssi,
         cmsCrisp,
         serviceAdministrationOrganisations,
-        serviceSupervision,
         serviceGestionnaireSession,
         serviceCgu,
         procedures,
@@ -241,7 +238,6 @@ const testeurMss = () => {
     serviceAnnuaire: () => serviceAnnuaire,
     serviceGestionnaireSession: () => serviceGestionnaireSession,
     serviceStatistiquesAdmin: () => serviceStatistiquesAdmin,
-    serviceSupervision: () => serviceSupervision,
     adaptateurGestionErreur: () => adaptateurGestionErreur,
     adaptateurHorloge: () => adaptateurHorloge,
     adaptateurMail: () => adaptateurMail,
