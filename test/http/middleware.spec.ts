@@ -118,7 +118,6 @@ describe('Le middleware MSS', () => {
     depotDonnees.utilisateur = async () =>
       unUtilisateur().avecId('123').quiSAppelle('Jean Dujardin').construis();
     depotDonnees.estAdmin = async () => true;
-    depotDonnees.estSuperviseur = async () => false;
     depotDonnees.estJwtRevoque = async () => false;
   });
 
@@ -279,7 +278,6 @@ describe('Le middleware MSS', () => {
         prenomNom: 'Jean Dujardin',
         email: 'jean.dujardin@beta.gouv.com',
         estAdmin: true,
-        estSuperviseur: false,
       });
     });
 

@@ -156,9 +156,6 @@ const middleware = (configuration: ConfigurationMiddleware) => {
     );
 
     const estAdmin = await depotDonnees.estAdmin(utilisateurCourant.id);
-    const estSuperviseur = await depotDonnees.estSuperviseur(
-      utilisateurCourant.id
-    );
 
     requete.idUtilisateurCourant = utilisateurCourant.id;
     requete.sourceAuthentification = utilisateurCourant.source;
@@ -166,7 +163,6 @@ const middleware = (configuration: ConfigurationMiddleware) => {
       prenomNom: utilisateurCourant.prenomNom,
       email: utilisateurCourant.email,
       estAdmin,
-      estSuperviseur,
     };
 
     requete.cguAcceptees = requete.session?.cguAcceptees;

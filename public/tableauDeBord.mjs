@@ -1,19 +1,14 @@
 import lisDonneesPartagees from './modules/donneesPartagees.mjs';
 
 $(() => {
-  const {
-    estSuperviseur,
-    estAdmin,
-    prenomNom,
-    aDejaVuEntierementVisiteGuidee,
-  } = lisDonneesPartagees('utilisateur-connecte');
+  const { estAdmin, prenomNom, aDejaVuEntierementVisiteGuidee } =
+    lisDonneesPartagees('utilisateur-connecte');
   const etatVisiteGuidee = lisDonneesPartagees('etat-visite-guidee');
   const visiteGuideeActive = etatVisiteGuidee.dejaTerminee === false;
 
   document.body.dispatchEvent(
     new CustomEvent('svelte-recharge-tableau-de-bord', {
       detail: {
-        estSuperviseur,
         estAdmin,
         prenomNom,
         aDejaVuEntierementVisiteGuidee,

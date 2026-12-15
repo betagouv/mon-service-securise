@@ -13,7 +13,6 @@ describe("Le serveur MSS des pages d'admin", () => {
           const utilisateur = unUtilisateur().construis();
           testeur.depotDonnees().utilisateur = async () => utilisateur;
           testeur.depotDonnees().estAdmin = async () => true;
-          testeur.depotDonnees().estSuperviseur = async () => true;
         });
 
         it("vérifie que l'utilisateur a accepté les CGU", async () => {
@@ -29,9 +28,8 @@ describe("Le serveur MSS des pages d'admin", () => {
           expect(reponse.headers['content-type']).toContain('text/html');
         });
 
-        it("jette une erreur 404 si l'utilisateur n'est ni admin ni superviseur", async () => {
+        it("jette une erreur 404 si l'utilisateur n'est pas admin", async () => {
           testeur.depotDonnees().estAdmin = async () => false;
-          testeur.depotDonnees().estSuperviseur = async () => false;
 
           const reponse = await testeur.get(`${route}`);
 
@@ -40,13 +38,4 @@ describe("Le serveur MSS des pages d'admin", () => {
       });
     }
   );
-
-  it("ne donne accès à la page admin/utilisateurs qu'aux admins", async () => {
-    testeur.depotDonnees().estAdmin = async () => false;
-    testeur.depotDonnees().estSuperviseur = async () => true;
-
-    const reponse = await testeur.get('/admin/utilisateurs');
-
-    expect(reponse.status).toBe(404);
-  });
 });

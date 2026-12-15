@@ -44,11 +44,9 @@ const executeurApresAuthentification = async (
     );
 
     const idUtilisateur = ordre.utilisateurAConnecter.id as UUID;
-    const estAdmin = await depotDonnees.estAdmin(idUtilisateur);
-    const estSuperviseur = await depotDonnees.estSuperviseur(idUtilisateur);
 
-    reponse.locals.utilisateurConnecteEstAdmin = estAdmin;
-    reponse.locals.utilisateurConnecteEstSuperviseur = estSuperviseur;
+    reponse.locals.utilisateurConnecteEstAdmin =
+      await depotDonnees.estAdmin(idUtilisateur);
 
     requete.session.AgentConnectIdToken = agentConnectIdToken;
 

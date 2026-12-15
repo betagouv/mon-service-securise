@@ -55,10 +55,9 @@ const routesConnectePage = ({
     async (requete, reponse) => {
       const idUtilisateur = requete.idUtilisateurCourant;
 
-      const [utilisateur, estAdmin, estSuperviseur] = await Promise.all([
+      const [utilisateur, estAdmin] = await Promise.all([
         depotDonnees.utilisateur(idUtilisateur),
         depotDonnees.estAdmin(idUtilisateur),
-        depotDonnees.estSuperviseur(idUtilisateur),
       ]);
 
       const { infolettreAcceptee, pixelDeSuiviAccepte, transactionnelAccepte } =
@@ -68,7 +67,7 @@ const routesConnectePage = ({
         pixelDeSuiviAccepte,
         transactionnelAccepte,
         preferencesRecapitulatif: utilisateur.preferencesRecapitulatif(),
-        peutGererPreferencesDuPerimetre: estAdmin || estSuperviseur,
+        peutGererPreferencesDuPerimetre: estAdmin,
       });
     }
   );
@@ -100,13 +99,10 @@ const routesConnectePage = ({
     middleware.verificationAcceptationCGU,
     async (requete, reponse) => {
       const { idUtilisateurCourant } = requete;
-      const [estAdmin, estSuperviseur] = await Promise.all([
-        depotDonnees.estAdmin(idUtilisateurCourant),
-        depotDonnees.estSuperviseur(idUtilisateurCourant),
-      ]);
+      const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
 
       reponse.render('profilGroupes', {
-        avecGroupesEntites: estAdmin || estSuperviseur,
+        avecGroupesEntites: estAdmin,
       });
     }
   );

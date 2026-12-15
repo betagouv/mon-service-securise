@@ -30,7 +30,6 @@
   import { trackDansMatomo } from '../ui/matomo';
 
   interface Props {
-    estSuperviseur: boolean;
     estAdmin: boolean;
     modeVisiteGuidee?: boolean;
     prenomNom?: string;
@@ -38,7 +37,6 @@
   }
 
   let {
-    estSuperviseur,
     estAdmin,
     modeVisiteGuidee = false,
     prenomNom,
@@ -219,7 +217,7 @@
 <Toaster />
 <div class="tableau-de-bord">
   <span class="entete-tableau-de-bord">
-    <h1>{estAdmin || estSuperviseur ? 'Services' : 'Mon tableau de bord'}</h1>
+    <h1>{estAdmin ? 'Services' : 'Mon tableau de bord'}</h1>
   </span>
 
   {#if enCoursChargement}

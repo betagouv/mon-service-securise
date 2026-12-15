@@ -8,7 +8,6 @@ declare global {
 }
 
 export type TableauDeBordProps = {
-  estSuperviseur: boolean;
   estAdmin: boolean;
   modeVisiteGuidee?: boolean;
   prenomNom?: string;
