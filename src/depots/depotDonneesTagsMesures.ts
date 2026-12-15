@@ -32,9 +32,17 @@ export class DepotDonneesTagsMesures {
     this.depotAutorisations = depotAutorisations;
   }
 
-  async tagsDesMesuresDesServices(idsServices: UUID[]): Promise<TagsMesure[]> {
-    const donnees =
-      await this.persistance.lisTagsMesuresDesServices(idsServices);
+  async tagsDesMesuresDesServices(
+    idUtilisateur: UUID,
+    idsServices: UUID[]
+  ): Promise<TagsMesure[]> {
+    const idsServicesEnEcriture = (
+      await this.idsServicesEnEcriture(idUtilisateur)
+    ).filter((idService) => idsServices.includes(idService));
+
+    const donnees = await this.persistance.lisTagsMesuresDesServices(
+      idsServicesEnEcriture
+    );
     return donnees.map(({ idService, idMesure, tags }) =>
       TagsMesure.hydrate(idService, { idMesure, tags })
     );
@@ -80,13 +88,18 @@ export class DepotDonneesTagsMesures {
   private async tagsMesuresDesServicesEnEcriture(
     idUtilisateur: UUID
   ): Promise<DonneesTagsMesureDuService[]> {
+    return this.persistance.lisTagsMesuresDesServices(
+      await this.idsServicesEnEcriture(idUtilisateur)
+    );
+  }
+
+  private async idsServicesEnEcriture(idUtilisateur: UUID): Promise<UUID[]> {
     const autorisations: Autorisation[] =
       await this.depotAutorisations.autorisations(idUtilisateur);
-    const idsServicesEnEcriture = autorisations
+
+    return autorisations
       .filter((a) => a.aLaPermission(ECRITURE, SECURISER))
       .map((a) => a.idService);
-
-    return this.persistance.lisTagsMesuresDesServices(idsServicesEnEcriture);
   }
 
   async sauvegarde(idService: UUID, tagsMesures: TagsMesure[]): Promise<void> {

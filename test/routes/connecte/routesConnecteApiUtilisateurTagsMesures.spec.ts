@@ -2,6 +2,8 @@ import testeurMSS from '../testeurMSS.js';
 import { UUID } from '../../../src/typesBasiques.ts';
 import { unUUIDRandom } from '../../constructeurs/UUID.ts';
 import { TagDetaille } from '../../../src/modeles/tagsMesure.types.ts';
+import { TagsMesure } from '../../../src/modeles/tagsMesure.ts';
+import { uneAutorisation } from '../../constructeurs/constructeurAutorisation.js';
 
 describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () => {
   const testeur = testeurMSS();
@@ -111,16 +113,36 @@ describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () 
 
   describe('quand requête DELETE sur `/api/utilisateur/tags-mesures`', () => {
     const url = '/api/utilisateur/tags-mesures';
+    const idService1 = unUUIDRandom();
+    const idService2 = unUUIDRandom();
     const unePayloadValide = () => ({
       tag: 'API',
-      idServices: [unUUIDRandom(), unUUIDRandom()],
+      idServices: [idService1, idService2],
     });
-
-    beforeEach(() => {
+    beforeEach(async () => {
       testeur.middleware().reinitialise({
         idUtilisateur: 'U1',
         featureFlags: { avecTagsMesures: true },
       });
+      const depot = testeur.depotDonnees();
+      await depot.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire('U1', idService1).construis()
+      );
+      await depot.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire('U1', idService2).construis()
+      );
+      await depot.sauvegardeTagsMesures(idService1, [
+        TagsMesure.hydrate(idService1, {
+          idMesure: 'RECENSEMENT.1',
+          tags: ['API', 'Pentest'],
+        }),
+      ]);
+      await depot.sauvegardeTagsMesures(idService2, [
+        TagsMesure.hydrate(idService2, {
+          idMesure: 'RECENSEMENT.2',
+          tags: ['API'],
+        }),
+      ]);
     });
 
     it("vérifie que l'utilisateur a accepté les CGU", async () => {
@@ -147,6 +169,18 @@ describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () 
       const reponse = await testeur.delete(url, unePayloadValide());
 
       expect(reponse.status).toBe(200);
+    });
+
+    it('retire le tag de chaque mesure des services demandés', async () => {
+      await testeur.delete(url, unePayloadValide());
+
+      const tagsPersistes = await testeur
+        .depotDonnees()
+        .tagsDesMesuresDesServices('U1', [idService1, idService2]);
+      expect(tagsPersistes.map((t: TagsMesure) => t.donnees())).toEqual([
+        { idService: idService1, idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+        { idService: idService2, idMesure: 'RECENSEMENT.2', tags: [] },
+      ]);
     });
 
     describe('jette une erreur 400 si…', () => {
