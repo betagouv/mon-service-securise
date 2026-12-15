@@ -12,3 +12,9 @@ export const lisTagsDetailles = async (): Promise<TagDetaille[]> => {
   );
   return reponse.data;
 };
+
+export const supprimeTag = async ({ tag, idServices }: TagDetaille) => {
+  await axios.delete('/api/utilisateur/tags-mesures', {
+    data: { tag, idServices },
+  });
+};
