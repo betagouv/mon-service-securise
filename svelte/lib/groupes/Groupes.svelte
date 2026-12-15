@@ -5,15 +5,24 @@
   import OngletServices from './OngletServices.svelte';
   import OngletEntites from './OngletEntites.svelte';
   import { featureFlags } from '../ui/stores/featureFlags.store';
+  import type { Component } from 'svelte';
 
   let { avecGroupesEntites }: GroupesProps = $props();
 
-  const configurationsTabs = [
-    { id: 'services', label: 'Groupes de services' },
-    { id: 'entites', label: 'Groupes d’entités' },
-  ];
-  let idTabActive = $state(0);
+  const tabs = $derived.by(() => {
+    const tab = (id: string, label: string, composant: Component) => {
+      return { id, label, composant };
+    };
 
+    const resultat = [tab('services', 'Groupes de services', OngletServices)];
+
+    if (avecGroupesEntites)
+      resultat.push(tab('entites', "Groupes d'entités", OngletEntites));
+
+    return resultat;
+  });
+
+  let idTabActive = $state(0);
   const elementsAOrganiser = $derived(
     avecGroupesEntites ? 'vos services et vos entités' : 'vos services'
   );
@@ -36,28 +45,24 @@
   {/if}
 </p>
 
-{#if avecGroupesEntites}
-  <dsfr-tabs
-    tabs={configurationsTabs}
-    activeTabIndex={idTabActive}
-    ontabchanged={(e: CustomEvent<{ index: number }>) =>
-      (idTabActive = e.detail.index)}
-  >
-    {#each configurationsTabs as tab, index (tab.id)}
-      <div slot="tab-{index + 1}">
-        <TitreOngletDSFR active={idTabActive === index} libelle={tab.label} />
-      </div>
-    {/each}
-    <div slot="panel-1">
-      <OngletServices />
+<dsfr-tabs
+  {tabs}
+  activeTabIndex={idTabActive}
+  ontabchanged={(e: CustomEvent<{ index: number }>) =>
+    (idTabActive = e.detail.index)}
+>
+  {#each tabs as tab, index (tab.id)}
+    <div slot="tab-{index + 1}">
+      <TitreOngletDSFR active={idTabActive === index} libelle={tab.label} />
     </div>
-    <div slot="panel-2">
-      <OngletEntites />
+  {/each}
+  {#each tabs as tab, index (tab.id)}
+    {@const Onglet = tab.composant}
+    <div slot="panel-{index + 1}">
+      <Onglet />
     </div>
-  </dsfr-tabs>
-{:else}
-  <OngletServices />
-{/if}
+  {/each}
+</dsfr-tabs>
 
 <Toaster />
 
