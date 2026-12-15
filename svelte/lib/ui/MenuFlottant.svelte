@@ -3,6 +3,7 @@
 
   interface Props {
     parDessusDeclencheur?: boolean;
+    sousLeDeclencheur?: boolean;
     fermeMenuSiClicInterne?: boolean;
     estLectureSeule?: boolean;
     menuOuvert?: boolean;
@@ -15,6 +16,7 @@
 
   let {
     parDessusDeclencheur = false,
+    sousLeDeclencheur = false,
     fermeMenuSiClicInterne = false,
     estLectureSeule = false,
     menuOuvert = $bindable(false),
@@ -54,6 +56,7 @@
     contenuEl.style.setProperty('--menu-haut', `${hautDuMenu}px`);
     contenuEl.style.setProperty('--declencheur-gauche', `${left}px`);
     contenuEl.style.setProperty('--declencheur-largeur', `${width}px`);
+    contenuEl.style.setProperty('--declencheur-bas', `${bottom}px`);
   };
 
   const synchroniseAvecLePopover = (e: ToggleEvent) => {
@@ -111,7 +114,11 @@
   <div
     class={[
       'svelte-menu-flottant',
-      { parDessusDeclencheur, invisible: !popoverSupporte && !menuOuvert },
+      {
+        parDessusDeclencheur,
+        sousLeDeclencheur,
+        invisible: !popoverSupporte && !menuOuvert,
+      },
     ]}
     popover={popoverSupporte ? 'auto' : undefined}
     bind:this={contenuEl}
@@ -153,6 +160,12 @@
 
   .svelte-menu-flottant.parDessusDeclencheur {
     transform: translate(0, -1px);
+  }
+
+  .svelte-menu-flottant.sousLeDeclencheur {
+    top: var(--declencheur-bas);
+    left: var(--declencheur-gauche);
+    transform: translateY(4px);
   }
 
   .invisible {

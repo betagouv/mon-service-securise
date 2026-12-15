@@ -3,6 +3,7 @@
   import type { ReferentielPriorite } from '../ui/types.d';
   import type { VersionService } from '../../../src/modeles/versionService';
   import MenuFiltres from './filtres/MenuFiltres.svelte';
+  import NombreResultatsFiltres from './filtres/NombreResultatsFiltres.svelte';
   import BarreDeRecherche from '../ui/BarreDeRecherche.svelte';
   import { rechercheTextuelle } from './stores/rechercheTextuelle.store';
   import { rechercheParReferentielExterne } from './stores/rechercheParReferentielExterne.store';
@@ -36,6 +37,7 @@
     {onSupprimeFiltres}
     {afficheReferentielsExterne}
   />
+  <NombreResultatsFiltres />
   {#if versionService === 'v2'}
     <dsfr-toggle
       label="Afficher les référentiels d'exigences associés"
