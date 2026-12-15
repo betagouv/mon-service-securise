@@ -1,15 +1,16 @@
 <script lang="ts">
   interface Props {
     recherche: string;
+    placeholder?: string;
   }
 
-  let { recherche = $bindable() }: Props = $props();
+  let { recherche = $bindable(), placeholder = 'Rechercher' }: Props = $props();
 
   const metsAJourRecherche = (e: CustomEvent<string>) => (recherche = e.detail);
 </script>
 
 <dsfr-search
-  placeholder="Rechercher"
+  {placeholder}
   onvaluechanged={metsAJourRecherche}
   input-id="recherche"
   input-label="Rechercher"
