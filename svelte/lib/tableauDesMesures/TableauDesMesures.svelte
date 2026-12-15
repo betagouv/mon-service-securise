@@ -425,90 +425,91 @@
           onTaguerMesures={ouvreTiroirTagsDeLaSelection}
         />
       {/if}
-      <dsfr-table
-        caption="Mesures du service"
-        no-caption
-        rich
-        multiline
-        {@attach centreLesCasesACocherDuTableau}
-        columns={colonnes}
-        rows={lignes}
-        row-key="cle"
-        selectable={estSelectionnable || undefined}
-        select-all={estSelectionnable || undefined}
-        selected-row-keys={JSON.stringify(clesSelectionnees)}
-        onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
-          (clesSelectionnees = e.detail.keys)}
-      >
-        <div slot="empty">
-          <AucunResultat
-            referentielStatuts={statuts}
-            onSupprimeFiltres={supprimeFiltres}
-          />
-        </div>
-        {#each lignes as ligne, i (ligne.cle)}
-          {@const cibleLigne = cibleDeVisiteGuidee(
-            ciblage().securiser().celluleLigneMesure(i).id()
-          )}
-          {@const planDActionBloque =
-            estBloque || !planDActionDisponible(ligne.mesure.statut)}
-          <div slot="cell:titre:{i}" {@attach cibleLigne}>
-            <TitreMesure
-              {idService}
-              idMesure={ligne.idMesure}
-              mesure={ligne.mesure}
-              referentiel={ligne.referentiel}
-              indispensable={ligne.indispensable}
-              {afficheReferentielsExterne}
-              {estLectureSeule}
-              desactiveActionTags={clesSelectionnees.length > 1}
-              onclick={() =>
-                ouvreTiroirMesure({
-                  mesure: { ...ligne.mesure },
-                  metadonnees: ligne.metadonnees,
-                })}
-            />
-          </div>
-          {#if affichePlanAction}
-            <div slot="cell:priorite:{i}" {@attach cibleLigne}>
-              <SelectionPriorite
+      {#if lignes.length === 0}
+        <AucunResultat
+          referentielStatuts={statuts}
+          onSupprimeFiltres={supprimeFiltres}
+        />
+      {:else}
+        <dsfr-table
+          caption="Mesures du service"
+          no-caption
+          rich
+          multiline
+          {@attach centreLesCasesACocherDuTableau}
+          columns={colonnes}
+          rows={lignes}
+          row-key="cle"
+          selectable={estSelectionnable || undefined}
+          select-all={estSelectionnable || undefined}
+          selected-row-keys={JSON.stringify(clesSelectionnees)}
+          onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
+            (clesSelectionnees = e.detail.keys)}
+        >
+          {#each lignes as ligne, i (ligne.cle)}
+            {@const cibleLigne = cibleDeVisiteGuidee(
+              ciblage().securiser().celluleLigneMesure(i).id()
+            )}
+            {@const planDActionBloque =
+              estBloque || !planDActionDisponible(ligne.mesure.statut)}
+            <div slot="cell:titre:{i}" {@attach cibleLigne}>
+              <TitreMesure
+                {idService}
+                idMesure={ligne.idMesure}
+                mesure={ligne.mesure}
+                referentiel={ligne.referentiel}
+                indispensable={ligne.indispensable}
+                {afficheReferentielsExterne}
+                {estLectureSeule}
+                desactiveActionTags={clesSelectionnees.length > 1}
+                onclick={() =>
+                  ouvreTiroirMesure({
+                    mesure: { ...ligne.mesure },
+                    metadonnees: ligne.metadonnees,
+                  })}
+              />
+            </div>
+            {#if affichePlanAction}
+              <div slot="cell:priorite:{i}" {@attach cibleLigne}>
+                <SelectionPriorite
+                  id={ligne.cle}
+                  priorite={ligne.mesure.priorite}
+                  {priorites}
+                  estLectureSeule={planDActionBloque}
+                  onPrioriteModifiee={ligne.modifiePriorite}
+                />
+              </div>
+              <div slot="cell:echeance:{i}" {@attach cibleLigne}>
+                <SelectionEcheance
+                  echeance={ligne.mesure.echeance}
+                  estLectureSeule={planDActionBloque}
+                  onModificationEcheance={ligne.modifieEcheance}
+                />
+              </div>
+              <div slot="cell:responsables:{i}" {@attach cibleLigne}>
+                <SelectionResponsables
+                  responsables={ligne.mesure.responsables}
+                  estLectureSeule={planDActionBloque}
+                  surligne={responsablesSurlignes(ligne.mesure)}
+                  {service}
+                  onModificationResponsables={ligne.modifieResponsables}
+                />
+              </div>
+            {/if}
+            <div slot="cell:statut:{i}" {@attach cibleLigne}>
+              <SelectionStatut
                 id={ligne.cle}
-                priorite={ligne.mesure.priorite}
-                {priorites}
-                estLectureSeule={planDActionBloque}
-                onPrioriteModifiee={ligne.modifiePriorite}
+                statut={ligne.mesure.statut}
+                estLectureSeule={estBloque}
+                referentielStatuts={statuts}
+                requis
+                label="Statut"
+                onStatutChange={ligne.modifieStatut}
               />
             </div>
-            <div slot="cell:echeance:{i}" {@attach cibleLigne}>
-              <SelectionEcheance
-                echeance={ligne.mesure.echeance}
-                estLectureSeule={planDActionBloque}
-                onModificationEcheance={ligne.modifieEcheance}
-              />
-            </div>
-            <div slot="cell:responsables:{i}" {@attach cibleLigne}>
-              <SelectionResponsables
-                responsables={ligne.mesure.responsables}
-                estLectureSeule={planDActionBloque}
-                surligne={responsablesSurlignes(ligne.mesure)}
-                {service}
-                onModificationResponsables={ligne.modifieResponsables}
-              />
-            </div>
-          {/if}
-          <div slot="cell:statut:{i}" {@attach cibleLigne}>
-            <SelectionStatut
-              id={ligne.cle}
-              statut={ligne.mesure.statut}
-              estLectureSeule={estBloque}
-              referentielStatuts={statuts}
-              requis
-              label="Statut"
-              onStatutChange={ligne.modifieStatut}
-            />
-          </div>
-        {/each}
-      </dsfr-table>
+          {/each}
+        </dsfr-table>
+      {/if}
     </div>
   </dsfr-tabs>
 {/key}
