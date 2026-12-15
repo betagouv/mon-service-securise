@@ -28,4 +28,8 @@ export class TagsMesure {
   applique(tags: Tag[]) {
     this.#donnees.tags = tags;
   }
+
+  supprime(cible: Tag) {
+    this.applique(this.#donnees.tags.filter((t) => t !== cible));
+  }
 }

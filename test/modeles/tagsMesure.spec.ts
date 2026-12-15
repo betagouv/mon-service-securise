@@ -25,4 +25,15 @@ describe("Les tags d'une mesure", () => {
 
     expect(tags.donnees().tags).toEqual(['Backend']);
   });
+
+  it('savent supprimer un tag', () => {
+    const tags = TagsMesure.hydrate(unUUID('S'), {
+      idMesure: 'RECENSEMENT.1',
+      tags: ['Pentest', 'API'],
+    });
+
+    tags.supprime('API');
+
+    expect(tags.donnees().tags).toEqual(['Pentest']);
+  });
 });
