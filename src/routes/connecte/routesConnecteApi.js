@@ -39,6 +39,7 @@ import {
 import { schemaMesureGenerale } from '../../http/schemas/mesure.schema.js';
 import routesConnecteApiModeleMesureSpecifique from './routesConnecteApiModeleMesureSpecifique.js';
 import { routesConnecteApiUtilisateur } from './routesConnecteApiUtilisateur.js';
+import { routesConnecteApiUtilisateurTagsMesures } from './routesConnecteApiUtilisateurTagsMesures.js';
 import { routesConnecteApiExplicationRisquesV2 } from './routesConnecteApiExplicationRisquesV2.js';
 import { routesConnecteApiAdmin } from './routesConnecteApiAdmin.js';
 import { routesConnecteApiCleApi } from './routesConnecteApiCleApi.js';
@@ -348,6 +349,12 @@ const routesConnecteApi = ({
     '/service-v2',
     middleware.verificationAcceptationCGU,
     routesConnecteApiServiceV2({ middleware, depotDonnees })
+  );
+
+  routes.use(
+    '/utilisateur/tags-mesures',
+    middleware.verificationAcceptationCGU,
+    routesConnecteApiUtilisateurTagsMesures({ depotDonnees })
   );
 
   routes.use(
