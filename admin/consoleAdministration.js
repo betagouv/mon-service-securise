@@ -32,7 +32,6 @@ import fabriqueAdaptateurTracking from '../src/adaptateurs/fabriqueAdaptateurTra
 import { consigneCompletudeDansJournal } from '../src/bus/abonnements/consigneCompletudeDansJournal.js';
 import { Autorisation } from '../src/modeles/autorisations/autorisation.js';
 import { consigneRisquesDansJournal } from '../src/bus/abonnements/consigneRisquesDansJournal.js';
-import fabriqueAdaptateurSupervision from '../src/adaptateurs/fabriqueAdaptateurSupervision.js';
 import * as adaptateurEnvironnement from '../src/adaptateurs/adaptateurEnvironnement.js';
 import { adaptateurChiffrementChaCha20 } from '../src/adaptateurs/adaptateurChiffrementChaCha20.js';
 import EvenementCguAcceptees from '../src/modeles/journalMSS/evenementCguAcceptees.js';
@@ -82,7 +81,6 @@ class ConsoleAdministration {
     const adaptateurTracking = fabriqueAdaptateurTracking();
     const adaptateurHorloge = fabriqueAdaptateurHorloge();
     this.adaptateurHorloge = adaptateurHorloge;
-    this.adaptateurSupervision = fabriqueAdaptateurSupervision();
 
     cableTousLesAbonnes(this.busEvenements, {
       adaptateurEnvironnement,
@@ -91,7 +89,6 @@ class ConsoleAdministration {
       adaptateurJournal: this.adaptateurJournalMSS,
       adaptateurRechercheEntreprise: adaptateurRechercheEntrepriseAPI,
       adaptateurMail: this.adaptateurMail,
-      adaptateurSupervision: this.adaptateurSupervision,
       depotDonnees: this.depotDonnees,
       referentiel: this.referentiel,
     });

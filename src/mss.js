@@ -43,7 +43,6 @@ const creeServeur = ({
   busEvenements,
   cmsCrisp,
   serviceAdministrationOrganisations,
-  serviceSupervision,
   serviceCgu,
   serviceGestionnaireSession,
   procedures,
@@ -190,7 +189,6 @@ const creeServeur = ({
       serviceAdministrationOrganisations,
       serviceAnnuaire,
       serviceGestionnaireSession,
-      serviceSupervision,
       serviceCgu,
     })
   );

@@ -33,10 +33,6 @@ const inventaire: Record<
     occurrences: 3,
     couvertPar: 'migreLesHashDeMss',
   },
-  'src/adaptateurs/adaptateurSupervisionMetabase.ts': {
-    occurrences: 1,
-    couvertPar: 'migreLesHashDeLaSupervision',
-  },
   'src/adaptateurs/serviceStatistiquesAdmin.ts': {
     occurrences: 4,
     couvertPar: 'migreLesEvenementsDuJournal',

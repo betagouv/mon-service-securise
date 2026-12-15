@@ -18,7 +18,6 @@ import { EvenementServiceRattacheAPrestataire } from '../../src/bus/evenementSer
 import { cableTousLesAbonnes } from '../../src/bus/cablage.js';
 import { fabriqueAdaptateurHorloge } from '../../src/adaptateurs/adaptateurHorloge.js';
 import fabriqueAdaptateurJournalMSS from '../../src/adaptateurs/fabriqueAdaptateurJournalMSS.js';
-import fabriqueAdaptateurSupervision from '../../src/adaptateurs/fabriqueAdaptateurSupervision.js';
 
 const { parse } = papaparse;
 
@@ -102,7 +101,6 @@ class DuplicationEnMasseDeServices {
 
     const adaptateurTracking = fabriqueAdaptateurTracking();
     const adaptateurJournal = fabriqueAdaptateurJournalMSS();
-    const adaptateurSupervision = fabriqueAdaptateurSupervision();
     const adaptateurHorloge = fabriqueAdaptateurHorloge();
 
     this.procedures = fabriqueProcedures({
@@ -119,7 +117,6 @@ class DuplicationEnMasseDeServices {
       adaptateurJournal,
       adaptateurRechercheEntreprise: adaptateurRechercheEntrepriseAPI,
       adaptateurMail,
-      adaptateurSupervision,
       depotDonnees: this.depotDonnees,
       referentiel: this.referentiel,
     });

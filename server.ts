@@ -21,10 +21,8 @@ import { fabriqueAdaptateurChiffrement } from './src/adaptateurs/fabriqueAdaptat
 import * as adaptateurRechercheEntrepriseAPI from './src/adaptateurs/adaptateurRechercheEntrepriseAPI.js';
 import { fabriqueAdaptateurOidc } from './src/adaptateurs/fabriqueAdaptateurOidc.js';
 import { fabriqueInscriptionUtilisateur } from './src/modeles/inscriptionUtilisateur.js';
-import fabriqueAdaptateurSupervision from './src/adaptateurs/fabriqueAdaptateurSupervision.js';
 import fabriqueAdaptateurStatistiques from './src/adaptateurs/fabriqueAdaptateurStatistiques.js';
 import { fabriqueServiceCgu } from './src/serviceCgu.js';
-import ServiceSupervision from './src/supervision/serviceSupervision.js';
 import { fabriqueServiceGestionnaireSession } from './src/session/serviceGestionnaireSession.js';
 import { fabriqueServiceVerificationCoherenceSels } from './src/sel/serviceVerificationCoherenceSels.js';
 import { fabriqueReferentiel } from './src/fabriqueReferentiel.js';
@@ -45,7 +43,6 @@ const adaptateurTracking = fabriqueAdaptateurTracking();
 const adaptateurJournal = fabriqueAdaptateurJournalMSS();
 const adaptateurChiffrement = fabriqueAdaptateurChiffrement();
 const adaptateurOidc = fabriqueAdaptateurOidc();
-const adaptateurSupervision = fabriqueAdaptateurSupervision();
 const adaptateurMail = fabriqueAdaptateurMail();
 
 const busEvenements = new BusEvenements({ adaptateurGestionErreur });
@@ -102,7 +99,6 @@ cableTousLesAbonnes(busEvenements, {
   adaptateurJournal,
   adaptateurRechercheEntreprise: adaptateurRechercheEntrepriseAPI,
   adaptateurMail,
-  adaptateurSupervision,
   depotDonnees,
   referentiel,
   adaptateurAuditAdminOrganisations,
@@ -129,12 +125,6 @@ const inscriptionUtilisateur = fabriqueInscriptionUtilisateur({
   adaptateurMail,
   adaptateurTracking,
   depotDonnees,
-});
-
-const serviceSupervision = new ServiceSupervision({
-  depotDonnees,
-  adaptateurSupervision,
-  adaptateurRechercheEntite: adaptateurRechercheEntrepriseAPI,
 });
 
 const serviceAdministrationOrganisations =
@@ -176,7 +166,6 @@ serviceVerificationCoherenceSels.verifieLaCoherenceDesSels().then(() => {
     cmsCrisp,
     serviceAdministrationOrganisations,
     serviceGestionnaireSession,
-    serviceSupervision,
     serviceCgu,
     procedures,
     inscriptionUtilisateur,

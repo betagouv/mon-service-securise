@@ -11,7 +11,6 @@ import fabriqueAdaptateurJournalMSS from '../src/adaptateurs/fabriqueAdaptateurJ
 import { fabriqueAdaptateurJWT } from '../src/adaptateurs/adaptateurJWT.js';
 import { fabriqueAdaptateurMail } from '../src/adaptateurs/fabriqueAdaptateurMail.js';
 import { fabriqueAdaptateurReportingCrm } from '../src/adaptateurs/fabriqueAdaptateurReportingCrm.js';
-import fabriqueAdaptateurSupervision from '../src/adaptateurs/fabriqueAdaptateurSupervision.js';
 import fabriqueAdaptateurTracking from '../src/adaptateurs/fabriqueAdaptateurTracking.js';
 import { fabriqueAdaptateurUUID } from '../src/adaptateurs/adaptateurUUID.js';
 import BusEvenements from '../src/bus/busEvenements.js';
@@ -40,7 +39,6 @@ export class ConsoleSupervision {
     const adaptateurGestionErreur = fabriqueAdaptateurGestionErreur();
     const busEvenements = new BusEvenements({ adaptateurGestionErreur });
     const adaptateurMail = fabriqueAdaptateurMail();
-    const adaptateurSupervision = fabriqueAdaptateurSupervision();
     const adaptateurChiffrement = fabriqueAdaptateurChiffrement();
 
     this.depotDonnees = DepotDonnees.creeDepot({
@@ -62,7 +60,6 @@ export class ConsoleSupervision {
       adaptateurJournal: fabriqueAdaptateurJournalMSS(),
       adaptateurRechercheEntreprise: adaptateurRechercheEntrepriseAPI,
       adaptateurMail,
-      adaptateurSupervision,
       depotDonnees: this.depotDonnees,
       referentiel,
       adaptateurAuditAdminOrganisations:
