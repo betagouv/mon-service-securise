@@ -7,8 +7,8 @@
   import { tiroirStore } from '../ui/stores/tiroir.store';
   import { toasterStore } from '../ui/stores/toaster.store';
   import { SvelteSet } from 'svelte/reactivity';
-  import { apiGroupesEntites } from '../groupes/groupesEntites.api';
-  import { estUnLibelleDejaUtilise } from '../groupes/groupes.api';
+  import { apiGroupesEntites } from '../groupes/api/groupesEntites.api';
+  import { estUnLibelleDejaUtilise } from '../groupes/api/groupes.api';
 
   interface Props {
     sirets: string[];

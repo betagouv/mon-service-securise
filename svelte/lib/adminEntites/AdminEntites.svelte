@@ -4,7 +4,7 @@
   import { api } from './adminEntites.api';
   import type { EntiteSupervisee } from './adminEntites.types';
   import type { GroupeEntites } from '../groupes/groupes.d';
-  import { apiGroupesEntites } from '../groupes/groupesEntites.api';
+  import { apiGroupesEntites } from '../groupes/api/groupesEntites.api';
   import AccordeonDesEntites from './AccordeonDesEntites.svelte';
   import Toaster from '../ui/Toaster.svelte';
   import Tuiles from './Tuiles.svelte';

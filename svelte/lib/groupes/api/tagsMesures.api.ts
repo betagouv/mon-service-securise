@@ -1,5 +1,5 @@
 import type { AxiosResponse } from 'axios';
-import type { ApiGroupes, GroupeAffichable } from './groupes.d';
+import type { ApiGroupes, GroupeAffichable } from '../groupes.d';
 
 export const apiTagsMesures: ApiGroupes<GroupeAffichable> = {
   lisGroupes: async () => [],

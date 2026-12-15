@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { apiGroupesEntites } from './groupesEntites.api';
+  import { apiGroupesEntites } from './api/groupesEntites.api';
   import type { GroupeEntites } from './groupes.d';
   import OngletGroupes from './OngletGroupes.svelte';
   import { singulierPluriel } from '../outils/string';

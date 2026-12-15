@@ -25,7 +25,7 @@
   import { donneesVisiteGuidee } from './donneesVisiteGuidee';
   import { ciblage, cibleDeVisiteGuidee } from '../visiteGuideeSPA/ciblage';
   import Loader from '../ui/Loader.svelte';
-  import { apiGroupesEntites } from '../groupes/groupesEntites.api';
+  import { apiGroupesEntites } from '../groupes/api/groupesEntites.api';
   import type { GroupeEntites } from '../groupes/groupes.d';
 
   interface Props {
