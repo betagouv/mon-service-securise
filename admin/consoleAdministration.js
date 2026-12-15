@@ -33,14 +33,11 @@ import { consigneCompletudeDansJournal } from '../src/bus/abonnements/consigneCo
 import { Autorisation } from '../src/modeles/autorisations/autorisation.js';
 import { consigneRisquesDansJournal } from '../src/bus/abonnements/consigneRisquesDansJournal.js';
 import fabriqueAdaptateurSupervision from '../src/adaptateurs/fabriqueAdaptateurSupervision.js';
-import ServiceSupervision from '../src/supervision/serviceSupervision.js';
 import * as adaptateurEnvironnement from '../src/adaptateurs/adaptateurEnvironnement.js';
 import { adaptateurChiffrementChaCha20 } from '../src/adaptateurs/adaptateurChiffrementChaCha20.js';
 import EvenementCguAcceptees from '../src/modeles/journalMSS/evenementCguAcceptees.js';
-import { ServiceAdministrationOrganisations } from '../src/supervision/serviceAdministrationOrganisations.js';
 import { ProcedureSuppressionContributeur } from '../src/modeles/autorisations/procedureSuppressionContributeur.js';
 import { fabriqueReferentiel } from '../src/fabriqueReferentiel.js';
-import { enCadence } from '../src/utilitaires/pThrottle.js';
 import { knexJournalMSS } from '../src/bdd/knexJournal.js';
 import { knexObservatoire } from '../src/bdd/knexObservatoire.js';
 import { MiseAJourObservatoire } from '../src/taches/metsAJourObservatoire.js';
@@ -51,12 +48,6 @@ const log = {
   cyan: (txt) => process.stdout.write(`\x1b[36m${txt}\x1b[0m`),
   vert: (txt) => process.stdout.write(`\x1b[92m${txt}\x1b[0m`),
   rouge: (txt) => process.stdout.write(`\x1b[31m${txt}\x1b[0m`),
-};
-
-const barreDeProgression = (courant, total, largeur = 30) => {
-  const remplie =
-    total === 0 ? largeur : Math.round((courant / total) * largeur);
-  return `[${'█'.repeat(remplie)}${'░'.repeat(largeur - remplie)}]`;
 };
 
 class ConsoleAdministration {
@@ -621,10 +612,6 @@ class ConsoleAdministration {
       return;
     }
 
-    if (await this.depotDonnees.estSuperviseur(utilisateur.id)) {
-      await this.supprimeSupervisionDeUtilisateur(utilisateur.id);
-    }
-
     if (await this.depotDonnees.estAdmin(utilisateur.id)) {
       const admin = await this.depotDonnees.lisAdminOrganisations(
         utilisateur.id
@@ -672,89 +659,6 @@ class ConsoleAdministration {
     await this.adaptateurMail.supprimeContact(utilisateur.email);
 
     console.log(`Utilisateur ${utilisateur.email} supprimé`);
-  }
-
-  serviceAdministrationOrganisations() {
-    return new ServiceAdministrationOrganisations({
-      depotDonnees: this.depotDonnees,
-      adaptateurUUID: fabriqueAdaptateurUUID(),
-      adaptateurMail: this.adaptateurMail,
-      adaptateurRechercheEntite: adaptateurRechercheEntrepriseAPI,
-      busEvenements: this.busEvenements,
-      adaptateurEnvironnement,
-      serviceSupervision: new ServiceSupervision({
-        depotDonnees: this.depotDonnees,
-        adaptateurSupervision: this.adaptateurSupervision,
-        adaptateurRechercheEntite: adaptateurRechercheEntrepriseAPI,
-      }),
-    });
-  }
-
-  async rattrapageAutorisationsSuperviseurs(pauseEntreServicesEnMs = 1000) {
-    const idsSuperviseurs = (
-      await knexMSS('superviseurs').distinct('id_superviseur')
-    ).map((ligne) => ligne.id_superviseur);
-    const nbSuperviseurs = idsSuperviseurs.length;
-    log.jaune(`${nbSuperviseurs} superviseurs à rattacher à leurs services\n`);
-
-    const serviceAdminOrgas = this.serviceAdministrationOrganisations();
-    const rattacheEnCadence = enCadence(pauseEntreServicesEnMs, (service) =>
-      serviceAdminOrgas.rattacheLesSuperviseursDe(service)
-    );
-    const idsServicesTraites = new Set();
-    const erreurs = [];
-
-    const afficheProgression = (indexSuperviseur, indexService, nbServices) =>
-      log.cyan(
-        `\r${barreDeProgression(indexSuperviseur, nbSuperviseurs)} ` +
-          `superviseur ${indexSuperviseur}/${nbSuperviseurs} · ` +
-          `service ${indexService}/${nbServices}   `
-      );
-
-    for (const [index, idSuperviseur] of idsSuperviseurs.entries()) {
-      const services =
-        await serviceAdminOrgas.servicesSupervisesPar(idSuperviseur);
-      const servicesATraiter = services.filter(
-        (s) => !idsServicesTraites.has(s.id)
-      );
-
-      for (const [indexService, service] of servicesATraiter.entries()) {
-        afficheProgression(index, indexService + 1, servicesATraiter.length);
-        try {
-          await rattacheEnCadence(service);
-        } catch (e) {
-          erreurs.push({ idSuperviseur, idService: service.id, erreur: e });
-        }
-        idsServicesTraites.add(service.id);
-      }
-      afficheProgression(
-        index + 1,
-        servicesATraiter.length,
-        servicesATraiter.length
-      );
-    }
-
-    log.jaune(`\n${idsServicesTraites.size} services traités\n`);
-    if (erreurs.length === 0) {
-      log.vert('Rattrapage terminé sans erreur\n');
-      return;
-    }
-    log.rouge(`${erreurs.length} services en erreur :\n`);
-    erreurs.forEach(({ idSuperviseur, idService, erreur }) =>
-      log.rouge(
-        `- service ${idService} (superviseur ${idSuperviseur}) : ${erreur.message}\n`
-      )
-    );
-  }
-
-  async supprimeSupervisionDeUtilisateur(idUtilisateur) {
-    console.log(
-      `Suppression des droits de supervision pour l'utilisateur ${idUtilisateur}`
-    );
-
-    await this.serviceAdministrationOrganisations().revoqueSuperviseur(
-      idUtilisateur
-    );
   }
 
   // eslint-disable-next-line class-methods-use-this
