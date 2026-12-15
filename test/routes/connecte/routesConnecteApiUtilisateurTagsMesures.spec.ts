@@ -225,18 +225,46 @@ describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () 
 
   describe('quand requête PATCH sur `/api/utilisateur/tags-mesures`', () => {
     const url = '/api/utilisateur/tags-mesures';
+    const idService1 = unUUIDRandom();
+    const idService2 = unUUIDRandom();
     const unePayloadValide = () => ({
       avant: 'API',
       apres: 'Interface API',
-      idServices: [unUUIDRandom()],
+      idServices: [idService1, idService2],
     });
 
-    beforeEach(() => {
+    beforeEach(async () => {
       testeur.middleware().reinitialise({
         idUtilisateur: 'U1',
         featureFlags: { avecTagsMesures: true },
       });
+      const depot = testeur.depotDonnees();
+      await depot.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire('U1', idService1).construis()
+      );
+      await depot.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire('U1', idService2).construis()
+      );
+      await depot.sauvegardeTagsMesures(idService1, [
+        TagsMesure.hydrate(idService1, {
+          idMesure: 'RECENSEMENT.1',
+          tags: ['API', 'Pentest'],
+        }),
+      ]);
+      await depot.sauvegardeTagsMesures(idService2, [
+        TagsMesure.hydrate(idService2, {
+          idMesure: 'RECENSEMENT.2',
+          tags: ['API'],
+        }),
+      ]);
     });
+
+    const tagsPersistesDe = async (idsServices: UUID[]) =>
+      (
+        await testeur
+          .depotDonnees()
+          .tagsDesMesuresDesServices('U1', idsServices)
+      ).map((t: TagsMesure) => t.donnees());
 
     it("vérifie que l'utilisateur a accepté les CGU", async () => {
       await testeur
@@ -262,6 +290,50 @@ describe('Le serveur MSS des routes privées /api/utilisateur/tags-mesures', () 
       const reponse = await testeur.patch(url, unePayloadValide());
 
       expect(reponse.status).toBe(200);
+    });
+
+    it('renomme le tag dans chaque mesure des services demandés', async () => {
+      await testeur.patch(url, unePayloadValide());
+
+      expect(await tagsPersistesDe([idService1, idService2])).toEqual([
+        {
+          idService: idService1,
+          idMesure: 'RECENSEMENT.1',
+          tags: ['Interface API', 'Pentest'],
+        },
+        {
+          idService: idService2,
+          idMesure: 'RECENSEMENT.2',
+          tags: ['Interface API'],
+        },
+      ]);
+    });
+
+    it('ne touche pas aux services non demandés', async () => {
+      await testeur.patch(url, {
+        ...unePayloadValide(),
+        idServices: [idService1],
+      });
+
+      expect(await tagsPersistesDe([idService2])).toEqual([
+        { idService: idService2, idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ]);
+    });
+
+    it('supprime les espaces autour du nouveau nom', async () => {
+      await testeur.patch(url, {
+        ...unePayloadValide(),
+        apres: '  Interface API  ',
+        idServices: [idService2],
+      });
+
+      expect(await tagsPersistesDe([idService2])).toEqual([
+        {
+          idService: idService2,
+          idMesure: 'RECENSEMENT.2',
+          tags: ['Interface API'],
+        },
+      ]);
     });
 
     describe('jette une erreur 400 si…', () => {

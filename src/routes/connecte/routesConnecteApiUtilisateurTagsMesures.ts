@@ -68,7 +68,25 @@ const routesConnecteApiUtilisateurTagsMesures = ({
   routes.patch(
     '/',
     valideBody(z.strictObject(schemaPatchTagMesures())),
-    async (_requete, reponse) => {
+    async (requete, reponse) => {
+      const { avant, apres, idServices } = requete.body as {
+        avant: Tag;
+        apres: Tag;
+        idServices: UUID[];
+      };
+
+      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
+      const tagsMesures = await depotDonnees.tagsDesMesuresDesServices(
+        idUtilisateurCourant,
+        idServices
+      );
+
+      for (const tagsMesure of tagsMesures) {
+        tagsMesure.renomme(avant, apres);
+        const { idService } = tagsMesure.donnees();
+        await depotDonnees.sauvegardeTagsMesures(idService, [tagsMesure]);
+      }
+
       reponse.sendStatus(200);
     }
   );
