@@ -13,10 +13,10 @@
   let { tag, onSupprime, onFerme }: Props = $props();
 
   let enCours = $state(false);
-  let mesures = $derived(
+  let mesuresConcernees = $derived(
     singulierPluriel(
-      '1 mesure',
-      `${tag?.nombreMesures} mesures`,
+      "de la mesure qui l'utilise",
+      `des ${tag?.nombreMesures} mesures qui l'utilisent`,
       tag?.nombreMesures ?? 0
     )
   );
@@ -58,8 +58,8 @@
   <div>
     {#if tag}
       <p>
-        Le tag sera retiré des {mesures} qui l'utilisent, dans {services}. Les
-        mesures elles-mêmes ne sont pas modifiées.
+        Le tag sera retiré {mesuresConcernees}, dans {services}. Les mesures
+        elles-mêmes ne sont pas modifiées.
       </p>
     {/if}
   </div>
