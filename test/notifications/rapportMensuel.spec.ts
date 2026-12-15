@@ -6,7 +6,6 @@ import { unUUID } from '../constructeurs/UUID.ts';
 import { unUtilisateur } from '../constructeurs/constructeurUtilisateur.js';
 import { UUID } from '../../src/typesBasiques.ts';
 import { unAdminOrganisations } from '../constructeurs/constructeurAdminOrganisations.ts';
-import { unSuperviseur } from '../constructeurs/constructeurSuperviseur.ts';
 import { unServiceV2 } from '../constructeurs/constructeurService.js';
 import fauxAdaptateurChiffrement from '../mocks/adaptateurChiffrement.js';
 import Service from '../../src/modeles/service.js';
@@ -22,10 +21,8 @@ describe('Le service de rapport mensuel', () => {
           unAdminOrganisations(unUUID('A'))
             .quiAdministreLesSirets('SIRET-A1')
             .construis(),
-        ],
-        tousLesSuperviseurs: async () => [
-          unSuperviseur(unUUID('S'))
-            .quiSuperviseLesSirets('SIRET-S1')
+          unAdminOrganisations(unUUID('B'))
+            .quiAdministreLesSirets('SIRET-B1')
             .construis(),
         ],
         tousLesServicesAvecSirets: async (sirets: string[]) => {
@@ -35,8 +32,8 @@ describe('Le service de rapport mensuel', () => {
               unServiceV2().avecId(unUUID('S1')).construis(),
             ]);
           }
-          if (sirets.includes('SIRET-S1')) {
-            services.set('SIRET-S1', [
+          if (sirets.includes('SIRET-B1')) {
+            services.set('SIRET-B1', [
               unServiceV2().avecId(unUUID('S2')).construis(),
               unServiceV2().avecId(unUUID('S3')).construis(),
             ]);
@@ -56,17 +53,17 @@ describe('Le service de rapport mensuel', () => {
                 nouveauxServicesSansToutesMesuresSpecifiques: true,
               })
               .construis();
-          if (idUtilisateur === unUUID('S'))
+          if (idUtilisateur === unUUID('B'))
             return unUtilisateur()
               .avecId(idUtilisateur)
-              .avecEmail('superviseur@email.fr')
+              .avecEmail('autre-admin@email.fr')
               .avecPreferencesDeRecapitulatif({
                 nouveauxServicesAjoutesAuPerimetre: true,
                 nouveauxServicesSansToutesMesuresSpecifiques: true,
               })
               .construis();
 
-          throw new Error('A ou S attendu');
+          throw new Error('A ou B attendu');
         },
       },
       adaptateurJournal: {
@@ -96,7 +93,7 @@ describe('Le service de rapport mensuel', () => {
     };
   });
 
-  it('considère tous les admins et les superviseurs', async () => {
+  it('considère tous les admins', async () => {
     const donnees = await new RapportMensuel(configuration).donnees({
       debut: new Date('2026-10-01'),
       fin: new Date('2026-10-31'),
@@ -108,44 +105,10 @@ describe('Le service de rapport mensuel', () => {
       nbNouveauxServicesSansTousModelesMesureAppliques: 1,
     });
     expect(donnees).toContainEqual({
-      email: 'superviseur@email.fr',
+      email: 'autre-admin@email.fr',
       nbNouveauxServicesDansPerimetre: 2,
       nbNouveauxServicesSansTousModelesMesureAppliques: 2,
     });
-  });
-
-  it("merge les entités d'un admin qui serait également superviseur", async () => {
-    const idCommun = unUUID('A');
-
-    configuration.depotDonnees.tousLesAdmins = async () => [
-      unAdminOrganisations(idCommun)
-        .quiAdministreLesSirets('SIRET-A1')
-        .construis(),
-    ];
-
-    configuration.depotDonnees.tousLesSuperviseurs = async () => [
-      unSuperviseur(idCommun).quiSuperviseLesSirets('SIRET-S1').construis(),
-    ];
-
-    configuration.adaptateurJournal.servicesCreesDansIntervalle = vi.fn(
-      async () => []
-    );
-
-    await new RapportMensuel(configuration).donnees({
-      debut: new Date('2026-10-01'),
-      fin: new Date('2026-10-31'),
-    });
-
-    expect(
-      configuration.adaptateurJournal.servicesCreesDansIntervalle
-    ).toHaveBeenCalledWith(
-      [
-        `${unUUID('S1')}-haché256`,
-        `${unUUID('S2')}-haché256`,
-        `${unUUID('S3')}-haché256`,
-      ],
-      { debut: new Date('2026-10-01'), fin: new Date('2026-10-31') }
-    );
   });
 
   it('ignore les utilisateurs qui ont désactivé le rapport mensuel dans leurs préférences', async () => {
@@ -158,7 +121,7 @@ describe('Le service de rapport mensuel', () => {
             nouveauxServicesAjoutesAuPerimetre: false,
           })
           .construis();
-      if (idUtilisateur === unUUID('S'))
+      if (idUtilisateur === unUUID('B'))
         return unUtilisateur()
           .avecId(idUtilisateur)
           .avecEmail('active@email.fr')
@@ -168,7 +131,7 @@ describe('Le service de rapport mensuel', () => {
           })
           .construis();
 
-      throw new Error('A ou S attendu');
+      throw new Error('A ou B attendu');
     };
 
     const donnees = await new RapportMensuel(configuration).donnees({
@@ -202,7 +165,7 @@ describe('Le service de rapport mensuel', () => {
 
     expect(donnees).toEqual([
       {
-        email: 'superviseur@email.fr',
+        email: 'autre-admin@email.fr',
         nbNouveauxServicesDansPerimetre: 2,
         nbNouveauxServicesSansTousModelesMesureAppliques: 2,
       },
@@ -210,7 +173,11 @@ describe('Le service de rapport mensuel', () => {
   });
 
   it('appelle le service de calcul des services sans tous modeles appliqués avec la liste des services nouvellement créés', async () => {
-    configuration.depotDonnees.tousLesAdmins = async () => [];
+    configuration.depotDonnees.tousLesAdmins = async () => [
+      unAdminOrganisations(unUUID('B'))
+        .quiAdministreLesSirets('SIRET-B1')
+        .construis(),
+    ];
     configuration.adaptateurJournal.servicesCreesDansIntervalle =
       async (): Promise<Array<string>> => [`${unUUID('S2')}-haché256`];
     configuration.servicesSansMesuresAppliquees.calculePour = vi.fn(
@@ -224,7 +191,7 @@ describe('Le service de rapport mensuel', () => {
 
     expect(
       configuration.servicesSansMesuresAppliquees.calculePour
-    ).toHaveBeenCalledWith(unUUID('S'), [
+    ).toHaveBeenCalledWith(unUUID('B'), [
       expect.objectContaining({ id: unUUID('S2') }),
     ]);
   });
@@ -240,7 +207,7 @@ describe('Le service de rapport mensuel', () => {
             nouveauxServicesSansToutesMesuresSpecifiques: false,
           })
           .construis();
-      if (idUtilisateur === unUUID('S'))
+      if (idUtilisateur === unUUID('B'))
         return unUtilisateur()
           .avecId(idUtilisateur)
           .avecEmail('active@email.fr')
@@ -250,7 +217,7 @@ describe('Le service de rapport mensuel', () => {
           })
           .construis();
 
-      throw new Error('A ou S attendu');
+      throw new Error('A ou B attendu');
     };
 
     const donnees = await new RapportMensuel(configuration).donnees({

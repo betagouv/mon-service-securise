@@ -2,7 +2,6 @@ import { UUID } from '../typesBasiques.js';
 import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
 import { GroupeEntites } from '../modeles/groupeEntites.js';
 import { DepotDonneesAdminsOrganisations } from './depotDonneesAdminsOrganisations.js';
-import { DepotDonneesSuperviseurs } from './depotDonneesSuperviseurs.js';
 import BusEvenements from '../bus/busEvenements.js';
 import { EvenementGroupeEntitesCree } from '../bus/evenementGroupeEntitesCree.js';
 import { EvenementGroupeEntitesSupprime } from '../bus/evenementGroupeEntitesSupprime.js';
@@ -16,23 +15,19 @@ import {
 export class DepotDonneesGroupesEntites {
   private readonly persistance: PersistanceTS;
   private readonly depotAdminsOrganisations: DepotDonneesAdminsOrganisations;
-  private readonly depotSuperviseurs: DepotDonneesSuperviseurs;
   private readonly busEvenements: BusEvenements;
 
   constructor({
     persistance,
     depotAdminsOrganisations,
-    depotSuperviseurs,
     busEvenements,
   }: {
     persistance: PersistanceTS;
     depotAdminsOrganisations: DepotDonneesAdminsOrganisations;
-    depotSuperviseurs: DepotDonneesSuperviseurs;
     busEvenements: BusEvenements;
   }) {
     this.persistance = persistance;
     this.depotAdminsOrganisations = depotAdminsOrganisations;
-    this.depotSuperviseurs = depotSuperviseurs;
     this.busEvenements = busEvenements;
   }
 
@@ -155,14 +150,7 @@ export class DepotDonneesGroupesEntites {
   private async siretsDuPerimetreDe(idUtilisateur: UUID) {
     const admin =
       await this.depotAdminsOrganisations.lisAdminOrganisations(idUtilisateur);
-    if (admin) return admin.donnees().entitesAdministrees.map((e) => e.siret);
-
-    const superviseur =
-      await this.depotSuperviseurs.lisSuperviseur(idUtilisateur);
-    if (superviseur)
-      return superviseur.donnees().entitesSupervisees.map((e) => e.siret);
-
-    return [];
+    return admin?.donnees().entitesAdministrees.map((e) => e.siret) ?? [];
   }
 
   private async verifieLibelleDisponible(groupe: GroupeEntites) {
