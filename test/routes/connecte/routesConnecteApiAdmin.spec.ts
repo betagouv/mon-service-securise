@@ -2,7 +2,6 @@ import testeurMSS from '../testeurMSS.js';
 import { UUID } from '../../../src/typesBasiques.ts';
 import { unUtilisateur } from '../../constructeurs/constructeurUtilisateur.js';
 import { unUUID, unUUIDRandom } from '../../constructeurs/UUID.ts';
-import Superviseur from '../../../src/modeles/superviseur.ts';
 import { UtilisateurAdministre } from '../../../src/modeles/gestionOrganisations/utilisateurAdministre.ts';
 import {
   EchecAutorisation,
@@ -368,7 +367,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
   describe('quand requete POST sur `/api/admin/verifieEmail', () => {
     beforeEach(() => {
-      testeur.depotDonnees().estSuperviseur = async () => true;
+      testeur.depotDonnees().estAdmin = async () => true;
     });
 
     it('applique une protection de trafic', async () => {
@@ -378,8 +377,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       });
     });
 
-    it("renvoie une erreur 403 si l'utilisateur courant n'est ni superviseur ni admin", async () => {
-      testeur.depotDonnees().estSuperviseur = async () => false;
+    it("renvoie une erreur 403 si l'utilisateur courant n'est pas admin", async () => {
       testeur.depotDonnees().estAdmin = async () => false;
 
       const { status } = await testeur.post('/api/admin/verifieEmail', {
@@ -390,19 +388,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     });
 
     it('autorise un admin', async () => {
-      testeur.depotDonnees().estSuperviseur = async () => false;
       testeur.depotDonnees().estAdmin = async () => true;
-
-      const { status } = await testeur.post('/api/admin/verifieEmail', {
-        email: 'a@a.fr',
-      });
-
-      expect(status).toBe(200);
-    });
-
-    it('autorise un superviseur', async () => {
-      testeur.depotDonnees().estSuperviseur = async () => true;
-      testeur.depotDonnees().estAdmin = async () => false;
 
       const { status } = await testeur.post('/api/admin/verifieEmail', {
         email: 'a@a.fr',
@@ -439,15 +425,10 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
   describe('quand requête POST sur `/api/admin/nomme`', () => {
     const siret = '13000766900018';
-    const idSuperviseur = unUUID('S');
+    const idActeur = unUUID('S');
     const idAdmin = unUUID('A');
 
     beforeEach(() => {
-      testeur.depotDonnees().lisSuperviseur = async () =>
-        Superviseur.hydrate({
-          idUtilisateur: idSuperviseur,
-          entitesSupervisees: [{ siret }],
-        });
       testeur.depotDonnees().utilisateurAvecEmail = async () =>
         unUtilisateur().construis();
     });
@@ -462,7 +443,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     });
 
     it('ignore les utilisateurs non existants', async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.depotDonnees().utilisateurAvecEmail = async () => undefined;
       testeur.serviceAdministrationOrganisations().nommeAdmins = vi.fn();
 
@@ -482,7 +463,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       const idAdminB = unUUID('B');
       const emailA = 'jean.dujardin@beta.gouv.fr';
       const emailB = 'jeanne.dujardin@beta.gouv.fr';
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.depotDonnees().utilisateurAvecEmail = async (e: string) =>
         e === emailA || e === emailB
           ? unUtilisateur()
@@ -500,15 +481,12 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       expect(status).toBe(200);
       expect(
         testeur.serviceAdministrationOrganisations().nommeAdmins
-      ).toHaveBeenCalledExactlyOnceWith(idSuperviseur, siret, [
-        idAdminA,
-        idAdminB,
-      ]);
+      ).toHaveBeenCalledExactlyOnceWith(idActeur, siret, [idAdminA, idAdminB]);
     });
 
     it('dédoublonne les emails', async () => {
       const email = 'jean.dujardin@beta.gouv.fr';
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.depotDonnees().utilisateurAvecEmail = async (e: string) =>
         e === email
           ? unUtilisateur().avecId(idAdmin).avecEmail(email).construis()
@@ -523,10 +501,10 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       expect(status).toBe(200);
       expect(
         testeur.serviceAdministrationOrganisations().nommeAdmins
-      ).toHaveBeenCalledWith(idSuperviseur, siret, [idAdmin]);
+      ).toHaveBeenCalledWith(idActeur, siret, [idAdmin]);
     });
 
-    it("jette une erreur si l'entité n'est pas supervisée", async () => {
+    it("jette une erreur si l'entité n'est pas administrée", async () => {
       testeur.serviceAdministrationOrganisations().nommeAdmins = async () => {
         throw new ErreurEntiteNonAdministre();
       };
@@ -555,19 +533,11 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
 
   describe('quand requête DELETE sur `/api/admin/:idUtilisateur`', () => {
     const siret = '13000766900018';
-    const idSuperviseur = unUUID('S');
+    const idActeur = unUUID('S');
     const idAdminASupprimer = unUUIDRandom();
 
-    beforeEach(() => {
-      testeur.depotDonnees().lisSuperviseur = async () =>
-        Superviseur.hydrate({
-          idUtilisateur: idSuperviseur,
-          entitesSupervisees: [{ siret }],
-        });
-    });
-
     it("délègue au service d'administration le retrait de l'admin sur le siret", async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.serviceAdministrationOrganisations().retireAdmin = vi.fn();
 
       const { status } = await testeur.delete('/api/admin', {
@@ -578,11 +548,11 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       expect(status).toBe(200);
       expect(
         testeur.serviceAdministrationOrganisations().retireAdmin
-      ).toHaveBeenCalledWith(idSuperviseur, siret, idAdminASupprimer);
+      ).toHaveBeenCalledWith(idActeur, siret, idAdminASupprimer);
     });
 
     it("jette une erreur 400 si l'id de l'utilisateur n'est pas un UUID valide", async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
 
       const { status } = await testeur.delete('/api/admin', {
         siret,
@@ -607,7 +577,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     });
 
     it("jette une erreur 403 si l'entité n'est pas administrée", async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.serviceAdministrationOrganisations().retireAdmin = async () => {
         throw new ErreurEntiteNonAdministre();
       };
@@ -621,7 +591,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     });
 
     it('jette une erreur 422 si la suppression est impossible', async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: idSuperviseur });
+      testeur.middleware().reinitialise({ idUtilisateur: idActeur });
       testeur.serviceAdministrationOrganisations().retireAdmin = async () => {
         throw new ErreurSuppressionImpossible();
       };
@@ -642,7 +612,6 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
     beforeEach(() => {
       testeur.middleware().reinitialise({ idUtilisateur: U1 });
       testeur.depotDonnees().estAdmin = async () => true;
-      testeur.depotDonnees().estSuperviseur = async () => false;
       testeur.depotDonnees().services = vi.fn(async () => [unService]);
       testeur.serviceStatistiquesAdmin().statistiques = vi.fn(() => ({
         servicesParType: { niveau1: 4 },
@@ -650,8 +619,7 @@ describe('Le serveur MSS des routes /api/admin/*', () => {
       }));
     });
 
-    it("renvoie une erreur 403 si l'utilisateur courant n'est ni superviseur ni admin", async () => {
-      testeur.depotDonnees().estSuperviseur = async () => false;
+    it("renvoie une erreur 403 si l'utilisateur courant n'est pas admin", async () => {
       testeur.depotDonnees().estAdmin = async () => false;
 
       const { status } = await testeur.post('/api/admin/statistiques');

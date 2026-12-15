@@ -195,12 +195,9 @@ const routesConnecteApiAdmin = ({
     valideBody(z.strictObject({ email: z.email() })),
     async (requete, reponse) => {
       const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-      const [estAdmin, estSuperviseur] = await Promise.all([
-        depotDonnees.estAdmin(idUtilisateurCourant),
-        depotDonnees.estSuperviseur(idUtilisateurCourant),
-      ]);
+      const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
 
-      if (!estAdmin && !estSuperviseur) {
+      if (!estAdmin) {
         reponse.sendStatus(403);
         return;
       }
@@ -289,12 +286,9 @@ const routesConnecteApiAdmin = ({
       const { filtreNiveauxSecurite, filtreEntites } = requete.body as z.infer<
         typeof schemaStatistiquesAdmin
       >;
-      const [estAdmin, estSuperviseur] = await Promise.all([
-        depotDonnees.estAdmin(idUtilisateurCourant),
-        depotDonnees.estSuperviseur(idUtilisateurCourant),
-      ]);
+      const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
 
-      if (!estAdmin && !estSuperviseur) {
+      if (!estAdmin) {
         reponse.sendStatus(403);
         return;
       }
