@@ -58,7 +58,7 @@ src/
 
 ## Branchement d'un composant Svelte
 
-Pour ajouter un nouveau composant Svelte (îlot) dans une page Pug. Voir aussi `svelte/CLAUDE.md` (Svelte 5 runes) et `src/vues/CLAUDE.md` (conventions Pug).
+Pour ajouter un nouveau composant Svelte (îlot) dans une page Pug. Voir aussi `svelte/AGENTS.md` (Svelte 5 runes) et `src/vues/AGENTS.md` (conventions Pug).
 
 **1. Créer le composant dans `svelte/lib/monComposant/`** (le dossier donne le nom de l'entrée) :
 
@@ -116,4 +116,4 @@ Classes en français : `Service`, `Dossier`, `Utilisateur`, `Mesure`, `Autorisat
 
 ## Requêtes PostgreSQL
 
-Avant d'écrire ou de modifier une requête SQL, une migration ou un index, suivre le skill `bonnes-pratiques-postgresql` (`.claude/skills/bonnes-pratiques-postgresql/SKILL.md`) : comparaison des identifiants en `uuid` pour utiliser les index, agrégats en `LATERAL`, réduction du nombre de requêtes, vérification par `EXPLAIN ANALYZE`.
+Avant d'écrire ou de modifier une requête SQL, une migration ou un index, suivre le skill `bonnes-pratiques-postgresql` (`.agents/skills/bonnes-pratiques-postgresql/SKILL.md`) : comparaison des identifiants en `uuid` pour utiliser les index, agrégats en `LATERAL`, réduction du nombre de requêtes, vérification par `EXPLAIN ANALYZE`.
