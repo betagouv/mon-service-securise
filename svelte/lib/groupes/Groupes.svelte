@@ -6,6 +6,7 @@
   import OngletEntites from './OngletEntites.svelte';
   import { featureFlags } from '../ui/stores/featureFlags.store';
   import type { Component } from 'svelte';
+  import OngletTags from './OngletTags.svelte';
 
   let { avecGroupesEntites }: GroupesProps = $props();
 
@@ -18,6 +19,9 @@
 
     if (avecGroupesEntites)
       resultat.push(tab('entites', "Groupes d'entités", OngletEntites));
+
+    if ($featureFlags.avecTagsMesures)
+      resultat.push(tab('tags', 'Tags de mesures', OngletTags));
 
     return resultat;
   });
