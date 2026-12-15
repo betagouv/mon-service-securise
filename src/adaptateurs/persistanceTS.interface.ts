@@ -6,6 +6,7 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
+import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
 
 export interface PersistanceTS {
   lisAdminOrganisations: (
@@ -66,7 +67,7 @@ export interface PersistanceTS {
   ) => Promise<void>;
   lisTagsMesuresDesServices: (
     idsServices: UUID[]
-  ) => Promise<DonneesTagsMesure[]>;
+  ) => Promise<DonneesTagsMesureDuService[]>;
   sauvegardeTagsMesures: (
     idService: UUID,
     donnees: DonneesTagsMesure[]

@@ -11,6 +11,7 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
+import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
@@ -528,11 +529,11 @@ export class AdaptateurPostgresTS implements PersistanceTS {
 
   async lisTagsMesuresDesServices(
     idsServices: UUID[]
-  ): Promise<DonneesTagsMesure[]> {
+  ): Promise<DonneesTagsMesureDuService[]> {
     if (idsServices.length === 0) return [];
 
     return this.knex(TABLES.TAGS_MESURES)
-      .select({ idMesure: 'id_mesure', tags: 'tags' })
+      .select({ idService: 'id_service', idMesure: 'id_mesure', tags: 'tags' })
       .whereIn('id_service', idsServices);
   }
 

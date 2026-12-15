@@ -8,12 +8,6 @@ export type DonneesTagsMesure = {
   tags: Tag[];
 };
 
-export type TagDetaille = {
-  tag: Tag;
-  idServices: UUID[];
-  nombreMesures: number;
-};
-
 export class TagsMesure {
   readonly #idService: UUID;
   readonly #donnees: DonneesTagsMesure;
