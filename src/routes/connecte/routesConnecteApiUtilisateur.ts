@@ -182,5 +182,21 @@ export const routesConnecteApiUtilisateur = ({
     }
   );
 
+  routes.get(
+    '/utilisateur/tags-mesures/details',
+    middleware.verificationAcceptationCGU,
+    async (requete, reponse) => {
+      if (!reponse.locals.featureFlags?.avecTagsMesures) {
+        reponse.sendStatus(404);
+        return;
+      }
+
+      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
+      const tagsDetailles =
+        await depotDonnees.tagsDetaillesDeUtilisateur(idUtilisateurCourant);
+      reponse.json(tagsDetailles);
+    }
+  );
+
   return routes;
 };

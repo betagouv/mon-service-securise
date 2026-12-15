@@ -1,6 +1,6 @@
 import { UUID } from '../typesBasiques.js';
 import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
-import { Tag, TagsMesure } from '../modeles/tagsMesure.js';
+import { Tag, TagDetaille, TagsMesure } from '../modeles/tagsMesure.js';
 import { DepotDonneesAutorisation } from './depotDonneesAutorisations.interface.js';
 import { Autorisation } from '../modeles/autorisations/autorisation.js';
 import {
@@ -46,6 +46,19 @@ export class DepotDonneesTagsMesures {
     const tousLesTags = tagsMesures.flatMap(({ tags }) => tags);
 
     return [...new Set(tousLesTags)].sort((a, b) => a.localeCompare(b, 'fr'));
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async tagsDetaillesDeUtilisateur(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _idUtilisateur: UUID
+  ): Promise<TagDetaille[]> {
+    const idEnDur = 'df5c1899-5458-44b6-9844-f089d9fcee31';
+    return [
+      { tag: 'API', idServices: [idEnDur, idEnDur], nombreMesures: 8 },
+      { tag: 'Hébergement', idServices: [idEnDur], nombreMesures: 10 },
+      { tag: 'Données personnelles', idServices: [idEnDur], nombreMesures: 13 },
+    ];
   }
 
   async sauvegarde(idService: UUID, tagsMesures: TagsMesure[]): Promise<void> {
