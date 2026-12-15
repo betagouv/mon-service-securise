@@ -1,12 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Loader from '../ui/Loader.svelte';
-  import { toasterStore } from '../ui/stores/toaster.store';
-  import {
-    lisTagsDetailles,
-    supprimeTag,
-    type TagDetaille,
-  } from './api/tagsMesures.api';
+  import { lisTagsDetailles, type TagDetaille } from './api/tagsMesures.api';
+  import ModaleSuppressionTag from './ModaleSuppressionTag.svelte';
+  import { singulierPluriel } from '../outils/string';
 
   let tags = $state.raw<TagDetaille[]>([]);
   let enCoursChargement = $state(true);
@@ -16,26 +13,11 @@
     enCoursChargement = false;
   });
 
-  let enCoursSuppression = $state(false);
+  let tagASupprimer = $state<TagDetaille | null>(null);
 
-  const supprime = async (aSupprimer: TagDetaille) => {
-    enCoursSuppression = true;
-    try {
-      await supprimeTag(aSupprimer);
-      tags = tags.filter((t) => t.tag !== aSupprimer.tag);
-      toasterStore.succes('Succès', 'Le tag a été supprimé.');
-    } catch {
-      toasterStore.erreur(
-        'Erreur',
-        "Le tag n'a pas pu être supprimé, veuillez réessayer."
-      );
-    } finally {
-      enCoursSuppression = false;
-    }
+  const retireTag = (supprime: TagDetaille) => {
+    tags = tags.filter((t) => t.tag !== supprime.tag);
   };
-
-  const accorde = (nombre: number, singulier: string, pluriel: string) =>
-    `${nombre} ${nombre > 1 ? pluriel : singulier}`;
 </script>
 
 {#if enCoursChargement}
@@ -59,11 +41,19 @@
         <dsfr-tag label={tag.tag} type="default" size="sm"></dsfr-tag>
       </div>
       <div slot="cell:mesures:{i}">
-        {accorde(tag.nombreMesures, 'mesure', 'mesures')}
+        {singulierPluriel(
+          '1 mesure',
+          `${tag.nombreMesures} mesures`,
+          tag.nombreMesures
+        )}
       </div>
       <div slot="cell:services:{i}">
         <dsfr-link
-          label={accorde(tag.idServices.length, 'service', 'services')}
+          label={singulierPluriel(
+            '1 service',
+            `${tag.idServices.length} services`,
+            tag.idServices.length
+          )}
           href="#"
           size="sm"
         ></dsfr-link>
@@ -77,13 +67,18 @@
           kind="tertiary-no-outline"
           size="sm"
           type="button"
-          disabled={enCoursSuppression}
-          onclick={() => supprime(tag)}
+          onclick={() => (tagASupprimer = tag)}
         ></dsfr-button>
       </div>
     {/each}
   </dsfr-table>
 {/if}
+
+<ModaleSuppressionTag
+  tag={tagASupprimer}
+  onSupprime={retireTag}
+  onFerme={() => (tagASupprimer = null)}
+/>
 
 <style lang="scss">
   .conteneur-loader {
