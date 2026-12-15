@@ -28,7 +28,7 @@ Avant toute modification, identifier la cible :
   le câblage route + vue + tests).
 
 Pour un **nouvel îlot Svelte**, suivre la section « Branchement d'un composant
-Svelte » du `CLAUDE.md` racine (entrée `.ts` dans `svelte/lib/<dossier>/`,
+Svelte » du `AGENTS.md` racine (entrée `.ts` dans `svelte/lib/<dossier>/`,
 point de montage `#id`, `+composantSvelte`, `+donneesPartagees`,
 `+feuilleDeStyleSvelte`).
 
@@ -63,7 +63,7 @@ Pour un écran ou une page importante, travailler section par section :
 5. proposer les validations ciblées ;
 6. comparer le rendu avec la capture Figma ;
 7. présenter le résultat et **attendre la validation** avant la section
-   suivante (cf. « Revue par étapes » du `CLAUDE.md`).
+   suivante (cf. « Revue par étapes » du `AGENTS.md`).
 
 Pas de pause imposée pour un micro-composant autonome. Pour un gros écran, ne
 jamais dérouler toutes les sections sans contrôle visuel intermédiaire.
@@ -83,7 +83,7 @@ Règles impératives :
   dans le manifest installé ;
 - dans Svelte, préférer les wrappers existants (`InputDSFR`, `TextareaDSFR`,
   `Bouton`, `Modale`, `Tableau`…) au web component brut ; les règles et pièges
-  sont dans `svelte/CLAUDE.md` (pas de `bind:value` sur un `dsfr-*`, toujours
+  sont dans `svelte/AGENTS.md` (pas de `bind:value` sur un `dsfr-*`, toujours
   fermer la balise, etc.) ;
 - préférer un token CSS existant à une couleur codée en dur ;
 - **SVG : ne pas les exporter soi-même depuis Figma.** Demander à l'utilisatrice
@@ -96,7 +96,7 @@ Règles impératives :
 
 ## Style Svelte
 
-Appliquer `svelte/CLAUDE.md` (Svelte 5 runes). En résumé :
+Appliquer `svelte/AGENTS.md` (Svelte 5 runes). En résumé :
 
 - `$props()`, `$state()`, `$derived`, snippets et `{@render}` ; pas de syntaxe
   legacy (`export let`, `$:`, `on:click`, `<slot>`) ;
@@ -109,7 +109,7 @@ Appliquer `svelte/CLAUDE.md` (Svelte 5 runes). En résumé :
 
 ## Style Pug
 
-Appliquer `src/vues/CLAUDE.md` : 2 espaces, `block append styles|scripts`,
+Appliquer `src/vues/AGENTS.md` : 2 espaces, `block append styles|scripts`,
 mixin local en haut de page, déplacé dans `fragments/` seulement s'il est
 réutilisé ; styles dans `public/assets/styles/` (CSS natif, pas de SCSS).
 
