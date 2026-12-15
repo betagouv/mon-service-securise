@@ -32,4 +32,10 @@ export class TagsMesure {
   supprime(cible: Tag) {
     this.applique(this.#donnees.tags.filter((t) => t !== cible));
   }
+
+  renomme(avant: Tag, apres: Tag) {
+    const tags = this.#donnees.tags.map((t) => (t === avant ? apres : t));
+    const uniques = [...new Set(tags)];
+    this.applique(uniques);
+  }
 }
