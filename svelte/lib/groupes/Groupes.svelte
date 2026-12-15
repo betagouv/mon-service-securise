@@ -2,9 +2,9 @@
   import Toaster from '../ui/Toaster.svelte';
   import TitreOngletDSFR from '../ui/TitreOngletDSFR.svelte';
   import { api } from './groupes.api';
-  import { apiGroupesEntites } from './groupesEntites.api';
-  import type { Groupe, GroupeEntites, GroupesProps } from './groupes.d';
+  import type { Groupe, GroupesProps } from './groupes.d';
   import OngletGroupes from './OngletGroupes.svelte';
+  import OngletEntites from './OngletEntites.svelte';
   import { singulierPluriel } from '../outils/string';
   import { services } from '../tableauDeBord/stores/services.store';
   import type { ReponseApiServices } from '../tableauDeBord/tableauDeBord.d';
@@ -35,15 +35,6 @@
       label: `${nombreServices} ${singulierPluriel('service', 'services', nombreServices)}`,
       title: `Voir les services du groupe ${groupe.libelle} sur le tableau de bord`,
       href: `/tableauDeBord?idGroupe=${groupe.id}`,
-    };
-  };
-
-  const lienEntitesDuGroupe = (groupe: GroupeEntites) => {
-    const nombreEntites = groupe.siretsAssocies.length;
-    return {
-      label: `${nombreEntites} ${singulierPluriel('entité', 'entités', nombreEntites)}`,
-      title: `Voir les entités du groupe ${groupe.libelle}`,
-      href: `/admin/entites?idGroupe=${groupe.id}`,
     };
   };
 </script>
@@ -82,22 +73,6 @@
   />
 {/snippet}
 
-{#snippet ongletEntites()}
-  <OngletGroupes
-    identifiant="entites"
-    api={apiGroupesEntites}
-    textes={{
-      exempleLibelle: 'exemple : Région Nord',
-      aucunGroupe:
-        'Saisissez un nom ci-dessus puis cliquez sur « Créer le groupe ». Vous pourrez ensuite y classer vos entités depuis la page Entités.',
-      explicationListe:
-        'Une entité peut appartenir à plusieurs groupes : la somme des colonnes « Entités » peut donc dépasser le nombre total d’entités de votre périmètre. Pour classer une entité dans un groupe, rendez-vous sur la page Entités.',
-      colonneElements: 'Entités',
-    }}
-    lienElements={lienEntitesDuGroupe}
-  />
-{/snippet}
-
 {#if avecGroupesEntites}
   <dsfr-tabs
     tabs={configurationsTabs}
@@ -114,7 +89,7 @@
       {@render ongletServices()}
     </div>
     <div slot="panel-2">
-      {@render ongletEntites()}
+      <OngletEntites />
     </div>
   </dsfr-tabs>
 {:else}
