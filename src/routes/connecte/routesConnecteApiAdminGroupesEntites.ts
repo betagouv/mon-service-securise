@@ -47,11 +47,8 @@ const routesConnecteApiAdminGroupesEntites = ({
 
   routes.use(async (requete, reponse, suite) => {
     const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-    const [estAdmin, estSuperviseur] = await Promise.all([
-      depotDonnees.estAdmin(idUtilisateurCourant),
-      depotDonnees.estSuperviseur(idUtilisateurCourant),
-    ]);
-    if (!estAdmin && !estSuperviseur) {
+    const estAdmin = await depotDonnees.estAdmin(idUtilisateurCourant);
+    if (!estAdmin) {
       reponse.sendStatus(403);
       return;
     }

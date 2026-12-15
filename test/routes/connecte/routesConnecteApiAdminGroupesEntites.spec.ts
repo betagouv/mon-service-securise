@@ -1,7 +1,6 @@
 import testeurMSS from '../testeurMSS.js';
 import { UUID } from '../../../src/typesBasiques.ts';
 import { AdminOrganisations } from '../../../src/modeles/gestionOrganisations/adminOrganisations.ts';
-import Superviseur from '../../../src/modeles/superviseur.ts';
 
 describe('Le serveur MSS des routes privées /api/admin/groupes-entites', () => {
   const testeur = testeurMSS();
@@ -31,26 +30,12 @@ describe('Le serveur MSS des routes privées /api/admin/groupes-entites', () => 
         });
     });
 
-    it("répond 403 si l'utilisateur n'est ni admin ni superviseur", async () => {
+    it("répond 403 si l'utilisateur n'est pas admin", async () => {
       testeur.middleware().reinitialise({ idUtilisateur: 'U-SANS-PERIMETRE' });
 
       const reponse = await testeur.get('/api/admin/groupes-entites');
 
       expect(reponse.status).toBe(403);
-    });
-
-    it('autorise un superviseur', async () => {
-      testeur.middleware().reinitialise({ idUtilisateur: 'S1' });
-      await testeur.depotDonnees().sauvegardeSuperviseur(
-        Superviseur.hydrate({
-          idUtilisateur: 'S1' as UUID,
-          entitesSupervisees: [{ siret: '11111111100011' }],
-        })
-      );
-
-      const reponse = await testeur.get('/api/admin/groupes-entites');
-
-      expect(reponse.status).toBe(200);
     });
 
     it("renvoie une liste vide si l'utilisateur n'a aucun groupe", async () => {
