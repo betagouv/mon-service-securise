@@ -74,8 +74,8 @@ mixin header(avertissementMaintenance, featureFlags, fluide, lienSurLogo, titreL
       { label: "Mon profil", href: "/profil", icon: "account-circle-line" },
       { label: "Mes préférences", href: "/preferences", icon: "notification-3-line" },
       { label: "Mes clés d'API", href: "/profil/cle-api", icon: "lock-line" },
+      { label: featureFlags.avecTagsMesures ? "Mes groupes et tags" : "Mes groupes", href: "/profil/groupes", icon: "folder-2-line" }
     ];
-    liensMonEspace.push({ label: "Mes groupes", href: "/profil/groupes", icon: "folder-2-line" });
 
   dsfr-header(
     id="dsfr-header"
