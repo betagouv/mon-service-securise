@@ -92,6 +92,56 @@ describe('Le dépôt de données des tags de mesures', () => {
     });
   });
 
+  describe("sur demande des tags détaillés d'un utilisateur", () => {
+    const idUtilisateur = unUUID('U');
+
+    it('renvoie pour chaque tag, les services concernés et le nombre de mesures taguées', async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation().deProprietaire(idUtilisateur, unUUID('1')).construis()
+      );
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('2'))
+          .avecDroits({ [SECURISER]: ECRITURE })
+          .construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ]);
+      await persistance.sauvegardeTagsMesures(unUUID('2'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['API'] },
+      ]);
+
+      const tags = await unDepot().tagsDetaillesDeUtilisateur(idUtilisateur);
+
+      expect(tags).toEqual([
+        { tag: 'Pentest', idServices: [unUUID('1')], nombreMesures: 1 },
+        {
+          tag: 'API',
+          idServices: [unUUID('1'), unUUID('2')],
+          nombreMesures: 3,
+        },
+      ]);
+    });
+
+    it("ignore les services sur lesquels l'utilisateur n'a pas le droit d'écriture sur SÉCURISER", async () => {
+      await depotAutorisations.sauvegardeAutorisation(
+        uneAutorisation()
+          .deContributeur(idUtilisateur, unUUID('1'))
+          .avecDroits({ [SECURISER]: LECTURE })
+          .construis()
+      );
+      await persistance.sauvegardeTagsMesures(unUUID('1'), [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      ]);
+
+      const tags = await unDepot().tagsDetaillesDeUtilisateur(idUtilisateur);
+
+      expect(tags).toEqual([]);
+    });
+  });
+
   describe("sur demande des tags des mesures d'un service", () => {
     it('renvoie les tags de chaque mesure taguée du service', async () => {
       await persistance.sauvegardeTagsMesures(unUUID('1'), [
