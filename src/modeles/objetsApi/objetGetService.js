@@ -33,7 +33,6 @@ const donnees = (service, autorisation, referentiel) => {
       estUtilisateurCourant: autorisation.designeUtilisateur(c.idUtilisateur),
       estProprietaire: c.estProprietaire,
       estAdmin: c.estAdmin,
-      estSuperviseur: c.estSuperviseur,
     })),
     ...(autorisation.aLesPermissions(DROITS_VOIR_STATUT_HOMOLOGATION) && {
       statutHomologation: {
@@ -48,7 +47,6 @@ const donnees = (service, autorisation, referentiel) => {
     }),
     nombreContributeurs: service.contributeurs.length,
     estAdmin: autorisation.estUnAdmin(),
-    estSuperviseur: autorisation.estUnSuperviseur(),
     estProprietaire: autorisation.estProprietaire,
     documentsDisponibles: service.documentsDisponibles(autorisation),
     permissions: {

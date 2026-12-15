@@ -167,15 +167,6 @@ describe('Une autorisation', () => {
       );
     });
 
-    it("retourne 'SUPERVISEUR' si l'utilisateur est superviseur du service", async () => {
-      const autorisationSuperviseur =
-        Autorisation.NouvelleAutorisationSuperviseur(donneesAutorisation);
-
-      expect(autorisationSuperviseur.resumeNiveauDroit()).toBe(
-        Autorisation.RESUME_NIVEAU_DROIT.SUPERVISEUR
-      );
-    });
-
     it("retourne 'PROPRIETAIRE' si l'utilisateur est propriétaire du service", async () => {
       const autorisationProprietaire =
         Autorisation.NouvelleAutorisationProprietaire(donneesAutorisation);
@@ -283,7 +274,6 @@ describe('Une autorisation', () => {
 
       expect(autorisationContributeur.donneesAPersister()).toEqual({
         estAdmin: false,
-        estSuperviseur: false,
         estProprietaire: false,
         id: unUUID('a'),
         idService: unUUID('s'),
@@ -310,7 +300,6 @@ describe('Une autorisation', () => {
       expect(autorisationProprietaire.donneesAPersister()).toEqual({
         estProprietaire: true,
         estAdmin: false,
-        estSuperviseur: false,
         id: unUUID('a'),
         idService: unUUID('s'),
         idUtilisateur: unUUID('u'),
@@ -333,20 +322,6 @@ describe('Une autorisation', () => {
       });
 
       expect(autorisationAdmin.donneesAPersister().estAdmin).toBe(true);
-    });
-
-    it('connaît ses données pour une autorisation de superviseur', () => {
-      const autorisationSuperviseur =
-        Autorisation.NouvelleAutorisationSuperviseur({
-          ...donneesAutorisation,
-          id: unUUID('a'),
-          idService: unUUID('s'),
-          idUtilisateur: unUUID('u'),
-        });
-
-      expect(autorisationSuperviseur.donneesAPersister().estSuperviseur).toBe(
-        true
-      );
     });
   });
 
@@ -434,33 +409,10 @@ describe('Une autorisation', () => {
     });
   });
 
-  describe('pour un superviseur', () => {
-    const donnees = {
-      id: unUUID('a'),
-      idService: unUUID('s'),
-      idUtilisateur: unUUID('u'),
-    };
-
-    it('a la propriété estSuperviseur et estProprietaire à true', () => {
-      const nouvelleAutorisationSuperviseur =
-        Autorisation.NouvelleAutorisationSuperviseur(donnees);
-
-      expect(nouvelleAutorisationSuperviseur.estSuperviseur).toBe(true);
-      expect(nouvelleAutorisationSuperviseur.estProprietaire).toBe(true);
-    });
-  });
-
-  describe("sur demande si l'autorisation découle d'un périmètre d'entités (admin ou superviseur)", () => {
+  describe("sur demande si l'autorisation découle d'un périmètre d'entités (admin)", () => {
     it("c'est le cas d'une autorisation d'admin", () => {
       const autorisation =
         Autorisation.NouvelleAutorisationAdmin(donneesAutorisation);
-
-      expect(autorisation.decouleDUnPerimetre()).toBe(true);
-    });
-
-    it("c'est le cas d'une autorisation de superviseur", () => {
-      const autorisation =
-        Autorisation.NouvelleAutorisationSuperviseur(donneesAutorisation);
 
       expect(autorisation.decouleDUnPerimetre()).toBe(true);
     });
@@ -501,7 +453,7 @@ describe('Une autorisation', () => {
       });
 
       it("renvoie les droits mémorisés d'une autorisation de périmètre", () => {
-        const autorisation = Autorisation.NouvelleAutorisationSuperviseur({
+        const autorisation = Autorisation.NouvelleAutorisationAdmin({
           ...donneesAutorisation,
           droitsAvantPerimetre: droitsEnLecture,
         });
@@ -537,7 +489,7 @@ describe('Une autorisation', () => {
       });
 
       it('reconstruit une autorisation de contributeur avec ses droits exacts', () => {
-        const autorisation = Autorisation.NouvelleAutorisationSuperviseur({
+        const autorisation = Autorisation.NouvelleAutorisationAdmin({
           ...donneesAutorisation,
           droitsAvantPerimetre: droitsEnLecture,
         });

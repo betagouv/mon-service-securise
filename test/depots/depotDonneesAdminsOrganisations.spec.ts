@@ -132,7 +132,7 @@ describe("Le dépôt de données « mode OO » des adminitrateurs d'organisation
       expect(await depot.estAdmin(idAdmin)).toBe(true);
     });
 
-    it("retourne faux si l'utilisateur n'est pas superviseur", async () => {
+    it("retourne faux si l'utilisateur n'est pas admin", async () => {
       const persistanceVide = unePersistanceMemoireTS().construis();
       const depot = new DepotDonneesAdminsOrganisations({
         persistance: persistanceVide,

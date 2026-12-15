@@ -14,7 +14,7 @@ import { DepotDonnees } from '../../../src/depotDonnees.interface.ts';
 import { ProcedureSuppressionContributeurDePerimetre } from '../../../src/modeles/autorisations/procedureSuppressionContributeurDePerimetre.ts';
 import { AdaptateurRechercheEntreprise } from '../../../src/adaptateurs/adaptateurRechercheEntreprise.interface.ts';
 
-describe("La procédure de suppression d'un contributeur admin ou superviseur", () => {
+describe("La procédure de suppression d'un contributeur admin", () => {
   const idUtilisateurAdmin = unUUID('U');
   const idService = unUUID('S');
   let depotDonnees: DepotDonnees;
