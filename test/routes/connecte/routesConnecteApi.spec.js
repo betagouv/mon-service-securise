@@ -245,14 +245,46 @@ describe('Le serveur MSS des routes privées /api/*', () => {
           nomService: 'Mon service',
           organisationResponsable: 'Mon organisation',
           mesuresAssociees: {
-            A: { statut: 'fait', modalites: 'Mon commentaire' },
-            B: {},
+            A: { statut: 'fait', modalites: 'Mon commentaire', tags: [] },
+            B: { tags: [] },
           },
           mesuresSpecifiques: [],
           niveauSecurite: 'niveau2',
           typeService: ['api', 'siteInternet'],
           peutEtreModifie: true,
         },
+      ]);
+    });
+
+    it('retourne les tags des mesures associées', async () => {
+      const mesuresReferentiel = { A: { categorie: 'gouvernance' } };
+      testeur.referentiel().recharge({
+        mesures: mesuresReferentiel,
+        categoriesMesures: { gouvernance: 'Gouvernance' },
+        reglesPersonnalisation: { mesuresBase: ['A'] },
+      });
+      const mesures = new Mesures(
+        { mesuresGenerales: [] },
+        testeur.referentiel(),
+        mesuresReferentiel,
+        {},
+        [{ idMesure: 'A', tags: ['API', 'Pentest'] }]
+      );
+      testeur.depotDonnees().autorisations = () => [
+        uneAutorisation().deProprietaire('U1', 'S1').construis(),
+      ];
+      testeur.depotDonnees().services = () => [
+        unService(testeur.referentiel())
+          .avecId('S1')
+          .avecMesures(mesures)
+          .construis(),
+      ];
+
+      const reponse = await testeur.get('/api/services/mesures');
+
+      expect(reponse.body[0].mesuresAssociees.A.tags).to.eql([
+        'API',
+        'Pentest',
       ]);
     });
 
