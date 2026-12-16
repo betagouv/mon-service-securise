@@ -5,15 +5,25 @@
   import ModaleSuppressionTag from './ModaleSuppressionTag.svelte';
   import ModaleRenommageTag from './ModaleRenommageTag.svelte';
   import { singulierPluriel } from '../outils/string';
+  import ModaleServicesDuTag from './ModaleServicesDuTag.svelte';
+  import type {
+    ReponseApiServices,
+    Service,
+  } from '../tableauDeBord/tableauDeBord.d';
 
   let tags = $state.raw<TagDetaille[]>([]);
+  let services = $state.raw<Service[]>([]);
   let enCoursChargement = $state(true);
 
+  const lisServices = async () =>
+    (await axios.get<ReponseApiServices>('/api/services')).data.services;
+
   onMount(async () => {
-    tags = await lisTagsDetailles();
+    [tags, services] = await Promise.all([lisTagsDetailles(), lisServices()]);
     enCoursChargement = false;
   });
 
+  let tagAConsulter = $state<TagDetaille | null>(null);
   let tagARenommer = $state<TagDetaille | null>(null);
   let tagASupprimer = $state<TagDetaille | null>(null);
 
@@ -54,6 +64,7 @@
         )}
       </div>
       <div slot="cell:services:{i}">
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <dsfr-link
           label={singulierPluriel(
             '1 service',
@@ -62,6 +73,10 @@
           )}
           href="#"
           size="sm"
+          onclick={(e: MouseEvent) => {
+            e.preventDefault();
+            tagAConsulter = tag;
+          }}
         ></dsfr-link>
       </div>
       <div slot="cell:actions:{i}" class="conteneur-actions">
@@ -90,6 +105,12 @@
   tag={tagARenommer}
   onRenomme={rechargeTags}
   onFerme={() => (tagARenommer = null)}
+/>
+
+<ModaleServicesDuTag
+  tag={tagAConsulter}
+  {services}
+  onFerme={() => (tagAConsulter = null)}
 />
 
 <ModaleSuppressionTag
