@@ -1,17 +1,13 @@
 import express from 'express';
 import { z } from 'zod';
-import { valideBody } from '../../http/validePayloads.js';
+import { valideBody, valideParams } from '../../http/validePayloads.js';
 import {
-  schemaDeleteTagMesures,
+  schemaParamsTag,
   schemaPatchTagMesures,
 } from './routesConnecteApiUtilisateurTagsMesures.schema.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { RequestRouteConnecte } from './routesConnecte.types.js';
-import { Tag } from '../../modeles/tagsMesure.js';
-import { UUID } from '../../typesBasiques.js';
-
-/* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
+import { ServiceTagsMesures } from '../../tagsMesures/serviceTagsMesures.js';
 
 const routesConnecteApiUtilisateurTagsMesures = ({
   depotDonnees,
@@ -19,6 +15,7 @@ const routesConnecteApiUtilisateurTagsMesures = ({
   depotDonnees: DepotDonnees;
 }) => {
   const routes = express.Router();
+  const serviceTagsMesures = new ServiceTagsMesures({ depotDonnees });
 
   routes.use((_requete, reponse, suite) => {
     if (!reponse.locals.featureFlags?.avecTagsMesures) {
@@ -41,51 +38,30 @@ const routesConnecteApiUtilisateurTagsMesures = ({
   });
 
   routes.delete(
-    '/',
-    valideBody(z.strictObject(schemaDeleteTagMesures())),
+    '/:tag',
+    valideParams(z.strictObject(schemaParamsTag())),
     async (requete, reponse) => {
-      const { tag, idServices } = requete.body as {
-        tag: Tag;
-        idServices: UUID[];
-      };
+      const { idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecte;
+      const { tag } = requete.params;
 
-      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-      const tagsMesures = await depotDonnees.tagsDesMesuresDesServices(
-        idUtilisateurCourant,
-        idServices
-      );
-
-      for (const tagsMesure of tagsMesures) {
-        tagsMesure.supprime(tag);
-        const { idService } = tagsMesure.donnees();
-        await depotDonnees.sauvegardeTagsMesures(idService, [tagsMesure]);
-      }
+      await serviceTagsMesures.supprime(idUtilisateurCourant, tag);
 
       reponse.sendStatus(200);
     }
   );
 
   routes.patch(
-    '/',
+    '/:tag',
+    valideParams(z.strictObject(schemaParamsTag())),
     valideBody(z.strictObject(schemaPatchTagMesures())),
     async (requete, reponse) => {
-      const { avant, apres, idServices } = requete.body as {
-        avant: Tag;
-        apres: Tag;
-        idServices: UUID[];
-      };
+      const { idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecte;
+      const { tag } = requete.params;
+      const { apres } = requete.body;
 
-      const { idUtilisateurCourant } = requete as RequestRouteConnecte;
-      const tagsMesures = await depotDonnees.tagsDesMesuresDesServices(
-        idUtilisateurCourant,
-        idServices
-      );
-
-      for (const tagsMesure of tagsMesures) {
-        tagsMesure.renomme(avant, apres);
-        const { idService } = tagsMesure.donnees();
-        await depotDonnees.sauvegardeTagsMesures(idService, [tagsMesure]);
-      }
+      await serviceTagsMesures.renomme(idUtilisateurCourant, tag, apres);
 
       reponse.sendStatus(200);
     }
