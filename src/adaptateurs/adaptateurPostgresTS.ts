@@ -12,6 +12,7 @@ import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
+import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
@@ -551,6 +552,40 @@ export class AdaptateurPostgresTS implements PersistanceTS {
           tags: JSON.stringify(tags),
         }))
       )
+      .onConflict(['id_service', 'id_mesure'])
+      .merge();
+  }
+
+  async lisTagsDesServices(
+    idsServices: UUID[]
+  ): Promise<DonneesTagsDuService[]> {
+    if (idsServices.length === 0) return [];
+
+    return this.knex(TABLES.TAGS_MESURES)
+      .select({
+        idService: 'id_service',
+        mesures: this.knex.raw(
+          `json_agg(json_build_object('idMesure', id_mesure, 'tags', tags))`
+        ),
+      })
+      .whereIn('id_service', idsServices)
+      .groupBy('id_service');
+  }
+
+  async sauvegardeTagsDesServices(
+    donnees: DonneesTagsDuService[]
+  ): Promise<void> {
+    const lignes = donnees.flatMap(({ idService, mesures }) =>
+      mesures.map(({ idMesure, tags }) => ({
+        id_service: idService,
+        id_mesure: idMesure,
+        tags: JSON.stringify(tags),
+      }))
+    );
+    if (lignes.length === 0) return;
+
+    await this.knex(TABLES.TAGS_MESURES)
+      .insert(lignes)
       .onConflict(['id_service', 'id_mesure'])
       .merge();
   }

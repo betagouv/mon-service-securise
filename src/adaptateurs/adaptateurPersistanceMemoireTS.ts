@@ -9,6 +9,7 @@ import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
+import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
@@ -315,5 +316,26 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
       this.donnees.tagsMesures.get(idService) ?? []
     ).filter((t) => !idsMesuresSauvegardees.includes(t.idMesure));
     this.donnees.tagsMesures.set(idService, [...autresMesures, ...donnees]);
+  }
+
+  async lisTagsDesServices(
+    idsServices: UUID[]
+  ): Promise<DonneesTagsDuService[]> {
+    return idsServices
+      .filter((idService) => this.donnees.tagsMesures.has(idService))
+      .map((idService) => ({
+        idService,
+        mesures: this.donnees.tagsMesures.get(idService)!,
+      }));
+  }
+
+  async sauvegardeTagsDesServices(
+    donnees: DonneesTagsDuService[]
+  ): Promise<void> {
+    await Promise.all(
+      donnees.map(({ idService, mesures }) =>
+        this.sauvegardeTagsMesures(idService, mesures)
+      )
+    );
   }
 }
