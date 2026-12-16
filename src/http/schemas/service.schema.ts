@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { schemaSiret } from './siret.schema.js';
+import { saisieLibre } from './saisieLibre.schema.js';
 import { TousReferentiels } from '../../referentiel.interface.js';
 
 const tableauDeDescription = z
@@ -47,7 +48,7 @@ export const schemaService = {
       siret: schemaSiret.siret(),
     }),
   pointsAcces: () => tableauDeDescription,
-  presentation: () => z.string().max(4000),
+  presentation: saisieLibre,
   provenanceService: (referentiel: TousReferentiels) =>
     clesDe(referentiel.provenancesService()),
   statutDeploiement: (referentiel: TousReferentiels) =>

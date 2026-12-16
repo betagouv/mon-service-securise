@@ -8,6 +8,7 @@ import {
   schemaRisqueGeneral,
   schemaRisqueSpecifiqueV2,
 } from '../../http/schemas/risque.schema.js';
+import { saisieLibre } from '../../http/schemas/saisieLibre.schema.js';
 
 export const schemaPostMesureSpecifique = (
   referentiel: Referentiel,
@@ -45,12 +46,12 @@ export const schemaPutMesureSpecifique = (
 export const schemaPutRisqueGeneral = (referentielV2: ReferentielV2) => ({
   niveauGravite: schemaRisqueGeneral.niveauGravite(referentielV2),
   niveauVraisemblance: schemaRisqueGeneral.niveauVraisemblance(referentielV2),
-  commentaire: z.string().max(4000).optional(),
+  commentaire: saisieLibre().optional(),
   desactive: z.boolean().optional(),
 });
 
 export const schemaPutRisqueGeneralV2 = (referentielV2: ReferentielV2) => ({
-  commentaire: z.string().max(4000).optional(),
+  commentaire: saisieLibre().optional(),
   desactive: z.boolean().optional(),
   graviteSurchargee: schemaRisqueSpecifiqueV2
     .niveauGravite(referentielV2)
@@ -59,14 +60,14 @@ export const schemaPutRisqueGeneralV2 = (referentielV2: ReferentielV2) => ({
 
 export const schemaPostRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
   intitule: z.string().min(1).max(1000),
-  description: z.string().max(4000).optional(),
+  description: saisieLibre().optional(),
   categories: schemaRisqueSpecifiqueV2.categories(referentielV2),
   vraisemblance: schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   vraisemblanceBrute:
     schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   gravite: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
   graviteBrute: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
-  commentaire: z.string().max(4000).optional(),
+  commentaire: saisieLibre().optional(),
   idModele: z
     .string()
     .regex(/^V\d\d?OV\d$/)
@@ -75,12 +76,12 @@ export const schemaPostRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
 
 export const schemaPutRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
   intitule: z.string().min(1).max(1000),
-  description: z.string().max(4000).optional(),
+  description: saisieLibre().optional(),
   categories: schemaRisqueSpecifiqueV2.categories(referentielV2),
   vraisemblance: schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   vraisemblanceBrute:
     schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   gravite: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
   graviteBrute: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
-  commentaire: z.string().max(4000).optional(),
+  commentaire: saisieLibre().optional(),
 });

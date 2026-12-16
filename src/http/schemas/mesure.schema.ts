@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Referentiel, ReferentielV2 } from '../../referentiel.interface.js';
 import { schemaDate } from './date.schema.js';
+import { saisieLibre } from './saisieLibre.schema.js';
 
 const statut = (referentiel: Referentiel, referentielV2: ReferentielV2) =>
   z.enum([
@@ -8,7 +9,7 @@ const statut = (referentiel: Referentiel, referentielV2: ReferentielV2) =>
     ...Object.keys(referentielV2.statutsMesures()),
   ]);
 
-const modalites = () => z.string().min(0).max(4_000);
+const modalites = saisieLibre;
 
 export const schemaMesureGenerale = {
   id: (referentiel: Referentiel, referentielV2: ReferentielV2) =>
