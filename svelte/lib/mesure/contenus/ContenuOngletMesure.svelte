@@ -52,6 +52,7 @@
       <textarea
         rows="2"
         bind:value={$store.mesureEditee.mesure.description}
+        maxlength="1000"
         id="intitule"
         placeholder="Titre de la mesure"
         readonly={estLectureSeule}
@@ -74,6 +75,7 @@
       <textarea
         rows="2"
         bind:value={$store.mesureEditee.mesure.descriptionLongue}
+        maxlength="2000"
         id="descriptionLongue"
         placeholder="Description de la mesure"
         readonly={estLectureSeule}></textarea>

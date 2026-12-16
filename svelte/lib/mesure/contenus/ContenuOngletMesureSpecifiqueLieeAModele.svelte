@@ -84,6 +84,7 @@
           aideSaisie="Apportez des précisions sur la mesure, ses modalités de mise en œuvre, etc."
           label="Précisions de la mesure"
           tailleMinimale={2}
+          maxlength={3000}
         />
       {/if}
     </div>
