@@ -11,7 +11,10 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
-import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
+import {
+  DonneesTagsMesureDuService,
+  TagDetaille,
+} from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 enum TABLES {
@@ -588,5 +591,24 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       .insert(lignes)
       .onConflict(['id_service', 'id_mesure'])
       .merge();
+  }
+
+  async lisTagsDetaillesDesServices(
+    idsServices: UUID[]
+  ): Promise<TagDetaille[]> {
+    if (idsServices.length === 0) return [];
+
+    return this.knex
+      .select('tag')
+      .select(this.knex.raw('json_agg(DISTINCT id_service) AS "idServices"'))
+      .select(this.knex.raw('COUNT(*)::int AS "nombreMesures"'))
+      .from(
+        this.knex.raw(
+          '?? CROSS JOIN LATERAL jsonb_array_elements_text(tags) AS tag',
+          [TABLES.TAGS_MESURES]
+        )
+      )
+      .whereIn('id_service', idsServices)
+      .groupBy('tag');
   }
 }

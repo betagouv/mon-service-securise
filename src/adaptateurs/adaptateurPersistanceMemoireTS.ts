@@ -8,7 +8,10 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
-import { DonneesTagsMesureDuService } from '../modeles/tagsMesure.types.js';
+import {
+  DonneesTagsMesureDuService,
+  TagDetaille,
+} from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 type DonneesPersistanceMemoire = {
@@ -337,5 +340,29 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
         this.sauvegardeTagsMesures(idService, mesures)
       )
     );
+  }
+
+  async lisTagsDetaillesDesServices(
+    idsServices: UUID[]
+  ): Promise<TagDetaille[]> {
+    const detailsParTag = new Map<string, TagDetaille>();
+
+    (await this.lisTagsMesuresDesServices(idsServices)).forEach(
+      ({ idService, tags }) => {
+        tags.forEach((tag) => {
+          const detail = detailsParTag.get(tag) ?? {
+            tag,
+            idServices: [],
+            nombreMesures: 0,
+          };
+          if (!detail.idServices.includes(idService))
+            detail.idServices.push(idService);
+          detail.nombreMesures += 1;
+          detailsParTag.set(tag, detail);
+        });
+      }
+    );
+
+    return [...detailsParTag.values()];
   }
 }

@@ -1364,6 +1364,62 @@ describe("L'adaptateur persistance Postgres", () => {
       });
     });
 
+    describe('sur demande des tags détaillés de plusieurs services', () => {
+      it('renvoie pour chaque tag les services concernés et le nombre de mesures taguées', async () => {
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('1'),
+            mesures: [
+              { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+              { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+            ],
+          },
+          {
+            idService: unUUID('2'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['API'] }],
+          },
+        ]);
+
+        const tags = await persistance.lisTagsDetaillesDesServices([
+          unUUID('1'),
+          unUUID('2'),
+        ]);
+
+        expect(tags).toHaveLength(2);
+        expect(tags).toEqual(
+          expect.arrayContaining([
+            { tag: 'Pentest', idServices: [unUUID('1')], nombreMesures: 1 },
+            {
+              tag: 'API',
+              idServices: expect.arrayContaining([unUUID('1'), unUUID('2')]),
+              nombreMesures: 3,
+            },
+          ])
+        );
+      });
+
+      it('ignore les services non demandés', async () => {
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('3'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Autre'] }],
+          },
+        ]);
+
+        const tags = await persistance.lisTagsDetaillesDesServices([
+          unUUID('1'),
+        ]);
+
+        expect(tags).toEqual([]);
+      });
+
+      it("retourne une liste vide si aucun service n'est demandé", async () => {
+        const tags = await persistance.lisTagsDetaillesDesServices([]);
+
+        expect(tags).toEqual([]);
+      });
+    });
+
     describe('sur demande de lecture des tags de plusieurs services', () => {
       it('retourne les tags regroupés par service, uniquement pour ces services', async () => {
         await persistance.sauvegardeTagsDesServices([

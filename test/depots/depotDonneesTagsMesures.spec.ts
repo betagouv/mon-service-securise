@@ -116,12 +116,12 @@ describe('Le dépôt de données des tags de mesures', () => {
       const tags = await unDepot().tagsDetaillesDeUtilisateur(idUtilisateur);
 
       expect(tags).toEqual([
-        { tag: 'Pentest', idServices: [unUUID('1')], nombreMesures: 1 },
         {
           tag: 'API',
           idServices: [unUUID('1'), unUUID('2')],
           nombreMesures: 3,
         },
+        { tag: 'Pentest', idServices: [unUUID('1')], nombreMesures: 1 },
       ]);
     });
 
