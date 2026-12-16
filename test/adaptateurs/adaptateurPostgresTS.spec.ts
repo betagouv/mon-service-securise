@@ -14,7 +14,6 @@ import { DonneesCleApi } from '../../src/modeles/cleApi.ts';
 import { DonneesGroupeServices } from '../../src/modeles/groupeServices.ts';
 import { DonneesGroupeEntites } from '../../src/modeles/groupeEntites.ts';
 import { DonneesEntite } from '../../src/modeles/entite.ts';
-import { DonneesTagsMesure } from '../../src/modeles/tagsMesure.ts';
 
 describe("L'adaptateur persistance Postgres", () => {
   let knex: Knex.Knex;
@@ -1161,8 +1160,11 @@ describe("L'adaptateur persistance Postgres", () => {
     });
 
     it('supprime les tags des mesures quand le service est supprimé', async () => {
-      await persistance.sauvegardeTagsMesures(unUUID('1'), [
-        { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      await persistance.sauvegardeTagsDesServices([
+        {
+          idService: unUUID('1'),
+          mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }],
+        },
       ]);
 
       await trx
@@ -1172,127 +1174,6 @@ describe("L'adaptateur persistance Postgres", () => {
 
       const lignes = await trx.table('tags_mesures').select();
       expect(lignes).toEqual([]);
-    });
-
-    describe("sur demande de sauvegarde des tags d'une mesure", () => {
-      const desTagsMesure = (
-        donnees: Partial<DonneesTagsMesure> = {}
-      ): DonneesTagsMesure => ({
-        idMesure: 'RECENSEMENT.1',
-        tags: ['Pentest', 'API'],
-        ...donnees,
-      });
-
-      it('persiste les tags en clair', async () => {
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
-
-        const lignes = await trx.table('tags_mesures').select();
-        expect(lignes).toEqual([
-          {
-            id_service: unUUID('1'),
-            id_mesure: 'RECENSEMENT.1',
-            tags: ['Pentest', 'API'],
-          },
-        ]);
-      });
-
-      it("remplace les tags d'une mesure déjà taguée", async () => {
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
-
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [
-          desTagsMesure({ tags: ['Backend'] }),
-        ]);
-
-        const lignes = await trx.table('tags_mesures').select();
-        expect(lignes).toHaveLength(1);
-        expect(lignes[0].tags).toEqual(['Backend']);
-      });
-
-      it('peut supprimer tous les tags', async () => {
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [desTagsMesure()]);
-
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [
-          desTagsMesure({ tags: [] }),
-        ]);
-
-        const lignes = await trx.table('tags_mesures').select();
-        expect(lignes).toHaveLength(1);
-        expect(lignes[0].tags).toHaveLength(0);
-      });
-
-      it('persiste les tags de plusieurs mesures en une fois', async () => {
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [
-          desTagsMesure({ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }),
-          desTagsMesure({ idMesure: 'RECENSEMENT.2', tags: ['API'] }),
-        ]);
-
-        const lignes = await trx
-          .table('tags_mesures')
-          .select()
-          .orderBy('id_mesure');
-        expect(lignes).toEqual([
-          {
-            id_service: unUUID('1'),
-            id_mesure: 'RECENSEMENT.1',
-            tags: ['Pentest'],
-          },
-          {
-            id_service: unUUID('1'),
-            id_mesure: 'RECENSEMENT.2',
-            tags: ['API'],
-          },
-        ]);
-      });
-
-      it("ne fait rien s'il n'y a aucune mesure à sauvegarder", async () => {
-        await persistance.sauvegardeTagsMesures(unUUID('1'), []);
-
-        const lignes = await trx.table('tags_mesures').select();
-        expect(lignes).toEqual([]);
-      });
-    });
-
-    describe('sur demande de lecture des tags des mesures de plusieurs services', () => {
-      it('retourne uniquement les tags des mesures de ces services', async () => {
-        const tagsDuService1: DonneesTagsMesure = {
-          idMesure: 'RECENSEMENT.1',
-          tags: ['Pentest'],
-        };
-        const tagsDuService2: DonneesTagsMesure = {
-          idMesure: 'RECENSEMENT.2',
-          tags: ['API'],
-        };
-        await persistance.sauvegardeTagsMesures(unUUID('1'), [tagsDuService1]);
-        await persistance.sauvegardeTagsMesures(unUUID('2'), [tagsDuService2]);
-        await persistance.sauvegardeTagsMesures(unUUID('3'), [
-          { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
-        ]);
-
-        const tags = await persistance.lisTagsMesuresDesServices([
-          unUUID('1'),
-          unUUID('2'),
-        ]);
-
-        expect(tags).toHaveLength(2);
-        expect(tags).toEqual(
-          expect.arrayContaining([
-            { idService: unUUID('1'), ...tagsDuService1 },
-            { idService: unUUID('2'), ...tagsDuService2 },
-          ])
-        );
-      });
-
-      it("retourne une liste vide si aucune mesure des services n'est taguée", async () => {
-        const tags = await persistance.lisTagsMesuresDesServices([unUUID('1')]);
-
-        expect(tags).toEqual([]);
-      });
-
-      it("retourne une liste vide si aucun service n'est demandé", async () => {
-        const tags = await persistance.lisTagsMesuresDesServices([]);
-
-        expect(tags).toEqual([]);
-      });
     });
 
     describe('sur demande de sauvegarde des tags de plusieurs services', () => {
