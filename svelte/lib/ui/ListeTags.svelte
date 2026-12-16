@@ -1,19 +1,30 @@
+<script lang="ts" module>
+  export type TagAffiche = { tag: string; complement?: string };
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
   interface Props {
-    tags: string[];
+    tags: TagAffiche[];
     children?: Snippet;
   }
 
   let { tags, children }: Props = $props();
 
-  let tagTries = $derived([...tags].sort());
+  let tagsTries = $derived(
+    [...tags].sort((a, b) => a.tag.localeCompare(b.tag, 'fr'))
+  );
 </script>
 
 <div class="liste-tags">
-  {#each tagTries as tag (tag)}
-    <dsfr-tag label={tag} size="sm" has-icon icon="hashtag"></dsfr-tag>
+  {#each tagsTries as { tag, complement } (tag)}
+    <dsfr-tag
+      label={complement ? `${tag} · ${complement}` : tag}
+      size="sm"
+      has-icon
+      icon={complement ? 'contrast-line' : 'hashtag'}
+    ></dsfr-tag>
   {/each}
   {@render children?.()}
 </div>

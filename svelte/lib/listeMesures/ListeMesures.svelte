@@ -53,7 +53,10 @@
   import EncartApplicationMesuresAServices from './applicationMesuresAServices/EncartApplicationMesuresAServices.svelte';
   import ListeTags from '../ui/ListeTags.svelte';
   import { featureFlags } from '../ui/stores/featureFlags.store';
-  import { couvertureParModele } from './tags/couvertureTags';
+  import {
+    complementDeCouverture,
+    couvertureParModele,
+  } from './tags/couvertureTags';
 
   interface Props {
     statuts: ReferentielStatut;
@@ -289,7 +292,10 @@
   );
 
   const tagsDuModele = (idModele: string) =>
-    couvertureDesTags[idModele]?.map(({ tag }) => tag) ?? [];
+    couvertureDesTags[idModele]?.map((couverture) => ({
+      tag: couverture.tag,
+      complement: complementDeCouverture(couverture),
+    })) ?? [];
 
   const estModeleMesureGenerale = (
     modeleMesure: ModeleDeMesure
