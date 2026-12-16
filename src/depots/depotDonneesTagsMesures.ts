@@ -7,10 +7,7 @@ import {
   Permissions,
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
-import {
-  DonneesTagsMesureDuService,
-  TagDetaille,
-} from '../modeles/tagsMesure.types.js';
+import { TagDetaille } from '../modeles/tagsMesure.types.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -49,48 +46,17 @@ export class DepotDonneesTagsMesures {
   }
 
   async tagsDeUtilisateur(idUtilisateur: UUID): Promise<Tag[]> {
-    const tagsMesures =
-      await this.tagsMesuresDesServicesEnEcriture(idUtilisateur);
-
-    const tousLesTags = tagsMesures.flatMap(({ tags }) => tags);
-
-    return [...new Set(tousLesTags)].sort(parOrdreAlphabetique);
+    const tagsDetailles = await this.tagsDetaillesDeUtilisateur(idUtilisateur);
+    return tagsDetailles.map(({ tag }) => tag);
   }
 
   async tagsDetaillesDeUtilisateur(
     idUtilisateur: UUID
   ): Promise<TagDetaille[]> {
-    const tagsMesures =
-      await this.tagsMesuresDesServicesEnEcriture(idUtilisateur);
-
-    const detailsParTag = new Map<Tag, TagDetaille>();
-
-    tagsMesures.forEach(({ idService, tags }) => {
-      tags.forEach((tag) => {
-        const detail = detailsParTag.get(tag) ?? {
-          tag,
-          idServices: [],
-          nombreMesures: 0,
-        };
-
-        if (!detail.idServices.includes(idService))
-          detail.idServices.push(idService);
-
-        detail.nombreMesures += 1;
-
-        detailsParTag.set(tag, detail);
-      });
-    });
-
-    return [...detailsParTag.values()];
-  }
-
-  private async tagsMesuresDesServicesEnEcriture(
-    idUtilisateur: UUID
-  ): Promise<DonneesTagsMesureDuService[]> {
-    return this.persistance.lisTagsMesuresDesServices(
+    const tagsDetailles = await this.persistance.lisTagsDetaillesDesServices(
       await this.idsServicesEnEcriture(idUtilisateur)
     );
+    return tagsDetailles.sort((a, b) => parOrdreAlphabetique(a.tag, b.tag));
   }
 
   private async idsServicesEnEcriture(idUtilisateur: UUID): Promise<UUID[]> {
