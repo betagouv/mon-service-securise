@@ -1,11 +1,12 @@
 import { derived } from 'svelte/store';
 import { leBrouillon } from './brouillon.store';
 import type { DescriptionServiceV2 } from '../creationV2.types';
+import { presentationEstTropLongue } from './presentation';
 
 export const donneesDeServiceSontCompletes = (d: DescriptionServiceV2) =>
   d.nomService.length > 0 &&
   /^\d{14}$/.test(d.siret) &&
-  (!d.presentation || d.presentation.length <= 2000) &&
+  !presentationEstTropLongue(d.presentation) &&
   (d.pointsAcces.length === 0 || d.pointsAcces.every((p) => p.length <= 200)) &&
   d.statutDeploiement.length > 0 &&
   d.typeService.length > 0 &&

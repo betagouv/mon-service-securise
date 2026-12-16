@@ -4,6 +4,11 @@
   import type { MiseAJour } from '../creationV2.api';
   import ListeChampTexte from './ListeChampTexte.svelte';
   import ChampOrganisation from '../../ui/ChampOrganisation.svelte';
+  import {
+    messageErreurPresentationTropLongue,
+    messageLongueurMaximalePresentation,
+    presentationEstTropLongue,
+  } from './presentation';
   import type {
     ActiviteExternalisee,
     AudienceCible,
@@ -157,7 +162,7 @@
       if (
         donnees.presentation &&
         donnees.presentation.length >= 1 &&
-        donnees.presentation.length <= 2000
+        !presentationEstTropLongue(donnees.presentation)
       )
         await champModifie('presentation', donnees.presentation);
     },
@@ -249,14 +254,14 @@
       rows={3}
       disabled={seulementNomServiceEditable}
       value={donnees.presentation}
-      status={donnees.presentation && donnees.presentation.length > 2000
+      status={presentationEstTropLongue(donnees.presentation)
         ? 'error'
         : 'info'}
-      infoMessage={donnees.presentation && donnees.presentation.length > 2000
+      infoMessage={presentationEstTropLongue(donnees.presentation)
         ? ''
-        : '2000 caractères maximum'}
-      errorMessage={donnees.presentation && donnees.presentation.length > 2000
-        ? 'La présentation ne doit pas dépasser 2000 caractères'
+        : messageLongueurMaximalePresentation}
+      errorMessage={presentationEstTropLongue(donnees.presentation)
+        ? messageErreurPresentationTropLongue
         : ''}
       onblur={metAJour.presentation}
     ></dsfr-textarea>

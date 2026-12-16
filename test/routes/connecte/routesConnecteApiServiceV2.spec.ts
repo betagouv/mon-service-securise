@@ -78,6 +78,24 @@ describe('Le serveur MSS des routes /api/service-v2/*', () => {
       expect(reponse.status).toBe(400);
     });
 
+    it('accepte une présentation de 4000 caractères', async () => {
+      const reponse = await testeur.put(`/api/service-v2/${idService}`, {
+        ...donneesDescriptionValide,
+        presentation: 'a'.repeat(4000),
+      });
+
+      expect(reponse.status).toBe(200);
+    });
+
+    it('jette une erreur 400 si la présentation dépasse 4000 caractères', async () => {
+      const reponse = await testeur.put(`/api/service-v2/${idService}`, {
+        ...donneesDescriptionValide,
+        presentation: 'a'.repeat(4001),
+      });
+
+      expect(reponse.status).toBe(400);
+    });
+
     it('demande au dépôt de données de mettre à jour le service', async () => {
       let donneeTransmises:
         | {

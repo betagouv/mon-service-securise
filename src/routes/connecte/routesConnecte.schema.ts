@@ -12,7 +12,7 @@ import { schemaService } from '../../http/schemas/service.schema.js';
 const reglesValidationsCommunesABrouillonEtDescription = {
   nomService: schemaService.nomService(),
   statutDeploiement: z.enum(Object.keys(questionsV2.statutDeploiement)),
-  presentation: z.string().trim().max(2000).optional(),
+  presentation: z.string().trim().max(4000).optional(),
   typeService: z
     .array(z.enum(Object.keys(questionsV2.typeDeService)))
     .nonempty(),

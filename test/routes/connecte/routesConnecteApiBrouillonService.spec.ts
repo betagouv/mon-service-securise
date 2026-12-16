@@ -76,8 +76,8 @@ describe('Le serveur MSS des routes /api/brouillon-service/*', () => {
     },
     {
       nomPropriete: 'presentation',
-      valeurCorrecte: undefined,
-      valeurIncorrecte: uneChaineDeCaracteres(2001, 'a'),
+      valeurCorrecte: uneChaineDeCaracteres(4000, 'a'),
+      valeurIncorrecte: uneChaineDeCaracteres(4001, 'a'),
     },
     {
       nomPropriete: 'pointsAcces',

@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { MiseAJour } from '../../creationV2.api';
   import { leBrouillon } from '../brouillon.store';
+  import {
+    messageErreurPresentationTropLongue,
+    messageLongueurMaximalePresentation,
+    presentationEstTropLongue,
+  } from '../presentation';
 
   interface Props {
     estComplete: boolean;
@@ -10,10 +15,10 @@
   let { estComplete = $bindable(), onChampModifie }: Props = $props();
 
   $effect(() => {
-    estComplete = ($leBrouillon.presentation?.length || 0) <= 2000;
+    estComplete = !presentationEstTropLongue($leBrouillon.presentation);
   });
   let estInvalide = $derived(
-    $leBrouillon.presentation && $leBrouillon.presentation.length > 2000
+    presentationEstTropLongue($leBrouillon.presentation)
   );
 
   const metAJourPresentation = (e: CustomEvent<string>) => {
@@ -31,10 +36,8 @@
   hideLabel
   value={$leBrouillon.presentation}
   status={estInvalide ? 'error' : 'info'}
-  infoMessage={estInvalide ? '' : '2000 caractères maximum'}
-  errorMessage={estInvalide
-    ? 'La présentation ne doit pas dépasser 2000 caractères'
-    : ''}
+  infoMessage={estInvalide ? '' : messageLongueurMaximalePresentation}
+  errorMessage={estInvalide ? messageErreurPresentationTropLongue : ''}
   onvaluechanged={metAJourPresentation}
   onblur={() =>
     onChampModifie({

@@ -110,8 +110,8 @@ describe('Le serveur MSS des routes /api/service/:id/simulation-migration-refere
     },
     {
       nomPropriete: 'presentation',
-      valeurCorrecte: undefined,
-      valeurIncorrecte: uneChaineDeCaracteres(2001, 'a'),
+      valeurCorrecte: uneChaineDeCaracteres(4000, 'a'),
+      valeurIncorrecte: uneChaineDeCaracteres(4001, 'a'),
     },
     {
       nomPropriete: 'pointsAcces',
