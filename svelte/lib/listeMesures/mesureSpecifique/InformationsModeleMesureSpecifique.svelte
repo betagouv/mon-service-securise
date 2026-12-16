@@ -26,11 +26,13 @@
       aideSaisie="Indiquez un intitulé clair pour votre mesure"
       label="Intitulé de la mesure"
       requis
+      maxlength={1000}
     />
     <ChampDeSaisie
       aideSaisie="Apportez des précisions sur la mesure"
       label="Description de la mesure"
       bind:contenu={donneesModeleMesure.descriptionLongue}
+      maxlength={2000}
     />
     <ListeDeroulante
       label="Catégorie"
