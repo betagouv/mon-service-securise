@@ -1294,5 +1294,130 @@ describe("L'adaptateur persistance Postgres", () => {
         expect(tags).toEqual([]);
       });
     });
+
+    describe('sur demande de sauvegarde des tags de plusieurs services', () => {
+      it('persiste les tags de chaque mesure de chaque service, en clair', async () => {
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('1'),
+            mesures: [
+              { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+              { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+            ],
+          },
+          {
+            idService: unUUID('2'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Backend'] }],
+          },
+        ]);
+
+        const lignes = await trx
+          .table('tags_mesures')
+          .select()
+          .orderBy(['id_service', 'id_mesure']);
+        expect(lignes).toEqual([
+          {
+            id_service: unUUID('1'),
+            id_mesure: 'RECENSEMENT.1',
+            tags: ['Pentest'],
+          },
+          {
+            id_service: unUUID('1'),
+            id_mesure: 'RECENSEMENT.2',
+            tags: ['API'],
+          },
+          {
+            id_service: unUUID('2'),
+            id_mesure: 'RECENSEMENT.1',
+            tags: ['Backend'],
+          },
+        ]);
+      });
+
+      it('remplace les tags des mesures déjà taguées', async () => {
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('1'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }],
+          },
+        ]);
+
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('1'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: [] }],
+          },
+        ]);
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toHaveLength(1);
+        expect(lignes[0].tags).toEqual([]);
+      });
+
+      it("ne fait rien s'il n'y a aucune mesure à sauvegarder", async () => {
+        await persistance.sauvegardeTagsDesServices([
+          { idService: unUUID('1'), mesures: [] },
+        ]);
+
+        const lignes = await trx.table('tags_mesures').select();
+        expect(lignes).toEqual([]);
+      });
+    });
+
+    describe('sur demande de lecture des tags de plusieurs services', () => {
+      it('retourne les tags regroupés par service, uniquement pour ces services', async () => {
+        await persistance.sauvegardeTagsDesServices([
+          {
+            idService: unUUID('1'),
+            mesures: [
+              { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+              { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+            ],
+          },
+          {
+            idService: unUUID('2'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Backend'] }],
+          },
+          {
+            idService: unUUID('3'),
+            mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Autre'] }],
+          },
+        ]);
+
+        const tags = await persistance.lisTagsDesServices([
+          unUUID('1'),
+          unUUID('2'),
+        ]);
+
+        expect(tags).toHaveLength(2);
+        expect(tags).toEqual(
+          expect.arrayContaining([
+            {
+              idService: unUUID('1'),
+              mesures: expect.arrayContaining([
+                { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+                { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+              ]),
+            },
+            {
+              idService: unUUID('2'),
+              mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Backend'] }],
+            },
+          ])
+        );
+      });
+
+      it("n'inclut pas les services dont aucune mesure n'est taguée", async () => {
+        const tags = await persistance.lisTagsDesServices([unUUID('1')]);
+
+        expect(tags).toEqual([]);
+      });
+
+      it("retourne une liste vide si aucun service n'est demandé", async () => {
+        const tags = await persistance.lisTagsDesServices([]);
+
+        expect(tags).toEqual([]);
+      });
+    });
   });
 });
