@@ -8,11 +8,12 @@ import {
   VolumetrieDonneesTraitees,
 } from '../../../donneesReferentielMesuresV2.js';
 import { schemaService } from '../../http/schemas/service.schema.js';
+import { saisieLibre } from '../../http/schemas/saisieLibre.schema.js';
 
 const reglesValidationsCommunesABrouillonEtDescription = {
   nomService: schemaService.nomService(),
   statutDeploiement: z.enum(Object.keys(questionsV2.statutDeploiement)),
-  presentation: z.string().trim().max(4000).optional(),
+  presentation: saisieLibre().trim().optional(),
   typeService: z
     .array(z.enum(Object.keys(questionsV2.typeDeService)))
     .nonempty(),
