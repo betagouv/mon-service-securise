@@ -39,6 +39,7 @@ import { DepotDonneesNotificationsTransactionnelles } from './depots/depotDonnee
 import { DepotDonneesClesApi } from './depots/depotDonneesClesApi.js';
 import { DepotDonneesGroupesServices } from './depots/depotDonneesGroupesServices.js';
 import { DepotDonneesTagsMesures } from './depots/depotDonneesTagsMesures.js';
+import { DepotDonneesTagsDuService } from './depots/depotDonneesTagsDuService.js';
 import { DepotDonneesGroupesEntites } from './depots/depotDonneesGroupesEntites.js';
 
 export type ConfigDepotDonnees = {
@@ -215,6 +216,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
   const depotTagsMesures = new DepotDonneesTagsMesures({
     persistance: adaptateurPersistanceTS,
     depotAutorisations,
+  });
+
+  const depotTagsDuService = new DepotDonneesTagsDuService({
+    persistance: adaptateurPersistanceTS,
   });
 
   const depotGroupesEntites = new DepotDonneesGroupesEntites({
@@ -551,6 +556,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
         depotGroupesServices
       ),
     sauvegardeTagsMesures: depotTagsMesures.sauvegarde.bind(depotTagsMesures),
+    tagsDuService: depotTagsDuService.lis.bind(depotTagsDuService),
+    tagsDesServices: depotTagsDuService.lisPlusieurs.bind(depotTagsDuService),
+    sauvegardeTagsDesServices:
+      depotTagsDuService.sauvegarde.bind(depotTagsDuService),
     tagsDeUtilisateur:
       depotTagsMesures.tagsDeUtilisateur.bind(depotTagsMesures),
     tagsDetaillesDeUtilisateur:
