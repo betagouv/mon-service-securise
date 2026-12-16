@@ -68,3 +68,11 @@ export const couvertureParModele = (
       .map(([idModele, mesures]) => [idModele, couvertureDesTags(mesures)])
       .filter(([, couverture]) => couverture.length > 0)
   );
+
+export const complementDeCouverture = ({
+  nombreServices,
+  nombreServicesPossibles,
+}: CouvertureTag): string | undefined =>
+  nombreServices < nombreServicesPossibles
+    ? `${nombreServices}/${nombreServicesPossibles} services`
+    : undefined;
