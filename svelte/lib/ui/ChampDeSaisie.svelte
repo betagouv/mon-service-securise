@@ -7,6 +7,7 @@
     aideSaisie?: string;
     requis?: boolean;
     tailleMinimale?: number;
+    maxlength?: number;
   }
 
   let {
@@ -15,6 +16,7 @@
     aideSaisie = '',
     requis = false,
     tailleMinimale = 3,
+    maxlength,
   }: Props = $props();
 </script>
 
@@ -27,7 +29,8 @@
     bind:value={contenu}
     rows={tailleMinimale}
     placeholder={aideSaisie}
-    required={requis}></textarea>
+    required={requis}
+    {maxlength}></textarea>
 </label>
 
 <style lang="scss">
