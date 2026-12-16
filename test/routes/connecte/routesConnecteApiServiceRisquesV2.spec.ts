@@ -119,6 +119,24 @@ describe('Les routes /service/:id/risques/v2', () => {
       expect(status).toBe(400);
     });
 
+    it('jette une erreur si `commentaire` dépasse 4000 caractères', async () => {
+      const { status } = await testeur.put('/api/service/456/risques/v2/R3', {
+        commentaire: 'a'.repeat(4001),
+      });
+
+      expect(status).toBe(400);
+    });
+
+    it('accepte un `commentaire` de 4000 caractères', async () => {
+      testeur.depotDonnees().metsAJourRisqueV2 = async () => {};
+
+      const { status } = await testeur.put('/api/service/456/risques/v2/R3', {
+        commentaire: 'a'.repeat(4000),
+      });
+
+      expect(status).toBe(204);
+    });
+
     it('jette une erreur si `graviteSurchargee` est invalide', async () => {
       const { status } = await testeur.put('/api/service/456/risques/v2/R3', {
         graviteSurchargee: -1,
@@ -206,6 +224,7 @@ describe('Les routes /service/:id/risques/v2', () => {
       { cle: 'idModele', valeur: 'V145OV1' },
       { cle: 'idModele', valeur: 'V14OV14' },
       { cle: 'description', valeur: 'a'.repeat(4001) },
+      { cle: 'commentaire', valeur: 'a'.repeat(4001) },
     ])(
       'jette une erreur si la propriété $cle est invalide',
       async ({ cle, valeur }) => {
@@ -230,6 +249,20 @@ describe('Les routes /service/:id/risques/v2', () => {
       const { status } = await testeur.post(
         '/api/service/456/risques/v2/specifiques',
         { ...donneesRisquesSpecifiquesValides, description: 'a'.repeat(4000) }
+      );
+
+      expect(status).toBe(201);
+    });
+
+    it('accepte un commentaire de 4000 caractères', async () => {
+      testeur.depotDonnees().ajouteRisqueSpecifiqueV2 = async () => ({
+        id: unUUID('RS'),
+        identifiantNumerique: 'RS1',
+      });
+
+      const { status } = await testeur.post(
+        '/api/service/456/risques/v2/specifiques',
+        { ...donneesRisquesSpecifiquesValides, commentaire: 'a'.repeat(4000) }
       );
 
       expect(status).toBe(201);
@@ -320,6 +353,7 @@ describe('Les routes /service/:id/risques/v2', () => {
       { cle: 'graviteBrute', valeur: 12 },
       { cle: 'commentaire', valeur: 1234 },
       { cle: 'description', valeur: 'a'.repeat(4001) },
+      { cle: 'commentaire', valeur: 'a'.repeat(4001) },
     ])(
       'jette une erreur si la propriété $cle est invalide',
       async ({ cle, valeur }) => {
@@ -342,6 +376,17 @@ describe('Les routes /service/:id/risques/v2', () => {
       );
 
       expect(status).toBe(400);
+    });
+
+    it('accepte un commentaire de 4000 caractères', async () => {
+      testeur.depotDonnees().metsAJourRisqueSpecifiqueV2 = async () => {};
+
+      const { status } = await testeur.put(
+        `/api/service/456/risques/v2/specifiques/${unUUIDRandom()}`,
+        { ...donneesRisquesSpecifiquesValides, commentaire: 'a'.repeat(4000) }
+      );
+
+      expect(status).toBe(200);
     });
 
     it('accepte une description de 4000 caractères', async () => {

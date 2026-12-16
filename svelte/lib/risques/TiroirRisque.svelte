@@ -246,7 +246,7 @@
                 bind:valeur={risque.commentaire}
                 aideSaisie="Apportez des précisions sur le risque"
                 lignes={4}
-                max={1000}
+                max={4000}
               />
             </ControleFormulaireTiroir>
           </div>

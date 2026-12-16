@@ -63,6 +63,14 @@ describe('Les routes API des risques spécifiques de services', () => {
         expect(status).toBe(400);
       });
 
+      it('si le commentaire dépasse 4000 caractères', async () => {
+        const { status } = await testeur.post(
+          '/api/service/456/risquesSpecifiques',
+          unePayloadValideSauf({ commentaire: 'a'.repeat(4001) })
+        );
+        expect(status).toBe(400);
+      });
+
       it('si la description dépasse 4000 caractères', async () => {
         const { status } = await testeur.post(
           '/api/service/456/risquesSpecifiques',
@@ -70,6 +78,14 @@ describe('Les routes API des risques spécifiques de services', () => {
         );
         expect(status).toBe(400);
       });
+    });
+
+    it('accepte un commentaire de 4000 caractères', async () => {
+      const { status } = await testeur.post(
+        '/api/service/456/risquesSpecifiques',
+        unePayloadValideSauf({ commentaire: 'a'.repeat(4000) })
+      );
+      expect(status).toBe(201);
     });
 
     it('accepte une description de 4000 caractères', async () => {
@@ -195,6 +211,14 @@ describe('Les routes API des risques spécifiques de services', () => {
         expect(status).toBe(400);
       });
 
+      it('si le commentaire dépasse 4000 caractères', async () => {
+        const { status } = await testeur.put(
+          `/api/service/456/risquesSpecifiques/${unUUIDRandom()}`,
+          unePayloadValideSauf({ commentaire: 'a'.repeat(4001) })
+        );
+        expect(status).toBe(400);
+      });
+
       it('si la description dépasse 4000 caractères', async () => {
         const { status } = await testeur.put(
           `/api/service/456/risquesSpecifiques/${unUUIDRandom()}`,
@@ -202,6 +226,17 @@ describe('Les routes API des risques spécifiques de services', () => {
         );
         expect(status).toBe(400);
       });
+    });
+
+    it('accepte un commentaire de 4000 caractères', async () => {
+      testeur.depotDonnees().metsAJourRisqueSpecifiqueDuService =
+        async () => {};
+
+      const { status } = await testeur.put(
+        `/api/service/456/risquesSpecifiques/${unUUIDRandom()}`,
+        unePayloadValideSauf({ commentaire: 'a'.repeat(4000) })
+      );
+      expect(status).toBe(200);
     });
 
     it('accepte une description de 4000 caractères', async () => {
