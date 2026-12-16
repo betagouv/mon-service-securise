@@ -10,11 +10,7 @@ import { DonneesChiffrees, UUID } from '../typesBasiques.js';
 import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
-import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
-import {
-  DonneesTagsMesureDuService,
-  TagDetaille,
-} from '../modeles/tagsMesure.types.js';
+import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 enum TABLES {
@@ -529,34 +525,6 @@ export class AdaptateurPostgresTS implements PersistanceTS {
     await this.knex(TABLES.ASSOCIATION_GROUPES_ENTITES)
       .where({ id_groupe: idGroupe })
       .delete();
-  }
-
-  async lisTagsMesuresDesServices(
-    idsServices: UUID[]
-  ): Promise<DonneesTagsMesureDuService[]> {
-    if (idsServices.length === 0) return [];
-
-    return this.knex(TABLES.TAGS_MESURES)
-      .select({ idService: 'id_service', idMesure: 'id_mesure', tags: 'tags' })
-      .whereIn('id_service', idsServices);
-  }
-
-  async sauvegardeTagsMesures(
-    idService: UUID,
-    donnees: DonneesTagsMesure[]
-  ): Promise<void> {
-    if (donnees.length === 0) return;
-
-    await this.knex(TABLES.TAGS_MESURES)
-      .insert(
-        donnees.map(({ idMesure, tags }) => ({
-          id_service: idService,
-          id_mesure: idMesure,
-          tags: JSON.stringify(tags),
-        }))
-      )
-      .onConflict(['id_service', 'id_mesure'])
-      .merge();
   }
 
   async lisTagsDesServices(

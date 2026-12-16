@@ -1,6 +1,6 @@
 import { UUID } from '../typesBasiques.js';
 import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
-import { Tag, TagsMesure } from '../modeles/tagsMesure.js';
+import { Tag } from '../modeles/tagsMesure.js';
 import { DepotDonneesAutorisation } from './depotDonneesAutorisations.interface.js';
 import { Autorisation } from '../modeles/autorisations/autorisation.js';
 import {
@@ -14,7 +14,7 @@ const { SECURISER } = Rubriques;
 
 const parOrdreAlphabetique = (a: Tag, b: Tag) => a.localeCompare(b, 'fr');
 
-export class DepotDonneesTagsMesures {
+export class DepotDonneesTagsDeUtilisateur {
   private readonly persistance: PersistanceTS;
   private readonly depotAutorisations: DepotDonneesAutorisation;
 
@@ -27,22 +27,6 @@ export class DepotDonneesTagsMesures {
   }) {
     this.persistance = persistance;
     this.depotAutorisations = depotAutorisations;
-  }
-
-  async tagsDesMesuresDesServices(
-    idUtilisateur: UUID,
-    idsServices: UUID[]
-  ): Promise<TagsMesure[]> {
-    const idsServicesEnEcriture = (
-      await this.idsServicesEnEcriture(idUtilisateur)
-    ).filter((idService) => idsServices.includes(idService));
-
-    const donnees = await this.persistance.lisTagsMesuresDesServices(
-      idsServicesEnEcriture
-    );
-    return donnees.map(({ idService, idMesure, tags }) =>
-      TagsMesure.hydrate(idService, { idMesure, tags })
-    );
   }
 
   async tagsDeUtilisateur(idUtilisateur: UUID): Promise<Tag[]> {
@@ -66,15 +50,5 @@ export class DepotDonneesTagsMesures {
     return autorisations
       .filter((a) => a.aLaPermission(ECRITURE, SECURISER))
       .map((a) => a.idService);
-  }
-
-  async sauvegarde(idService: UUID, tagsMesures: TagsMesure[]): Promise<void> {
-    await this.persistance.sauvegardeTagsMesures(
-      idService,
-      tagsMesures.map((t) => {
-        const { idMesure, tags } = t.donnees();
-        return { idMesure, tags };
-      })
-    );
   }
 }

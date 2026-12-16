@@ -8,10 +8,7 @@ import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
-import {
-  DonneesTagsMesureDuService,
-  TagDetaille,
-} from '../modeles/tagsMesure.types.js';
+import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 type DonneesPersistanceMemoire = {
@@ -299,28 +296,6 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     );
   }
 
-  async lisTagsMesuresDesServices(
-    idsServices: UUID[]
-  ): Promise<DonneesTagsMesureDuService[]> {
-    return idsServices.flatMap((idService) =>
-      (this.donnees.tagsMesures.get(idService) ?? []).map((donnees) => ({
-        idService,
-        ...donnees,
-      }))
-    );
-  }
-
-  async sauvegardeTagsMesures(
-    idService: UUID,
-    donnees: DonneesTagsMesure[]
-  ): Promise<void> {
-    const idsMesuresSauvegardees = donnees.map((d) => d.idMesure);
-    const autresMesures = (
-      this.donnees.tagsMesures.get(idService) ?? []
-    ).filter((t) => !idsMesuresSauvegardees.includes(t.idMesure));
-    this.donnees.tagsMesures.set(idService, [...autresMesures, ...donnees]);
-  }
-
   async lisTagsDesServices(
     idsServices: UUID[]
   ): Promise<DonneesTagsDuService[]> {
@@ -335,11 +310,15 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
   async sauvegardeTagsDesServices(
     donnees: DonneesTagsDuService[]
   ): Promise<void> {
-    await Promise.all(
-      donnees.map(({ idService, mesures }) =>
-        this.sauvegardeTagsMesures(idService, mesures)
-      )
-    );
+    donnees
+      .filter(({ mesures }) => mesures.length > 0)
+      .forEach(({ idService, mesures }) => {
+        const idsMesuresSauvegardees = mesures.map((m) => m.idMesure);
+        const autresMesures = (
+          this.donnees.tagsMesures.get(idService) ?? []
+        ).filter((m) => !idsMesuresSauvegardees.includes(m.idMesure));
+        this.donnees.tagsMesures.set(idService, [...autresMesures, ...mesures]);
+      });
   }
 
   async lisTagsDetaillesDesServices(
@@ -347,20 +326,21 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
   ): Promise<TagDetaille[]> {
     const detailsParTag = new Map<string, TagDetaille>();
 
-    (await this.lisTagsMesuresDesServices(idsServices)).forEach(
-      ({ idService, tags }) => {
-        tags.forEach((tag) => {
-          const detail = detailsParTag.get(tag) ?? {
-            tag,
-            idServices: [],
-            nombreMesures: 0,
-          };
-          if (!detail.idServices.includes(idService))
-            detail.idServices.push(idService);
-          detail.nombreMesures += 1;
-          detailsParTag.set(tag, detail);
-        });
-      }
+    (await this.lisTagsDesServices(idsServices)).forEach(
+      ({ idService, mesures }) =>
+        mesures.forEach(({ tags }) =>
+          tags.forEach((tag) => {
+            const detail = detailsParTag.get(tag) ?? {
+              tag,
+              idServices: [],
+              nombreMesures: 0,
+            };
+            if (!detail.idServices.includes(idService))
+              detail.idServices.push(idService);
+            detail.nombreMesures += 1;
+            detailsParTag.set(tag, detail);
+          })
+        )
     );
 
     return [...detailsParTag.values()];

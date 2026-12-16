@@ -38,7 +38,7 @@ import { ServiceCgu } from './serviceCgu.interface.js';
 import { DepotDonneesNotificationsTransactionnelles } from './depots/depotDonneesNotificationsTransactionnelles.js';
 import { DepotDonneesClesApi } from './depots/depotDonneesClesApi.js';
 import { DepotDonneesGroupesServices } from './depots/depotDonneesGroupesServices.js';
-import { DepotDonneesTagsMesures } from './depots/depotDonneesTagsMesures.js';
+import { DepotDonneesTagsDeUtilisateur } from './depots/depotDonneesTagsDeUtilisateur.js';
 import { DepotDonneesTagsDuService } from './depots/depotDonneesTagsDuService.js';
 import { DepotDonneesGroupesEntites } from './depots/depotDonneesGroupesEntites.js';
 
@@ -213,7 +213,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     busEvenements,
   });
 
-  const depotTagsMesures = new DepotDonneesTagsMesures({
+  const depotTagsDeUtilisateur = new DepotDonneesTagsDeUtilisateur({
     persistance: adaptateurPersistanceTS,
     depotAutorisations,
   });
@@ -555,17 +555,17 @@ const creeDepot = (config: ConfigDepotDonnees) => {
       depotGroupesServices.supprimeAssociationServicesAuGroupe.bind(
         depotGroupesServices
       ),
-    sauvegardeTagsMesures: depotTagsMesures.sauvegarde.bind(depotTagsMesures),
     tagsDuService: depotTagsDuService.lis.bind(depotTagsDuService),
     tagsDesServices: depotTagsDuService.lisPlusieurs.bind(depotTagsDuService),
     sauvegardeTagsDesServices:
       depotTagsDuService.sauvegarde.bind(depotTagsDuService),
-    tagsDeUtilisateur:
-      depotTagsMesures.tagsDeUtilisateur.bind(depotTagsMesures),
+    tagsDeUtilisateur: depotTagsDeUtilisateur.tagsDeUtilisateur.bind(
+      depotTagsDeUtilisateur
+    ),
     tagsDetaillesDeUtilisateur:
-      depotTagsMesures.tagsDetaillesDeUtilisateur.bind(depotTagsMesures),
-    tagsDesMesuresDesServices:
-      depotTagsMesures.tagsDesMesuresDesServices.bind(depotTagsMesures),
+      depotTagsDeUtilisateur.tagsDetaillesDeUtilisateur.bind(
+        depotTagsDeUtilisateur
+      ),
     nouveauGroupeEntites:
       depotGroupesEntites.nouveauGroupeEntites.bind(depotGroupesEntites),
     lisGroupesEntitesDe:

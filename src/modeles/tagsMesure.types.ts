@@ -1,9 +1,5 @@
 import { UUID } from '../typesBasiques.js';
-import { DonneesTagsMesure, Tag } from './tagsMesure.js';
-
-export type DonneesTagsMesureDuService = DonneesTagsMesure & {
-  idService: UUID;
-};
+import { Tag } from './tagsMesure.js';
 
 export type TagDetaille = {
   tag: Tag;

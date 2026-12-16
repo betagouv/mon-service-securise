@@ -5,11 +5,7 @@ import { NombreNotificationsParType } from '../notifications/rapportHebdomadaire
 import { DonneesCleApi } from '../modeles/cleApi.js';
 import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
-import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
-import {
-  DonneesTagsMesureDuService,
-  TagDetaille,
-} from '../modeles/tagsMesure.types.js';
+import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
 
 export interface PersistanceTS {
@@ -68,13 +64,6 @@ export interface PersistanceTS {
   supprimeAssociationEntitesAuGroupe: (
     idGroupe: UUID,
     sirets: string[]
-  ) => Promise<void>;
-  lisTagsMesuresDesServices: (
-    idsServices: UUID[]
-  ) => Promise<DonneesTagsMesureDuService[]>;
-  sauvegardeTagsMesures: (
-    idService: UUID,
-    donnees: DonneesTagsMesure[]
   ) => Promise<void>;
   lisTagsDesServices: (idsServices: UUID[]) => Promise<DonneesTagsDuService[]>;
   sauvegardeTagsDesServices: (donnees: DonneesTagsDuService[]) => Promise<void>;

@@ -185,11 +185,15 @@ describe("L'adaptateur persistance Postgres", () => {
     it("sait lire les tags des mesures d'un service", async () => {
       const idService = await insereService('siret-1');
       const autreService = await insereService('siret-2');
-      await persistanceTS.sauvegardeTagsMesures(idService, [
-        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
-      ]);
-      await persistanceTS.sauvegardeTagsMesures(autreService, [
-        { idMesure: 'RECENSEMENT.1', tags: ['Autre'] },
+      await persistanceTS.sauvegardeTagsDesServices([
+        {
+          idService,
+          mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] }],
+        },
+        {
+          idService: autreService,
+          mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Autre'] }],
+        },
       ]);
 
       const services = await persistance.servicesComplets({ idService });
