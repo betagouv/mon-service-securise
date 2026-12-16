@@ -34,6 +34,7 @@ import { routesConnecteApiServiceMesuresGenerales } from './routesConnecteApiSer
 import { routesConnecteApiServiceDescription } from './routesConnecteApiServiceDescription.js';
 import { routesConnecteApiServiceRolesReponsaibilites } from './routesConnecteApiServiceRolesReponsabilites.js';
 import routesConnecteApiServiceRisquesV2 from './routesConnecteApiServiceRisquesV2.js';
+import { routesConnecteApiServiceTagsMesures } from './routesConnecteApiServiceTagsMesures.js';
 import { ObjetGetServiceComplet } from '../../modeles/objetsApi/objetGetServiceComplet.js';
 
 const { ECRITURE, LECTURE } = Permissions;
@@ -144,6 +145,8 @@ const routesConnecteApiService = ({
   routes.use(
     routesConnecteApiServiceRolesReponsaibilites({ depotDonnees, middleware })
   );
+
+  routes.use(routesConnecteApiServiceTagsMesures({ depotDonnees, middleware }));
 
   routes.get(
     '/:id',

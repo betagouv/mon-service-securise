@@ -4,15 +4,21 @@ import {
   Permissions,
   Rubriques,
 } from '../../../src/modeles/autorisations/gestionDroits.ts';
-import { Tag, TagsMesure } from '../../../src/modeles/tagsMesure.ts';
+import { Tag } from '../../../src/modeles/tagsMesure.ts';
+import {
+  DonneesTagsDuService,
+  TagsDuService,
+} from '../../../src/modeles/tagsDuService.ts';
 import { unUUID } from '../../constructeurs/UUID.ts';
 import { UUID } from '../../../src/typesBasiques.ts';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
 
-describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
+describe('Le serveur MSS des routes privées /api/service/:id/tags-mesures', () => {
   const testeur = testeurMSS();
+  const idService = unUUID('S');
+  const url = `/api/service/${idService}/tags-mesures`;
 
   beforeEach(async () => {
     await testeur.initialise();
@@ -22,22 +28,24 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
     beforeEach(() => {
       testeur.middleware().reinitialise({
         idUtilisateur: 'U1',
+        serviceARenvoyer: unService().avecId(idService).construis(),
         featureFlags: { avecTagsMesures: false },
       });
     });
 
     it('répond 404', async () => {
-      const reponse = await testeur.get('/api/tags-mesures');
+      const reponse = await testeur.put(url, {
+        mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }],
+      });
 
       expect(reponse.status).toBe(404);
     });
   });
 
-  describe('quand requête PUT sur `/api/tags-mesures/service/:id`', () => {
-    const idService = unUUID('S');
-    const url = `/api/tags-mesures/service/${idService}`;
-    let idServiceRecu: UUID | undefined;
-    let tagsSauvegardes: TagsMesure[];
+  describe('quand requête PUT sur `/api/service/:id/tags-mesures`', () => {
+    let tagsExistants: TagsDuService;
+    let idServiceLu: UUID | undefined;
+    let sauvegardes: DonneesTagsDuService[];
 
     beforeEach(() => {
       testeur.middleware().reinitialise({
@@ -45,20 +53,26 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
         serviceARenvoyer: unService().avecId(idService).construis(),
         featureFlags: { avecTagsMesures: true },
       });
-      idServiceRecu = undefined;
-      tagsSauvegardes = [];
-      testeur.depotDonnees().sauvegardeTagsMesures = async (
-        idServiceSauvegarde: UUID,
-        tagsMesures: TagsMesure[]
+      tagsExistants = TagsDuService.hydrate(idService, []);
+      idServiceLu = undefined;
+      sauvegardes = [];
+      testeur.depotDonnees().tagsDuService = async (idServiceDemande: UUID) => {
+        idServiceLu = idServiceDemande;
+        return tagsExistants;
+      };
+      testeur.depotDonnees().sauvegardeTagsDesServices = async (
+        tagsDesServices: TagsDuService[]
       ) => {
-        idServiceRecu = idServiceSauvegarde;
-        tagsSauvegardes.push(...tagsMesures);
+        sauvegardes.push(...tagsDesServices.map((t) => t.donnees()));
       };
     });
 
     const unePayloadAvec = (tags: Tag[] = ['Pentest']) => ({
       mesures: [{ idMesure: 'RECENSEMENT.1', tags }],
     });
+
+    const tagsSauvegardesDe = (idMesure: string) =>
+      sauvegardes[0].mesures.find((m) => m.idMesure === idMesure)?.tags;
 
     it("vérifie que l'utilisateur a accepté les CGU", async () => {
       await testeur
@@ -79,7 +93,7 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
         );
     });
 
-    it('sauvegarde les tags de chaque mesure reçue', async () => {
+    it('applique les tags de chaque mesure reçue aux tags du service, puis les sauvegarde', async () => {
       const reponse = await testeur.put(url, {
         mesures: [
           { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
@@ -88,23 +102,38 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
       });
 
       expect(reponse.status).toBe(200);
-      expect(idServiceRecu).toBe(idService);
-      expect(tagsSauvegardes.map((t) => t.donnees())).toEqual([
-        { idService, idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
-        { idService, idMesure: unUUID('M'), tags: ['Spécifique'] },
+      expect(idServiceLu).toBe(idService);
+      expect(sauvegardes).toEqual([
+        {
+          idService,
+          mesures: [
+            { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+            { idMesure: unUUID('M'), tags: ['Spécifique'] },
+          ],
+        },
       ]);
+    });
+
+    it('conserve les tags des autres mesures du service', async () => {
+      tagsExistants = TagsDuService.hydrate(idService, [
+        { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ]);
+
+      await testeur.put(url, unePayloadAvec(['Pentest']));
+
+      expect(tagsSauvegardesDe('RECENSEMENT.2')).toEqual(['API']);
     });
 
     it('nettoie les tags reçus des espaces superflus et des doublons', async () => {
       await testeur.put(url, unePayloadAvec([' Pentest ', 'Pentest', 'API']));
 
-      expect(tagsSauvegardes[0].donnees().tags).toEqual(['Pentest', 'API']);
+      expect(tagsSauvegardesDe('RECENSEMENT.1')).toEqual(['Pentest', 'API']);
     });
 
     it('distingue les tags qui ne diffèrent que par la casse', async () => {
       await testeur.put(url, unePayloadAvec(['Prod', 'prod']));
 
-      expect(tagsSauvegardes[0].donnees().tags).toEqual(['Prod', 'prod']);
+      expect(tagsSauvegardesDe('RECENSEMENT.1')).toEqual(['Prod', 'prod']);
     });
 
     describe('jette une erreur 400 si…', () => {
@@ -135,7 +164,7 @@ describe('Le serveur MSS des routes privées /api/tags-mesures', () => {
         const reponse = await testeur.put(url, payload);
 
         expect(reponse.status).toBe(400);
-        expect(tagsSauvegardes).toHaveLength(0);
+        expect(sauvegardes).toHaveLength(0);
       });
     });
   });
