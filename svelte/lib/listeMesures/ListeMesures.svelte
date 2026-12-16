@@ -51,6 +51,9 @@
     type ReferentielExterne,
   } from '../referentielsExternesDeMesures/referentielsExternes';
   import EncartApplicationMesuresAServices from './applicationMesuresAServices/EncartApplicationMesuresAServices.svelte';
+  import ListeTags from '../ui/ListeTags.svelte';
+  import { featureFlags } from '../ui/stores/featureFlags.store';
+  import { couvertureParModele } from './tags/couvertureTags';
 
   interface Props {
     statuts: ReferentielStatut;
@@ -281,6 +284,13 @@
     return config;
   });
 
+  let couvertureDesTags = $derived(
+    couvertureParModele($servicesAvecMesuresAssociees)
+  );
+
+  const tagsDuModele = (idModele: string) =>
+    couvertureDesTags[idModele]?.map(({ tag }) => tag) ?? [];
+
   const estModeleMesureGenerale = (
     modeleMesure: ModeleDeMesure
   ): modeleMesure is Extract<ModeleDeMesure, { type: 'generale' }> =>
@@ -470,6 +480,9 @@
             identifiant={donnee.identifiantNumerique}
           />
         </div>
+        {#if $featureFlags.avecTagsMesures && tagsDuModele(donnee.id).length > 0}
+          <ListeTags tags={tagsDuModele(donnee.id)} />
+        {/if}
       </div>
     {:else if colonne.cle === 'servicesAssocies'}
       <div class="services-associes">
