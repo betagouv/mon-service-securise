@@ -215,6 +215,15 @@ describe('Les routes des mesures spécifiques de service', () => {
 
         expect(status).toBe(400);
       });
+
+      it('les modalités dépassent 4000 caractères', async () => {
+        const { status } = await testeur.put(
+          `/api/service/456/mesuresSpecifiques/${unUUIDRandom()}`,
+          unePayloadValideSauf({ modalites: 'a'.repeat(4001) })
+        );
+
+        expect(status).toBe(400);
+      });
     });
 
     describe('… mais accepte une payload avec', () => {
@@ -229,6 +238,15 @@ describe('Les routes des mesures spécifiques de service', () => {
         const { status } = await testeur.put(
           `/api/service/456/mesuresSpecifiques/${unUUIDRandom()}`,
           unePayloadValideSauf(donneesDuTest)
+        );
+
+        expect(status).toBe(200);
+      });
+
+      it('des modalités de 4000 caractères', async () => {
+        const { status } = await testeur.put(
+          `/api/service/456/mesuresSpecifiques/${unUUIDRandom()}`,
+          unePayloadValideSauf({ modalites: 'a'.repeat(4000) })
         );
 
         expect(status).toBe(200);

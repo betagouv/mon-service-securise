@@ -40,7 +40,7 @@
     bind:contenu={precision}
     label="Précision sur la mesure"
     aideSaisie="Apportez des précisions sur la mesure, ses modalités de mise en oeuvre, etc."
-    maxlength={3000}
+    maxlength={4000}
   />
 </div>
 

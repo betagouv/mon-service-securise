@@ -115,7 +115,7 @@
     <textarea
       rows="6"
       bind:value={$store.mesureEditee.mesure.modalites}
-      maxlength="3000"
+      maxlength="4000"
       id="details"
       placeholder="Apportez des précisions sur la mesure, ses modalités de mise en œuvre, etc."
       readonly={estLectureSeule}></textarea>
