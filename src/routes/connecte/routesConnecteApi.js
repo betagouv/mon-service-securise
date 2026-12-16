@@ -136,12 +136,13 @@ const routesConnecteApi = ({
           const mesuresAssociees = Object.fromEntries(
             Object.entries(mesuresGenerales).map(
               ([idMesure, donneesMesure]) => {
-                const { statut, modalites } = donneesMesure;
+                const { statut, modalites, tags } = donneesMesure;
                 return [
                   idMesure,
                   {
                     ...(statut && { statut }),
                     ...(modalites && { modalites }),
+                    tags,
                   },
                 ];
               }
