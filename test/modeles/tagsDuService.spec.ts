@@ -57,6 +57,11 @@ describe("Les tags des mesures d'un service", () => {
     });
   });
 
+  it('savent dire si une de leurs mesures porte un tag', () => {
+    expect(tagsDuService().possede('API')).toBe(true);
+    expect(tagsDuService().possede('Backend')).toBe(false);
+  });
+
   it('savent supprimer un tag de toutes les mesures', () => {
     const tags = tagsDuService();
 

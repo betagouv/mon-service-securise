@@ -40,6 +40,10 @@ export class TagsDuService {
     this.#tagsParMesure.set(idMesure, sansDoublons(tags));
   }
 
+  possede(tag: Tag): boolean {
+    return [...this.#tagsParMesure.values()].some((tags) => tags.includes(tag));
+  }
+
   supprime(cible: Tag) {
     this.#transformeChaqueMesure((tags) => tags.filter((t) => t !== cible));
   }

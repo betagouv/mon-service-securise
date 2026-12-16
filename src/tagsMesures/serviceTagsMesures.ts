@@ -1,0 +1,60 @@
+import { UUID } from '../typesBasiques.js';
+import { DepotDonnees } from '../depotDonnees.interface.js';
+import { Autorisation } from '../modeles/autorisations/autorisation.js';
+import {
+  Permissions,
+  Rubriques,
+} from '../modeles/autorisations/gestionDroits.js';
+import { Tag } from '../modeles/tagsMesure.js';
+import { TagsDuService } from '../modeles/tagsDuService.js';
+
+const { ECRITURE } = Permissions;
+const { SECURISER } = Rubriques;
+
+export class ServiceTagsMesures {
+  private readonly depotDonnees: DepotDonnees;
+
+  constructor({ depotDonnees }: { depotDonnees: DepotDonnees }) {
+    this.depotDonnees = depotDonnees;
+  }
+
+  async renomme(idUtilisateur: UUID, avant: Tag, apres: Tag): Promise<void> {
+    await this.appliqueModificationAuxServicesAutorises(
+      avant,
+      idUtilisateur,
+      (tags) => tags.renomme(avant, apres)
+    );
+  }
+
+  async supprime(idUtilisateur: UUID, tag: Tag): Promise<void> {
+    await this.appliqueModificationAuxServicesAutorises(
+      tag,
+      idUtilisateur,
+      (tags) => tags.supprime(tag)
+    );
+  }
+
+  private async appliqueModificationAuxServicesAutorises(
+    tag: Tag,
+    idUtilisateur: UUID,
+    modification: (tags: TagsDuService) => void
+  ): Promise<void> {
+    const tagsDesServices = await this.depotDonnees.tagsDesServices(
+      await this.idsServicesEnEcriture(idUtilisateur)
+    );
+
+    const concernes = tagsDesServices.filter((t) => t.possede(tag));
+    concernes.forEach(modification);
+
+    await this.depotDonnees.sauvegardeTagsDesServices(concernes);
+  }
+
+  private async idsServicesEnEcriture(idUtilisateur: UUID): Promise<UUID[]> {
+    const autorisations: Autorisation[] =
+      await this.depotDonnees.autorisations(idUtilisateur);
+
+    return autorisations
+      .filter((a) => a.aLaPermission(ECRITURE, SECURISER))
+      .map((a) => a.idService);
+  }
+}

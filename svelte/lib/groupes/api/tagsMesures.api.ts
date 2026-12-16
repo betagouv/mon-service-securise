@@ -13,19 +13,13 @@ export const lisTagsDetailles = async (): Promise<TagDetaille[]> => {
   return reponse.data;
 };
 
-export const supprimeTag = async ({ tag, idServices }: TagDetaille) => {
-  await axios.delete('/api/utilisateur/tags-mesures', {
-    data: { tag, idServices },
-  });
+const urlDuTag = (tag: string) =>
+  `/api/utilisateur/tags-mesures/${encodeURIComponent(tag)}`;
+
+export const supprimeTag = async ({ tag }: TagDetaille) => {
+  await axios.delete(urlDuTag(tag));
 };
 
-export const renommeTag = async (
-  { tag, idServices }: TagDetaille,
-  nouveauNom: string
-) => {
-  await axios.patch('/api/utilisateur/tags-mesures', {
-    avant: tag,
-    apres: nouveauNom,
-    idServices,
-  });
+export const renommeTag = async ({ tag }: TagDetaille, nouveauNom: string) => {
+  await axios.patch(urlDuTag(tag), { apres: nouveauNom });
 };
