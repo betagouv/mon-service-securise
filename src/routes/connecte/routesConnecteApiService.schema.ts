@@ -45,12 +45,12 @@ export const schemaPutMesureSpecifique = (
 export const schemaPutRisqueGeneral = (referentielV2: ReferentielV2) => ({
   niveauGravite: schemaRisqueGeneral.niveauGravite(referentielV2),
   niveauVraisemblance: schemaRisqueGeneral.niveauVraisemblance(referentielV2),
-  commentaire: z.string().max(1000).optional(),
+  commentaire: z.string().max(4000).optional(),
   desactive: z.boolean().optional(),
 });
 
 export const schemaPutRisqueGeneralV2 = (referentielV2: ReferentielV2) => ({
-  commentaire: z.string().max(1000).optional(),
+  commentaire: z.string().max(4000).optional(),
   desactive: z.boolean().optional(),
   graviteSurchargee: schemaRisqueSpecifiqueV2
     .niveauGravite(referentielV2)
@@ -66,7 +66,7 @@ export const schemaPostRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
     schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   gravite: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
   graviteBrute: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
-  commentaire: z.string().max(1000).optional(),
+  commentaire: z.string().max(4000).optional(),
   idModele: z
     .string()
     .regex(/^V\d\d?OV\d$/)
@@ -82,5 +82,5 @@ export const schemaPutRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
     schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   gravite: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
   graviteBrute: schemaRisqueSpecifiqueV2.niveauGravite(referentielV2),
-  commentaire: z.string().max(1000).optional(),
+  commentaire: z.string().max(4000).optional(),
 });

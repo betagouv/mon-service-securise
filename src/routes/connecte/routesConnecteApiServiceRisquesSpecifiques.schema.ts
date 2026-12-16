@@ -6,7 +6,7 @@ export const schemaPostRisqueSpecifique = (referentielV2: ReferentielV2) => ({
   niveauGravite: schemaRisqueSpecifique.niveauGravite(referentielV2),
   niveauVraisemblance:
     schemaRisqueSpecifique.niveauVraisemblance(referentielV2),
-  commentaire: z.string().max(1000),
+  commentaire: z.string().max(4000),
   description: z.string().max(4000),
   intitule: z.string().trim().min(1).max(400),
   categories: z
@@ -18,7 +18,7 @@ export const schemaPutRisqueSpecifique = (referentielV2: ReferentielV2) => ({
   niveauGravite: schemaRisqueSpecifique.niveauGravite(referentielV2),
   niveauVraisemblance:
     schemaRisqueSpecifique.niveauVraisemblance(referentielV2),
-  commentaire: z.string().max(1000),
+  commentaire: z.string().max(4000),
   description: z.string().max(4000),
   intitule: z.string().trim().min(1).max(400),
   categories: z

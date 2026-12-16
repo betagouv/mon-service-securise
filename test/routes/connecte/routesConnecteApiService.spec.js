@@ -83,6 +83,32 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
         expect(status).to.be(400);
       });
+
+      it('le commentaire dépasse 4000 caractères', async () => {
+        const { status } = await testeur.put(
+          '/api/service/456/risques/indisponibiliteService',
+          {
+            niveauGravite: '',
+            niveauVraisemblance: '',
+            commentaire: 'a'.repeat(4001),
+          }
+        );
+
+        expect(status).to.be(400);
+      });
+    });
+
+    it('accepte un commentaire de 4000 caractères', async () => {
+      const { status } = await testeur.put(
+        '/api/service/456/risques/indisponibiliteService',
+        {
+          niveauGravite: '',
+          niveauVraisemblance: '',
+          commentaire: 'a'.repeat(4000),
+        }
+      );
+
+      expect(status).to.be(200);
     });
 
     it('accepte des niveaux vides (pour les remettre à zéro)', async () => {

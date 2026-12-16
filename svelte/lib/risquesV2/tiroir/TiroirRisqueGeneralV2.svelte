@@ -152,7 +152,7 @@
             disabled={estLectureSeule}
             hint="Apportez des précisions sur le risque"
             onvaluechanged={metsAJourCommentaire}
-            maxlength="1000"
+            maxlength="4000"
             rows="8"
           ></dsfr-textarea>
         </div>
