@@ -1,0 +1,92 @@
+import { unUUID } from '../constructeurs/UUID.ts';
+import { TagsDuService } from '../../src/modeles/tagsDuService.ts';
+
+describe("Les tags des mesures d'un service", () => {
+  const tagsDuService = () =>
+    TagsDuService.hydrate(unUUID('S'), [
+      { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+      { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+    ]);
+
+  it('sont identifiés par le service', () => {
+    expect(tagsDuService().idService).toBe(unUUID('S'));
+  });
+
+  it('exposent leurs données, mesure par mesure', () => {
+    expect(tagsDuService().donnees()).toEqual({
+      idService: unUUID('S'),
+      mesures: [
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'API'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['API'] },
+      ],
+    });
+  });
+
+  describe("sur l'application de tags à une mesure", () => {
+    it('remplacent les tags de la mesure', () => {
+      const tags = tagsDuService();
+
+      tags.applique('RECENSEMENT.1', ['Backend']);
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Backend'],
+      });
+    });
+
+    it("ajoutent la mesure si elle n'avait pas encore de tags", () => {
+      const tags = tagsDuService();
+
+      tags.applique('RECENSEMENT.3', ['Backend']);
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.3',
+        tags: ['Backend'],
+      });
+    });
+
+    it('ne laissent pas de doublons', () => {
+      const tags = tagsDuService();
+
+      tags.applique('RECENSEMENT.1', ['Backend', 'Backend']);
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.1',
+        tags: ['Backend'],
+      });
+    });
+  });
+
+  it('savent supprimer un tag de toutes les mesures', () => {
+    const tags = tagsDuService();
+
+    tags.supprime('API');
+
+    expect(tags.donnees().mesures).toEqual([
+      { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      { idMesure: 'RECENSEMENT.2', tags: [] },
+    ]);
+  });
+
+  it('savent renommer un tag dans toutes les mesures', () => {
+    const tags = tagsDuService();
+
+    tags.renomme('API', 'GraphQL');
+
+    expect(tags.donnees().mesures).toEqual([
+      { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'GraphQL'] },
+      { idMesure: 'RECENSEMENT.2', tags: ['GraphQL'] },
+    ]);
+  });
+
+  it('savent renommer sans laisser de doublons', () => {
+    const tags = tagsDuService();
+
+    tags.renomme('API', 'Pentest');
+
+    expect(tags.donnees().mesures).toEqual([
+      { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
+      { idMesure: 'RECENSEMENT.2', tags: ['Pentest'] },
+    ]);
+  });
+});
