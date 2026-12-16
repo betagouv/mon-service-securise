@@ -44,7 +44,6 @@ import { routesConnecteApiExplicationRisquesV2 } from './routesConnecteApiExplic
 import { routesConnecteApiAdmin } from './routesConnecteApiAdmin.js';
 import { routesConnecteApiCleApi } from './routesConnecteApiCleApi.js';
 import { routesConnecteApiGroupesServices } from './routesConnecteApiGroupesServices.js';
-import { routesConnecteApiTagsMesures } from './routesConnecteApiTagsMesures.js';
 import { ProcedureSuppressionContributeur } from '../../modeles/autorisations/procedureSuppressionContributeur.js';
 
 const { ECRITURE, LECTURE } = Permissions;
@@ -416,12 +415,6 @@ const routesConnecteApi = ({
     '/groupes-services',
     middleware.verificationAcceptationCGU,
     routesConnecteApiGroupesServices({ depotDonnees })
-  );
-
-  routes.use(
-    '/tags-mesures',
-    middleware.verificationAcceptationCGU,
-    routesConnecteApiTagsMesures({ depotDonnees, middleware })
   );
 
   routes.use(

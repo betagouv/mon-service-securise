@@ -73,5 +73,5 @@ export const appliqueTagsMesures = async (
   idService: IdService,
   mesures: { idMesure: string; tags: string[] }[]
 ) => {
-  await axios.put(`/api/tags-mesures/service/${idService}`, { mesures });
+  await axios.put(`/api/service/${idService}/tags-mesures`, { mesures });
 };
