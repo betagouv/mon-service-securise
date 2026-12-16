@@ -37,6 +37,7 @@ export type PersonnalisationMesure = {
   modalites?: string;
   id?: string;
   type?: 'generale' | 'specifique';
+  tags?: string[];
 };
 
 export type ServiceAvecMesuresAssociees = {

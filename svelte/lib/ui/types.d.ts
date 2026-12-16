@@ -122,6 +122,7 @@ export type MesureSpecifique = {
   responsables: string[];
   statut: StatutMesure;
   modalites: string;
+  tags?: string[];
 };
 
 //eslint-disable-next-line @typescript-eslint/no-explicit-any
