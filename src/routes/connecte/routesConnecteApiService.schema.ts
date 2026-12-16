@@ -59,7 +59,7 @@ export const schemaPutRisqueGeneralV2 = (referentielV2: ReferentielV2) => ({
 
 export const schemaPostRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
   intitule: z.string().min(1).max(1000),
-  description: z.string().max(2000).optional(),
+  description: z.string().max(4000).optional(),
   categories: schemaRisqueSpecifiqueV2.categories(referentielV2),
   vraisemblance: schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   vraisemblanceBrute:
@@ -75,7 +75,7 @@ export const schemaPostRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
 
 export const schemaPutRisqueSpecifiqueV2 = (referentielV2: ReferentielV2) => ({
   intitule: z.string().min(1).max(1000),
-  description: z.string().max(2000).optional(),
+  description: z.string().max(4000).optional(),
   categories: schemaRisqueSpecifiqueV2.categories(referentielV2),
   vraisemblance: schemaRisqueSpecifiqueV2.niveauVraisemblance(referentielV2),
   vraisemblanceBrute:

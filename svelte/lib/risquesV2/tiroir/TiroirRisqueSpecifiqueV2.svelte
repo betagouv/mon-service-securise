@@ -221,7 +221,7 @@
               value={donneesRisque.description}
               onvaluechanged={metsAJourDescription}
               disabled={estLectureSeule}
-              maxlength="2000"
+              maxlength="4000"
             ></dsfr-textarea>
           </p>
           <p>

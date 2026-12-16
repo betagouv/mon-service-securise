@@ -62,6 +62,22 @@ describe('Les routes API des risques spécifiques de services', () => {
         );
         expect(status).toBe(400);
       });
+
+      it('si la description dépasse 4000 caractères', async () => {
+        const { status } = await testeur.post(
+          '/api/service/456/risquesSpecifiques',
+          unePayloadValideSauf({ description: 'a'.repeat(4001) })
+        );
+        expect(status).toBe(400);
+      });
+    });
+
+    it('accepte une description de 4000 caractères', async () => {
+      const { status } = await testeur.post(
+        '/api/service/456/risquesSpecifiques',
+        unePayloadValideSauf({ description: 'a'.repeat(4000) })
+      );
+      expect(status).toBe(201);
     });
 
     it("délègue au dépôt de donnée l'ajout du risque", async () => {
@@ -178,6 +194,25 @@ describe('Les routes API des risques spécifiques de services', () => {
         );
         expect(status).toBe(400);
       });
+
+      it('si la description dépasse 4000 caractères', async () => {
+        const { status } = await testeur.put(
+          `/api/service/456/risquesSpecifiques/${unUUIDRandom()}`,
+          unePayloadValideSauf({ description: 'a'.repeat(4001) })
+        );
+        expect(status).toBe(400);
+      });
+    });
+
+    it('accepte une description de 4000 caractères', async () => {
+      testeur.depotDonnees().metsAJourRisqueSpecifiqueDuService =
+        async () => {};
+
+      const { status } = await testeur.put(
+        `/api/service/456/risquesSpecifiques/${unUUIDRandom()}`,
+        unePayloadValideSauf({ description: 'a'.repeat(4000) })
+      );
+      expect(status).toBe(200);
     });
 
     it('renvoi une erreur 404 si le risque est introuvable', async () => {
