@@ -47,7 +47,7 @@ export const schemaService = {
       siret: schemaSiret.siret(),
     }),
   pointsAcces: () => tableauDeDescription,
-  presentation: () => z.string().max(2000),
+  presentation: () => z.string().max(4000),
   provenanceService: (referentiel: TousReferentiels) =>
     clesDe(referentiel.provenancesService()),
   statutDeploiement: (referentiel: TousReferentiels) =>
