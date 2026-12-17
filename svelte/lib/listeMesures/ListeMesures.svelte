@@ -490,6 +490,16 @@
           <TableauVideAucunResultat onclick={effaceRechercheEtFiltres} />
         {:else}
           <div class="barre-outils-tableau">
+            <span class="nombre-selection">
+              {#if clesMesuresSelectionnees.length > 0}
+                {clesMesuresSelectionnees.length}
+                {singulierPluriel(
+                  'mesure sélectionnée',
+                  'mesures sélectionnées',
+                  clesMesuresSelectionnees.length
+                )}
+              {/if}
+            </span>
             <dsfr-button
               label="Taguer les mesures"
               kind="tertiary-no-outline"
@@ -686,7 +696,17 @@
 
   .barre-outils-tableau {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 16px;
+
+    .nombre-selection {
+      margin-right: auto;
+      font-size: 0.875rem;
+      line-height: 1.5rem;
+      color: #666666;
+      white-space: nowrap;
+    }
   }
 
   .services-associes {
