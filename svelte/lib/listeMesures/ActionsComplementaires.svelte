@@ -63,7 +63,7 @@
       />
       {#if !$peutAjouterModelesMesureSpecifique}
         <Infobulle
-          contenu="Vous avez atteint la limite maximale de ${capaciteAjoutDeMesure.nombreMaximum} mesures. Pour ajouter des mesures, veuillez d'abord en supprimer."
+          contenu="Vous avez atteint la limite maximale de {capaciteAjoutDeMesure.nombreMaximum} mesures. Pour ajouter des mesures, veuillez d'abord en supprimer."
         />
       {/if}
     </div>
@@ -100,6 +100,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
   }
 </style>
