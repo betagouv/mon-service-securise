@@ -43,9 +43,7 @@
 
 <style lang="scss">
   .filtre-version {
-    padding: 12px;
     color: var(--bleu-mise-en-avant);
-    border-bottom: 1px solid #dddddd;
 
     div {
       display: flex;
