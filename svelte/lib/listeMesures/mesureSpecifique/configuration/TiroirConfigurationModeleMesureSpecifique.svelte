@@ -29,6 +29,8 @@
   import { modaleRapportStore } from '../../modificationStatutPrecision/rapport/modaleRapport.store';
   import ConfirmationModificationModeleMesureSpecifique from '../modification/ConfirmationModificationModeleMesureSpecifique.svelte';
   import TiroirSuppressionModeleMesureSpecifique from '../suppression/TiroirSuppressionModeleMesureSpecifique.svelte';
+  import EnteteTiroir from './EnteteTiroir.svelte';
+  import { untrack } from 'svelte';
 
   export const titre: string = 'Configurer la mesure';
   export const sousTitre: string =
@@ -90,6 +92,11 @@
     referentielTypesService,
     ongletActif = $bindable('servicesAssocies'),
   }: Props = $props();
+
+  export const composantEntete = EnteteTiroir;
+  export const propsComposantEntete = {
+    idModele: untrack(() => modeleMesure.id),
+  };
 
   let donneesModeleMesureEdite = $state($state.snapshot(modeleMesure));
   let mesureAEteEditee = $derived(
