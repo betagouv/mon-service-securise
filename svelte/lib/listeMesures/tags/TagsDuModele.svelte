@@ -2,7 +2,7 @@
   import ListeTags from '../../ui/ListeTags.svelte';
   import { featureFlags } from '../../ui/stores/featureFlags.store';
   import { couvertureDesTags } from './couvertureDesTags.store';
-  import { complementDeCouverture } from './couvertureTags';
+  import { ratio } from './couvertureTags';
 
   interface Props {
     idModele: string;
@@ -13,7 +13,7 @@
   let tags = $derived(
     ($couvertureDesTags[idModele] ?? []).map((couverture) => ({
       tag: couverture.tag,
-      complement: complementDeCouverture(couverture),
+      complement: ratio(couverture),
     }))
   );
 </script>

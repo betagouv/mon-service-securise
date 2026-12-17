@@ -69,7 +69,7 @@ export const couvertureParModele = (
       .filter(([, couverture]) => couverture.length > 0)
   );
 
-export const complementDeCouverture = ({
+export const ratio = ({
   nombreServices,
   nombreServicesPossibles,
 }: CouvertureTag): string | undefined =>
