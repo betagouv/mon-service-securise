@@ -26,7 +26,6 @@
     type DonneesModificationAAppliquer,
   } from '../../modificationStatutPrecision/etapes/EtapesModificationMultipleStatutPrecision.svelte';
   import type { ServiceAssocie } from '../../mesureGenerale/modification/TiroirModificationMultipleMesuresGenerales.svelte';
-  import { modaleRapportStore } from '../../modificationStatutPrecision/rapport/modaleRapport.store';
   import ConfirmationModificationModeleMesureSpecifique from '../modification/ConfirmationModificationModeleMesureSpecifique.svelte';
   import TiroirSuppressionModeleMesureSpecifique from '../suppression/TiroirSuppressionModeleMesureSpecifique.svelte';
   import EnteteTiroir from './EnteteTiroir.svelte';
@@ -42,10 +41,6 @@
   let etapeStatutEtPrecision: 1 | 2 | 3 = $state(1);
   let etapeServicesAssocies: 1 | 2 = $state(1);
   let etapeInformations: 1 | 2 = $state(1);
-
-  const metEnAvantMesureApresModification = () => {
-    modaleRapportStore.metEnAvantMesureApresModification(modeleMesure.id);
-  };
 
   const appliqueModifications = async (
     donnees: DonneesModificationAAppliquer
@@ -65,7 +60,6 @@
         `Mesure${pluriel} modifiée${pluriel} avec succès !`,
         `Vous avez modifié la mesure ${modeleMesure.description} sur ${idsServices.length} service${pluriel}.`
       );
-      metEnAvantMesureApresModification();
     } catch {
       toasterStore.erreur(
         'Une erreur est survenue',
@@ -156,7 +150,6 @@
       );
       etapeServicesAssocies = 1;
       idsServicesSelectionnes = [];
-      metEnAvantMesureApresModification();
     } catch {
       toasterStore.erreur(
         'Une erreur est survenue',
@@ -176,7 +169,6 @@
         'Succès',
         'Les informations de la mesure ont été mises à jour'
       );
-      metEnAvantMesureApresModification();
       tiroirStore.ferme();
     } catch {
       toasterStore.erreur(

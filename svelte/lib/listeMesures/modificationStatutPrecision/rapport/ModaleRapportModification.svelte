@@ -15,11 +15,9 @@
   interface Props {
     referentielStatuts: ReferentielStatut;
     referentielTypesService: ReferentielTypesService;
-    onClose?: () => void;
   }
 
-  let { referentielStatuts, referentielTypesService, onClose }: Props =
-    $props();
+  let { referentielStatuts, referentielTypesService }: Props = $props();
 
   let elementModale: Modale | undefined = $state();
 
@@ -79,7 +77,7 @@
   });
 </script>
 
-<Modale bind:this={elementModale} {onClose}>
+<Modale bind:this={elementModale}>
   {#snippet entete()}
     <Toast
       avecOmbre={false}
