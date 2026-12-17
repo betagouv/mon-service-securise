@@ -11,7 +11,11 @@
     type ReferentielTypesService,
   } from '../ui/types.d';
   import type { ConfigurationFiltrage } from '../ui/Tableau.svelte';
-  import Tableau from '../ui/Tableau.svelte';
+  import BarreDeRecherche from '../ui/BarreDeRecherche.svelte';
+  import ListeDeroulanteRiche from '../ui/ListeDeroulanteRiche.svelte';
+  import TableauVideAucunResultat from '../ui/TableauVideAucunResultat.svelte';
+  import { filtreDonnees } from '../ui/filtrageDesDonnees';
+  import { ciblage, cibleDeVisiteGuidee } from '../visiteGuideeSPA/ciblage';
   import CartoucheIdentifiantMesure from '../ui/CartoucheIdentifiantMesure.svelte';
   import CartoucheCategorieMesure from '../ui/CartoucheCategorieMesure.svelte';
   import CartoucheReferentiel from '../ui/CartoucheReferentiel.svelte';
@@ -282,6 +286,39 @@
     return config;
   });
 
+  let recherche = $state('');
+  let filtrage: Record<string, string[]> = $state({});
+
+  const effaceRechercheEtFiltres = () => {
+    recherche = '';
+    filtrage = {};
+  };
+
+  let lignes = $derived(
+    filtreDonnees(
+      configurationTableau.donnees.map((d) => ({
+        ...d,
+        idPourDOM: d.id.replaceAll('.', '-'),
+      })),
+      {
+        recherche,
+        champsRecherche:
+          configurationTableau.configurationRecherche.champsRecherche,
+        filtrage,
+        predicats: configurationTableau.configurationFiltrage.options.predicats,
+      }
+    )
+  );
+
+  let colonnes = $derived([
+    { key: 'description', label: 'Intitulé de la mesure', multiline: true },
+    { key: 'servicesAssocies', label: 'Services associés' },
+    ...(ongletActif !== 'specifiques'
+      ? [{ key: 'servicesStatutADefinir', label: 'Statut à définir' }]
+      : []),
+    { key: 'actions', label: 'Action' },
+  ]);
+
   const estModeleMesureGenerale = (
     modeleMesure: ModeleDeMesure
   ): modeleMesure is Extract<ModeleDeMesure, { type: 'generale' }> =>
@@ -380,168 +417,188 @@
   <EncartApplicationMesuresAServices referentielTypesService={typesService} />
 {/if}
 
-<Tableau
-  colonnes={[
-    { cle: 'description', libelle: 'Intitulé de la mesure' },
-    { cle: 'servicesAssocies', libelle: 'Services associés' },
-    ...(ongletActif !== 'specifiques'
-      ? [{ cle: 'servicesStatutADefinir', libelle: 'Statut de la mesure' }]
-      : []),
-    { cle: 'actions', libelle: 'Action' },
-  ]}
-  donnees={configurationTableau.donnees.map((d) => ({
-    ...d,
-    idPourDOM: d.id.replaceAll('.', '-'),
-  }))}
-  configurationRecherche={configurationTableau.configurationRecherche}
-  configurationFiltrage={configurationTableau.configurationFiltrage}
-  champIdentifiantLigne="idPourDOM"
-  composantTableauVide={ongletActif === 'specifiques' &&
-  configurationTableau.donnees.length === 0
-    ? {
-        composant: TableauVideMesuresSpecifiques,
-        props: { statuts, categories, typesService, capaciteAjoutDeMesure },
-      }
-    : undefined}
->
-  {#snippet barre_action_dans_thead()}
-    {#if $storeVersionsDeService.plusieursVersionsDeService}
-      <FiltreSurV1V2 bind:value={$storeVersionsDeService.versionSelectionnee} />
-    {/if}
-  {/snippet}
-  {#snippet actionsComplementaires()}
+<div class="conteneur-tableau">
+  <div class="filtres">
+    <BarreDeRecherche bind:recherche />
+    <ListeDeroulanteRiche
+      bind:valeursSelectionnees={filtrage}
+      id="filtres-tableau"
+      libelle="Filtrer"
+      options={configurationTableau.configurationFiltrage.options}
+    />
     <ActionsComplementaires
       onajouterunemesureclick={afficheTiroirAjout}
       onteleverserdesmesuresclick={afficheTiroirTeleversement}
       {capaciteAjoutDeMesure}
       bind:afficherReferentielsExternes
     />
-  {/snippet}
-
-  {#snippet onglets()}
-    <div>
-      <Onglets
-        bind:ongletActif
-        onglets={[
-          {
-            id: 'toutes',
-            label: 'Toutes les mesures',
-            badge:
-              nombresMesuresPourOnglets.mesuresGenerales +
-              nombresMesuresPourOnglets.mesureSpecifiques,
-          },
-          {
-            id: 'generales',
-            label: 'Les mesures ANSSI & CNIL',
-            badge: nombresMesuresPourOnglets.mesuresGenerales,
-          },
-          {
-            id: 'specifiques',
-            label: 'Mes mesures ajoutées',
-            badge: nombresMesuresPourOnglets.mesureSpecifiques,
-          },
-        ]}
+  </div>
+  <div>
+    <Onglets
+      bind:ongletActif
+      onglets={[
+        {
+          id: 'toutes',
+          label: 'Toutes les mesures',
+          badge:
+            nombresMesuresPourOnglets.mesuresGenerales +
+            nombresMesuresPourOnglets.mesureSpecifiques,
+        },
+        {
+          id: 'generales',
+          label: 'Les mesures ANSSI & CNIL',
+          badge: nombresMesuresPourOnglets.mesuresGenerales,
+        },
+        {
+          id: 'specifiques',
+          label: 'Mes mesures ajoutées',
+          badge: nombresMesuresPourOnglets.mesureSpecifiques,
+        },
+      ]}
+    />
+    {#if ongletActif === 'specifiques' && configurationTableau.donnees.length === 0}
+      <TableauVideMesuresSpecifiques
+        {statuts}
+        {categories}
+        {typesService}
+        {capaciteAjoutDeMesure}
       />
-    </div>
-  {/snippet}
-  {#snippet cellule({ donnee, colonne })}
-    {@const aDesServicesAssocies = donnee.idsServicesAssocies?.length > 0}
-    {@const typeMesure = donnee.type}
-    {@const cliquable = typeMesure === 'specifique' || aDesServicesAssocies}
-    {#if colonne.cle === 'description'}
-      <div
-        class="description-mesure"
-        class:cliquable
-        role="button"
-        tabindex="0"
-        onkeypress={() => cliquable && ouvreTiroirEdition(donnee)}
-        onclick={() => cliquable && ouvreTiroirEdition(donnee)}
-      >
-        <span>{donnee.description}</span>
-        {#if afficherReferentielsExternes && donnee.referentielsExternes}
-          <EncartReferentielsExternes donnees={donnee.referentielsExternes} />
-        {/if}
-        <div class="conteneur-cartouches">
-          <CartoucheReferentiel referentiel={donnee.referentiel} />
-          <CartoucheCategorieMesure categorie={donnee.categorie} />
-          {#if donnee.thematique}
-            <CartoucheThematique thematique={donnee.thematique} />
-          {/if}
-          <CartoucheIdentifiantMesure
-            identifiant={donnee.identifiantNumerique}
-          />
-        </div>
-        <TagsDuModele idModele={donnee.id} />
-      </div>
-    {:else if colonne.cle === 'servicesAssocies'}
-      <div class="services-associes">
-        {#if $servicesAvecMesuresAssocieesEnCoursDeChargement}
-          <Loader />
-        {:else if aDesServicesAssocies}
-          Cette mesure est associée à
-          <Bouton
-            type="lien-dsfr"
-            titre={`${donnee.idsServicesAssocies.length} ${
-              donnee.idsServicesAssocies.length > 1 ? 'services' : 'service'
-            }`}
-            onclick={async () => {
-              await afficheDetailServiceAssocies(donnee);
-            }}
-          />
-        {:else}
-          <span class="aucun-service">Aucun service associé</span>
-        {/if}
-      </div>
-    {:else if colonne.cle === 'servicesStatutADefinir'}
-      {@const servicesSansStatut = servicesAssociesSansStatut(donnee)}
-      <div class="services-associes">
-        {#if $servicesAvecMesuresAssocieesEnCoursDeChargement}
-          <Loader />
-        {:else if aDesServicesAssocies && servicesSansStatut.length > 0}
-          Statut à définir sur
-          <Bouton
-            type="lien-dsfr"
-            titre="{servicesSansStatut.length} {singulierPluriel(
-              'service',
-              'services',
-              servicesSansStatut.length
-            )}"
-            onclick={async () => {
-              await afficheDetailServiceAssociesSansStatut(donnee);
-            }}
-          />
-        {:else if aDesServicesAssocies}
-          <span class="aucun-service">Statut défini sur tous les services</span>
-        {:else}
-          <span class="aucun-service">-</span>
-        {/if}
-      </div>
-    {:else if colonne.cle === 'actions'}
-      {#if typeMesure === 'generale'}
-        <Bouton
-          titre="Configurer la mesure"
-          type="secondaire"
-          taille="petit"
-          icone="configuration"
-          actif={aDesServicesAssocies}
-          onclick={() => {
-            afficheTiroirModificationMultipleMesuresGenerales(donnee);
-          }}
-        />
-      {:else if typeMesure === 'specifique'}
-        <Bouton
-          titre="Configurer la mesure"
-          type="secondaire"
-          taille="petit"
-          icone="configuration"
-          onclick={() => {
-            afficheTiroirModificationModeleMesureSpecifique(donnee);
-          }}
+    {:else}
+      {#if $storeVersionsDeService.plusieursVersionsDeService}
+        <FiltreSurV1V2
+          bind:value={$storeVersionsDeService.versionSelectionnee}
         />
       {/if}
+      {#if lignes.length === 0}
+        <TableauVideAucunResultat onclick={effaceRechercheEtFiltres} />
+      {:else}
+        <dsfr-table
+          caption="Liste de mesures"
+          no-caption
+          rich
+          columns={colonnes}
+          rows={lignes}
+          row-key="idPourDOM"
+        >
+          {#each lignes as donnee, i (donnee.idPourDOM)}
+            {@const aDesServicesAssocies =
+              donnee.idsServicesAssocies?.length > 0}
+            {@const typeMesure = donnee.type}
+            {@const cliquable =
+              typeMesure === 'specifique' || aDesServicesAssocies}
+            {@const cibleLigne = cibleDeVisiteGuidee(
+              ciblage().celluleLigneListeMesures(i).id()
+            )}
+            <div
+              slot="cell:description:{i}"
+              id="ligne-{donnee.idPourDOM}"
+              class="description-mesure"
+              class:cliquable
+              role="button"
+              tabindex="0"
+              onkeypress={() => cliquable && ouvreTiroirEdition(donnee)}
+              onclick={() => cliquable && ouvreTiroirEdition(donnee)}
+              {@attach cibleLigne}
+            >
+              <span>{donnee.description}</span>
+              {#if afficherReferentielsExternes && donnee.referentielsExternes}
+                <EncartReferentielsExternes
+                  donnees={donnee.referentielsExternes}
+                />
+              {/if}
+              <div class="conteneur-cartouches">
+                <CartoucheReferentiel referentiel={donnee.referentiel} />
+                <CartoucheCategorieMesure categorie={donnee.categorie} />
+                {#if donnee.thematique}
+                  <CartoucheThematique thematique={donnee.thematique} />
+                {/if}
+                <CartoucheIdentifiantMesure
+                  identifiant={donnee.identifiantNumerique}
+                />
+              </div>
+              <TagsDuModele idModele={donnee.id} />
+            </div>
+            <div
+              slot="cell:servicesAssocies:{i}"
+              class="services-associes"
+              {@attach cibleLigne}
+            >
+              {#if $servicesAvecMesuresAssocieesEnCoursDeChargement}
+                <Loader />
+              {:else if aDesServicesAssocies}
+                <Bouton
+                  type="lien-dsfr"
+                  titre={`${donnee.idsServicesAssocies.length} ${
+                    donnee.idsServicesAssocies.length > 1
+                      ? 'services'
+                      : 'service'
+                  }`}
+                  onclick={async () => {
+                    await afficheDetailServiceAssocies(donnee);
+                  }}
+                />
+              {:else}
+                <span class="aucun-service">Aucun</span>
+              {/if}
+            </div>
+            {#if ongletActif !== 'specifiques'}
+              {@const servicesSansStatut = servicesAssociesSansStatut(donnee)}
+              <div
+                slot="cell:servicesStatutADefinir:{i}"
+                class="services-associes"
+                {@attach cibleLigne}
+              >
+                {#if $servicesAvecMesuresAssocieesEnCoursDeChargement}
+                  <Loader />
+                {:else if aDesServicesAssocies && servicesSansStatut.length > 0}
+                  <Bouton
+                    type="lien-dsfr"
+                    titre="{servicesSansStatut.length} {singulierPluriel(
+                      'service',
+                      'services',
+                      servicesSansStatut.length
+                    )}"
+                    onclick={async () => {
+                      await afficheDetailServiceAssociesSansStatut(donnee);
+                    }}
+                  />
+                {:else if aDesServicesAssocies}
+                  <span class="aucun-service">Aucun</span>
+                {:else}
+                  <span class="aucun-service">-</span>
+                {/if}
+              </div>
+            {/if}
+            <div slot="cell:actions:{i}" {@attach cibleLigne}>
+              {#if typeMesure === 'generale'}
+                <Bouton
+                  titre="Configurer"
+                  type="secondaire"
+                  taille="petit"
+                  icone="configuration"
+                  actif={aDesServicesAssocies}
+                  onclick={() => {
+                    afficheTiroirModificationMultipleMesuresGenerales(donnee);
+                  }}
+                />
+              {:else if typeMesure === 'specifique'}
+                <Bouton
+                  titre="Configurer"
+                  type="secondaire"
+                  taille="petit"
+                  icone="configuration"
+                  onclick={() => {
+                    afficheTiroirModificationModeleMesureSpecifique(donnee);
+                  }}
+                />
+              {/if}
+            </div>
+          {/each}
+        </dsfr-table>
+      {/if}
     {/if}
-  {/snippet}
-</Tableau>
+  </div>
+</div>
 
 <style lang="scss">
   :global(#liste-mesures) {
@@ -551,10 +608,20 @@
     margin: 32px 0;
   }
 
-  :global(#liste-mesures tr:has(.description-mesure.cliquable:hover)) {
-    box-shadow: 0 12px 16px 0 rgba(0, 121, 208, 0.12);
+  .conteneur-tableau {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .filtres {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .description-mesure.cliquable {
     cursor: pointer;
-    color: var(--bleu-mise-en-avant);
   }
 
   .conteneur-cartouches {
@@ -575,16 +642,17 @@
     div {
       display: flex;
       flex-direction: row;
+      flex-wrap: wrap;
       gap: 8px;
     }
   }
 
   .services-associes {
     color: var(--gris-fonce);
-    white-space: nowrap;
+    white-space: normal;
   }
 
-  :global(tr.met-en-avant) {
+  :global(.met-en-avant) {
     animation: montre-ligne 2s ease-out 0.5s;
   }
 
