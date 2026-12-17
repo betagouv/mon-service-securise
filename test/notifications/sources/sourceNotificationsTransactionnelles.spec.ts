@@ -185,6 +185,21 @@ describe('Les notifications transactionnelles', () => {
         );
       });
 
+      it("désigne l'acteur comme « Un ancien contributeur » s'il ne contribue plus au service", async () => {
+        depotDonnees.servicesParmi = async () => [
+          unServiceV2()
+            .avecNomService('Mairie de Bordeaux')
+            .avecId(idService)
+            .construis(),
+        ];
+
+        const notifications = await laSource().notificationsPour(idUtilisateur);
+
+        expect(notifications[0].sousTitre).toBe(
+          "Un ancien contributeur vous a mentionné sur la mesure « Etablir la liste de l'ensemble des services et données à protéger » de [Mairie de Bordeaux]"
+        );
+      });
+
       it("n'inclue pas une notif si je n'ai plus accès au service", async () => {
         depotDonnees.servicesParmi = async () => [];
 

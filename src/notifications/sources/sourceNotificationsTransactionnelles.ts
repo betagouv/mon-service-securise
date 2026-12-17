@@ -5,7 +5,6 @@ import {
 } from '../notification.types.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { UUID } from '../../typesBasiques.js';
-import { Contributeur } from '../../modeles/contributeur.js';
 import MesureSpecifique from '../../modeles/mesureSpecifique.js';
 import { AdaptateurHorloge } from '../../adaptateurs/adaptateurHorloge.js';
 import { nombreDeJoursCalendaires } from '../../utilitaires/date.js';
@@ -127,10 +126,9 @@ export class SourceNotificationsTransactionnelles implements SourceNotifications
         )
       : 0;
 
-    const contributeur = service.contributeurParId(
-      n.donnees().idActeur
-    ) as Contributeur;
-    const nomActeur = contributeur.prenomNom();
+    const nomActeur =
+      service.contributeurParId(n.donnees().idActeur)?.prenomNom() ??
+      'Un ancien contributeur';
 
     const { titre, sousTitre, lien } =
       service.referentiel.notificationTransactionnelle(n.donnees().type);
