@@ -1,13 +1,21 @@
 <script lang="ts">
   import { singulierPluriel } from '../../outils/string';
+  import { tiroirStore } from '../../ui/stores/tiroir.store';
+  import TiroirTagsModelesMesure from './TiroirTagsModelesMesure.svelte';
 
   interface Props {
-    clesMesuresSelectionnees: string[];
+    idsModelesSelectionnes: string[];
   }
 
-  let { clesMesuresSelectionnees }: Props = $props();
+  let { idsModelesSelectionnes }: Props = $props();
 
-  let nombreMesuresSelectionnees = $derived(clesMesuresSelectionnees.length);
+  let nombreMesuresSelectionnees = $derived(idsModelesSelectionnes.length);
+
+  const ouvreTiroirTags = () => {
+    tiroirStore.afficheContenu(TiroirTagsModelesMesure, {
+      idsModelesSelectionnes,
+    });
+  };
 </script>
 
 <div class="outil-taguer-mesures">
@@ -21,6 +29,7 @@
       )}
     {/if}
   </span>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button
     label="Taguer les mesures"
     kind="tertiary-no-outline"
@@ -29,6 +38,7 @@
     icon="hashtag"
     icon-place="left"
     disabled={nombreMesuresSelectionnees === 0}
+    onclick={ouvreTiroirTags}
   ></dsfr-button>
 </div>
 
