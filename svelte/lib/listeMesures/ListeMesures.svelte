@@ -287,6 +287,7 @@
   });
 
   let recherche = $state('');
+  let clesMesuresSelectionnees: string[] = $state([]);
   let filtrage: Record<string, string[]> = $state({});
 
   const effaceRechercheEtFiltres = () => {
@@ -495,6 +496,11 @@
             columns={colonnes}
             rows={lignes}
             row-key="idPourDOM"
+            selectable
+            select-all
+            selected-row-keys={JSON.stringify(clesMesuresSelectionnees)}
+            onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
+              (clesMesuresSelectionnees = e.detail.keys)}
           >
             {#each lignes as donnee, i (donnee.idPourDOM)}
               {@const aDesServicesAssocies =
