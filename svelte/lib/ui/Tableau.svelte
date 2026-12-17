@@ -21,6 +21,7 @@
   import ListeDeroulanteRiche from './ListeDeroulanteRiche.svelte';
   import BarreDeRecherche from './BarreDeRecherche.svelte';
   import type { Component, Snippet } from 'svelte';
+  import { filtreDonnees } from './filtrageDesDonnees';
 
   interface Props {
     colonnes: { cle: string; libelle: string }[];
@@ -67,33 +68,14 @@
     );
   };
 
-  let donneesFiltrees: T[] = $derived.by(() => {
-    let filtrees = donnees;
-
-    if (configurationRecherche && recherche)
-      filtrees = filtrees.filter((donnee) =>
-        configurationRecherche!.champsRecherche.some((champ) =>
-          donnee[champ]?.toLowerCase().includes(recherche.toLowerCase())
-        )
-      );
-
-    if (configurationFiltrage && filtrage) {
-      Object.entries(filtrage).forEach(([cleFiltrage, valeurs]) => {
-        if (valeurs && valeurs.length)
-          filtrees = filtrees.filter((d) => {
-            const donnee = d[cleFiltrage];
-            const predicatApplicable =
-              configurationFiltrage.options.predicats?.[cleFiltrage];
-            if (predicatApplicable !== undefined)
-              return predicatApplicable(valeurs, donnee);
-            if (Array.isArray(donnee))
-              return donnee.some((v) => valeurs.includes(v));
-            return valeurs.includes(donnee);
-          });
-      });
-    }
-    return filtrees;
-  });
+  let donneesFiltrees: T[] = $derived(
+    filtreDonnees(donnees, {
+      recherche: configurationRecherche ? recherche : '',
+      champsRecherche: configurationRecherche?.champsRecherche,
+      filtrage: configurationFiltrage ? filtrage : {},
+      predicats: configurationFiltrage?.options.predicats,
+    })
+  );
 
   let donneesFiltreesSelectionnables = $derived(
     donneesFiltrees.filter((donnee) =>
