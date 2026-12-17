@@ -29,7 +29,6 @@
     storeVersionsDeService,
   } from './mesureGenerale/modelesMesureGenerale.store';
   import ModaleRapportModification from './modificationStatutPrecision/rapport/ModaleRapportModification.svelte';
-  import { modaleRapportStore } from './modificationStatutPrecision/rapport/modaleRapport.store';
   import Loader from '../ui/Loader.svelte';
   import Toaster from '../ui/Toaster.svelte';
   import { modelesMesureSpecifique } from '../ui/stores/modelesMesureSpecifique.store';
@@ -39,6 +38,7 @@
     ModeleDeMesure,
   } from './listeMesures.d';
   import TitreOngletDSFR from '../ui/TitreOngletDSFR.svelte';
+  import { empecheLeDefilementDesOnglets } from '../ui/directives/empecheLeDefilementDesOnglets';
   import TiroirAjoutModeleMesureSpecifique from './mesureSpecifique/ajout/TiroirAjoutModeleMesureSpecifique.svelte';
   import TiroirConfigurationModeleMesureSpecifique from './mesureSpecifique/configuration/TiroirConfigurationModeleMesureSpecifique.svelte';
   import TiroirTeleversementModeleMesureSpecifique from './televersement/TiroirTeleversementModeleMesureSpecifique.svelte';
@@ -425,7 +425,6 @@
 <ModaleRapportModification
   referentielStatuts={statuts}
   referentielTypesService={typesService}
-  onClose={() => modaleRapportStore.metEnAvantMesureApresModification()}
 />
 
 <ModaleDetailsMesure
@@ -456,6 +455,7 @@
     />
   </div>
   <dsfr-tabs
+    {@attach empecheLeDefilementDesOnglets}
     tabs={onglets}
     aria-label="Types de mesures"
     active-tab-index={indexOngletActif}
@@ -507,7 +507,6 @@
               )}
               <div
                 slot="cell:description:{i}"
-                id="ligne-{donnee.idPourDOM}"
                 class="description-mesure"
                 class:cliquable
                 role="button"
@@ -667,24 +666,5 @@
   .services-associes {
     color: var(--gris-fonce);
     white-space: normal;
-  }
-
-  :global(.met-en-avant) {
-    animation: montre-ligne 2s ease-out 0.5s;
-  }
-
-  @keyframes montre-ligne {
-    0% {
-      background-color: inherit;
-    }
-    40% {
-      background-color: var(--fond-bleu-pale);
-    }
-    60% {
-      background-color: var(--fond-bleu-pale);
-    }
-    100% {
-      background-color: inherit;
-    }
   }
 </style>

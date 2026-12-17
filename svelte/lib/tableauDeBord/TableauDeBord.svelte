@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { empecheLeDefilementDesOnglets } from '../ui/directives/empecheLeDefilementDesOnglets';
   import { onMount } from 'svelte';
   import type {
     GroupeServices,
@@ -42,18 +43,6 @@
     prenomNom,
     aDejaVuEntierementVisiteGuidee,
   }: Props = $props();
-
-  // Le `overflow: hidden` interne de dsfr-tabs empêche la barre d'actions d'être sticky,
-  // et le composant n'expose pas de `::part` : on surcharge donc dans son shadow DOM.
-  const autoriseLeStickyDansLesOnglets = (onglets: HTMLElement) => {
-    customElements.whenDefined('dsfr-tabs').then(() => {
-      const racine = onglets.shadowRoot;
-      if (!racine) return;
-      const surcharge = new CSSStyleSheet();
-      surcharge.replaceSync(':host .fr-tabs { overflow: clip; }');
-      racine.adoptedStyleSheets = [...racine.adoptedStyleSheets, surcharge];
-    });
-  };
 
   let enCoursChargement = $state(true);
 
@@ -239,7 +228,7 @@
       tabs={configurationsTabs}
       active-tab-index={idTabActive}
       ontabchanged={gereChangementTab}
-      {@attach autoriseLeStickyDansLesOnglets}
+      {@attach empecheLeDefilementDesOnglets}
     >
       {#each configurationsTabs as tab, index (index)}
         <div slot="tab-{index + 1}">
