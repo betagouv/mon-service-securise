@@ -2,7 +2,7 @@ import type { ServiceAvecMesuresAssociees } from '../listeMesures.d';
 import type {
   CouvertureTag,
   MesureDansUnService,
-} from './couvertureTags.types';
+} from './couvertureParModele.types';
 
 const mesuresGeneralesDuService = ({
   id: idService,
@@ -68,11 +68,3 @@ export const couvertureParModele = (
       .map(([idModele, mesures]) => [idModele, couvertureDesTags(mesures)])
       .filter(([, couverture]) => couverture.length > 0)
   );
-
-export const ratio = ({
-  nombreServices,
-  nombreServicesPossibles,
-}: CouvertureTag): string | undefined =>
-  nombreServices < nombreServicesPossibles
-    ? `${nombreServices}/${nombreServicesPossibles} services`
-    : undefined;

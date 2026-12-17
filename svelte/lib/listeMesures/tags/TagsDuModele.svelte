@@ -2,7 +2,6 @@
   import ListeTags from '../../ui/ListeTags.svelte';
   import { featureFlags } from '../../ui/stores/featureFlags.store';
   import { couvertureDesTags } from './couvertureDesTags.store';
-  import { ratio } from './couvertureTags';
 
   interface Props {
     idModele: string;
@@ -11,10 +10,17 @@
   let { idModele }: Props = $props();
 
   let tags = $derived(
-    ($couvertureDesTags[idModele] ?? []).map((couverture) => ({
-      tag: couverture.tag,
-      complement: ratio(couverture),
-    }))
+    ($couvertureDesTags[idModele] ?? []).map((couverture) => {
+      const { nombreServices, nombreServicesPossibles } = couverture;
+
+      return {
+        tag: couverture.tag,
+        complement:
+          nombreServices < nombreServicesPossibles
+            ? `${nombreServices}/${nombreServicesPossibles} services`
+            : undefined,
+      };
+    })
   );
 </script>
 

@@ -4,10 +4,7 @@ import type {
   ServiceAvecMesuresAssociees,
 } from '../../../lib/listeMesures/listeMesures.d';
 import type { MesureSpecifique } from '../../../lib/ui/types.d';
-import {
-  ratio,
-  couvertureParModele,
-} from '../../../lib/listeMesures/tags/couvertureTags';
+import { couvertureParModele } from '../../../lib/listeMesures/tags/couvertureParModele';
 
 const unService = (
   id: string,
@@ -96,28 +93,6 @@ describe('La couverture des tags de mesures', () => {
 
       const tags = couvertureParModele(services).M1.map(({ tag }) => tag);
       expect(tags).toEqual(['API', 'élan', 'Zèbre']);
-    });
-  });
-
-  describe("sur demande du ratio d'un tag", () => {
-    it('indique la part des services qui portent un tag partiel', () => {
-      expect(
-        ratio({
-          tag: 'Prioritaire',
-          nombreServices: 2,
-          nombreServicesPossibles: 8,
-        })
-      ).toBe('2/8 services');
-    });
-
-    it("n'indique rien pour un tag présent sur tous les services", () => {
-      expect(
-        ratio({
-          tag: 'Prioritaire',
-          nombreServices: 8,
-          nombreServicesPossibles: 8,
-        })
-      ).toBeUndefined();
     });
   });
 });
