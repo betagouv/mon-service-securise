@@ -489,6 +489,17 @@
         {#if lignes.length === 0}
           <TableauVideAucunResultat onclick={effaceRechercheEtFiltres} />
         {:else}
+          <div class="barre-outils-tableau">
+            <dsfr-button
+              label="Taguer les mesures"
+              kind="tertiary-no-outline"
+              size="md"
+              has-icon
+              icon="hashtag"
+              icon-place="left"
+              disabled={clesMesuresSelectionnees.length === 0}
+            ></dsfr-button>
+          </div>
           <dsfr-table
             caption="Liste de mesures"
             no-caption
@@ -671,6 +682,11 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+  }
+
+  .barre-outils-tableau {
+    display: flex;
+    justify-content: flex-end;
   }
 
   .services-associes {
