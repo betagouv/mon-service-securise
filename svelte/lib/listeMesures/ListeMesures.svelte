@@ -638,6 +638,10 @@
 
   .description-mesure.cliquable {
     cursor: pointer;
+
+    &:hover > span {
+      color: var(--bleu-mise-en-avant);
+    }
   }
 
   .conteneur-cartouches {
