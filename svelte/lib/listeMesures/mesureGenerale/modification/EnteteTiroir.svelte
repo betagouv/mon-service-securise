@@ -1,8 +1,10 @@
 <script lang="ts">
   import CartouchesMesure from '../../../ui/CartouchesMesure.svelte';
   import { CategorieMesure, Referentiel } from '../../../ui/types.d';
+  import TagsDuModele from '../../tags/TagsDuModele.svelte';
 
   interface Props {
+    idModele: string;
     referentiel: Referentiel;
     indispensable?: boolean;
     categorie?: CategorieMesure;
@@ -11,6 +13,7 @@
   }
 
   let {
+    idModele,
     referentiel,
     indispensable,
     categorie,
@@ -28,10 +31,14 @@
     {thematique}
     sansCartoucheIndispensable
   />
+  <TagsDuModele {idModele} />
 </div>
 
 <style lang="scss">
   .entete-mesure {
     margin-top: 1em;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 </style>

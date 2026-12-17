@@ -47,6 +47,7 @@
   export const titre: string = modeleInitial.description;
   export const composantEntete = EnteteTiroir;
   export const propsComposantEntete = {
+    idModele: modeleInitial.id,
     referentiel: modeleInitial.referentiel,
     categorie: modeleInitial.categorie,
     thematique: modeleInitial.thematique,
