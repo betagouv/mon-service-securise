@@ -73,9 +73,11 @@ class CibleVisiteGuideeEnglobante extends CibleVisiteGuideeDirecteDom {
 export const ciblage = () => ({
   listeMesures: () =>
     new CibleVisiteGuideeEnglobante(
-      'table tr:nth-child(3), table tr:nth-child(4)',
-      'table tr:nth-child(4)'
+      '[data-visite-guidee-id="ligne-liste-mesures-2"], [data-visite-guidee-id="ligne-liste-mesures-3"]',
+      '[data-visite-guidee-id="ligne-liste-mesures-3"]'
     ),
+  celluleLigneListeMesures: (index: number) =>
+    new CibleVisiteGuidee(`ligne-liste-mesures-${index}`),
   statistiques: () => new CibleVisiteGuidee('admin-statistiques'),
   decrireV2: () => ({
     besoinsSecurite: (id: IdNiveauDeSecurite) =>
