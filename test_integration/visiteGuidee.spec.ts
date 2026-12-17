@@ -42,8 +42,12 @@ test(`La visite guidée est fonctionnelle`, async ({ page }) => {
   await expect(
     page.getByText('Gérez vos mesures depuis un seul endroit').first()
   ).toBeVisible();
-  await expect(page.locator('tr#ligne-CONFORMITE-3')).toBeVisible();
-  await expect(page.locator('tr#ligne-PSSI-5')).toBeVisible();
+  await expect(
+    page.locator('[data-visite-guidee-id="ligne-liste-mesures-2"]').first()
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-visite-guidee-id="ligne-liste-mesures-3"]').first()
+  ).toBeVisible();
   await page.click('text=Revenir à la liste des fonctionnalités');
   await page.waitForEvent('load');
 
