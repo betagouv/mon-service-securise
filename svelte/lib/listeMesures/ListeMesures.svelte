@@ -288,7 +288,7 @@
   });
 
   let recherche = $state('');
-  let clesMesuresSelectionnees: string[] = $state([]);
+  let idsModelesSelectionnes: string[] = $state([]);
   let filtrage: Record<string, string[]> = $state({});
 
   const effaceRechercheEtFiltres = () => {
@@ -490,19 +490,19 @@
         {#if lignes.length === 0}
           <TableauVideAucunResultat onclick={effaceRechercheEtFiltres} />
         {:else}
-          <OutilTaguerMesures {clesMesuresSelectionnees} />
+          <OutilTaguerMesures {idsModelesSelectionnes} />
           <dsfr-table
             caption="Liste de mesures"
             no-caption
             rich
             columns={colonnes}
             rows={lignes}
-            row-key="idPourDOM"
+            row-key="id"
             selectable
             select-all
-            selected-row-keys={JSON.stringify(clesMesuresSelectionnees)}
+            selected-row-keys={JSON.stringify(idsModelesSelectionnes)}
             onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
-              (clesMesuresSelectionnees = e.detail.keys)}
+              (idsModelesSelectionnes = e.detail.keys)}
           >
             {#each lignes as donnee, i (donnee.idPourDOM)}
               {@const aDesServicesAssocies =
