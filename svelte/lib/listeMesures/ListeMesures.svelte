@@ -44,6 +44,7 @@
   import TiroirTeleversementModeleMesureSpecifique from './televersement/TiroirTeleversementModeleMesureSpecifique.svelte';
   import TableauVideMesuresSpecifiques from './mesureSpecifique/TableauVideMesuresSpecifiques.svelte';
   import FiltreSurV1V2 from './FiltreSurV1V2.svelte';
+  import type { VersionService } from '../../../src/modeles/versionService';
   import CartoucheThematique from '../ui/CartoucheThematique.svelte';
   import { thematiques } from './thematiques';
   import { derived } from 'svelte/store';
@@ -292,9 +293,33 @@
   let idsModelesSelectionnes: string[] = $state([]);
   let filtrage: Record<string, string[]> = $state({});
 
+  const videLaSelection = () => {
+    idsModelesSelectionnes = [];
+  };
+
+  const changeOnglet = (nouvelOnglet: OngletListeMesures) => {
+    ongletActif = nouvelOnglet;
+    videLaSelection();
+  };
+
+  const changeVersion = (nouvelleVersion: VersionService) => {
+    $storeVersionsDeService.versionSelectionnee = nouvelleVersion;
+    videLaSelection();
+  };
+
+  const changeRecherche = (nouvelleRecherche: string) => {
+    recherche = nouvelleRecherche;
+    videLaSelection();
+  };
+
+  const changeFiltrage = (nouveauFiltrage: Record<string, string[]>) => {
+    filtrage = nouveauFiltrage;
+    videLaSelection();
+  };
+
   const effaceRechercheEtFiltres = () => {
-    recherche = '';
-    filtrage = {};
+    changeRecherche('');
+    changeFiltrage({});
   };
 
   let lignes = $derived(
@@ -345,7 +370,7 @@
   };
 
   const afficheTiroirAjout = () => {
-    ongletActif = 'specifiques';
+    changeOnglet('specifiques');
     tiroirStore.afficheContenu(TiroirAjoutModeleMesureSpecifique, {
       categories,
       statuts,
@@ -354,7 +379,7 @@
   };
 
   const afficheTiroirTeleversement = () => {
-    ongletActif = 'specifiques';
+    changeOnglet('specifiques');
     tiroirStore.afficheContenu(TiroirTeleversementModeleMesureSpecifique, {
       capaciteAjoutDeMesure,
     });
@@ -443,9 +468,9 @@
 
 <div class="conteneur-tableau">
   <div class="filtres">
-    <BarreDeRecherche bind:recherche />
+    <BarreDeRecherche bind:recherche={() => recherche, changeRecherche} />
     <ListeDeroulanteRiche
-      bind:valeursSelectionnees={filtrage}
+      bind:valeursSelectionnees={() => filtrage, changeFiltrage}
       id="filtres-tableau"
       libelle="Filtrer"
       options={configurationTableau.configurationFiltrage.options}
@@ -463,7 +488,7 @@
     aria-label="Types de mesures"
     active-tab-index={indexOngletActif}
     ontabchanged={(e: CustomEvent<{ index: number }>) =>
-      (ongletActif = valeursOnglets[e.detail.index])}
+      changeOnglet(valeursOnglets[e.detail.index])}
   >
     {#each onglets as onglet, i (onglet.id)}
       <div slot="tab-{i + 1}">
@@ -485,7 +510,9 @@
       {:else}
         {#if $storeVersionsDeService.plusieursVersionsDeService}
           <FiltreSurV1V2
-            bind:value={$storeVersionsDeService.versionSelectionnee}
+            bind:value={
+              () => $storeVersionsDeService.versionSelectionnee, changeVersion
+            }
           />
         {/if}
         {#if lignes.length === 0}
