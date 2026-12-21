@@ -265,6 +265,13 @@ class MigrationHash {
               idService: fonctionDeMigration(donnees.idService),
             };
             break;
+          case 'TAG_MESURE_MODIFIE':
+            nouvellesDonnees = {
+              ...donnees,
+              idService: fonctionDeMigration(donnees.idService),
+              idMesure: fonctionDeMigration(donnees.idMesure),
+            };
+            break;
           case 'RISQUES_V2_SERVICE_MODIFIES':
             nouvellesDonnees = {
               ...donnees,
