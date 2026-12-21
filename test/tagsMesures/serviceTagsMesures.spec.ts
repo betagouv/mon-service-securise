@@ -6,6 +6,7 @@ import { UUID } from '../../src/typesBasiques.ts';
 import { depotVide } from '../depots/depotVide.js';
 import { uneAutorisation } from '../constructeurs/constructeurAutorisation.js';
 import { unUUID } from '../constructeurs/UUID.ts';
+import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../../src/erreurs.ts';
 import {
   Permissions,
   Rubriques,
@@ -122,6 +123,60 @@ describe('Le service des tags de mesures', () => {
       await unService().supprime(idUtilisateur, 'API');
 
       expect(servicesSauvegardes).toEqual([idServiceEnEcriture]);
+    });
+  });
+
+  describe('sur demande de modification des tags de plusieurs services', () => {
+    it('ajoute et retire les tags demandés sur les mesures de chaque service', async () => {
+      await unService().modifie(idUtilisateur, [
+        {
+          idService: idServiceEnEcriture,
+          mesures: [
+            {
+              idMesure: 'RECENSEMENT.1',
+              ajoutes: ['Backend'],
+              retires: ['API'],
+            },
+          ],
+        },
+        {
+          idService: idServiceSansLeTag,
+          mesures: [
+            { idMesure: 'RECENSEMENT.1', ajoutes: ['API'], retires: [] },
+          ],
+        },
+      ]);
+
+      expect(await tagsPersistesDe(idServiceEnEcriture)).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['Pentest', 'Backend'] },
+      ]);
+      expect(await tagsPersistesDe(idServiceSansLeTag)).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['Backend', 'API'] },
+      ]);
+    });
+
+    it("refuse sans rien modifier si l'utilisateur ne peut que lire l'un des services", async () => {
+      const modification = unService().modifie(idUtilisateur, [
+        {
+          idService: idServiceEnEcriture,
+          mesures: [
+            { idMesure: 'RECENSEMENT.1', ajoutes: ['Backend'], retires: [] },
+          ],
+        },
+        {
+          idService: idServiceEnLecture,
+          mesures: [
+            { idMesure: 'RECENSEMENT.1', ajoutes: ['Backend'], retires: [] },
+          ],
+        },
+      ]);
+
+      await expect(modification).rejects.toBeInstanceOf(
+        ErreurDroitsInsuffisantsPourModifierLesTags
+      );
+      expect(await tagsPersistesDe(idServiceEnEcriture)).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['API', 'Pentest'] },
+      ]);
     });
   });
 });
