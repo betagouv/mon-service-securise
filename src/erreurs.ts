@@ -24,6 +24,7 @@ class ErreurDroitsInsuffisantsPourModelesDeMesureSpecifique extends Error {
     );
   }
 }
+class ErreurDroitsInsuffisantsPourModifierLesTags extends Error {}
 class ErreurChainageMiddleware extends Error {}
 class ErreurBusEvenements extends Error {
   constructor(typeEvenement: string, erreurDeAbonne: Error) {
@@ -172,6 +173,7 @@ export {
   ErreurDossiersInvalides,
   ErreurDroitsIncoherents,
   ErreurDroitsInsuffisantsPourModelesDeMesureSpecifique,
+  ErreurDroitsInsuffisantsPourModifierLesTags,
   ErreurDureeValiditeInvalide,
   ErreurEcheanceMesureInvalide,
   ErreurEntiteNonAdministre,

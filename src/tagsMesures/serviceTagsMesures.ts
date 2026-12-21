@@ -7,9 +7,15 @@ import {
 } from '../modeles/autorisations/gestionDroits.js';
 import { Tag } from '../modeles/tagsMesure.js';
 import { TagsDuService } from '../modeles/tagsDuService.js';
+import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../erreurs.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
+
+export type ModificationsTagsDuService = {
+  idService: UUID;
+  mesures: { idMesure: string; ajoutes: Tag[]; retires: Tag[] }[];
+};
 
 export class ServiceTagsMesures {
   private readonly depotDonnees: DepotDonnees;
@@ -32,6 +38,30 @@ export class ServiceTagsMesures {
       idUtilisateur,
       (tags) => tags.supprime(tag)
     );
+  }
+
+  async modifie(
+    idUtilisateur: UUID,
+    modifications: ModificationsTagsDuService[]
+  ): Promise<void> {
+    const idsServices = modifications.map(({ idService }) => idService);
+    const idsServicesEnEcriture =
+      await this.idsServicesEnEcriture(idUtilisateur);
+    if (!idsServices.every((id) => idsServicesEnEcriture.includes(id)))
+      throw new ErreurDroitsInsuffisantsPourModifierLesTags();
+
+    const tagsDesServices =
+      await this.depotDonnees.tagsDesServices(idsServices);
+    tagsDesServices.forEach((tagsDuService) => {
+      const { mesures } = modifications.find(
+        ({ idService }) => idService === tagsDuService.idService
+      )!;
+      mesures.forEach(({ idMesure, ajoutes, retires }) =>
+        tagsDuService.modifie(idMesure, { ajoutes, retires })
+      );
+    });
+
+    await this.depotDonnees.sauvegardeTagsDesServices(tagsDesServices);
   }
 
   private async appliqueModificationAuxServicesAutorises(

@@ -3,15 +3,12 @@ import { z } from 'zod';
 import { valideBody } from '../../http/validePayloads.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { RequestRouteConnecte } from './routesConnecte.types.js';
-import {
-  Permissions,
-  Rubriques,
-} from '../../modeles/autorisations/gestionDroits.js';
-import { UUID } from '../../typesBasiques.js';
 import { schemaPatchTagsMesuresDesServices } from './routesConnecteApiServicesTagsMesures.schema.js';
-
-const { ECRITURE } = Permissions;
-const { SECURISER } = Rubriques;
+import {
+  ModificationsTagsDuService,
+  ServiceTagsMesures,
+} from '../../tagsMesures/serviceTagsMesures.js';
+import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../../erreurs.js';
 
 const routesConnecteApiServicesTagsMesures = ({
   depotDonnees,
@@ -19,6 +16,7 @@ const routesConnecteApiServicesTagsMesures = ({
   depotDonnees: DepotDonnees;
 }) => {
   const routes = express.Router();
+  const serviceTagsMesures = new ServiceTagsMesures({ depotDonnees });
 
   routes.use((_requete, reponse, suite) => {
     if (!reponse.locals.featureFlags?.avecTagsMesures) {
@@ -34,31 +32,18 @@ const routesConnecteApiServicesTagsMesures = ({
     async (requete, reponse) => {
       const { idUtilisateurCourant } =
         requete as unknown as RequestRouteConnecte;
-      const { services } = requete.body;
-      const idsServices = services.map(({ idService }) => idService as UUID);
+      const services = requete.body.services as ModificationsTagsDuService[];
 
-      const aLesDroits = await depotDonnees.accesAutoriseAUneListeDeService(
-        idUtilisateurCourant,
-        idsServices,
-        { [SECURISER]: ECRITURE }
-      );
-      if (!aLesDroits) {
-        reponse.sendStatus(403);
-        return;
+      try {
+        await serviceTagsMesures.modifie(idUtilisateurCourant, services);
+        reponse.sendStatus(200);
+      } catch (e) {
+        if (e instanceof ErreurDroitsInsuffisantsPourModifierLesTags) {
+          reponse.sendStatus(403);
+          return;
+        }
+        throw e;
       }
-
-      const tagsDesServices = await depotDonnees.tagsDesServices(idsServices);
-      tagsDesServices.forEach((tagsDuService) => {
-        const { mesures } = services.find(
-          ({ idService }) => idService === tagsDuService.idService
-        )!;
-        mesures.forEach(({ idMesure, ajoutes, retires }) =>
-          tagsDuService.modifie(idMesure, { ajoutes, retires })
-        );
-      });
-      await depotDonnees.sauvegardeTagsDesServices(tagsDesServices);
-
-      reponse.sendStatus(200);
     }
   );
 

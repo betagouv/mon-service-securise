@@ -1,23 +1,16 @@
 import testeurMSS from '../testeurMSS.js';
-import {
-  Permissions,
-  Rubriques,
-} from '../../../src/modeles/autorisations/gestionDroits.ts';
+import { uneAutorisation } from '../../constructeurs/constructeurAutorisation.js';
 import {
   DonneesTagsDuService,
   TagsDuService,
 } from '../../../src/modeles/tagsDuService.ts';
-import { unUUID, unUUIDRandom } from '../../constructeurs/UUID.ts';
+import { unUUIDRandom } from '../../constructeurs/UUID.ts';
 import { UUID } from '../../../src/typesBasiques.ts';
-
-const { ECRITURE } = Permissions;
-const { SECURISER } = Rubriques;
 
 describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => {
   const testeur = testeurMSS();
   const url = '/api/services/tags-mesures';
   const S1 = unUUIDRandom();
-  const S2 = unUUIDRandom();
 
   const unePayloadAvec = (
     ajoutes: string[] = ['Pentest'],
@@ -40,7 +33,9 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
       idUtilisateur: 'U1',
       featureFlags: { avecTagsMesures: true },
     });
-    testeur.depotDonnees().accesAutoriseAUneListeDeService = async () => true;
+    testeur.depotDonnees().autorisations = async () => [
+      uneAutorisation().deProprietaire('U1', S1).construis(),
+    ];
     tagsExistants = {};
     sauvegardes = [];
     testeur.depotDonnees().tagsDesServices = async (idsServices: UUID[]) =>
@@ -75,33 +70,8 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
     expect(reponse.status).toBe(404);
   });
 
-  it("vérifie que l'utilisateur peut modifier les mesures de tous les services", async () => {
-    let demande: unknown[] = [];
-    testeur.depotDonnees().accesAutoriseAUneListeDeService = async (
-      ...parametres: unknown[]
-    ) => {
-      demande = parametres;
-      return true;
-    };
-
-    await testeur.patch(url, {
-      services: [
-        {
-          idService: S1,
-          mesures: [{ idMesure: 'RECENSEMENT.1', ajoutes: ['A'], retires: [] }],
-        },
-        {
-          idService: S2,
-          mesures: [{ idMesure: 'RECENSEMENT.1', ajoutes: ['A'], retires: [] }],
-        },
-      ],
-    });
-
-    expect(demande).toEqual(['U1', [S1, S2], { [SECURISER]: ECRITURE }]);
-  });
-
   it("répond 403 sans rien sauvegarder si l'utilisateur ne peut pas modifier l'un des services", async () => {
-    testeur.depotDonnees().accesAutoriseAUneListeDeService = async () => false;
+    testeur.depotDonnees().autorisations = async () => [];
 
     const reponse = await testeur.patch(url, unePayloadAvec());
 
@@ -109,41 +79,14 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
     expect(sauvegardes).toHaveLength(0);
   });
 
-  it('ajoute et retire les tags demandés sur les mesures de chaque service, puis les sauvegarde', async () => {
-    tagsExistants[S1] = TagsDuService.hydrate(S1, [
-      { idMesure: 'RECENSEMENT.1', tags: ['API', 'Obsolète'] },
-    ]);
-
-    const reponse = await testeur.patch(url, {
-      services: [
-        {
-          idService: S1,
-          mesures: [
-            {
-              idMesure: 'RECENSEMENT.1',
-              ajoutes: ['Pentest'],
-              retires: ['Obsolète'],
-            },
-          ],
-        },
-        {
-          idService: S2,
-          mesures: [
-            { idMesure: unUUID('M'), ajoutes: ['Pentest'], retires: [] },
-          ],
-        },
-      ],
-    });
+  it('répond 200 une fois les tags modifiés', async () => {
+    const reponse = await testeur.patch(url, unePayloadAvec());
 
     expect(reponse.status).toBe(200);
     expect(sauvegardes).toEqual([
       {
         idService: S1,
-        mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['API', 'Pentest'] }],
-      },
-      {
-        idService: S2,
-        mesures: [{ idMesure: unUUID('M'), tags: ['Pentest'] }],
+        mesures: [{ idMesure: 'RECENSEMENT.1', tags: ['Pentest'] }],
       },
     ]);
   });
