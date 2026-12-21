@@ -59,7 +59,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
     await testeur
       .middleware()
       .verifieRequeteExigeAcceptationCGU(testeur.app(), {
-        method: 'put',
+        method: 'patch',
         url,
       });
   });
@@ -70,7 +70,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
       featureFlags: { avecTagsMesures: false },
     });
 
-    const reponse = await testeur.put(url, unePayloadAvec());
+    const reponse = await testeur.patch(url, unePayloadAvec());
 
     expect(reponse.status).toBe(404);
   });
@@ -84,7 +84,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
       return true;
     };
 
-    await testeur.put(url, {
+    await testeur.patch(url, {
       services: [
         {
           idService: S1,
@@ -103,7 +103,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
   it("répond 403 sans rien sauvegarder si l'utilisateur ne peut pas modifier l'un des services", async () => {
     testeur.depotDonnees().accesAutoriseAUneListeDeService = async () => false;
 
-    const reponse = await testeur.put(url, unePayloadAvec());
+    const reponse = await testeur.patch(url, unePayloadAvec());
 
     expect(reponse.status).toBe(403);
     expect(sauvegardes).toHaveLength(0);
@@ -114,7 +114,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
       { idMesure: 'RECENSEMENT.1', tags: ['API', 'Obsolète'] },
     ]);
 
-    const reponse = await testeur.put(url, {
+    const reponse = await testeur.patch(url, {
       services: [
         {
           idService: S1,
@@ -149,7 +149,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
   });
 
   it('nettoie les tags reçus des espaces superflus et des doublons', async () => {
-    await testeur.put(url, unePayloadAvec([' Pentest ', 'Pentest']));
+    await testeur.patch(url, unePayloadAvec([' Pentest ', 'Pentest']));
 
     expect(sauvegardes[0].mesures).toEqual([
       { idMesure: 'RECENSEMENT.1', tags: ['Pentest'] },
@@ -201,7 +201,7 @@ describe('Le serveur MSS des routes privées /api/services/tags-mesures', () => 
         payload: unePayloadAvec(['API'], ['API']),
       },
     ])('$cas', async ({ payload }) => {
-      const reponse = await testeur.put(url, payload);
+      const reponse = await testeur.patch(url, payload);
 
       expect(reponse.status).toBe(400);
       expect(sauvegardes).toHaveLength(0);

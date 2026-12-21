@@ -118,5 +118,5 @@ export const lisTagsUtilisateur = async () => {
 export const appliqueTagsDesServices = async (
   services: ModificationsTagsDuService[]
 ) => {
-  await axios.put('/api/services/tags-mesures', { services });
+  await axios.patch('/api/services/tags-mesures', { services });
 };
