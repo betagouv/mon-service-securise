@@ -160,6 +160,10 @@ const inventaire: Record<
     occurrences: 1,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
+  'src/modeles/journalMSS/evenementTagMesureModifie.ts': {
+    occurrences: 2,
+    couvertPar: 'migreLesEvenementsDuJournal',
+  },
   'src/adaptateurs/adaptateurChiffrement.ts': {
     occurrences: 1,
     couvertPar: 'aucun hash persisté',
