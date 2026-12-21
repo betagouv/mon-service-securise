@@ -53,7 +53,7 @@ describe("L'état d'un tag pour les mesures sélectionnées", () => {
 
     const etat = etatDuTagPourLaSelection(services, ['M1'], 'API');
 
-    expect(etat).toBe('indetermine');
+    expect(etat).toBe('partiel');
   });
 
   it('est indéterminé quand seule une partie des mesures sélectionnées a le tag', () => {
@@ -65,7 +65,7 @@ describe("L'état d'un tag pour les mesures sélectionnées", () => {
 
     const etat = etatDuTagPourLaSelection(services, ['M1', 'M2'], 'API');
 
-    expect(etat).toBe('indetermine');
+    expect(etat).toBe('partiel');
   });
 
   it("est décoché quand aucune mesure sélectionnée n'a le tag", () => {

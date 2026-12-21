@@ -2,7 +2,7 @@ import type { ServiceAvecMesuresAssociees } from '../listeMesures.d';
 import type { MesureDansUnService } from './couvertureTags.types';
 import { mesuresDesServicesModifiables, parModele } from './couvertureTags';
 
-export type EtatDuTag = 'coche' | 'indetermine' | 'decoche';
+export type EtatDuTag = 'coche' | 'partiel' | 'decoche';
 
 type MesureSelectionnee = MesureDansUnService[];
 
@@ -36,7 +36,7 @@ const etatSelonLaPresence = ({
 }: ReturnType<typeof presenceDuTag>): EtatDuTag => {
   if (selection.length > 0 && completes.length === selection.length)
     return 'coche';
-  if (avecLeTag.length > 0) return 'indetermine';
+  if (avecLeTag.length > 0) return 'partiel';
   return 'decoche';
 };
 
@@ -55,7 +55,7 @@ export const legendeDuTagPourLaSelection = (
   tag: string
 ): string | undefined => {
   const presence = presenceDuTag(services, idsModeles, tag);
-  if (etatSelonLaPresence(presence) !== 'indetermine') return undefined;
+  if (etatSelonLaPresence(presence) !== 'partiel') return undefined;
 
   const { selection, avecLeTag } = presence;
   const occurrences = avecLeTag.flat();
