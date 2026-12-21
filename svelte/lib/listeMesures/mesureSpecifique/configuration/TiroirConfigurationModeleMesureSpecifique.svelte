@@ -77,6 +77,7 @@
     modeleMesure: ModeleMesureSpecifique;
     referentielTypesService: ReferentielTypesService;
     ongletActif?: 'info' | 'servicesAssocies' | 'statut-precision';
+    onAjouteDesTags?: () => void;
   }
 
   let {
@@ -85,11 +86,13 @@
     modeleMesure = $bindable(),
     referentielTypesService,
     ongletActif = $bindable('servicesAssocies'),
+    onAjouteDesTags,
   }: Props = $props();
 
   export const composantEntete = EnteteTiroir;
   export const propsComposantEntete = {
     idModele: untrack(() => modeleMesure.id),
+    onAjouteDesTags: untrack(() => onAjouteDesTags),
   };
 
   let donneesModeleMesureEdite = $state($state.snapshot(modeleMesure));

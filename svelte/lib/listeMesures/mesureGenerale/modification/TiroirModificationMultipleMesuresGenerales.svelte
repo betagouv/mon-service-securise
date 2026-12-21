@@ -39,9 +39,10 @@
   interface Props {
     modeleMesureGenerale: ModeleMesureGenerale;
     statuts: ReferentielStatut;
+    onAjouteDesTags?: () => void;
   }
 
-  let { modeleMesureGenerale, statuts }: Props = $props();
+  let { modeleMesureGenerale, statuts, onAjouteDesTags }: Props = $props();
 
   const modeleInitial = untrack(() => modeleMesureGenerale);
   export const titre: string = modeleInitial.description;
@@ -52,6 +53,7 @@
     categorie: modeleInitial.categorie,
     thematique: modeleInitial.thematique,
     identifiantNumerique: modeleInitial.identifiantNumerique,
+    onAjouteDesTags: untrack(() => onAjouteDesTags),
   };
   export const taille = 'large';
 
