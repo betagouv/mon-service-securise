@@ -57,6 +57,52 @@ describe("Les tags des mesures d'un service", () => {
     });
   });
 
+  describe("sur la modification des tags d'une mesure", () => {
+    it('ajoutent les tags demandés en conservant les autres', () => {
+      const tags = tagsDuService();
+
+      tags.modifie('RECENSEMENT.2', { ajoutes: ['Backend'], retires: [] });
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.2',
+        tags: ['API', 'Backend'],
+      });
+    });
+
+    it('retirent les tags demandés en conservant les autres', () => {
+      const tags = tagsDuService();
+
+      tags.modifie('RECENSEMENT.1', { ajoutes: [], retires: ['Pentest'] });
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.1',
+        tags: ['API'],
+      });
+    });
+
+    it("ajoutent la mesure si elle n'avait pas encore de tags", () => {
+      const tags = tagsDuService();
+
+      tags.modifie('RECENSEMENT.3', { ajoutes: ['Backend'], retires: [] });
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.3',
+        tags: ['Backend'],
+      });
+    });
+
+    it('ne dupliquent pas un tag que la mesure porte déjà', () => {
+      const tags = tagsDuService();
+
+      tags.modifie('RECENSEMENT.2', { ajoutes: ['API'], retires: [] });
+
+      expect(tags.donnees().mesures).toContainEqual({
+        idMesure: 'RECENSEMENT.2',
+        tags: ['API'],
+      });
+    });
+  });
+
   it('savent dire si une de leurs mesures porte un tag', () => {
     expect(tagsDuService().possede('API')).toBe(true);
     expect(tagsDuService().possede('Backend')).toBe(false);
