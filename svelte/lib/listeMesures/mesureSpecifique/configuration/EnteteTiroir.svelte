@@ -2,22 +2,26 @@
   import TagsDuModele from '../../tags/TagsDuModele.svelte';
   import { couvertureDesTags } from '../../tags/couvertureDesTags.store';
   import { featureFlags } from '../../../ui/stores/featureFlags.store';
+  import { servicesAvecMesuresAssociees } from '../../servicesAssocies/servicesAvecMesuresAssociees.store';
+  import { idsModelesModifiables } from '../../tags/idsModelesModifiables';
 
   interface Props {
     idModele: string;
+    onAjouteDesTags?: () => void;
   }
 
-  let { idModele }: Props = $props();
+  let { idModele, onAjouteDesTags }: Props = $props();
 
-  let aDesTags = $derived(
-    $featureFlags.avecTagsMesures &&
-      ($couvertureDesTags[idModele]?.length ?? 0) > 0
+  let aDesTags = $derived(($couvertureDesTags[idModele]?.length ?? 0) > 0);
+  let peutAjouterDesTags = $derived(
+    onAjouteDesTags !== undefined &&
+      idsModelesModifiables($servicesAvecMesuresAssociees).has(idModele)
   );
 </script>
 
-{#if aDesTags}
+{#if $featureFlags.avecTagsMesures && (aDesTags || peutAjouterDesTags)}
   <div class="entete-mesure">
-    <TagsDuModele {idModele} />
+    <TagsDuModele {idModele} {onAjouteDesTags} />
   </div>
 {/if}
 

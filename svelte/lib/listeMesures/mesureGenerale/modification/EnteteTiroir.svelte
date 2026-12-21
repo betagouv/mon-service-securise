@@ -10,6 +10,7 @@
     categorie?: CategorieMesure;
     thematique?: string;
     identifiantNumerique: string;
+    onAjouteDesTags?: () => void;
   }
 
   let {
@@ -19,6 +20,7 @@
     categorie,
     thematique,
     identifiantNumerique,
+    onAjouteDesTags,
   }: Props = $props();
 </script>
 
@@ -31,7 +33,7 @@
     {thematique}
     sansCartoucheIndispensable
   />
-  <TagsDuModele {idModele} />
+  <TagsDuModele {idModele} {onAjouteDesTags} />
 </div>
 
 <style lang="scss">

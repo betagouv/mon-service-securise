@@ -58,6 +58,7 @@
   import EncartApplicationMesuresAServices from './applicationMesuresAServices/EncartApplicationMesuresAServices.svelte';
   import TagsDuModele from './tags/TagsDuModele.svelte';
   import OutilTaguerMesures from './tags/OutilTaguerMesures.svelte';
+  import TiroirTagsModelesMesure from './tags/TiroirTagsModelesMesure.svelte';
   import { featureFlags } from '../ui/stores/featureFlags.store';
   import { idsModelesModifiables } from './tags/idsModelesModifiables';
 
@@ -365,13 +366,28 @@
     modeleMesure: ModeleDeMesure
   ) => modaleDetailsMesure?.affiche(modeleMesure, { cellesSansStatut: true });
 
+  const afficheTiroirTagsDuModele = (
+    idModele: string,
+    revientAuTiroirDeLaMesure: () => void
+  ) => {
+    tiroirStore.afficheContenu(TiroirTagsModelesMesure, {
+      idsModelesSelectionnes: [idModele],
+      onTermine: revientAuTiroirDeLaMesure,
+    });
+  };
+
   const afficheTiroirModificationMultipleMesuresGenerales = (
     modeleMesure: ModeleDeMesure
   ) => {
+    const onAjouteDesTags = () =>
+      afficheTiroirTagsDuModele(modeleMesure.id, () =>
+        afficheTiroirModificationMultipleMesuresGenerales(modeleMesure)
+      );
     if (estModeleMesureGenerale(modeleMesure))
       tiroirStore.afficheContenu(TiroirModificationMultipleMesuresGenerales, {
         modeleMesureGenerale: modeleMesure,
         statuts,
+        onAjouteDesTags,
       });
   };
 
@@ -400,6 +416,10 @@
       modeleMesure: modele,
       referentielTypesService: typesService,
       ongletActif: 'info',
+      onAjouteDesTags: () =>
+        afficheTiroirTagsDuModele(modele.id, () =>
+          afficheTiroirModificationModeleMesureSpecifique(modele)
+        ),
     });
   };
 
