@@ -15,7 +15,7 @@ const sansTagAjouteEtRetire = ({
 const idsServicesUniques = (services: { idService: string }[]) =>
   new Set(services.map((s) => s.idService)).size === services.length;
 
-export const schemaPutTagsMesuresDesServices = () => ({
+export const schemaPatchTagsMesuresDesServices = () => ({
   services: z
     .array(
       z.strictObject({

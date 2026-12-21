@@ -8,7 +8,7 @@ import {
   Rubriques,
 } from '../../modeles/autorisations/gestionDroits.js';
 import { UUID } from '../../typesBasiques.js';
-import { schemaPutTagsMesuresDesServices } from './routesConnecteApiServicesTagsMesures.schema.js';
+import { schemaPatchTagsMesuresDesServices } from './routesConnecteApiServicesTagsMesures.schema.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -28,9 +28,9 @@ const routesConnecteApiServicesTagsMesures = ({
     suite();
   });
 
-  routes.put(
+  routes.patch(
     '/',
-    valideBody(z.strictObject(schemaPutTagsMesuresDesServices())),
+    valideBody(z.strictObject(schemaPatchTagsMesuresDesServices())),
     async (requete, reponse) => {
       const { idUtilisateurCourant } =
         requete as unknown as RequestRouteConnecte;
