@@ -21,19 +21,14 @@ const modificationsDeLaMesure = (
 const changeQuelqueChose = ({ ajoutes, retires }: ModificationsTags) =>
   ajoutes.length > 0 || retires.length > 0;
 
-export const modificationsDeLaSelection = (
-  services: ServiceAvecMesuresAssociees[],
-  idsModeles: string[],
-  modifications: ModificationsTags
-): ModificationsTagsDuService[] => {
-  const mesuresModifiees = mesuresDesServicesModifiables(services)
-    .filter(({ idModele }) => idsModeles.includes(idModele))
-    .map((mesure) => ({
-      idService: mesure.idService,
-      ...modificationsDeLaMesure(mesure, modifications),
-    }))
-    .filter(changeQuelqueChose);
+type ModificationsDeLaMesure = {
+  idService: string;
+  idMesure: string;
+} & ModificationsTags;
 
+export const regroupeParService = (
+  mesuresModifiees: ModificationsDeLaMesure[]
+): ModificationsTagsDuService[] => {
   const parService = Object.groupBy(
     mesuresModifiees,
     ({ idService }) => idService
@@ -47,4 +42,20 @@ export const modificationsDeLaSelection = (
       retires,
     })),
   }));
+};
+
+export const modificationsDeLaSelection = (
+  services: ServiceAvecMesuresAssociees[],
+  idsModeles: string[],
+  modifications: ModificationsTags
+): ModificationsTagsDuService[] => {
+  const mesuresModifiees = mesuresDesServicesModifiables(services)
+    .filter(({ idModele }) => idsModeles.includes(idModele))
+    .map((mesure) => ({
+      idService: mesure.idService,
+      ...modificationsDeLaMesure(mesure, modifications),
+    }))
+    .filter(changeQuelqueChose);
+
+  return regroupeParService(mesuresModifiees);
 };
