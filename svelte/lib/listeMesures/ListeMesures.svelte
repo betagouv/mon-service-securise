@@ -57,6 +57,7 @@
   import EncartApplicationMesuresAServices from './applicationMesuresAServices/EncartApplicationMesuresAServices.svelte';
   import TagsDuModele from './tags/TagsDuModele.svelte';
   import OutilTaguerMesures from './tags/OutilTaguerMesures.svelte';
+  import { featureFlags } from '../ui/stores/featureFlags.store';
 
   interface Props {
     statuts: ReferentielStatut;
@@ -490,7 +491,9 @@
         {#if lignes.length === 0}
           <TableauVideAucunResultat onclick={effaceRechercheEtFiltres} />
         {:else}
-          <OutilTaguerMesures {clesMesuresSelectionnees} />
+          {#if $featureFlags.avecTagsMesures}
+            <OutilTaguerMesures {clesMesuresSelectionnees} />
+          {/if}
           <dsfr-table
             caption="Liste de mesures"
             no-caption
@@ -498,8 +501,8 @@
             columns={colonnes}
             rows={lignes}
             row-key="idPourDOM"
-            selectable
-            select-all
+            selectable={$featureFlags.avecTagsMesures || undefined}
+            select-all={$featureFlags.avecTagsMesures || undefined}
             selected-row-keys={JSON.stringify(clesMesuresSelectionnees)}
             onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
               (clesMesuresSelectionnees = e.detail.keys)}
