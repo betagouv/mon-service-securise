@@ -44,6 +44,7 @@
 {#if $featureFlags.avecTagsMesures && completion.modifications.length > 0}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button
+    class="bouton-completion"
     label="Appliquer mes tags à tous les services"
     kind="tertiary-no-outline"
     size="md"
@@ -88,6 +89,10 @@
 </dsfr-modal>
 
 <style lang="scss">
+  .bouton-completion {
+    white-space: nowrap;
+  }
+
   p {
     font-size: 1rem;
     line-height: 1.5rem;

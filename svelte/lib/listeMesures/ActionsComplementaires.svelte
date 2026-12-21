@@ -6,6 +6,7 @@
   import { storeVersionsDeService } from './mesureGenerale/modelesMesureGenerale.store';
   import { modelesMesureSpecifique } from '../ui/stores/modelesMesureSpecifique.store';
   import type { CapaciteAjoutDeMesure } from './listeMesures.d';
+  import CompletionDesTags from './tags/CompletionDesTags.svelte';
 
   interface Props {
     capaciteAjoutDeMesure: CapaciteAjoutDeMesure;
@@ -36,6 +37,7 @@
     }}
   ></dsfr-toggle>
   <div class="ligne-2">
+    <CompletionDesTags />
     <Lien
       type="bouton-tertiaire"
       href="/mesures/export.csv?version={$storeVersionsDeService.versionSelectionnee}&avecReferentielsExternes={afficherReferentielsExternes}"
@@ -76,24 +78,26 @@
    */
   :global(.conteneur-tableau .filtres) {
     align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 24px;
   }
 
   .conteneur-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-    padding-top: 8px;
+    display: contents;
 
     dsfr-toggle {
       width: fit-content;
       white-space: nowrap;
       margin-left: auto;
+      padding-top: 8px;
     }
   }
 
   .ligne-2 {
-    margin-left: auto;
+    flex-basis: 100%;
     display: flex;
+    justify-content: flex-end;
+    align-items: center;
     gap: 12px;
 
     .action-ajout-modeles-mesure-specifique {
