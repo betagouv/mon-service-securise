@@ -107,7 +107,7 @@
               tag
             )}
         checked={etat === 'coche'}
-        indeterminate={etat === 'indetermine'}
+        indeterminate={etat === 'partiel'}
         onvaluechanged={(e: CustomEvent<boolean>) =>
           (tagsCochesParUtilisateur[tag] = e.detail)}
       >
