@@ -59,6 +59,7 @@
   import TagsDuModele from './tags/TagsDuModele.svelte';
   import OutilTaguerMesures from './tags/OutilTaguerMesures.svelte';
   import { featureFlags } from '../ui/stores/featureFlags.store';
+  import { idsModelesModifiables } from './tags/idsModelesModifiables';
 
   interface Props {
     statuts: ReferentielStatut;
@@ -338,6 +339,11 @@
     )
   );
 
+  let idsLignesNonSelectionnables = $derived.by(() => {
+    const modifiables = idsModelesModifiables($servicesAvecMesuresAssociees);
+    return lignes.map(({ id }) => id).filter((id) => !modifiables.has(id));
+  });
+
   let colonnes = $derived([
     { key: 'description', label: 'Intitulé de la mesure', multiline: true },
     { key: 'servicesAssocies', label: 'Services associés' },
@@ -531,6 +537,7 @@
             selectable={$featureFlags.avecTagsMesures || undefined}
             select-all={$featureFlags.avecTagsMesures || undefined}
             selected-row-keys={JSON.stringify(idsModelesSelectionnes)}
+            disabled-row-keys={JSON.stringify(idsLignesNonSelectionnables)}
             onselectionchanged={(e: CustomEvent<{ keys: string[] }>) =>
               (idsModelesSelectionnes = e.detail.keys)}
           >
