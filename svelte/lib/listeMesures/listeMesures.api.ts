@@ -1,5 +1,6 @@
 import type { StatutMesure } from '../modeles/modeleMesure';
 import type { VersionService } from '../../../src/modeles/versionService';
+import type { ModificationsTagsDuService } from './tags/modificationsDeLaSelection';
 
 export const enregistreModificationMesureGeneraleSurServicesMultiples = async ({
   idMesure,
@@ -112,4 +113,10 @@ export const associeServicesModeleMesureSpecifique = async (
 export const lisTagsUtilisateur = async () => {
   const reponse = await axios.get<string[]>('/api/utilisateur/tags-mesures');
   return reponse.data;
+};
+
+export const appliqueTagsDesServices = async (
+  services: ModificationsTagsDuService[]
+) => {
+  await axios.put('/api/services/tags-mesures', { services });
 };

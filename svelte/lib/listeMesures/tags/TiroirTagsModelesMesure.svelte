@@ -3,7 +3,12 @@
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
   import CreerTag from './CreerTag.svelte';
-  import { lisTagsUtilisateur } from '../listeMesures.api';
+  import {
+    appliqueTagsDesServices,
+    lisTagsUtilisateur,
+  } from '../listeMesures.api';
+  import { toasterStore } from '../../ui/stores/toaster.store';
+  import { modificationsDeLaSelection } from './modificationsDeLaSelection';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import { singulierPluriel } from '../../outils/string';
   import { servicesAvecMesuresAssociees } from '../servicesAssocies/servicesAvecMesuresAssociees.store';
@@ -31,8 +36,53 @@
     tagsUtilisateur = await lisTagsUtilisateur();
   });
 
+  let tagsCochesParUtilisateur: Record<string, boolean> = $state({});
+  let enregistrementEnCours = $state(false);
+
+  const etatAffiche = (tag: string) => {
+    if (tag in tagsCochesParUtilisateur)
+      return tagsCochesParUtilisateur[tag] ? 'coche' : 'decoche';
+    return etatDuTagPourLaSelection(
+      $servicesAvecMesuresAssociees,
+      idsModelesSelectionnes,
+      tag
+    );
+  };
+
   const ajouteTagCree = (tag: string) => {
     if (!tagsUtilisateur.includes(tag)) tagsUtilisateur.push(tag);
+    tagsCochesParUtilisateur[tag] = true;
+  };
+
+  const tagsSelonChoix = (estCoche: boolean) =>
+    Object.keys(tagsCochesParUtilisateur).filter(
+      (tag) => tagsCochesParUtilisateur[tag] === estCoche
+    );
+
+  const appliqueLesTags = async () => {
+    enregistrementEnCours = true;
+    try {
+      const modifications = modificationsDeLaSelection(
+        $servicesAvecMesuresAssociees,
+        idsModelesSelectionnes,
+        { ajoutes: tagsSelonChoix(true), retires: tagsSelonChoix(false) }
+      );
+      if (modifications.length > 0)
+        await appliqueTagsDesServices(modifications);
+      await servicesAvecMesuresAssociees.rafraichis();
+      toasterStore.succes(
+        'Les modifications des tags ont bien été prises en compte.',
+        ''
+      );
+      tiroirStore.ferme();
+    } catch {
+      toasterStore.erreur(
+        'Une erreur est survenue',
+        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
+      );
+    } finally {
+      enregistrementEnCours = false;
+    }
   };
 </script>
 
@@ -40,23 +90,24 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
-      {@const etat = etatDuTagPourLaSelection(
-        $servicesAvecMesuresAssociees,
-        idsModelesSelectionnes,
-        tag
-      )}
+      {@const etat = etatAffiche(tag)}
+      {@const estModifie = tag in tagsCochesParUtilisateur}
       <dsfr-checkbox
         id="tag-{tag}"
         name="tag-{tag}"
         label={tag}
         size="md"
-        hint={legendeDuTagPourLaSelection(
-          $servicesAvecMesuresAssociees,
-          idsModelesSelectionnes,
-          tag
-        )}
+        hint={estModifie
+          ? undefined
+          : legendeDuTagPourLaSelection(
+              $servicesAvecMesuresAssociees,
+              idsModelesSelectionnes,
+              tag
+            )}
         checked={etat === 'coche'}
         indeterminate={etat === 'indetermine'}
+        onvaluechanged={(e: CustomEvent<boolean>) =>
+          (tagsCochesParUtilisateur[tag] = e.detail)}
       >
       </dsfr-checkbox>
     {/each}
@@ -69,6 +120,14 @@
     label="Annuler"
     kind="tertiary-no-outline"
     onclick={() => tiroirStore.ferme()}
+  ></dsfr-button>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <dsfr-button
+    label="Appliquer les tags"
+    kind="primary"
+    disabled={enregistrementEnCours ||
+      Object.keys(tagsCochesParUtilisateur).length === 0}
+    onclick={appliqueLesTags}
   ></dsfr-button>
 </ActionsTiroir>
 
