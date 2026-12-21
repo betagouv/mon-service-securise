@@ -10,6 +10,7 @@ import { valideBody } from '../../http/validePayloads.js';
 import { RequestRouteConnecteService } from './routesConnecte.types.js';
 import { DonneesTagsMesure } from '../../modeles/tagsMesure.js';
 import { schemaPutTagsMesures } from './routesConnecteApiServiceTagsMesures.schema.js';
+import { ServiceTagsMesures } from '../../tagsMesures/serviceTagsMesures.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -34,6 +35,7 @@ export const routesConnecteApiServiceTagsMesures = ({
   middleware: Middleware;
 }) => {
   const routes = express.Router();
+  const serviceTagsMesures = new ServiceTagsMesures({ depotDonnees });
 
   routes.put(
     '/:id/tags-mesures',
@@ -45,11 +47,7 @@ export const routesConnecteApiServiceTagsMesures = ({
       const { service } = requete as unknown as RequestRouteConnecteService;
       const { mesures }: { mesures: DonneesTagsMesure[] } = requete.body;
 
-      const tagsDuService = await depotDonnees.tagsDuService(service.id);
-      mesures.forEach(({ idMesure, tags }) =>
-        tagsDuService.applique(idMesure, tags)
-      );
-      await depotDonnees.sauvegardeTagsDesServices([tagsDuService]);
+      await serviceTagsMesures.applique(service.id, mesures);
 
       reponse.sendStatus(200);
     }

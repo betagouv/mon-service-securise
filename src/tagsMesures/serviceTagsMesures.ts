@@ -5,7 +5,7 @@ import {
   Permissions,
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
-import { Tag } from '../modeles/tagsMesure.js';
+import { DonneesTagsMesure, Tag } from '../modeles/tagsMesure.js';
 import { TagsDuService } from '../modeles/tagsDuService.js';
 import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../erreurs.js';
 
@@ -38,6 +38,14 @@ export class ServiceTagsMesures {
       idUtilisateur,
       (tags) => tags.supprime(tag)
     );
+  }
+
+  async applique(idService: UUID, mesures: DonneesTagsMesure[]): Promise<void> {
+    const tagsDuService = await this.depotDonnees.tagsDuService(idService);
+    mesures.forEach(({ idMesure, tags }) =>
+      tagsDuService.applique(idMesure, tags)
+    );
+    await this.depotDonnees.sauvegardeTagsDesServices([tagsDuService]);
   }
 
   async modifie(
