@@ -126,6 +126,24 @@ describe('Le service des tags de mesures', () => {
     });
   });
 
+  describe("sur demande d'application des tags aux mesures d'un service", () => {
+    it('remplace les tags des mesures reçues et conserve ceux des autres mesures', async () => {
+      await persisteLesTags(idServiceEnEcriture, [
+        { idMesure: 'RECENSEMENT.1', tags: ['API'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['Pentest'] },
+      ]);
+
+      await unService().applique(idServiceEnEcriture, [
+        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
+      ]);
+
+      expect(await tagsPersistesDe(idServiceEnEcriture)).toEqual([
+        { idMesure: 'RECENSEMENT.1', tags: ['Backend'] },
+        { idMesure: 'RECENSEMENT.2', tags: ['Pentest'] },
+      ]);
+    });
+  });
+
   describe('sur demande de modification des tags de plusieurs services', () => {
     it('ajoute et retire les tags demandés sur les mesures de chaque service', async () => {
       await unService().modifie(idUtilisateur, [
