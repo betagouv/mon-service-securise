@@ -20,7 +20,7 @@
       `Taguer ${singulierPluriel('une mesure', `${idsModelesSelectionnes.length} mesures`, idsModelesSelectionnes.length)}`
   );
   export const sousTitre =
-    'Cochez les tags à appliquer, décochez ceux à retirer. Vos tags sont partagés entre tous vos services.';
+    "Cochez les tags à ajouter, décochez ceux à retirer. Ils s'appliquent à ces mesures dans tous vos services qui les ont.";
 
   onMount(async () => {
     tagsUtilisateur = await lisTagsUtilisateur();
