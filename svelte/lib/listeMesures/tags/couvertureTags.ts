@@ -28,7 +28,7 @@ const mesuresSpecifiquesIssuesDeModelesDuService = ({
       tags,
     }));
 
-const mesuresDesServicesModifiables = (
+export const mesuresDesServicesModifiables = (
   services: ServiceAvecMesuresAssociees[]
 ): MesureDansUnService[] =>
   services
@@ -38,7 +38,7 @@ const mesuresDesServicesModifiables = (
       ...mesuresSpecifiquesIssuesDeModelesDuService(service),
     ]);
 
-const parModele = (mesures: MesureDansUnService[]) =>
+export const parModele = (mesures: MesureDansUnService[]) =>
   Object.groupBy(mesures, ({ idModele }) => idModele) as Record<
     string,
     MesureDansUnService[]
