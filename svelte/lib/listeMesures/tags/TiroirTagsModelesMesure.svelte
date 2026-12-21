@@ -19,9 +19,11 @@
 
   interface Props {
     idsModelesSelectionnes: string[];
+    onTermine?: () => void;
   }
 
-  let { idsModelesSelectionnes }: Props = $props();
+  let { idsModelesSelectionnes, onTermine = tiroirStore.ferme }: Props =
+    $props();
 
   let tagsUtilisateur: string[] = $state([]);
 
@@ -74,7 +76,7 @@
         'Les modifications des tags ont bien été prises en compte.',
         ''
       );
-      tiroirStore.ferme();
+      onTermine();
     } catch {
       toasterStore.erreur(
         'Une erreur est survenue',
@@ -119,7 +121,7 @@
   <dsfr-button
     label="Annuler"
     kind="tertiary-no-outline"
-    onclick={() => tiroirStore.ferme()}
+    onclick={() => onTermine()}
   ></dsfr-button>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <dsfr-button
