@@ -6,6 +6,11 @@
   import { lisTagsUtilisateur } from '../listeMesures.api';
   import { tiroirStore } from '../../ui/stores/tiroir.store';
   import { singulierPluriel } from '../../outils/string';
+  import { servicesAvecMesuresAssociees } from '../servicesAssocies/servicesAvecMesuresAssociees.store';
+  import {
+    etatDuTagPourLaSelection,
+    legendeDuTagPourLaSelection,
+  } from './etatDuTagPourLaSelection';
 
   interface Props {
     idsModelesSelectionnes: string[];
@@ -35,7 +40,24 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
-      <dsfr-checkbox id="tag-{tag}" name="tag-{tag}" label={tag} size="md">
+      {@const etat = etatDuTagPourLaSelection(
+        $servicesAvecMesuresAssociees,
+        idsModelesSelectionnes,
+        tag
+      )}
+      <dsfr-checkbox
+        id="tag-{tag}"
+        name="tag-{tag}"
+        label={tag}
+        size="md"
+        hint={legendeDuTagPourLaSelection(
+          $servicesAvecMesuresAssociees,
+          idsModelesSelectionnes,
+          tag
+        )}
+        checked={etat === 'coche'}
+        indeterminate={etat === 'indetermine'}
+      >
       </dsfr-checkbox>
     {/each}
   </div>
