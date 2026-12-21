@@ -40,6 +40,15 @@ export class TagsDuService {
     this.#tagsParMesure.set(idMesure, sansDoublons(tags));
   }
 
+  modifie(
+    idMesure: IdentifiantMesure,
+    { ajoutes, retires }: { ajoutes: Tag[]; retires: Tag[] }
+  ) {
+    const tagsActuels = this.#tagsParMesure.get(idMesure) ?? [];
+    const tagsConserves = tagsActuels.filter((tag) => !retires.includes(tag));
+    this.applique(idMesure, [...tagsConserves, ...ajoutes]);
+  }
+
   possede(tag: Tag): boolean {
     return [...this.#tagsParMesure.values()].some((tags) => tags.includes(tag));
   }
