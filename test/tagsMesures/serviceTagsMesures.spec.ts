@@ -113,6 +113,13 @@ describe('Le service des tags de mesures', () => {
 
       expect(servicesSauvegardes).toEqual([idServiceEnEcriture]);
     });
+
+    it("ne publie aucun événement d'ajout ou de retrait", async () => {
+      await unService().renomme(idUtilisateur, 'API', 'Interface API');
+
+      expect(evenementsPublies(EvenementTagMesureAjoute)).toEqual([]);
+      expect(evenementsPublies(EvenementTagMesureRetire)).toEqual([]);
+    });
   });
 
   describe("sur demande de suppression d'un tag", () => {
@@ -138,6 +145,18 @@ describe('Le service des tags de mesures', () => {
       await unService().supprime(idUtilisateur, 'API');
 
       expect(servicesSauvegardes).toEqual([idServiceEnEcriture]);
+    });
+
+    it('publie un retrait pour chaque mesure qui portait le tag', async () => {
+      await unService().supprime(idUtilisateur, 'API');
+
+      expect(evenementsPublies(EvenementTagMesureRetire)).toEqual([
+        new EvenementTagMesureRetire({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
+      ]);
+      expect(evenementsPublies(EvenementTagMesureAjoute)).toEqual([]);
     });
   });
 

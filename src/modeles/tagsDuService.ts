@@ -11,6 +11,10 @@ export type DonneesTagsDuService = {
 
 export type ChangementsTags = { ajoutes: Tag[]; retires: Tag[] };
 
+export type ChangementsTagsDeMesure = ChangementsTags & {
+  idMesure: IdentifiantMesure;
+};
+
 const sansDoublons = (tags: Tag[]) => [...new Set(tags)];
 
 const absentsDe = (reference: Tag[]) => (tags: Tag[]) =>
@@ -64,19 +68,26 @@ export class TagsDuService {
     return [...this.#tagsParMesure.values()].some((tags) => tags.includes(tag));
   }
 
-  supprime(cible: Tag) {
-    this.#transformeChaqueMesure((tags) => tags.filter((t) => t !== cible));
+  supprime(cible: Tag): ChangementsTagsDeMesure[] {
+    return this.#transformeChaqueMesure((tags) =>
+      tags.filter((t) => t !== cible)
+    );
   }
 
-  renomme(avant: Tag, apres: Tag) {
-    this.#transformeChaqueMesure((tags) =>
+  renomme(avant: Tag, apres: Tag): ChangementsTagsDeMesure[] {
+    return this.#transformeChaqueMesure((tags) =>
       tags.map((t) => (t === avant ? apres : t))
     );
   }
 
-  #transformeChaqueMesure(transformation: (tags: Tag[]) => Tag[]) {
-    this.#tagsParMesure.forEach((tags, idMesure) =>
-      this.applique(idMesure, transformation(tags))
-    );
+  #transformeChaqueMesure(
+    transformation: (tags: Tag[]) => Tag[]
+  ): ChangementsTagsDeMesure[] {
+    return [...this.#tagsParMesure]
+      .map(([idMesure, tags]) => ({
+        idMesure,
+        ...this.applique(idMesure, transformation(tags)),
+      }))
+      .filter(({ ajoutes, retires }) => ajoutes.length + retires.length > 0);
   }
 }

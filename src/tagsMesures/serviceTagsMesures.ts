@@ -6,7 +6,11 @@ import {
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
 import { DonneesTagsMesure, Tag } from '../modeles/tagsMesure.js';
-import { ChangementsTags, TagsDuService } from '../modeles/tagsDuService.js';
+import {
+  ChangementsTags,
+  ChangementsTagsDeMesure,
+  TagsDuService,
+} from '../modeles/tagsDuService.js';
 import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../erreurs.js';
 import BusEvenements from '../bus/busEvenements.js';
 import { EvenementTagMesureAjoute } from '../bus/evenementTagMesureAjoute.js';
@@ -49,11 +53,12 @@ export class ServiceTagsMesures {
   }
 
   async supprime(idUtilisateur: UUID, tag: Tag): Promise<void> {
-    await this.appliqueModificationAuxServicesAutorises(
+    const changements = await this.appliqueModificationAuxServicesAutorises(
       tag,
       idUtilisateur,
       (tags) => tags.supprime(tag)
     );
+    await this.publie(changements);
   }
 
   async applique(idService: UUID, mesures: DonneesTagsMesure[]): Promise<void> {
@@ -98,16 +103,22 @@ export class ServiceTagsMesures {
   private async appliqueModificationAuxServicesAutorises(
     tag: Tag,
     idUtilisateur: UUID,
-    modification: (tags: TagsDuService) => void
-  ): Promise<void> {
+    modification: (tags: TagsDuService) => ChangementsTagsDeMesure[]
+  ): Promise<ChangementsTagsMesure[]> {
     const tagsDesServices = await this.depotDonnees.tagsDesServices(
       await this.idsServicesEnEcriture(idUtilisateur)
     );
 
     const concernes = tagsDesServices.filter((t) => t.possede(tag));
-    concernes.forEach(modification);
+    const changements = concernes.flatMap((tagsDuService) =>
+      modification(tagsDuService).map((changement) => ({
+        idService: tagsDuService.idService,
+        ...changement,
+      }))
+    );
 
     await this.depotDonnees.sauvegardeTagsDesServices(concernes);
+    return changements;
   }
 
   private async publie(changements: ChangementsTagsMesure[]): Promise<void> {
