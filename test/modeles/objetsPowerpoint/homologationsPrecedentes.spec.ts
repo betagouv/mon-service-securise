@@ -177,7 +177,9 @@ describe('Les homologations précédentes présentées à la commission', () => 
         })
       );
 
-      expect(homologation.avis).toEqual(['Importée, avis non saisis dans MSS']);
+      expect(homologation.avis).toEqual([
+        'Importée, avis non saisis dans MonServiceSécurisé',
+      ]);
       expect(homologation.reserves).toBe('—');
       expect(homologation.autorite).toEqual({
         nom: 'Jeanne Martin',

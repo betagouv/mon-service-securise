@@ -29,6 +29,7 @@ import {
   ajouteLesBesoinsDeSecurite,
   ILLUSTRATIONS_DES_NIVEAUX,
 } from './automizer/slides/besoinsDeSecurite.js';
+import { ajouteLesHomologationsPrecedentes } from './automizer/slides/homologationsPrecedentes.js';
 import { ajouteLaCartographieDesRisques } from './automizer/slides/cartographiesDesRisques.js';
 import { ajouteLaDescriptionDesRisques } from './automizer/slides/descriptionDesRisques.js';
 import {
@@ -53,6 +54,7 @@ export class AdaptateurPowerpointAutomizer implements AdaptateurPowerpoint {
     piecesDuDossier,
     contexte,
     besoinsDeSecurite,
+    homologationsPrecedentes,
     cartographiesDesRisques,
     indiceCyber,
     statistiquesDesMesures,
@@ -85,6 +87,7 @@ export class AdaptateurPowerpointAutomizer implements AdaptateurPowerpoint {
     presentation.addSlide(MODELE, SLIDE_PERIMETRE_DESCRIPTION_TECHNIQUE);
     ajouteLesBesoinsDeSecurite(presentation, besoinsDeSecurite);
     presentation.addSlide(MODELE, SLIDE_INTERCALAIRE_HISTORIQUE);
+    ajouteLesHomologationsPrecedentes(presentation, homologationsPrecedentes);
     presentation.addSlide(MODELE, SLIDE_HISTORIQUE);
     presentation.addSlide(MODELE, SLIDE_INTERCALAIRE_RISQUES);
     ajouteLaCartographieDesRisques(

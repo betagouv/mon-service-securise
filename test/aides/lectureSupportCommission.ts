@@ -72,6 +72,9 @@ export const nomsDesPastilles = (besoins: string) =>
 export const pastillesDesDonnees = (besoins: string) =>
   nomsDesPastilles(besoins).map((nom) => cadreDeLaForme(besoins, nom));
 
+export const pagesDesHomologationsPrecedentes = (slides: string[]) =>
+  slidesAvecLaForme(slides, 'homologations-precedentes-titre');
+
 export const pagesDeLaCartographie = (slides: string[], titre: string) =>
   slidesAvecLaForme(slides, 'liste-risques-total').filter((slide) =>
     texteDeLaForme(slide, 'cartographie-titre').startsWith(titre)

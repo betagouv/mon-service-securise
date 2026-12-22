@@ -475,6 +475,39 @@ describe('Le serveur MSS des routes /api/service/:id/pptx/*', () => {
         ]);
       });
 
+      it("transmet à l'adaptateur les homologations précédentes, situées par rapport à la date du jour", async () => {
+        testeur.adaptateurHorloge().maintenant = () => new Date(2026, 10, 9);
+        const referentiel = creeReferentielV2();
+        // @ts-expect-error on ne recharge que le nécessaire
+        testeur.middleware().reinitialise({
+          serviceARenvoyer: unServiceV2()
+            .avecId('456')
+            .avecDossiers([
+              unDossier(referentiel)
+                .quiEstComplet()
+                .avecDecision('2025-11-01', 'unAn').donnees,
+              unDossier(referentiel).donnees,
+            ])
+            .construis(),
+        });
+        let donneesRecues: DonneesSupportCommissionHomologation | undefined;
+        testeur.adaptateurPowerpoint().genereSupportCommissionHomologation =
+          async (donnees: DonneesSupportCommissionHomologation) => {
+            donneesRecues = donnees;
+            return Buffer.from('contenu pptx');
+          };
+
+        await testeur.get(
+          '/api/service/456/pptx/supportCommissionHomologation.pptx'
+        );
+
+        expect(
+          donneesRecues?.homologationsPrecedentes.map(
+            ({ validite }) => validite
+          )
+        ).toEqual(['pour 1 an, échue le 01/11/2026']);
+      });
+
       it('sert un pptx lisible, généré par le vrai adaptateur', async () => {
         testeur.adaptateurHorloge().maintenant = () => new Date(2026, 10, 9);
         const vraiAdaptateur = new AdaptateurPowerpointAutomizer();

@@ -62,7 +62,7 @@ const routesConnecteApiServicePdf = ({
   const generePptxCommissionHomologation = async (service) => {
     const maintenant = adaptateurHorloge.maintenant();
     return adaptateurPowerpoint.genereSupportCommissionHomologation({
-      ...donneesSupportCommissionHomologation(service),
+      ...donneesSupportCommissionHomologation(service, maintenant),
       dateCreation: maintenant,
     });
   };

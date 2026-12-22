@@ -4,6 +4,7 @@ import { AutoriteHomologation } from './adaptateurPowerpoint.interface.js';
 import { piecesDuDossier } from '../modeles/objetsPowerpoint/piecesDuDossier.js';
 import { contexteDuService } from '../modeles/objetsPowerpoint/contexteDuService.js';
 import { besoinsDeSecurite } from '../modeles/objetsPowerpoint/besoinsDeSecurite.js';
+import { homologationsPrecedentes } from '../modeles/objetsPowerpoint/homologationsPrecedentes.js';
 import { cartographiesDesRisques } from '../modeles/objetsPowerpoint/cartographiesDesRisques.js';
 import { indiceCyber } from '../modeles/objetsPowerpoint/indiceCyber.js';
 import { statistiquesDesMesures } from '../modeles/objetsPowerpoint/statistiquesDesMesures.js';
@@ -19,7 +20,10 @@ const autoriteHomologation = ({
     ? { nom: autorite.nom!, fonction: autorite.fonction! }
     : undefined;
 
-export const donneesSupportCommissionHomologation = (service: Service) => {
+export const donneesSupportCommissionHomologation = (
+  service: Service,
+  maintenant: Date
+) => {
   const dossierCourant = service.dossierCourant();
   const descriptionService = service.descriptionService as DescriptionServiceV2;
   return {
@@ -27,6 +31,11 @@ export const donneesSupportCommissionHomologation = (service: Service) => {
     piecesDuDossier: piecesDuDossier(dossierCourant),
     contexte: contexteDuService(descriptionService),
     besoinsDeSecurite: besoinsDeSecurite(descriptionService),
+    homologationsPrecedentes: homologationsPrecedentes(
+      service.dossiers,
+      service.referentiel,
+      maintenant
+    ),
     cartographiesDesRisques: cartographiesDesRisques(service.risquesV2!),
     indiceCyber: indiceCyber(service),
     statistiquesDesMesures: statistiquesDesMesures(service),

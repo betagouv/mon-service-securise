@@ -14,6 +14,7 @@ import {
   DESCRIPTION_DU_CONTEXTE,
   nomsDesPastilles,
   pagesDeLaCartographie,
+  pagesDesHomologationsPrecedentes,
   slideAvecLaForme,
   slideDesBesoins,
   slideDuContexte,
@@ -22,6 +23,7 @@ import {
 import {
   repete,
   uneExigence,
+  uneHomologationPrecedente,
   uneMesure,
   unRisque,
   unSupportDeCommission,
@@ -40,6 +42,27 @@ const donnees = unSupportDeCommission()
     'Données relatives à la situation familiale, économique et financière',
     'Données techniques',
     'Plannings des agents'
+  )
+  .avecHomologationsPrecedentes(
+    uneHomologationPrecedente({
+      avis: ['Favorable avec réserve (2)'],
+      reserves: repete(
+        repete('Activer la double authentification', 2),
+        3,
+        '\n'
+      ),
+    }),
+    uneHomologationPrecedente({
+      date: 'le 04/02/2023',
+      avis: ['Favorable (2)', 'Défavorable'],
+      reserves: 'Favorable : Prévoir un audit\nDéfavorable : Pas de sauvegarde',
+    }),
+    uneHomologationPrecedente({
+      decision: 'Refusée',
+      date: 'le 15/11/2022',
+      validite: undefined,
+      indiceCyber: '—',
+    })
   )
   .avecRisquesBruts(
     ...[1, 2, 3, 4].map((lignes) =>
@@ -116,6 +139,83 @@ describe("Le support de commission d'homologation du groupe 5", () => {
 
       expect(noms).toHaveLength(5);
       expect(texteDeLaForme(besoins, noms[4])).toBe('et 1 autre');
+    });
+  });
+
+  describe('sur les homologations précédentes', () => {
+    const page = () => pagesDesHomologationsPrecedentes(slides)[0];
+
+    it("[133] ajoute la slide juste avant celle de l'historique", () => {
+      const position = slides.indexOf(page());
+
+      expect(textesDeLaSlide(slides[position - 1])).toContain('Logo');
+      expect(textesDeLaSlide(slides[position + 1])).toContain('EVÈNEMENT');
+    });
+
+    it('[134] écrit le titre et le nombre total des homologations', () => {
+      expect(texteDeLaForme(page(), 'homologations-precedentes-titre')).toBe(
+        'Homologations précédentes'
+      );
+      expect(texteDeLaForme(page(), 'homologations-precedentes-total')).toBe(
+        '3 homologations précédentes pour ce service, de la plus récente à la plus ancienne.'
+      );
+    });
+
+    it('[135] écrit une ligne par homologation, avec un paragraphe par information', () => {
+      const ligne = (numero: number) =>
+        [
+          'decision',
+          'validite',
+          'autorite',
+          'indice-cyber',
+          'avis',
+          'reserves',
+        ].map((partie) =>
+          paragraphesDeLaForme(page(), `homologation-${numero}-${partie}`)
+        );
+
+      expect(ligne(2)).toEqual([
+        ['Homologuée'],
+        ['le 04/02/2023', "pour 2 ans, jusqu'au 12/03/2027"],
+        ['Jeanne Martin', 'Directrice générale'],
+        ['3,8 / 5'],
+        ['Favorable (2)', 'Défavorable'],
+        ['Favorable : Prévoir un audit', 'Défavorable : Pas de sauvegarde'],
+      ]);
+      expect(ligne(3)).toEqual([
+        ['Refusée'],
+        ['le 15/11/2022'],
+        ['Jeanne Martin', 'Directrice générale'],
+        ['—'],
+        ['Favorable'],
+        ['—'],
+      ]);
+    });
+
+    it('[136] ajuste la hauteur de chaque ligne à sa cellule la plus haute', () => {
+      const hauteur = (numero: number) =>
+        cadreDeLaForme(page(), `homologation-${numero}-fond`).hauteur;
+
+      expect(hauteur(1)).toBeGreaterThan(hauteur(2));
+      expect(hauteur(2)).toBeGreaterThan(hauteur(3));
+    });
+
+    it('[140] tient compte de la largeur du gras pour la hauteur des avis', () => {
+      const hauteur = (numero: number) =>
+        cadreDeLaForme(page(), `homologation-${numero}-avis`).hauteur;
+
+      expect(hauteur(1)).toBe(hauteur(2));
+    });
+
+    it('[137] empile les lignes sans les espacer', () => {
+      const fond = (numero: number) =>
+        cadreDeLaForme(page(), `homologation-${numero}-fond`);
+
+      [2, 3].forEach((numero) =>
+        expect(fond(numero).y).toBe(
+          fond(numero - 1).y + fond(numero - 1).hauteur
+        )
+      );
     });
   });
 

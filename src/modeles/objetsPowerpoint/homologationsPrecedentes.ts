@@ -53,7 +53,8 @@ const libelleDuStatut = (
   '';
 
 const avisEmis = (dossier: Dossier, referentiel: TousReferentiels) => {
-  if (dossier.importe) return ['Importée, avis non saisis dans MSS'];
+  if (dossier.importe)
+    return ['Importée, avis non saisis dans MonServiceSécurisé'];
   const libelles = avisSaisis(dossier).map((avis) =>
     libelleDuStatut(avis, referentiel)
   );

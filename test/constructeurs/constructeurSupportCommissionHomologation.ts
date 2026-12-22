@@ -18,6 +18,7 @@ import {
 } from '../../src/modeles/objetsPowerpoint/statistiquesDesMesures.js';
 import { ExigenceRestante } from '../../src/modeles/objetsPowerpoint/exigencesRestantes.js';
 import { AvisDUnMembre } from '../../src/modeles/objetsPowerpoint/avisDesMembres.js';
+import { HomologationPrecedente } from '../../src/modeles/objetsPowerpoint/homologationsPrecedentes.js';
 import {
   MesureDeLAnnexe,
   MesuresDUnStatut,
@@ -98,6 +99,19 @@ export const unAvis = (
   ...avis,
 });
 
+export const uneHomologationPrecedente = (
+  homologation: Partial<HomologationPrecedente> = {}
+): HomologationPrecedente => ({
+  decision: 'Homologuée',
+  date: 'le 12/03/2025',
+  validite: "pour 2 ans, jusqu'au 12/03/2027",
+  autorite: { nom: 'Jeanne Martin', fonction: 'Directrice générale' },
+  indiceCyber: '3,8 / 5',
+  avis: ['Favorable'],
+  reserves: '—',
+  ...homologation,
+});
+
 export const uneMesure = (
   description: string,
   mesure: Partial<MesureDeLAnnexe> = {}
@@ -137,6 +151,7 @@ class ConstructeurSupportCommissionHomologation {
       },
       donneesIdentifiees: [],
     },
+    homologationsPrecedentes: [],
     cartographiesDesRisques: { bruts: [], aDate: [], cibles: [] },
     indiceCyber: {
       nomService: 'Un service',
@@ -195,6 +210,11 @@ class ConstructeurSupportCommissionHomologation {
 
   avecDonneesIdentifiees(...donneesIdentifiees: string[]) {
     this.donnees.besoinsDeSecurite.donneesIdentifiees = donneesIdentifiees;
+    return this;
+  }
+
+  avecHomologationsPrecedentes(...homologations: HomologationPrecedente[]) {
+    this.donnees.homologationsPrecedentes = homologations;
     return this;
   }
 

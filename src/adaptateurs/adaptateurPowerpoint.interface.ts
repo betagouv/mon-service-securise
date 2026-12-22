@@ -1,6 +1,7 @@
 import { PieceDuDossier } from '../modeles/objetsPowerpoint/piecesDuDossier.js';
 import { ContexteDuService } from '../modeles/objetsPowerpoint/contexteDuService.js';
 import { BesoinsDeSecurite } from '../modeles/objetsPowerpoint/besoinsDeSecurite.js';
+import { HomologationPrecedente } from '../modeles/objetsPowerpoint/homologationsPrecedentes.js';
 import { CartographiesDesRisques } from '../modeles/objetsPowerpoint/cartographiesDesRisques.js';
 import { IndiceCyberDuService } from '../modeles/objetsPowerpoint/indiceCyber.js';
 import { StatistiquesDesMesures } from '../modeles/objetsPowerpoint/statistiquesDesMesures.js';
@@ -19,6 +20,7 @@ export type DonneesSupportCommissionHomologation = {
   piecesDuDossier: PieceDuDossier[];
   contexte: ContexteDuService;
   besoinsDeSecurite: BesoinsDeSecurite;
+  homologationsPrecedentes: HomologationPrecedente[];
   cartographiesDesRisques: CartographiesDesRisques;
   indiceCyber: IndiceCyberDuService;
   statistiquesDesMesures: StatistiquesDesMesures;
