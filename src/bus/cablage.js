@@ -83,6 +83,12 @@ import { EvenementContributeurAjoute } from './evenementContributeurAjoute.js';
 import { consigneNotificationInvitationsServices } from './abonnements/consigneNotificationInvitationsServices.js';
 import { EvenementCleApiCreee } from './evenementCleApiCreee.js';
 import { EvenementCleApiRevoquee } from './evenementCleApiRevoquee.js';
+import { EvenementTagMesureAjoute } from './evenementTagMesureAjoute.js';
+import { EvenementTagMesureRetire } from './evenementTagMesureRetire.js';
+import {
+  consigneTagMesureAjouteDansJournal,
+  consigneTagMesureRetireDansJournal,
+} from './abonnements/consigneTagMesureModifieDansJournal.js';
 import { consigneCleApiCreeeDansJournal } from './abonnements/consigneCleApiCreeeDansJournal.js';
 import { consigneCleApiRevoqueeDansJournal } from './abonnements/consigneCleApiRevoqueeDansJournal.js';
 import { EvenementGroupeServicesCree } from './evenementGroupeServicesCree.js';
@@ -379,6 +385,16 @@ const cableTousLesAbonnes = (
   busEvenements.abonne(
     EvenementCleApiRevoquee,
     consigneCleApiRevoqueeDansJournal({ adaptateurJournal })
+  );
+
+  busEvenements.abonne(
+    EvenementTagMesureAjoute,
+    consigneTagMesureAjouteDansJournal({ adaptateurJournal })
+  );
+
+  busEvenements.abonne(
+    EvenementTagMesureRetire,
+    consigneTagMesureRetireDansJournal({ adaptateurJournal })
   );
 
   busEvenements.abonne(
