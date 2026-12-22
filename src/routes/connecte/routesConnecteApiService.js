@@ -51,6 +51,7 @@ const routesConnecteApiService = ({
   adaptateurTamponHomologation,
   adaptateurZip,
   adaptateurJournal,
+  busEvenements,
 }) => {
   const routes = express.Router();
 
@@ -146,7 +147,13 @@ const routesConnecteApiService = ({
     routesConnecteApiServiceRolesReponsaibilites({ depotDonnees, middleware })
   );
 
-  routes.use(routesConnecteApiServiceTagsMesures({ depotDonnees, middleware }));
+  routes.use(
+    routesConnecteApiServiceTagsMesures({
+      depotDonnees,
+      busEvenements,
+      middleware,
+    })
+  );
 
   routes.get(
     '/:id',

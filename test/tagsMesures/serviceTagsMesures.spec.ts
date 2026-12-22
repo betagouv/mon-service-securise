@@ -4,6 +4,10 @@ import { TagsDuService } from '../../src/modeles/tagsDuService.ts';
 import { DonneesTagsMesure } from '../../src/modeles/tagsMesure.ts';
 import { UUID } from '../../src/typesBasiques.ts';
 import { depotVide } from '../depots/depotVide.js';
+import { fabriqueBusPourLesTests } from '../bus/aides/busPourLesTests.js';
+import BusEvenements from '../../src/bus/busEvenements.js';
+import { EvenementTagMesureAjoute } from '../../src/bus/evenementTagMesureAjoute.ts';
+import { EvenementTagMesureRetire } from '../../src/bus/evenementTagMesureRetire.ts';
 import { uneAutorisation } from '../constructeurs/constructeurAutorisation.js';
 import { unUUID } from '../constructeurs/UUID.ts';
 import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../../src/erreurs.ts';
@@ -21,6 +25,7 @@ describe('Le service des tags de mesures', () => {
   const idServiceEnLecture = unUUID('2');
   const idServiceSansLeTag = unUUID('3');
   let depotDonnees: DepotDonnees;
+  let busEvenements: ReturnType<typeof fabriqueBusPourLesTests>;
 
   const tagsPersistesDe = async (idService: UUID) =>
     (await depotDonnees.tagsDuService(idService)).donnees().mesures;
@@ -35,6 +40,7 @@ describe('Le service des tags de mesures', () => {
 
   beforeEach(async () => {
     depotDonnees = await depotVide();
+    busEvenements = fabriqueBusPourLesTests();
     await depotDonnees.sauvegardeAutorisation(
       uneAutorisation()
         .deProprietaire(idUtilisateur, idServiceEnEcriture)
@@ -62,7 +68,16 @@ describe('Le service des tags de mesures', () => {
     ]);
   });
 
-  const unService = () => new ServiceTagsMesures({ depotDonnees });
+  const unService = () =>
+    new ServiceTagsMesures({
+      depotDonnees,
+      busEvenements: busEvenements as unknown as BusEvenements,
+    });
+
+  const evenementsPublies = (
+    typeEvenement:
+      typeof EvenementTagMesureAjoute | typeof EvenementTagMesureRetire
+  ) => busEvenements.recupereEvenements(typeEvenement);
 
   const espionneLesSauvegardes = () => {
     const servicesSauvegardes: UUID[] = [];
@@ -142,6 +157,29 @@ describe('Le service des tags de mesures', () => {
         { idMesure: 'RECENSEMENT.2', tags: ['Pentest'] },
       ]);
     });
+
+    it('publie un événement par tag réellement ajouté ou retiré', async () => {
+      await unService().applique(idServiceEnEcriture, [
+        { idMesure: 'RECENSEMENT.1', tags: ['API', 'Backend', 'Frontend'] },
+      ]);
+
+      expect(evenementsPublies(EvenementTagMesureAjoute)).toEqual([
+        new EvenementTagMesureAjoute({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
+        new EvenementTagMesureAjoute({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
+      ]);
+      expect(evenementsPublies(EvenementTagMesureRetire)).toEqual([
+        new EvenementTagMesureRetire({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
+      ]);
+    });
   });
 
   describe('sur demande de modification des tags de plusieurs services', () => {
@@ -170,6 +208,34 @@ describe('Le service des tags de mesures', () => {
       ]);
       expect(await tagsPersistesDe(idServiceSansLeTag)).toEqual([
         { idMesure: 'RECENSEMENT.1', tags: ['Backend', 'API'] },
+      ]);
+    });
+
+    it('publie un événement par tag réellement ajouté ou retiré', async () => {
+      await unService().modifie(idUtilisateur, [
+        {
+          idService: idServiceEnEcriture,
+          mesures: [
+            {
+              idMesure: 'RECENSEMENT.1',
+              ajoutes: ['API', 'Backend'],
+              retires: ['Pentest', 'Frontend'],
+            },
+          ],
+        },
+      ]);
+
+      expect(evenementsPublies(EvenementTagMesureAjoute)).toEqual([
+        new EvenementTagMesureAjoute({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
+      ]);
+      expect(evenementsPublies(EvenementTagMesureRetire)).toEqual([
+        new EvenementTagMesureRetire({
+          idService: idServiceEnEcriture,
+          idMesure: 'RECENSEMENT.1',
+        }),
       ]);
     });
 

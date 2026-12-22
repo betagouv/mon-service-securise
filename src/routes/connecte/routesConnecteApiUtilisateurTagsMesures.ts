@@ -6,16 +6,22 @@ import {
   schemaPatchTagMesures,
 } from './routesConnecteApiUtilisateurTagsMesures.schema.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
+import BusEvenements from '../../bus/busEvenements.js';
 import { RequestRouteConnecte } from './routesConnecte.types.js';
 import { ServiceTagsMesures } from '../../tagsMesures/serviceTagsMesures.js';
 
 const routesConnecteApiUtilisateurTagsMesures = ({
   depotDonnees,
+  busEvenements,
 }: {
   depotDonnees: DepotDonnees;
+  busEvenements: BusEvenements;
 }) => {
   const routes = express.Router();
-  const serviceTagsMesures = new ServiceTagsMesures({ depotDonnees });
+  const serviceTagsMesures = new ServiceTagsMesures({
+    depotDonnees,
+    busEvenements,
+  });
 
   routes.use((_requete, reponse, suite) => {
     if (!reponse.locals.featureFlags?.avecTagsMesures) {

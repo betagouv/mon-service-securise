@@ -9,7 +9,12 @@ export type DonneesTagsDuService = {
   mesures: DonneesTagsMesure[];
 };
 
+export type ChangementsTags = { ajoutes: Tag[]; retires: Tag[] };
+
 const sansDoublons = (tags: Tag[]) => [...new Set(tags)];
+
+const absentsDe = (reference: Tag[]) => (tags: Tag[]) =>
+  tags.filter((tag) => !reference.includes(tag));
 
 export class TagsDuService {
   readonly idService: UUID;
@@ -36,17 +41,23 @@ export class TagsDuService {
     };
   }
 
-  applique(idMesure: IdentifiantMesure, tags: Tag[]) {
-    this.#tagsParMesure.set(idMesure, sansDoublons(tags));
+  applique(idMesure: IdentifiantMesure, tags: Tag[]): ChangementsTags {
+    const avant = this.#tagsParMesure.get(idMesure) ?? [];
+    const apres = sansDoublons(tags);
+    this.#tagsParMesure.set(idMesure, apres);
+    return {
+      ajoutes: absentsDe(avant)(apres),
+      retires: absentsDe(apres)(avant),
+    };
   }
 
   modifie(
     idMesure: IdentifiantMesure,
-    { ajoutes, retires }: { ajoutes: Tag[]; retires: Tag[] }
-  ) {
+    { ajoutes, retires }: ChangementsTags
+  ): ChangementsTags {
     const tagsActuels = this.#tagsParMesure.get(idMesure) ?? [];
     const tagsConserves = tagsActuels.filter((tag) => !retires.includes(tag));
-    this.applique(idMesure, [...tagsConserves, ...ajoutes]);
+    return this.applique(idMesure, [...tagsConserves, ...ajoutes]);
   }
 
   possede(tag: Tag): boolean {

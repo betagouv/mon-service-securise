@@ -337,6 +337,7 @@ const routesConnecteApi = ({
       adaptateurTamponHomologation,
       adaptateurZip,
       adaptateurJournal,
+      busEvenements,
     })
   );
 
@@ -355,13 +356,13 @@ const routesConnecteApi = ({
   routes.use(
     '/services/tags-mesures',
     middleware.verificationAcceptationCGU,
-    routesConnecteApiServicesTagsMesures({ depotDonnees })
+    routesConnecteApiServicesTagsMesures({ depotDonnees, busEvenements })
   );
 
   routes.use(
     '/utilisateur/tags-mesures',
     middleware.verificationAcceptationCGU,
-    routesConnecteApiUtilisateurTagsMesures({ depotDonnees })
+    routesConnecteApiUtilisateurTagsMesures({ depotDonnees, busEvenements })
   );
 
   routes.use(

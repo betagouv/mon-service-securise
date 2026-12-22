@@ -11,6 +11,7 @@ import { RequestRouteConnecteService } from './routesConnecte.types.js';
 import { DonneesTagsMesure } from '../../modeles/tagsMesure.js';
 import { schemaPutTagsMesures } from './routesConnecteApiServiceTagsMesures.schema.js';
 import { ServiceTagsMesures } from '../../tagsMesures/serviceTagsMesures.js';
+import BusEvenements from '../../bus/busEvenements.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -29,13 +30,18 @@ const exigeFeatureFlagTagsMesures: RequestHandler = (
 
 export const routesConnecteApiServiceTagsMesures = ({
   depotDonnees,
+  busEvenements,
   middleware,
 }: {
   depotDonnees: DepotDonnees;
+  busEvenements: BusEvenements;
   middleware: Middleware;
 }) => {
   const routes = express.Router();
-  const serviceTagsMesures = new ServiceTagsMesures({ depotDonnees });
+  const serviceTagsMesures = new ServiceTagsMesures({
+    depotDonnees,
+    busEvenements,
+  });
 
   routes.put(
     '/:id/tags-mesures',
