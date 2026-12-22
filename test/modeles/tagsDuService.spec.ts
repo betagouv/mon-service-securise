@@ -140,6 +140,14 @@ describe("Les tags des mesures d'un service", () => {
     ]);
   });
 
+  it('renvoient les mesures dont un tag a été supprimé', () => {
+    const changements = tagsDuService().supprime('Pentest');
+
+    expect(changements).toEqual([
+      { idMesure: 'RECENSEMENT.1', ajoutes: [], retires: ['Pentest'] },
+    ]);
+  });
+
   it('savent renommer un tag dans toutes les mesures', () => {
     const tags = tagsDuService();
 
