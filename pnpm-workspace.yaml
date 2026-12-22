@@ -14,7 +14,7 @@ allowBuilds:
 
 overrides:
   # pptxgenjs déclare image-size sans l'utiliser et reste bloqué en 1.x, vulnérable (GHSA-5p2g-fcmc-qvqq, GHSA-w3rx-r6r6-pgpr).
-  image-size: 2.0.3
+  image-size: 2.3.0
 
 minimumReleaseAgeExclude:
   - '@lab-anssi/ui-kit'

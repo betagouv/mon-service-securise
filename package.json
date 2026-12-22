@@ -2,7 +2,7 @@
   "type": "module",
   "name": "MonServiceSécurisé",
   "version": "1.0.0",
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "description": "",
   "scripts": {
     "build:front": "vite build --config svelte/vite.config.mts",
@@ -37,7 +37,7 @@
   },
   "homepage": "https://github.com/betagouv/mon-service-securise#readme",
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "9.1.0",
+    "@asteasolutions/zod-to-openapi": "9.2.0",
     "@gouvfr/dsfr-chart": "^2.1.1",
     "@lab-anssi/lib": "^3.3.2",
     "@lab-anssi/ui-kit": "2.3.0",
