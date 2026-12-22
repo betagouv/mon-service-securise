@@ -44,7 +44,7 @@ export const routesConnecteApiServicePowerpoint = ({
       const maintenant = adaptateurHorloge.maintenant();
       const support =
         await adaptateurPowerpoint.genereSupportCommissionHomologation({
-          ...donneesSupportCommissionHomologation(service),
+          ...donneesSupportCommissionHomologation(service, maintenant),
           dateCreation: maintenant,
         });
       const dateDuJour = dateYYYYMMDD(maintenant);

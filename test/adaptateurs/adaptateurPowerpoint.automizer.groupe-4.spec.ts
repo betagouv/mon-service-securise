@@ -16,6 +16,7 @@ import {
   nomsDesPastilles,
   pagesDeLaCartographie,
   pagesDesAvis,
+  pagesDesHomologationsPrecedentes,
   pagesDesPieces,
   slideAvecLaForme,
   slideDesBesoins,
@@ -27,6 +28,7 @@ import {
   repete,
   unAvis,
   uneExigence,
+  uneHomologationPrecedente,
   uneMesure,
   unePiece,
   unRisque,
@@ -71,6 +73,7 @@ const donnees = unSupportDeCommission()
     'Agendas des élus',
     'Comptes rendus de réunion'
   )
+  .avecHomologationsPrecedentes(uneHomologationPrecedente())
   .avecRisquesBruts(
     unRisque('R1', { gravite: 1, vraisemblance: 1, niveau: 'faible' }),
     unRisque('R2', { gravite: 4, vraisemblance: 1, niveau: 'moyen' }),
@@ -152,6 +155,16 @@ describe("Le support de commission d'homologation du groupe 4", () => {
       );
       expect(ordonnee(page, 2, 'case')).toBe(ordonnee(page, 10, 'case'));
     });
+  });
+
+  it("[139] accorde au singulier le total des homologations précédentes quand il n'y en a qu'une", () => {
+    const [page] = pagesDesHomologationsPrecedentes(slides);
+
+    expect(texteDeLaForme(page, 'homologations-precedentes-total')).toBe(
+      '1 homologation précédente pour ce service.'
+    );
+    expect(nomsDesFormesCommencantPar(page, 'homologation-2-')).toEqual([]);
+    expect(nomsDesFormesCommencantPar(page, 'homologation-3-')).toEqual([]);
   });
 
   describe('sur le contexte', () => {

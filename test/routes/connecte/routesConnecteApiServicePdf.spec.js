@@ -374,6 +374,35 @@ describe('Le serveur MSS des routes /api/service/:id/pdf/*', () => {
       });
     });
 
+    it('situe les homologations précédentes du support de commission par rapport à la date du jour', async () => {
+      testeur.adaptateurHorloge().maintenant = () => new Date(2026, 10, 9);
+      const referentielV2 = creeReferentielV2();
+      const service = unServiceV2()
+        .avecId('456')
+        .avecDossiers([
+          unDossier(referentielV2)
+            .quiEstComplet()
+            .avecDecision('2025-11-01', 'unAn').donnees,
+          unDossier(referentielV2).donnees,
+        ])
+        .construis();
+      service.documentsDisponibles = () => ['supportHomologation'];
+      testeur.middleware().reinitialise({ serviceARenvoyer: service });
+      let donneesRecues;
+      testeur.adaptateurPowerpoint().genereSupportCommissionHomologation =
+        async (donnees) => {
+          donneesRecues = donnees;
+          return 'PPTX';
+        };
+      testeur.adaptateurZip().genereArchive = async () => {};
+
+      await testeur.get('/api/service/456/pdf/documentsHomologation.zip');
+
+      expect(
+        donneesRecues.homologationsPrecedentes.map(({ validite }) => validite)
+      ).to.eql(['pour 1 an, échue le 01/11/2026']);
+    });
+
     it("ajoute dans l'archive zip seulement les documents indiqués par le service", async () => {
       const serviceUnSeulDocument = unService().construis();
       serviceUnSeulDocument.documentsDisponibles = () => ['annexes'];

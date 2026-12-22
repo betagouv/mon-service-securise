@@ -32,6 +32,7 @@ import {
   DESCRIPTION_DU_CONTEXTE,
   pagesDeLaCartographie,
   pagesDesAvis,
+  pagesDesHomologationsPrecedentes,
   pagesDesPieces,
   pastillesDesDonnees,
   positionDeLaSlideAvecLaForme,
@@ -261,6 +262,10 @@ describe("Le support de commission d'homologation du groupe 1", () => {
     expect(nomsDesFormes(commission)).toContain(
       'autorite-homologation-a-completer-texte'
     );
+  });
+
+  it("[138] n'ajoute pas la slide des homologations précédentes quand le service n'en a pas", () => {
+    expect(pagesDesHomologationsPrecedentes(slides)).toEqual([]);
   });
 
   it('[127] écrit la date de création au format court, après son libellé', () => {
