@@ -6,8 +6,11 @@ import {
   Rubriques,
 } from '../modeles/autorisations/gestionDroits.js';
 import { DonneesTagsMesure, Tag } from '../modeles/tagsMesure.js';
-import { TagsDuService } from '../modeles/tagsDuService.js';
+import { ChangementsTags, TagsDuService } from '../modeles/tagsDuService.js';
 import { ErreurDroitsInsuffisantsPourModifierLesTags } from '../erreurs.js';
+import BusEvenements from '../bus/busEvenements.js';
+import { EvenementTagMesureAjoute } from '../bus/evenementTagMesureAjoute.js';
+import { EvenementTagMesureRetire } from '../bus/evenementTagMesureRetire.js';
 
 const { ECRITURE } = Permissions;
 const { SECURISER } = Rubriques;
@@ -17,11 +20,24 @@ export type ModificationsTagsDuService = {
   mesures: { idMesure: string; ajoutes: Tag[]; retires: Tag[] }[];
 };
 
+type ChangementsTagsMesure = ChangementsTags & {
+  idService: UUID;
+  idMesure: string;
+};
+
 export class ServiceTagsMesures {
   private readonly depotDonnees: DepotDonnees;
+  private readonly busEvenements: BusEvenements;
 
-  constructor({ depotDonnees }: { depotDonnees: DepotDonnees }) {
+  constructor({
+    depotDonnees,
+    busEvenements,
+  }: {
+    depotDonnees: DepotDonnees;
+    busEvenements: BusEvenements;
+  }) {
     this.depotDonnees = depotDonnees;
+    this.busEvenements = busEvenements;
   }
 
   async renomme(idUtilisateur: UUID, avant: Tag, apres: Tag): Promise<void> {
@@ -42,10 +58,13 @@ export class ServiceTagsMesures {
 
   async applique(idService: UUID, mesures: DonneesTagsMesure[]): Promise<void> {
     const tagsDuService = await this.depotDonnees.tagsDuService(idService);
-    mesures.forEach(({ idMesure, tags }) =>
-      tagsDuService.applique(idMesure, tags)
-    );
+    const changements = mesures.map(({ idMesure, tags }) => ({
+      idService,
+      idMesure,
+      ...tagsDuService.applique(idMesure, tags),
+    }));
     await this.depotDonnees.sauvegardeTagsDesServices([tagsDuService]);
+    await this.publie(changements);
   }
 
   async modifie(
@@ -60,16 +79,20 @@ export class ServiceTagsMesures {
 
     const tagsDesServices =
       await this.depotDonnees.tagsDesServices(idsServices);
-    tagsDesServices.forEach((tagsDuService) => {
+    const changements = tagsDesServices.flatMap((tagsDuService) => {
+      const { idService } = tagsDuService;
       const { mesures } = modifications.find(
-        ({ idService }) => idService === tagsDuService.idService
+        (modification) => modification.idService === idService
       )!;
-      mesures.forEach(({ idMesure, ajoutes, retires }) =>
-        tagsDuService.modifie(idMesure, { ajoutes, retires })
-      );
+      return mesures.map(({ idMesure, ajoutes, retires }) => ({
+        idService,
+        idMesure,
+        ...tagsDuService.modifie(idMesure, { ajoutes, retires }),
+      }));
     });
 
     await this.depotDonnees.sauvegardeTagsDesServices(tagsDesServices);
+    await this.publie(changements);
   }
 
   private async appliqueModificationAuxServicesAutorises(
@@ -85,6 +108,20 @@ export class ServiceTagsMesures {
     concernes.forEach(modification);
 
     await this.depotDonnees.sauvegardeTagsDesServices(concernes);
+  }
+
+  private async publie(changements: ChangementsTagsMesure[]): Promise<void> {
+    const evenements = changements.flatMap(
+      ({ idService, idMesure, ajoutes, retires }) => [
+        ...ajoutes.map(
+          () => new EvenementTagMesureAjoute({ idService, idMesure })
+        ),
+        ...retires.map(
+          () => new EvenementTagMesureRetire({ idService, idMesure })
+        ),
+      ]
+    );
+    await Promise.all(evenements.map((e) => this.busEvenements.publie(e)));
   }
 
   private async idsServicesEnEcriture(idUtilisateur: UUID): Promise<UUID[]> {

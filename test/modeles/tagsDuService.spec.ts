@@ -45,6 +45,18 @@ describe("Les tags des mesures d'un service", () => {
       });
     });
 
+    it('renvoient les tags réellement ajoutés et retirés', () => {
+      const changements = tagsDuService().applique('RECENSEMENT.1', [
+        'API',
+        'Backend',
+      ]);
+
+      expect(changements).toEqual({
+        ajoutes: ['Backend'],
+        retires: ['Pentest'],
+      });
+    });
+
     it('ne laissent pas de doublons', () => {
       const tags = tagsDuService();
 
@@ -89,6 +101,15 @@ describe("Les tags des mesures d'un service", () => {
         idMesure: 'RECENSEMENT.3',
         tags: ['Backend'],
       });
+    });
+
+    it('ne renvoient que les tags réellement ajoutés et retirés', () => {
+      const changements = tagsDuService().modifie('RECENSEMENT.2', {
+        ajoutes: ['API', 'Backend'],
+        retires: ['Pentest'],
+      });
+
+      expect(changements).toEqual({ ajoutes: ['Backend'], retires: [] });
     });
 
     it('ne dupliquent pas un tag que la mesure porte déjà', () => {
