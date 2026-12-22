@@ -37,7 +37,7 @@
   },
   "homepage": "https://github.com/betagouv/mon-service-securise#readme",
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "9.2.0",
+    "@asteasolutions/zod-to-openapi": "9.3.0",
     "@gouvfr/dsfr-chart": "^2.1.1",
     "@lab-anssi/lib": "^3.3.2",
     "@lab-anssi/ui-kit": "2.3.0",
