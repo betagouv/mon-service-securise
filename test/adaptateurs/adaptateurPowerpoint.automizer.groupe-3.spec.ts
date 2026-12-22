@@ -12,10 +12,12 @@ import {
   descriptionsDesExigences,
   descriptionsDesMesures,
   identifiantsDesRisques,
+  indicesCyberDesHomologations,
   nomsDesPastilles,
   pagesDeLaCartographie,
   pagesDesAvis,
   pagesDesExigences,
+  pagesDesHomologationsPrecedentes,
   pagesDesPieces,
   pastillesDesDonnees,
   slideAvecLaForme,
@@ -30,6 +32,7 @@ import {
   unAvis,
   uneCriticite,
   uneExigence,
+  uneHomologationPrecedente,
   uneMesure,
   unePiece,
   unRisque,
@@ -57,6 +60,11 @@ const donnees = unSupportDeCommission()
     "Données d'identité",
     'Plannings des agents',
     'Données sensibles'
+  )
+  .avecHomologationsPrecedentes(
+    ...['4,0 / 5', '3,0 / 5', '2,0 / 5', '1,0 / 5'].map((indiceCyber) =>
+      uneHomologationPrecedente({ indiceCyber })
+    )
   )
   .avecRisquesBruts(
     ...Array.from({ length: 8 }, (_, index) =>
@@ -192,6 +200,35 @@ describe("Le support de commission d'homologation du groupe 3", () => {
         'Exigences à mettre en place restantes 1/2',
         'Exigences à mettre en place restantes 2/2',
       ]);
+    });
+  });
+
+  describe('sur les homologations précédentes', () => {
+    it('[141] répartit les homologations en pages de 3 lignes', () => {
+      expect(
+        pagesDesHomologationsPrecedentes(slides).map(
+          indicesCyberDesHomologations
+        )
+      ).toEqual([['4,0 / 5', '3,0 / 5', '2,0 / 5'], ['1,0 / 5']]);
+    });
+
+    it('[142] numérote les pages dans le titre', () => {
+      expect(
+        pagesDesHomologationsPrecedentes(slides).map((page) =>
+          texteDeLaForme(page, 'homologations-precedentes-titre')
+        )
+      ).toEqual([
+        'Homologations précédentes 1/2',
+        'Homologations précédentes 2/2',
+      ]);
+    });
+
+    it('[143] rappelle sur chaque page le nombre total des homologations', () => {
+      pagesDesHomologationsPrecedentes(slides).forEach((page) =>
+        expect(texteDeLaForme(page, 'homologations-precedentes-total')).toMatch(
+          /^4 homologations précédentes/
+        )
+      );
     });
   });
 

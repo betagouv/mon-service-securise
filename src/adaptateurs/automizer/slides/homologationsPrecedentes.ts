@@ -1,6 +1,7 @@
 import { Automizer, ISlide, modify } from 'pptx-automizer';
 import { MODELE, SLIDE_HOMOLOGATIONS_PRECEDENTES } from '../template.js';
 import { ecrisNumeroDePage } from '../formes.js';
+import { decoupeEnPagesALaHauteur } from '../pagination.js';
 import {
   auPluriel,
   nombreDeLignesALaLargeurEnArial,
@@ -10,6 +11,7 @@ import { HomologationPrecedente } from '../../../modeles/objetsPowerpoint/homolo
 
 const NOMBRE_DE_LIGNES_DU_TABLEAU = 3;
 const HAUT_DE_LA_PREMIERE_LIGNE = 3119296;
+const BAS_DES_HOMOLOGATIONS = 9786938 - 114300;
 const MARGE_VERTICALE_D_UNE_LIGNE = 190500;
 const MARGES_INTERNES_D_UN_TEXTE = 2 * 25400;
 const TAILLE_DU_TEXTE = 18;
@@ -91,6 +93,14 @@ const disposeLesLignes = (homologations: HomologationPrecedente[]) =>
     ];
   }, []);
 
+const tiennentSurLaPage = (homologations: HomologationPrecedente[]) => {
+  const derniere = disposeLesLignes(homologations)[homologations.length - 1];
+  return (
+    homologations.length <= NOMBRE_DE_LIGNES_DU_TABLEAU &&
+    derniere.y + derniere.hauteur <= BAS_DES_HOMOLOGATIONS
+  );
+};
+
 const ecrisLaLigne = (
   slide: ISlide,
   forme: (partie: string) => string,
@@ -145,12 +155,20 @@ export const ajouteLesHomologationsPrecedentes = (
 ) => {
   if (homologations.length === 0) return;
 
-  presentation.addSlide(MODELE, SLIDE_HOMOLOGATIONS_PRECEDENTES, (slide) => {
-    ecrisNumeroDePage(slide, 'homologations-precedentes-titre', 1, 1);
-    slide.modifyElement(
-      'homologations-precedentes-total',
-      modify.setText(totalDesHomologations(homologations.length))
-    );
-    ecrisLesLignes(slide, homologations.slice(0, NOMBRE_DE_LIGNES_DU_TABLEAU));
+  const pages = decoupeEnPagesALaHauteur(homologations, tiennentSurLaPage);
+  pages.forEach((homologationsDeLaPage, index) => {
+    presentation.addSlide(MODELE, SLIDE_HOMOLOGATIONS_PRECEDENTES, (slide) => {
+      ecrisNumeroDePage(
+        slide,
+        'homologations-precedentes-titre',
+        index + 1,
+        pages.length
+      );
+      slide.modifyElement(
+        'homologations-precedentes-total',
+        modify.setText(totalDesHomologations(homologations.length))
+      );
+      ecrisLesLignes(slide, homologationsDeLaPage);
+    });
   });
 };

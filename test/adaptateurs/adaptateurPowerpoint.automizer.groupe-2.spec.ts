@@ -16,12 +16,14 @@ import {
   descriptionsDesExigences,
   identifiantsDeLaDescriptionDesRisques,
   identifiantsDesRisques,
+  indicesCyberDesHomologations,
   membresDesAvis,
   nomDeLaLigneDePiece,
   pagesDeLaCartographie,
   pagesDeLaDescriptionDesRisques,
   pagesDesAvis,
   pagesDesExigences,
+  pagesDesHomologationsPrecedentes,
   pagesDesPieces,
   pastillesDesDonnees,
   positionDeLaSlideAvecLaForme,
@@ -41,6 +43,7 @@ import {
   uneCategorie,
   uneCriticite,
   uneExigence,
+  uneHomologationPrecedente,
   uneMesure,
   unePiece,
   unRisque,
@@ -91,6 +94,14 @@ const donnees = unSupportDeCommission()
   .avecDonneesIdentifiees(
     'Données relatives à la situation familiale, économique et financière',
     'Données techniques'
+  )
+  .avecHomologationsPrecedentes(
+    ...['3,0 / 5', '2,0 / 5', '1,0 / 5'].map((indiceCyber) =>
+      uneHomologationPrecedente({
+        indiceCyber,
+        reserves: repete('Une ligne', 6, '\n'),
+      })
+    )
   )
   .avecRisquesBruts(
     ...IDENTIFIANTS_DES_RISQUES_BRUTS.map((identifiant) =>
@@ -328,6 +339,15 @@ describe("Le support de commission d'homologation du groupe 2", () => {
         -1
       );
     });
+  });
+
+  it('[144] passe à la page suivante quand la ligne ne tient plus au-dessus de la légende', () => {
+    const pages = pagesDesHomologationsPrecedentes(slides);
+
+    expect(pages.map(indicesCyberDesHomologations)).toEqual([
+      ['3,0 / 5', '2,0 / 5'],
+      ['1,0 / 5'],
+    ]);
   });
 
   describe('sur la cartographie des risques bruts', () => {

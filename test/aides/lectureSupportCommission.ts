@@ -75,6 +75,9 @@ export const pastillesDesDonnees = (besoins: string) =>
 export const pagesDesHomologationsPrecedentes = (slides: string[]) =>
   slidesAvecLaForme(slides, 'homologations-precedentes-titre');
 
+export const indicesCyberDesHomologations = (page: string) =>
+  textesDesFormesNumerotees(page, /^homologation-\d-indice-cyber$/);
+
 export const pagesDeLaCartographie = (slides: string[], titre: string) =>
   slidesAvecLaForme(slides, 'liste-risques-total').filter((slide) =>
     texteDeLaForme(slide, 'cartographie-titre').startsWith(titre)
