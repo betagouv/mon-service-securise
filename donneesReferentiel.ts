@@ -105,6 +105,17 @@ const donnees = {
       canalDiffusion: 'centreNotifications',
       titreCta: 'Découvrir',
     },
+    {
+      id: 'tagsMesures',
+      dateDeDeploiement: '2026-12-22 13:00:00Z',
+      lien: 'https://aide.monservicesecurise.cyber.gouv.fr/fr/article/comment-classer-vos-mesures-avec-des-tags-148vliu/',
+      titre: 'Taguez vos mesures !',
+      sousTitre:
+        'Vous pouvez désormais taguer vos mesures pour les classer comme vous le souhaitez, puis les retrouver en un clic grâce aux filtres.',
+      image: 'tagsMesures.png',
+      canalDiffusion: 'centreNotifications',
+      titreCta: 'Découvrir',
+    },
   ],
 
   tachesCompletudeProfil: [
