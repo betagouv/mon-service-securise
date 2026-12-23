@@ -1,4 +1,5 @@
 import lisDonneesPartagees from '../modules/donneesPartagees.mjs';
+import peutVoirEvolution from '../modules/peutVoirEvolution.mjs';
 
 $(() => {
   const idService = $('#pages-service').data('id-service');
@@ -25,6 +26,7 @@ $(() => {
           risques: !autorisationsService.RISQUES.estMasque,
           descriptionService: !autorisationsService.DECRIRE.estMasque,
           mesures: !autorisationsService.SECURISER.estMasque,
+          evolution: peutVoirEvolution(autorisationsService),
           indiceCyber: !autorisationsService.SECURISER.estMasque,
           dossiers: !autorisationsService.HOMOLOGUER.estMasque,
           homologation: !autorisationsService.HOMOLOGUER.estMasque,
@@ -34,6 +36,7 @@ $(() => {
           risques: autorisationsService.RISQUES.estLectureSeule,
           descriptionService: autorisationsService.DECRIRE.estLectureSeule,
           mesures: autorisationsService.SECURISER.estLectureSeule,
+          evolution: true,
           indiceCyber: autorisationsService.SECURISER.estLectureSeule,
           dossiers: autorisationsService.HOMOLOGUER.estLectureSeule,
           homologation: autorisationsService.HOMOLOGUER.estLectureSeule,

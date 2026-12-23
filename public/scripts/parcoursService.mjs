@@ -1,4 +1,5 @@
 import lisDonneesPartagees from '../modules/donneesPartagees.mjs';
+import peutVoirEvolution from '../modules/peutVoirEvolution.mjs';
 
 $(async () => {
   const idService = $('.page-service').data('id-service');
@@ -16,6 +17,7 @@ $(async () => {
           risques: !autorisationsService.RISQUES.estMasque,
           descriptionService: !autorisationsService.DECRIRE.estMasque,
           mesures: !autorisationsService.SECURISER.estMasque,
+          evolution: peutVoirEvolution(autorisationsService),
           dossiers: !autorisationsService.HOMOLOGUER.estMasque,
         },
       },

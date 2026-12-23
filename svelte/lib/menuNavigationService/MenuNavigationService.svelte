@@ -60,6 +60,18 @@
             </a>
           </li>
         {/if}
+        {#if visible.evolution}
+          <li>
+            <a
+              class:actif={etapeActive === 'evolution'}
+              class="lien-navigation"
+              href="/service/{idService}/evolution"
+            >
+              <lab-anssi-icone nom="time-line" taille="sm"></lab-anssi-icone>
+              Évolution
+            </a>
+          </li>
+        {/if}
         {#if visible.dossiers || visible.homologation}
           <li>
             <a
