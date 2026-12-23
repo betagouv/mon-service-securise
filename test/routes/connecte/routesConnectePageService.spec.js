@@ -484,6 +484,64 @@ describe('Le serveur MSS des routes /service/*', () => {
     });
   });
 
+  describe('quand requête GET sur `/service/:id/evolution`', () => {
+    const initialiseAvecFeatureFlag = (avecEvolutionService) =>
+      testeur.middleware().reinitialise({
+        serviceARenvoyer: unService().construis(),
+        featureFlags: { avecEvolutionService },
+      });
+
+    beforeEach(() => initialiseAvecFeatureFlag(true));
+
+    it("répond 404 quand le feature flag de l'évolution est désactivé", async () => {
+      initialiseAvecFeatureFlag(false);
+
+      const reponse = await testeur.get('/service/456/evolution');
+
+      expect(reponse.status).to.be(404);
+    });
+
+    it('sert le contenu HTML de la page', async () => {
+      const reponse = await testeur.get('/service/456/evolution');
+
+      expect(reponse.status).to.be(200);
+      expect(reponse.headers['content-type']).to.contain('text/html');
+      expect(donneesPartagees(reponse.text, 'etape-active')).to.be('evolution');
+    });
+
+    it("vérifie que l'utilisateur a accepté les CGU", async () => {
+      await testeur
+        .middleware()
+        .verifieRequeteExigeAcceptationCGU(
+          testeur.app(),
+          '/service/456/evolution'
+        );
+    });
+
+    it('exige la lecture sur toutes les rubriques du service', async () => {
+      await testeur.middleware().verifieRechercheService(
+        [
+          { niveau: LECTURE, rubrique: DECRIRE },
+          { niveau: LECTURE, rubrique: SECURISER },
+          { niveau: LECTURE, rubrique: HOMOLOGUER },
+          { niveau: LECTURE, rubrique: RISQUES },
+          { niveau: LECTURE, rubrique: CONTACTS },
+        ],
+        testeur.app(),
+        '/service/456/evolution'
+      );
+    });
+
+    it("charge les autorisations du service pour l'utilisateur", async () => {
+      await testeur
+        .middleware()
+        .verifieChargementDesAutorisations(
+          testeur.app(),
+          '/service/456/evolution'
+        );
+    });
+  });
+
   describe('quand requête GET sur `/service/:id/indiceCyber`', () => {
     beforeEach(() => {
       const service = unService().construis();
