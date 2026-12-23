@@ -1,22 +1,11 @@
-import express, { RequestHandler } from 'express';
+import express from 'express';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
 import { Middleware } from '../../http/middleware.interface.js';
+import { exigeFeatureFlagEvolutionService } from '../../http/exigeFeatureFlagEvolutionService.js';
 import { AdaptateurHorloge } from '../../adaptateurs/adaptateurHorloge.js';
 import { Autorisation } from '../../modeles/autorisations/autorisation.js';
 import { ServiceEvolutionService } from '../../evolutionService/serviceEvolutionService.js';
 import { RequestRouteConnecteService } from './routesConnecte.types.js';
-
-const exigeFeatureFlagEvolutionService: RequestHandler = (
-  _requete,
-  reponse,
-  suite
-) => {
-  if (!reponse.locals.featureFlags?.avecEvolutionService) {
-    reponse.sendStatus(404);
-    return;
-  }
-  suite();
-};
 
 export const routesConnecteApiServiceEvolution = ({
   depotDonnees,
