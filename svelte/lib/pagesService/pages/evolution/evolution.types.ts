@@ -1,3 +1,5 @@
+import type { StatutMesure } from '../../../modeles/modeleMesure';
+
 export type IndiceCyberMensuel = {
   mois: string;
   indiceCyber: number;
@@ -11,7 +13,23 @@ export type DebutsDePeriode = {
   derniereHomologation?: string;
 };
 
+export type StatutOuADefinir = StatutMesure | 'sansStatut';
+
+export type StatutsDates = {
+  date: string;
+  statuts: Record<StatutOuADefinir, number>;
+};
+
+export type StatutsDesMesures = {
+  actuels: StatutsDates['statuts'];
+  enDebutDePeriode: {
+    creation: StatutsDates;
+    derniereHomologation?: StatutsDates;
+  };
+};
+
 export type EvolutionService = {
+  statutsDesMesures: StatutsDesMesures;
   debutsDePeriode: DebutsDePeriode;
   indiceCyber: IndiceCyberMensuel[];
 };

@@ -5,9 +5,10 @@
     categories: string[];
     valeurs: number[];
     unite?: string;
+    ratio?: number;
   }
 
-  let { categories, valeurs, unite }: Props = $props();
+  let { categories, valeurs, unite, ratio = 2 }: Props = $props();
 </script>
 
 <ConteneurGraphiqueDsfr>
@@ -16,6 +17,7 @@
     y={JSON.stringify([valeurs])}
     name={JSON.stringify(categories)}
     unit-tooltip={unite}
+    aspect-ratio={ratio}
     selected-palette="categorical"
   ></pie-chart>
 </ConteneurGraphiqueDsfr>

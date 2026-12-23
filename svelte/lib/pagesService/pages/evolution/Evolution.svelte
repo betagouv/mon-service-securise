@@ -2,9 +2,11 @@
   import { onMount } from 'svelte';
   import Loader from '../../../ui/Loader.svelte';
   import type { IdCategorie } from '../../../tableauDesMesures/tableauDesMesures.d';
+  import type { StatutMesure } from '../../../modeles/modeleMesure';
   import type { IndicesCyber } from '../indiceCyber/indiceCyber.types';
   import CarteIndiceCyber from './CarteIndiceCyber.svelte';
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
+  import CarteStatutsMesures from './CarteStatutsMesures.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import { evolutionAPI } from './evolution.api';
   import type { EvolutionService, Periode } from './evolution.types';
@@ -15,9 +17,11 @@
     noteMax: number;
     categories: Record<IdCategorie, string>;
     indicesCyber: IndicesCyber;
+    statuts: Record<StatutMesure, string>;
   }
 
-  let { idService, noteMax, categories, indicesCyber }: Props = $props();
+  let { idService, noteMax, categories, indicesCyber, statuts }: Props =
+    $props();
 
   let evolution: EvolutionService | undefined = $state.raw();
   let periodeChoisie: Periode | undefined = $state();
@@ -29,7 +33,8 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { debutsDePeriode, indiceCyber } = evolution}
+    {@const { debutsDePeriode, indiceCyber, statutsDesMesures } = evolution}
+    {@const { actuels, enDebutDePeriode } = statutsDesMesures}
     {@const periode = periodeChoisie ?? periodeParDefaut(debutsDePeriode)}
     {@const debut = debutsDePeriode[periode] ?? debutsDePeriode.creation}
     <FiltrePeriode
@@ -47,6 +52,11 @@
         {noteMax}
       />
     </div>
+    <CarteStatutsMesures
+      libellesStatuts={statuts}
+      debut={enDebutDePeriode[periode] ?? enDebutDePeriode.creation}
+      {actuels}
+    />
   {:else}
     <Loader />
   {/if}
