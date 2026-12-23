@@ -74,6 +74,8 @@ export const propsPourPage = (
       };
     case 'evolution':
       return {
+        categories: props.referentiel.mesures.categories,
+        indicesCyber,
         noteMax: props.referentiel.indiceCyber.noteMax,
       };
     case 'dossiers':
