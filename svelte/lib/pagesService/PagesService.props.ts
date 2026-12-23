@@ -76,6 +76,7 @@ export const propsPourPage = (
       return {
         categories: props.referentiel.mesures.categories,
         indicesCyber,
+        statuts: props.referentiel.mesures.statuts,
         noteMax: props.referentiel.indiceCyber.noteMax,
       };
     case 'dossiers':

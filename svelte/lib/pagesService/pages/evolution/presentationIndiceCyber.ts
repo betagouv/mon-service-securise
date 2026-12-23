@@ -1,5 +1,6 @@
 import type { TableauDeDonnees } from '../../../ui/graphiques/CarteDonnees.svelte';
 import type { IndiceCyberMensuel, Tendance } from './evolution.types';
+import { sensDe } from './tendance';
 
 export const LIBELLE_INDICE_PERSONNALISE = 'Indice cyber personnalisé';
 export const LIBELLE_INDICE_ANSSI = 'Indice cyber ANSSI';
@@ -34,8 +35,7 @@ const tendanceDe = (indices: number[]): Tendance | undefined => {
   if (indices.length < 2) return undefined;
 
   const ecart = arrondis(indices.at(-1)! - indices.at(-2)!);
-  const sens = ecart > 0 ? 'hausse' : ecart < 0 ? 'baisse' : 'stable';
-  return { sens, ecart: formateEcart(ecart) };
+  return { sens: sensDe(ecart), ecart: formateEcart(ecart) };
 };
 
 export const presenteEvolutionIndiceCyber = (
