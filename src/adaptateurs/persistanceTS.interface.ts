@@ -7,6 +7,7 @@ import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
+import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 
 export interface PersistanceTS {
   lisAdminOrganisations: (
@@ -69,4 +70,10 @@ export interface PersistanceTS {
   sauvegardeTagsDesServices: (donnees: DonneesTagsDuService[]) => Promise<void>;
   lisTagsDetaillesDesServices: (idsServices: UUID[]) => Promise<TagDetaille[]>;
   tousLesAdmins: () => Promise<DonneesAdminOrganisations[]>;
+  lisDernierIndiceCyber: (
+    idService: UUID
+  ) => Promise<DonneesEvolutionIndiceCyber | undefined>;
+  sauvegardeNouvelIndiceCyber: (
+    donnees: DonneesEvolutionIndiceCyber
+  ) => Promise<void>;
 }

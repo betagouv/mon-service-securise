@@ -14,6 +14,8 @@ import { DonneesCleApi } from '../../src/modeles/cleApi.ts';
 import { DonneesGroupeServices } from '../../src/modeles/groupeServices.ts';
 import { DonneesGroupeEntites } from '../../src/modeles/groupeEntites.ts';
 import { DonneesEntite } from '../../src/modeles/entite.ts';
+import { DonneesEvolutionIndiceCyber } from '../../src/modeles/evolutionIndiceCyber.types.ts';
+import { DonneesIndiceCyber } from '../../src/modeles/indiceCyber.type.ts';
 
 describe("L'adaptateur persistance Postgres", () => {
   let knex: Knex.Knex;
@@ -1355,6 +1357,81 @@ describe("L'adaptateur persistance Postgres", () => {
 
         expect(tags).toEqual([]);
       });
+    });
+  });
+
+  describe("concernant les évolutions d'indice cyber", () => {
+    const unIndiceCyber = (total: number): DonneesIndiceCyber => ({
+      total,
+      gouvernance: total,
+      protection: total,
+      defense: total,
+      resilience: total,
+    });
+
+    const uneEvolution = (
+      donnees: Partial<DonneesEvolutionIndiceCyber> = {}
+    ): DonneesEvolutionIndiceCyber => ({
+      idService: unUUID('1'),
+      indiceCyber: unIndiceCyber(1.5),
+      indiceCyberPersonnalise: unIndiceCyber(2.5),
+      mesuresParStatut: {
+        fait: 1,
+        enCours: 2,
+        nonFait: 3,
+        aLancer: 4,
+        sansStatut: 5,
+      },
+      ...donnees,
+    });
+
+    const insereEvolution = async (
+      date: string,
+      donnees: Partial<DonneesEvolutionIndiceCyber>
+    ) => {
+      const evolution = uneEvolution(donnees);
+      await trx.table('evolutions_indice_cyber').insert({
+        id_service: evolution.idService,
+        indice_cyber: evolution.indiceCyber,
+        indice_cyber_personnalise: evolution.indiceCyberPersonnalise,
+        mesures_par_statut: evolution.mesuresParStatut,
+        date,
+      });
+    };
+
+    it("relit l'indice cyber sauvegardé", async () => {
+      const evolution = uneEvolution();
+
+      await persistance.sauvegardeNouvelIndiceCyber(evolution);
+
+      const dernier = await persistance.lisDernierIndiceCyber(unUUID('1'));
+      expect(dernier).toEqual(evolution);
+    });
+
+    it("date la sauvegarde du moment de l'insertion", async () => {
+      await persistance.sauvegardeNouvelIndiceCyber(uneEvolution());
+
+      const { date } = await trx.table('evolutions_indice_cyber').first();
+      expect(date).toBeInstanceOf(Date);
+    });
+
+    it("retourne l'indice cyber le plus récent du service demandé", async () => {
+      await insereEvolution('2026-03-01', { indiceCyber: unIndiceCyber(3) });
+      await insereEvolution('2026-01-01', { indiceCyber: unIndiceCyber(1) });
+      await insereEvolution('2026-04-01', {
+        idService: unUUID('2'),
+        indiceCyber: unIndiceCyber(4),
+      });
+
+      const dernier = await persistance.lisDernierIndiceCyber(unUUID('1'));
+
+      expect(dernier?.indiceCyber.total).toBe(3);
+    });
+
+    it("retourne `undefined` si le service n'a aucun indice cyber sauvegardé", async () => {
+      const dernier = await persistance.lisDernierIndiceCyber(unUUID('1'));
+
+      expect(dernier).toBeUndefined();
     });
   });
 });
