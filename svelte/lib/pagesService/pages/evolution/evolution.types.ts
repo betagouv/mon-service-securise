@@ -4,7 +4,15 @@ export type IndiceCyberMensuel = {
   indiceCyberPersonnalise: number;
 };
 
+export type Periode = 'derniereHomologation' | 'creation';
+
+export type DebutsDePeriode = {
+  creation: string;
+  derniereHomologation?: string;
+};
+
 export type EvolutionService = {
+  debutsDePeriode: DebutsDePeriode;
   indiceCyber: IndiceCyberMensuel[];
 };
 
