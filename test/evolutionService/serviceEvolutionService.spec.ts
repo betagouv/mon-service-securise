@@ -2,9 +2,12 @@ import { ServiceEvolutionService } from '../../src/evolutionService/serviceEvolu
 import { DepotDonnees } from '../../src/depotDonnees.interface.ts';
 import { DonneesIndiceCyber } from '../../src/modeles/indiceCyber.type.ts';
 import { PointEvolutionIndiceCyber } from '../../src/modeles/evolutionIndiceCyber.types.ts';
+import { DonneesDossier } from '../../src/modeles/dossier.ts';
+import { creeReferentiel } from '../../src/referentiel.ts';
 import { UUID } from '../../src/typesBasiques.ts';
 import { depotVide } from '../depots/depotVide.js';
 import { unService } from '../constructeurs/constructeurService.js';
+import { unDossier } from '../constructeurs/constructeurDossier.ts';
 import { unUUID } from '../constructeurs/UUID.ts';
 
 describe("Le service d'évolution d'un service", () => {
@@ -120,6 +123,77 @@ describe("Le service d'évolution d'un service", () => {
       expect(evolution).toEqual([
         { mois: '2026-03', indiceCyber: 4, indiceCyberPersonnalise: 4.5 },
       ]);
+    });
+  });
+
+  describe('concernant les débuts de période', () => {
+    const referentiel = creeReferentiel();
+
+    const unDossierHomologueLe = (date: string) =>
+      unDossier(referentiel).quiEstComplet().avecDecision(date, 'unAn');
+
+    const debutsDePeriodeLe = async (
+      maintenant: string,
+      dossiers: Partial<DonneesDossier>[] = []
+    ) => {
+      const service = unService(referentiel)
+        .avecId(idService)
+        .avecDossiers(dossiers)
+        .construis();
+      const { debutsDePeriode } = await new ServiceEvolutionService({
+        depotDonnees,
+        adaptateurHorloge: { maintenant: () => new Date(maintenant) },
+      }).evolution(service);
+      return debutsDePeriode;
+    };
+
+    it('fait débuter la création au premier indice connu', async () => {
+      historique = [
+        unPoint('2026-01-10', 1, 1.5),
+        unPoint('2026-02-10', 2, 2.5),
+      ];
+
+      const { creation } = await debutsDePeriodeLe('2026-03-15');
+
+      expect(creation).toBe('2026-01-10');
+    });
+
+    it("fait débuter la création à la date du jour si le service n'a pas d'historique", async () => {
+      const { creation } = await debutsDePeriodeLe('2026-03-15');
+
+      expect(creation).toBe('2026-03-15');
+    });
+
+    it("fournit la date d'homologation du dossier actif", async () => {
+      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+        unDossierHomologueLe('2026-02-01').donnees,
+      ]);
+
+      expect(derniereHomologation).toBe('2026-02-01');
+    });
+
+    it("fournit la date d'homologation même si elle a expiré", async () => {
+      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+        unDossierHomologueLe('2024-02-01').donnees,
+      ]);
+
+      expect(derniereHomologation).toBe('2024-02-01');
+    });
+
+    it("ne fournit pas de date d'homologation si aucun dossier n'est actif", async () => {
+      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+        unDossierHomologueLe('2026-02-01').quiEstNonFinalise().donnees,
+      ]);
+
+      expect(derniereHomologation).toBeUndefined();
+    });
+
+    it("ne fournit pas une date d'homologation dans le futur", async () => {
+      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+        unDossierHomologueLe('2026-04-01').donnees,
+      ]);
+
+      expect(derniereHomologation).toBeUndefined();
     });
   });
 });
