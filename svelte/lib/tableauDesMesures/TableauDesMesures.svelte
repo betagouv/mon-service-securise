@@ -65,6 +65,7 @@
   import { rechercheParCategorie } from './stores/rechercheParCategorie.store';
   import { rechercheParReferentiel } from './stores/rechercheParReferentiel.store';
   import { rechercheParPriorite } from './stores/rechercheParPriorite.store';
+  import { rechercheEcheanceDepassee } from './stores/rechercheParEcheance.store';
   import { rechercheMesMesures } from './stores/rechercheMesMesures.store';
   import { enleveParametreDeUrl } from '../outils/url';
   import type { VersionService } from '../../../src/modeles/versionService';
@@ -123,6 +124,15 @@
       enleveParametreDeUrl(demande.parametreAEnlever);
     }
     if (parametres.has('onglet')) enleveParametreDeUrl('onglet');
+  };
+
+  const appliqueLeFiltreDemandeDansUrl = () => {
+    const parametres = new URLSearchParams(window.location.search);
+    if (parametres.get('echeance') !== 'depassee') return;
+
+    $rechercheEcheanceDepassee = true;
+    $rechercheParAvancement = 'enAction';
+    enleveParametreDeUrl('echeance');
   };
 
   const rafraichisMesures = async () => {
@@ -196,6 +206,7 @@
     if (!$nombreResultats.nombreParAvancement.statutADefinir)
       $rechercheParAvancement = 'enAction';
 
+    appliqueLeFiltreDemandeDansUrl();
     ouvreLaMesureDemandeeDansUrl();
   });
 
@@ -280,6 +291,7 @@
     $rechercheParThematique = [];
     $rechercheParReferentiel = [];
     $rechercheParPriorite = [];
+    $rechercheEcheanceDepassee = false;
     $rechercheMesMesures = false;
     $rechercheParPartieResponsable = [];
     $rechercheParTags = [];
