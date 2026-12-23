@@ -1,18 +1,23 @@
 import { DepotDonnees } from '../depotDonnees.interface.js';
 import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
+import ActiviteMesure from '../modeles/activiteMesure.js';
 import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
-import { debutDeMois, premierJourMoisSuivant } from '../utilitaires/date.js';
+import {
+  debutDeMois,
+  enJour,
+  premierJourMoisSuivant,
+} from '../utilitaires/date.js';
+import { decompteDesMesuresPlanAction } from './mesuresPlanAction.js';
 import {
   DebutsDePeriode,
   EvolutionService,
   IndiceCyberMensuel,
   IndicesCyber,
   Situation,
+  SituationHistorisee,
   Situations,
 } from './serviceEvolutionService.types.js';
-
-const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
 
 const enIndiceMensuel = (
   premierJourDuMois: string,
@@ -28,7 +33,7 @@ const enSituation = ({
   indiceCyber,
   indiceCyberPersonnalise,
   mesuresParStatut,
-}: PointEvolutionIndiceCyber): Situation => ({
+}: PointEvolutionIndiceCyber): SituationHistorisee => ({
   date: enJour(date),
   indiceCyber: indiceCyber.total,
   indiceCyberPersonnalise: indiceCyberPersonnalise.total,
@@ -51,15 +56,21 @@ export class ServiceEvolutionService {
   }
 
   async evolution(service: Service): Promise<EvolutionService> {
-    const historique = await this.depotDonnees.lisEvolutionsIndiceCyber(
-      service.id
-    );
+    const [historique, activites] = await Promise.all([
+      this.depotDonnees.lisEvolutionsIndiceCyber(service.id),
+      this.depotDonnees.lisActivitesDuService(service.id),
+    ]);
 
     const debutsDePeriode = this.debutsDePeriode(service, historique);
 
     return {
       debutsDePeriode,
-      situations: this.situations(service, historique, debutsDePeriode),
+      situations: this.situations(
+        service,
+        historique,
+        activites,
+        debutsDePeriode
+      ),
       indiceCyber: this.evolutionIndiceCyber(service, historique),
     };
   }
@@ -86,13 +97,14 @@ export class ServiceEvolutionService {
   private situations(
     service: Service,
     historique: PointEvolutionIndiceCyber[],
+    activites: ActiviteMesure[],
     { derniereHomologation }: DebutsDePeriode
   ): Situations {
     const actuelle = this.situationActuelle(service);
     const situationsConnues = historique.map(enSituation);
     const premiereConnue = situationsConnues[0] ?? actuelle;
 
-    const situationLe = (jour: string): Situation => {
+    const situationLe = (jour: string): SituationHistorisee => {
       const derniereConnue = situationsConnues.findLast(
         ({ date }) => date <= jour
       );
@@ -101,18 +113,24 @@ export class ServiceEvolutionService {
         : premiereConnue;
     };
 
+    const decompteLe = decompteDesMesuresPlanAction(service, activites);
+    const avecDecompte = (situation: SituationHistorisee): Situation => ({
+      ...situation,
+      ...decompteLe(situation.date),
+    });
+
     return {
-      actuelle,
+      actuelle: avecDecompte(actuelle),
       enDebutDePeriode: {
-        creation: premiereConnue,
+        creation: avecDecompte(premiereConnue),
         ...(derniereHomologation && {
-          derniereHomologation: situationLe(derniereHomologation),
+          derniereHomologation: avecDecompte(situationLe(derniereHomologation)),
         }),
       },
     };
   }
 
-  private situationActuelle(service: Service): Situation {
+  private situationActuelle(service: Service): SituationHistorisee {
     return enSituation({
       date: this.adaptateurHorloge.maintenant(),
       indiceCyber: service.indiceCyber(),

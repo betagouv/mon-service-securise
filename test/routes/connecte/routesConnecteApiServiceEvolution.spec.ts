@@ -93,6 +93,8 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
           indiceCyber: 4,
           indiceCyberPersonnalise: 4.5,
           statuts: desStatuts(4),
+          mesuresP1NonFaites: 0,
+          mesuresEcheanceDepassee: 0,
         },
         enDebutDePeriode: {
           creation: {
@@ -100,6 +102,8 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
             indiceCyber: 1,
             indiceCyberPersonnalise: 1.5,
             statuts: desStatuts(1),
+            mesuresP1NonFaites: 0,
+            mesuresEcheanceDepassee: 0,
           },
         },
       },

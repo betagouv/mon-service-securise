@@ -172,6 +172,35 @@ describe('Le dépôt de données des activités de mesure', () => {
     });
   });
 
+  describe("sur lecture des activités de toutes les mesures d'un service", () => {
+    it('lit les activités du service demandé, de la plus récente à la plus ancienne, avec leur date en objet', async () => {
+      adaptateurPersistance = unePersistanceMemoire()
+        .avecUneActiviteMesure({
+          idService: unUUID('1'),
+          idMesure: 'audit',
+          date: '2024-09-02T07:30:00Z',
+        })
+        .avecUneActiviteMesure({
+          idService: unUUID('1'),
+          idMesure: 'intrusion',
+          date: '2024-09-03T07:30:00Z',
+        })
+        .avecUneActiviteMesure({
+          idService: unUUID('2'),
+          idMesure: 'audit',
+          date: '2024-09-04T07:30:00Z',
+        })
+        .construis();
+
+      const activites = await depot().lisActivitesDuService(unUUID('1'));
+
+      expect(activites.map(({ idMesure, date }) => [idMesure, date])).toEqual([
+        ['intrusion', new Date('2024-09-03T07:30:00Z')],
+        ['audit', new Date('2024-09-02T07:30:00Z')],
+      ]);
+    });
+  });
+
   describe("sur demande de migration des activites d'un service", () => {
     const idService = unUUID('s');
     const idMesure = unUUID('m');
