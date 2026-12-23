@@ -5,6 +5,7 @@ import { exigeFeatureFlagEvolutionService } from '../../http/exigeFeatureFlagEvo
 import { AdaptateurHorloge } from '../../adaptateurs/adaptateurHorloge.js';
 import { Autorisation } from '../../modeles/autorisations/autorisation.js';
 import { ServiceEvolutionService } from '../../evolutionService/serviceEvolutionService.js';
+import { ServiceFilActivite } from '../../evolutionService/serviceFilActivite.js';
 import { RequestRouteConnecteService } from './routesConnecte.types.js';
 
 export const routesConnecteApiServiceEvolution = ({
@@ -21,6 +22,10 @@ export const routesConnecteApiServiceEvolution = ({
     depotDonnees,
     adaptateurHorloge,
   });
+  const serviceFilActivite = new ServiceFilActivite({
+    depotDonnees,
+    adaptateurHorloge,
+  });
 
   routes.get(
     '/:id/evolution',
@@ -30,6 +35,17 @@ export const routesConnecteApiServiceEvolution = ({
       const { service } = requete as unknown as RequestRouteConnecteService;
 
       reponse.json(await serviceEvolutionService.evolution(service));
+    }
+  );
+
+  routes.get(
+    '/:id/evolution/activites',
+    exigeFeatureFlagEvolutionService,
+    middleware.trouveService(Autorisation.DROITS_VOIR_EVOLUTION),
+    async (requete, reponse) => {
+      const { service } = requete as unknown as RequestRouteConnecteService;
+
+      reponse.json(await serviceFilActivite.activites(service));
     }
   );
 

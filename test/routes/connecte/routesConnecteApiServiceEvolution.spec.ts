@@ -113,4 +113,57 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
       ],
     });
   });
+
+  describe('quand requête GET sur /api/service/:id/evolution/activites', () => {
+    const urlActivites = `${url}/activites`;
+
+    it("répond 404 quand le feature flag de l'évolution est désactivé", async () => {
+      initialiseAvecFeatureFlag(false);
+
+      const reponse = await testeur.get(urlActivites);
+
+      expect(reponse.status).toBe(404);
+    });
+
+    it('exige la lecture sur toutes les rubriques du service', async () => {
+      await testeur.middleware().verifieRechercheService(
+        [
+          { niveau: LECTURE, rubrique: DECRIRE },
+          { niveau: LECTURE, rubrique: SECURISER },
+          { niveau: LECTURE, rubrique: HOMOLOGUER },
+          { niveau: LECTURE, rubrique: RISQUES },
+          { niveau: LECTURE, rubrique: CONTACTS },
+        ],
+        testeur.app(),
+        urlActivites
+      );
+    });
+
+    it("renvoie le fil d'activité du service", async () => {
+      testeur.depotDonnees().lisActivitesDuService = async () => [
+        {
+          idActeur: unUUID('A'),
+          idService,
+          idMesure: unUUID('M'),
+          type: 'ajoutStatut',
+          typeMesure: 'specifique',
+          details: { nouvelleValeur: 'fait' },
+          date: new Date('2026-02-01'),
+        },
+      ];
+
+      const reponse = await testeur.get(urlActivites);
+
+      expect(reponse.status).toBe(200);
+      expect(reponse.body).toEqual([
+        {
+          categorie: 'mesures',
+          date: '2026-02-01T00:00:00.000Z',
+          idMesure: unUUID('M'),
+          propriete: 'statut',
+          apres: 'fait',
+        },
+      ]);
+    });
+  });
 });
