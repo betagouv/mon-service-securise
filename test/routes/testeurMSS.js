@@ -138,6 +138,7 @@ const testeurMss = () => {
       }),
       featureFlag: () => ({
         avecTagsMesures: () => false,
+        avecEvolutionService: () => false,
       }),
     };
     adaptateurProtection = {

@@ -103,6 +103,8 @@ const chiffrement = () => ({
 const featureFlag = () => ({
   avecServiceMonProfilAnssi: () => process.env.PROFIL_ANSSI_ACTIF === 'true',
   avecTagsMesures: () => process.env.FEATURE_FLAG_AVEC_TAGS_MESURES === 'true',
+  avecEvolutionService: () =>
+    process.env.FEATURE_FLAG_AVEC_EVOLUTION_SERVICE === 'true',
 });
 
 const statique = () => ({

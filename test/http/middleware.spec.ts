@@ -1054,13 +1054,30 @@ describe('Le middleware MSS', () => {
 
     it("expose le feature flag des tags de mesures lu dans l'adaptateur d'environnement", async () => {
       const adaptateurEnvironnement = {
-        featureFlag: () => ({ avecTagsMesures: () => true }),
+        featureFlag: () => ({
+          avecTagsMesures: () => true,
+          avecEvolutionService: () => false,
+        }),
       } as unknown as AdaptateurEnvironnement;
       const middleware = leMiddleware({ adaptateurEnvironnement });
 
       middleware.chargeFeatureFlags(requete, reponse, () => {});
 
       expect(reponse.locals.featureFlags.avecTagsMesures).toBe(true);
+    });
+
+    it("expose le feature flag de l'évolution d'un service lu dans l'adaptateur d'environnement", async () => {
+      const adaptateurEnvironnement = {
+        featureFlag: () => ({
+          avecTagsMesures: () => false,
+          avecEvolutionService: () => true,
+        }),
+      } as unknown as AdaptateurEnvironnement;
+      const middleware = leMiddleware({ adaptateurEnvironnement });
+
+      middleware.chargeFeatureFlags(requete, reponse, () => {});
+
+      expect(reponse.locals.featureFlags.avecEvolutionService).toBe(true);
     });
   });
 
