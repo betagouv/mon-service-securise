@@ -1,16 +1,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  export interface ChartProps {
+  interface Props {
     titre: string;
     baniereAvecChiffre?: {
       icone: 'internet' | 'city_hall';
       chiffre: number;
       description: string;
     };
-  }
-
-  interface Props extends ChartProps {
     children: Snippet;
   }
 
