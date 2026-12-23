@@ -1,7 +1,6 @@
 import {
   chiffrement,
   crm,
-  featureFlag,
   mss,
   statique,
 } from '../../src/adaptateurs/adaptateurEnvironnement.js';
@@ -117,20 +116,6 @@ describe("L'adaptateur environnement", () => {
       process.env = {};
 
       expect(statique().politiqueCache()).toEqual('no-store');
-    });
-  });
-
-  describe('sur demande du feature flag des tags de mesures', () => {
-    it("est actif quand la variable d'environnement vaut `true`", () => {
-      process.env = { FEATURE_FLAG_AVEC_TAGS_MESURES: 'true' };
-
-      expect(featureFlag().avecTagsMesures()).toBe(true);
-    });
-
-    it("est inactif quand la variable d'environnement est absente", () => {
-      process.env = {};
-
-      expect(featureFlag().avecTagsMesures()).toBe(false);
     });
   });
 });
