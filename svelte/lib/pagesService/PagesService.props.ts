@@ -72,6 +72,10 @@ export const propsPourPage = (
         tranchesPersonnalisees: indicesCyber?.tranches.indiceCyberPersonnalise,
         versionService: service?.version,
       };
+    case 'evolution':
+      return {
+        noteMax: props.referentiel.indiceCyber.noteMax,
+      };
     case 'dossiers':
       return {
         dossiers,
