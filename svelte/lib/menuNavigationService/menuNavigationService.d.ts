@@ -11,6 +11,7 @@ export type EtapeService =
   | 'mesures'
   | 'dossiers'
   | 'indiceCyber'
+  | 'evolution'
   | 'homologation';
 
 export type MenuNavigationServiceProps = {
