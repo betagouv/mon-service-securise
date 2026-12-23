@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Loader from '../Loader.svelte';
   import { infobulleSansStyleEnLigne } from './infobulleSansStyleEnLigne';
 
   interface Props {
@@ -7,10 +8,16 @@
   }
 
   let { children }: Props = $props();
+
+  const chargementDsfrChart = import('./dsfrChart');
 </script>
 
 <div class="conteneur-graphique-dsfr" {@attach infobulleSansStyleEnLigne}>
-  {@render children()}
+  {#await chargementDsfrChart}
+    <Loader />
+  {:then}
+    {@render children()}
+  {/await}
 </div>
 
 <style lang="scss">
