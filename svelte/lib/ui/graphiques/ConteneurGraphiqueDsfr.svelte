@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { infobulleSansStyleEnLigne } from './infobulleSansStyleEnLigne';
 
   interface Props {
     children: Snippet;
@@ -8,7 +9,7 @@
   let { children }: Props = $props();
 </script>
 
-<div class="conteneur-graphique-dsfr">
+<div class="conteneur-graphique-dsfr" {@attach infobulleSansStyleEnLigne}>
   {@render children()}
 </div>
 
