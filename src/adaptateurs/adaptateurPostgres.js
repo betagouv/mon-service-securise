@@ -601,31 +601,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
   const supprimeSuggestionsActionsPourService = async (idService) =>
     knex('suggestions_actions').where({ id_service: idService }).del();
 
-  const sauvegardeNouvelIndiceCyber = async (
-    idService,
-    indiceCyber,
-    indiceCyberPersonnalise,
-    mesuresParStatut
-  ) =>
-    knex('evolutions_indice_cyber').insert({
-      id_service: idService,
-      indice_cyber: indiceCyber,
-      indice_cyber_personnalise: indiceCyberPersonnalise,
-      mesures_par_statut: mesuresParStatut,
-    });
-
-  const lisDernierIndiceCyber = async (idService) =>
-    knex('evolutions_indice_cyber')
-      .where({ id_service: idService })
-      .select({
-        idService: 'id_service',
-        indiceCyber: 'indice_cyber',
-        indiceCyberPersonnalise: 'indice_cyber_personnalise',
-        mesuresParStatut: 'mesures_par_statut',
-      })
-      .orderBy('date', 'desc')
-      .first();
-
   const sante = async () => knex.raw('SELECT 1 + 1;');
 
   const ajouteParrainage = async (
@@ -1056,7 +1031,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     denombreServicesEtUtilisateursParSiret,
     estJwtRevoque,
     lisBrouillonsService,
-    lisDernierIndiceCyber,
     lisModelesMesureSpecifiquePourUtilisateur,
     lisParcoursUtilisateur,
     lisProgressionTeleversementServices,
@@ -1082,7 +1056,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     sante,
     sauvegardeAutorisation,
     sauvegardeBrouillonService,
-    sauvegardeNouvelIndiceCyber,
     sauvegardeParcoursUtilisateur,
     sauvegardeService,
     sauvegardeSimulationMigrationReferentiel,

@@ -1,27 +1,23 @@
-import fabriqueAdaptateurPersistance from '../adaptateurs/fabriqueAdaptateurPersistance.js';
+import { UUID } from '../typesBasiques.js';
+import { PersistanceTS } from '../adaptateurs/persistanceTS.interface.js';
+import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 
-const creeDepot = (config = {}) => {
-  const {
-    adaptateurPersistance = fabriqueAdaptateurPersistance(process.env.NODE_ENV),
-  } = config;
+export class DepotDonneesEvolutionsIndiceCyber {
+  private readonly persistance: PersistanceTS;
 
-  const sauvegardeNouvelIndiceCyber = async ({
-    idService,
-    indiceCyber,
-    indiceCyberPersonnalise,
-    mesuresParStatut,
-  }) =>
-    adaptateurPersistance.sauvegardeNouvelIndiceCyber(
-      idService,
-      indiceCyber,
-      indiceCyberPersonnalise,
-      mesuresParStatut
-    );
+  constructor({ persistance }: { persistance: PersistanceTS }) {
+    this.persistance = persistance;
+  }
 
-  const lisDernierIndiceCyber = async (idService) =>
-    adaptateurPersistance.lisDernierIndiceCyber(idService);
+  async sauvegardeNouvelIndiceCyber(
+    donnees: DonneesEvolutionIndiceCyber
+  ): Promise<void> {
+    await this.persistance.sauvegardeNouvelIndiceCyber(donnees);
+  }
 
-  return { sauvegardeNouvelIndiceCyber, lisDernierIndiceCyber };
-};
-
-export { creeDepot };
+  async lisDernierIndiceCyber(
+    idService: UUID
+  ): Promise<DonneesEvolutionIndiceCyber | undefined> {
+    return this.persistance.lisDernierIndiceCyber(idService);
+  }
+}

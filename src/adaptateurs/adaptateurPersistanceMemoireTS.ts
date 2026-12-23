@@ -10,6 +10,7 @@ import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
+import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
@@ -18,6 +19,7 @@ type DonneesPersistanceMemoire = {
   groupesServices: DonneesGroupeServices[];
   groupesEntites: DonneesGroupeEntites[];
   tagsMesures: Map<UUID, DonneesTagsMesure[]>;
+  evolutionsIndiceCyber: DonneesEvolutionIndiceCyber[];
 };
 
 export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
@@ -28,6 +30,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     groupesServices: [],
     groupesEntites: [],
     tagsMesures: new Map<UUID, DonneesTagsMesure[]>(),
+    evolutionsIndiceCyber: [],
   };
 
   constructor(donnees?: Partial<DonneesPersistanceMemoire>) {
@@ -40,6 +43,7 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
         groupesServices: donnees.groupesServices ?? [],
         groupesEntites: donnees.groupesEntites ?? [],
         tagsMesures: donnees.tagsMesures ?? new Map(),
+        evolutionsIndiceCyber: donnees.evolutionsIndiceCyber ?? [],
       };
   }
 
@@ -344,5 +348,19 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     );
 
     return [...detailsParTag.values()];
+  }
+
+  async lisDernierIndiceCyber(
+    idService: UUID
+  ): Promise<DonneesEvolutionIndiceCyber | undefined> {
+    return this.donnees.evolutionsIndiceCyber.findLast(
+      (e) => e.idService === idService
+    );
+  }
+
+  async sauvegardeNouvelIndiceCyber(
+    donnees: DonneesEvolutionIndiceCyber
+  ): Promise<void> {
+    this.donnees.evolutionsIndiceCyber.push(donnees);
   }
 }
