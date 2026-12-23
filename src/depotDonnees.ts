@@ -422,6 +422,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
       depotEvolutionsIndiceCyber.lisDernierIndiceCyber.bind(
         depotEvolutionsIndiceCyber
       ),
+    lisEvolutionsIndiceCyber:
+      depotEvolutionsIndiceCyber.lisEvolutionsIndiceCyber.bind(
+        depotEvolutionsIndiceCyber
+      ),
     lisModelesMesureSpecifiquePourUtilisateur,
     lisParcoursUtilisateur,
     lisPourcentageProgressionTeleversementServices,

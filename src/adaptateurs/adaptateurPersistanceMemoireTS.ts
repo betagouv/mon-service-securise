@@ -10,7 +10,10 @@ import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { DonneesTagsMesure } from '../modeles/tagsMesure.js';
 import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
-import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
+import {
+  DonneesEvolutionIndiceCyber,
+  PointEvolutionIndiceCyber,
+} from '../modeles/evolutionIndiceCyber.types.js';
 
 type DonneesPersistanceMemoire = {
   adminsOrganisations: DonneesAdminOrganisations[];
@@ -19,7 +22,7 @@ type DonneesPersistanceMemoire = {
   groupesServices: DonneesGroupeServices[];
   groupesEntites: DonneesGroupeEntites[];
   tagsMesures: Map<UUID, DonneesTagsMesure[]>;
-  evolutionsIndiceCyber: DonneesEvolutionIndiceCyber[];
+  evolutionsIndiceCyber: Array<DonneesEvolutionIndiceCyber & { date: Date }>;
 };
 
 export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
@@ -353,14 +356,39 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
   async lisDernierIndiceCyber(
     idService: UUID
   ): Promise<DonneesEvolutionIndiceCyber | undefined> {
-    return this.donnees.evolutionsIndiceCyber.findLast(
-      (e) => e.idService === idService
+    const derniere = this.evolutionsIndiceCyberDuService(idService).at(-1);
+    if (!derniere) return undefined;
+
+    const { indiceCyber, indiceCyberPersonnalise, mesuresParStatut } = derniere;
+    return {
+      idService,
+      indiceCyber,
+      indiceCyberPersonnalise,
+      mesuresParStatut,
+    };
+  }
+
+  async lisEvolutionsIndiceCyber(
+    idService: UUID
+  ): Promise<PointEvolutionIndiceCyber[]> {
+    return this.evolutionsIndiceCyberDuService(idService).map(
+      ({ date, indiceCyber, indiceCyberPersonnalise }) => ({
+        date,
+        indiceCyber,
+        indiceCyberPersonnalise,
+      })
     );
+  }
+
+  private evolutionsIndiceCyberDuService(idService: UUID) {
+    return this.donnees.evolutionsIndiceCyber
+      .filter((e) => e.idService === idService)
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
   }
 
   async sauvegardeNouvelIndiceCyber(
     donnees: DonneesEvolutionIndiceCyber
   ): Promise<void> {
-    this.donnees.evolutionsIndiceCyber.push(donnees);
+    this.donnees.evolutionsIndiceCyber.push({ ...donnees, date: new Date() });
   }
 }

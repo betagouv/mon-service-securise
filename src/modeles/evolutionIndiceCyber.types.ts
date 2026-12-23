@@ -8,3 +8,8 @@ export type DonneesEvolutionIndiceCyber = {
   indiceCyberPersonnalise: DonneesIndiceCyber;
   mesuresParStatut: StatistiquesDUneCategorie;
 };
+
+export type PointEvolutionIndiceCyber = Pick<
+  DonneesEvolutionIndiceCyber,
+  'indiceCyber' | 'indiceCyberPersonnalise'
+> & { date: Date };
