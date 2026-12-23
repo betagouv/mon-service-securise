@@ -372,10 +372,11 @@ export class AdaptateurPersistanceMemoireTS implements PersistanceTS {
     idService: UUID
   ): Promise<PointEvolutionIndiceCyber[]> {
     return this.evolutionsIndiceCyberDuService(idService).map(
-      ({ date, indiceCyber, indiceCyberPersonnalise }) => ({
+      ({ date, indiceCyber, indiceCyberPersonnalise, mesuresParStatut }) => ({
         date,
         indiceCyber,
         indiceCyberPersonnalise,
+        mesuresParStatut,
       })
     );
   }

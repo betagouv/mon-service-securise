@@ -3,27 +3,14 @@ import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
 import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 import { debutDeMois, premierJourMoisSuivant } from '../utilitaires/date.js';
-
-export type IndiceCyberMensuel = {
-  mois: string;
-  indiceCyber: number;
-  indiceCyberPersonnalise: number;
-};
-
-export type DebutsDePeriode = {
-  creation: string;
-  derniereHomologation?: string;
-};
-
-export type EvolutionService = {
-  debutsDePeriode: DebutsDePeriode;
-  indiceCyber: IndiceCyberMensuel[];
-};
-
-type IndicesCyber = Pick<
-  PointEvolutionIndiceCyber,
-  'indiceCyber' | 'indiceCyberPersonnalise'
->;
+import {
+  DebutsDePeriode,
+  EvolutionService,
+  IndiceCyberMensuel,
+  IndicesCyber,
+  StatutsDates,
+  StatutsDesMesures,
+} from './serviceEvolutionService.types.js';
 
 const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
 
@@ -56,8 +43,15 @@ export class ServiceEvolutionService {
       service.id
     );
 
+    const debutsDePeriode = this.debutsDePeriode(service, historique);
+
     return {
-      debutsDePeriode: this.debutsDePeriode(service, historique),
+      debutsDePeriode,
+      statutsDesMesures: this.statutsDesMesures(
+        service,
+        historique,
+        debutsDePeriode
+      ),
       indiceCyber: this.evolutionIndiceCyber(service, historique),
     };
   }
@@ -78,6 +72,41 @@ export class ServiceEvolutionService {
       ...(homologationEffective && {
         derniereHomologation: enJour(new Date(dateHomologation)),
       }),
+    };
+  }
+
+  private statutsDesMesures(
+    service: Service,
+    historique: PointEvolutionIndiceCyber[],
+    { derniereHomologation }: DebutsDePeriode
+  ): StatutsDesMesures {
+    const actuels = service
+      .statistiquesMesuresGeneralesEtSpecifiques(false)
+      .totauxParCategorie();
+    const statutsConnus = historique.map((point) => ({
+      date: enJour(point.date),
+      statuts: point.mesuresParStatut,
+    }));
+    const premiersStatutsConnus = statutsConnus[0] ?? {
+      date: enJour(this.adaptateurHorloge.maintenant()),
+      statuts: actuels,
+    };
+
+    const statutsLe = (jour: string): StatutsDates => {
+      const derniersConnus = statutsConnus.findLast(({ date }) => date <= jour);
+      return derniersConnus
+        ? { date: jour, statuts: derniersConnus.statuts }
+        : premiersStatutsConnus;
+    };
+
+    return {
+      actuels,
+      enDebutDePeriode: {
+        creation: premiersStatutsConnus,
+        ...(derniereHomologation && {
+          derniereHomologation: statutsLe(derniereHomologation),
+        }),
+      },
     };
   }
 

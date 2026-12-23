@@ -74,11 +74,13 @@ describe("Le dépôt de données des évolutions d'indice cyber", () => {
         date: new Date('2026-01-01'),
         indiceCyber: unIndiceCyber(1),
         indiceCyberPersonnalise: unIndiceCyber(2),
+        mesuresParStatut: uneEvolution().mesuresParStatut,
       },
       {
         date: new Date('2026-03-01'),
         indiceCyber: unIndiceCyber(1),
         indiceCyberPersonnalise: unIndiceCyber(2),
+        mesuresParStatut: uneEvolution().mesuresParStatut,
       },
     ]);
   });
