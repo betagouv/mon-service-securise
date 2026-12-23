@@ -2,6 +2,10 @@ import { ServiceEvolutionService } from '../../src/evolutionService/serviceEvolu
 import { DepotDonnees } from '../../src/depotDonnees.interface.ts';
 import { DonneesIndiceCyber } from '../../src/modeles/indiceCyber.type.ts';
 import { PointEvolutionIndiceCyber } from '../../src/modeles/evolutionIndiceCyber.types.ts';
+import {
+  StatistiquesDUneCategorie,
+  StatistiquesMesures,
+} from '../../src/modeles/statistiquesMesures.ts';
 import { DonneesDossier } from '../../src/modeles/dossier.ts';
 import { creeReferentiel } from '../../src/referentiel.ts';
 import { UUID } from '../../src/typesBasiques.ts';
@@ -18,14 +22,24 @@ describe("Le service d'évolution d'un service", () => {
 
   const unIndiceCyber = (total: number) => ({ total }) as DonneesIndiceCyber;
 
+  const desStatuts = (fait: number): StatistiquesDUneCategorie => ({
+    fait,
+    enCours: 0,
+    nonFait: 0,
+    aLancer: 0,
+    sansStatut: 0,
+  });
+
   const unPoint = (
     date: string,
     indiceCyber: number,
-    indiceCyberPersonnalise: number
+    indiceCyberPersonnalise: number,
+    mesuresParStatut = desStatuts(0)
   ): PointEvolutionIndiceCyber => ({
     date: new Date(date),
     indiceCyber: unIndiceCyber(indiceCyber),
     indiceCyberPersonnalise: unIndiceCyber(indiceCyberPersonnalise),
+    mesuresParStatut,
   });
 
   const leServiceAvecIndicesActuels = (
@@ -194,6 +208,99 @@ describe("Le service d'évolution d'un service", () => {
       ]);
 
       expect(derniereHomologation).toBeUndefined();
+    });
+  });
+
+  describe('concernant les statuts des mesures', () => {
+    const referentiel = creeReferentiel();
+    const statutsActuels = desStatuts(9);
+
+    const statutsDesMesures = async (dateHomologation?: string) => {
+      const service = unService(referentiel)
+        .avecId(idService)
+        .avecDossiers(
+          dateHomologation
+            ? [
+                unDossier(referentiel)
+                  .quiEstComplet()
+                  .avecDecision(dateHomologation, 'unAn').donnees,
+              ]
+            : []
+        )
+        .construis();
+      service.statistiquesMesuresGeneralesEtSpecifiques = (
+        exclueMesuresNonPrisesEnCompte: boolean
+      ) =>
+        ({
+          totauxParCategorie: () =>
+            exclueMesuresNonPrisesEnCompte ? desStatuts(0) : statutsActuels,
+        }) as StatistiquesMesures;
+
+      const evolution = await new ServiceEvolutionService({
+        depotDonnees,
+        adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
+      }).evolution(service);
+      return evolution.statutsDesMesures;
+    };
+
+    beforeEach(() => {
+      historique = [
+        unPoint('2026-01-10T10:00:00Z', 1, 1, desStatuts(1)),
+        unPoint('2026-02-10T10:00:00Z', 2, 2, desStatuts(2)),
+        unPoint('2026-03-10T10:00:00Z', 3, 3, desStatuts(3)),
+      ];
+    });
+
+    it('fournit les statuts actuels, mesures non prises en compte incluses', async () => {
+      const { actuels } = await statutsDesMesures();
+
+      expect(actuels).toEqual(statutsActuels);
+    });
+
+    it('fait débuter la création aux premiers statuts connus', async () => {
+      const { enDebutDePeriode } = await statutsDesMesures();
+
+      expect(enDebutDePeriode).toEqual({
+        creation: { date: '2026-01-10', statuts: desStatuts(1) },
+      });
+    });
+
+    it("retient les derniers statuts connus le jour de l'homologation", async () => {
+      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+
+      expect(enDebutDePeriode.derniereHomologation).toEqual({
+        date: '2026-02-20',
+        statuts: desStatuts(2),
+      });
+    });
+
+    it("inclut les changements survenus le jour même de l'homologation", async () => {
+      const { enDebutDePeriode } = await statutsDesMesures('2026-02-10');
+
+      expect(enDebutDePeriode.derniereHomologation?.statuts).toEqual(
+        desStatuts(2)
+      );
+    });
+
+    it("retient les premiers statuts connus, avec leur date, si l'homologation est antérieure à l'historique", async () => {
+      const { enDebutDePeriode } = await statutsDesMesures('2025-12-01');
+
+      expect(enDebutDePeriode.derniereHomologation).toEqual({
+        date: '2026-01-10',
+        statuts: desStatuts(1),
+      });
+    });
+
+    it("retient les statuts actuels, à la date du jour, si le service n'a pas d'historique", async () => {
+      historique = [];
+
+      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+
+      const aujourdhui = { date: '2026-03-15', statuts: statutsActuels };
+      expect(enDebutDePeriode).toEqual({
+        creation: aujourdhui,
+        derniereHomologation: aujourdhui,
+      });
     });
   });
 });

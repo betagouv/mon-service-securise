@@ -609,6 +609,7 @@ export class AdaptateurPostgresTS implements PersistanceTS {
         date: 'date',
         indiceCyber: 'indice_cyber',
         indiceCyberPersonnalise: 'indice_cyber_personnalise',
+        mesuresParStatut: 'mesures_par_statut',
       })
       .orderBy('date');
   }
