@@ -3,6 +3,7 @@ import {
   Rubriques,
   Permissions,
   tousDroitsEnEcriture,
+  tousDroitsEnLecture,
   Droits,
   NiveauPermission,
   Rubrique,
@@ -162,6 +163,8 @@ export class Autorisation extends Base {
   static DROITS_VOIR_INDICE_CYBER: Partial<Droits> = {
     [SECURISER]: LECTURE,
   };
+
+  static DROITS_VOIR_EVOLUTION: Droits = tousDroitsEnLecture();
 
   static DROITS_VOIR_MESURES: Partial<Droits> = {
     [SECURISER]: LECTURE,

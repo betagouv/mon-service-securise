@@ -1,0 +1,80 @@
+import testeurMSS from '../testeurMSS.js';
+import { unService } from '../../constructeurs/constructeurService.js';
+import { unUUID } from '../../constructeurs/UUID.ts';
+import {
+  Permissions,
+  Rubriques,
+} from '../../../src/modeles/autorisations/gestionDroits.ts';
+import { DonneesIndiceCyber } from '../../../src/modeles/indiceCyber.type.ts';
+
+const { LECTURE } = Permissions;
+const { DECRIRE, SECURISER, HOMOLOGUER, RISQUES, CONTACTS } = Rubriques;
+
+describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => {
+  const testeur = testeurMSS();
+  const idService = unUUID('1');
+  const url = `/api/service/${idService}/evolution`;
+
+  const unIndiceCyber = (total: number) => ({ total }) as DonneesIndiceCyber;
+
+  const leService = () => {
+    const service = unService().avecId(idService).construis();
+    service.indiceCyber = () => unIndiceCyber(4);
+    service.indiceCyberPersonnalise = () => unIndiceCyber(4.5);
+    return service;
+  };
+
+  const initialiseAvecFeatureFlag = (avecEvolutionService: boolean) =>
+    testeur.middleware().reinitialise({
+      idUtilisateur: unUUID('U'),
+      serviceARenvoyer: leService(),
+      featureFlags: { avecEvolutionService },
+    });
+
+  beforeEach(async () => {
+    await testeur.initialise();
+    testeur.adaptateurHorloge().maintenant = () => new Date('2026-02-15');
+    testeur.depotDonnees().lisEvolutionsIndiceCyber = async () => [
+      {
+        date: new Date('2026-01-10'),
+        indiceCyber: unIndiceCyber(1),
+        indiceCyberPersonnalise: unIndiceCyber(1.5),
+      },
+    ];
+    initialiseAvecFeatureFlag(true);
+  });
+
+  it("répond 404 quand le feature flag de l'évolution est désactivé", async () => {
+    initialiseAvecFeatureFlag(false);
+
+    const reponse = await testeur.get(url);
+
+    expect(reponse.status).toBe(404);
+  });
+
+  it('exige la lecture sur toutes les rubriques du service', async () => {
+    await testeur.middleware().verifieRechercheService(
+      [
+        { niveau: LECTURE, rubrique: DECRIRE },
+        { niveau: LECTURE, rubrique: SECURISER },
+        { niveau: LECTURE, rubrique: HOMOLOGUER },
+        { niveau: LECTURE, rubrique: RISQUES },
+        { niveau: LECTURE, rubrique: CONTACTS },
+      ],
+      testeur.app(),
+      url
+    );
+  });
+
+  it("renvoie l'évolution mensuelle de l'indice cyber du service", async () => {
+    const reponse = await testeur.get(url);
+
+    expect(reponse.status).toBe(200);
+    expect(reponse.body).toEqual({
+      indiceCyber: [
+        { mois: '2026-01', indiceCyber: 1, indiceCyberPersonnalise: 1.5 },
+        { mois: '2026-02', indiceCyber: 4, indiceCyberPersonnalise: 4.5 },
+      ],
+    });
+  });
+});
