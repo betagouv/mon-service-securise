@@ -81,16 +81,26 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
     );
   });
 
-  it("renvoie l'évolution mensuelle de l'indice cyber du service, les débuts de période et les statuts des mesures", async () => {
+  it("renvoie l'évolution mensuelle de l'indice cyber du service, les débuts de période et les situations à comparer", async () => {
     const reponse = await testeur.get(url);
 
     expect(reponse.status).toBe(200);
     expect(reponse.body).toEqual({
       debutsDePeriode: { creation: '2026-01-10' },
-      statutsDesMesures: {
-        actuels: desStatuts(4),
+      situations: {
+        actuelle: {
+          date: '2026-02-15',
+          indiceCyber: 4,
+          indiceCyberPersonnalise: 4.5,
+          statuts: desStatuts(4),
+        },
         enDebutDePeriode: {
-          creation: { date: '2026-01-10', statuts: desStatuts(1) },
+          creation: {
+            date: '2026-01-10',
+            indiceCyber: 1,
+            indiceCyberPersonnalise: 1.5,
+            statuts: desStatuts(1),
+          },
         },
       },
       indiceCyber: [

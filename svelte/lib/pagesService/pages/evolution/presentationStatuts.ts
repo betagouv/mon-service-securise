@@ -1,10 +1,6 @@
 import type { TableauDeDonnees } from '../../../ui/graphiques/CarteDonnees.svelte';
 import { formateDateCourte } from '../../../ui/formatDate';
-import type {
-  StatutOuADefinir,
-  StatutsDates,
-  Tendance,
-} from './evolution.types';
+import type { Situation, StatutOuADefinir, Tendance } from './evolution.types';
 import { sensDe } from './tendance';
 
 export const STATUTS: StatutOuADefinir[] = [
@@ -15,7 +11,7 @@ export const STATUTS: StatutOuADefinir[] = [
   'sansStatut',
 ];
 
-type Statuts = StatutsDates['statuts'];
+type Statuts = Situation['statuts'];
 
 type Anneau = { titre: string; valeurs: number[] };
 
@@ -26,11 +22,11 @@ type PresentationStatuts = {
   tendance: Tendance | undefined;
 };
 
-const total = (statuts: Statuts) =>
+export const nombreDeMesures = (statuts: Statuts) =>
   STATUTS.reduce((somme, id) => somme + statuts[id], 0);
 
 const pourcentage = (nombre: number, statuts: Statuts) =>
-  Math.round((nombre / (total(statuts) || 1)) * 100);
+  Math.round((nombre / (nombreDeMesures(statuts) || 1)) * 100);
 
 const pourcentageTraitees = (statuts: Statuts) =>
   pourcentage(statuts.fait + statuts.nonFait, statuts);
@@ -44,22 +40,21 @@ const tendanceEntre = (avant: number, apres: number): Tendance => {
 
 export const presenteStatuts = (
   libelles: Record<StatutOuADefinir, string>,
-  debut: StatutsDates,
-  actuels: Statuts
+  debut: Situation,
+  actuelle: Situation
 ): PresentationStatuts => {
-  const aujourdhui = new Date();
-  const dateDuJour = formateDateCourte(aujourdhui);
+  const dateDuJour = formateDateCourte(actuelle.date);
   const dateDeDebut = formateDateCourte(debut.date);
-  const debuteAujourdhui = dateDeDebut === dateDuJour;
+  const debuteAujourdhui = debut.date === actuelle.date;
 
   const etapes = [
     ...(debuteAujourdhui
       ? []
       : [{ titre: `Le ${dateDeDebut}`, statuts: debut.statuts }]),
-    { titre: `Aujourd'hui (${dateDuJour})`, statuts: actuels },
+    { titre: `Aujourd'hui (${dateDuJour})`, statuts: actuelle.statuts },
   ];
   const traitees = etapes.map(({ statuts }) => pourcentageTraitees(statuts));
-  const nombreMesures = total(actuels);
+  const nombreMesures = nombreDeMesures(actuelle.statuts);
 
   return {
     anneaux: etapes.map(({ titre, statuts }) => ({

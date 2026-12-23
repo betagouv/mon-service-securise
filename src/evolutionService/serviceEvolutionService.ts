@@ -8,8 +8,8 @@ import {
   EvolutionService,
   IndiceCyberMensuel,
   IndicesCyber,
-  StatutsDates,
-  StatutsDesMesures,
+  Situation,
+  Situations,
 } from './serviceEvolutionService.types.js';
 
 const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
@@ -21,6 +21,18 @@ const enIndiceMensuel = (
   mois: premierJourDuMois.slice(0, 'AAAA-MM'.length),
   indiceCyber: indiceCyber.total,
   indiceCyberPersonnalise: indiceCyberPersonnalise.total,
+});
+
+const enSituation = ({
+  date,
+  indiceCyber,
+  indiceCyberPersonnalise,
+  mesuresParStatut,
+}: PointEvolutionIndiceCyber): Situation => ({
+  date: enJour(date),
+  indiceCyber: indiceCyber.total,
+  indiceCyberPersonnalise: indiceCyberPersonnalise.total,
+  statuts: mesuresParStatut,
 });
 
 export class ServiceEvolutionService {
@@ -47,11 +59,7 @@ export class ServiceEvolutionService {
 
     return {
       debutsDePeriode,
-      statutsDesMesures: this.statutsDesMesures(
-        service,
-        historique,
-        debutsDePeriode
-      ),
+      situations: this.situations(service, historique, debutsDePeriode),
       indiceCyber: this.evolutionIndiceCyber(service, historique),
     };
   }
@@ -75,39 +83,44 @@ export class ServiceEvolutionService {
     };
   }
 
-  private statutsDesMesures(
+  private situations(
     service: Service,
     historique: PointEvolutionIndiceCyber[],
     { derniereHomologation }: DebutsDePeriode
-  ): StatutsDesMesures {
-    const actuels = service
-      .statistiquesMesuresGeneralesEtSpecifiques(false)
-      .totauxParCategorie();
-    const statutsConnus = historique.map((point) => ({
-      date: enJour(point.date),
-      statuts: point.mesuresParStatut,
-    }));
-    const premiersStatutsConnus = statutsConnus[0] ?? {
-      date: enJour(this.adaptateurHorloge.maintenant()),
-      statuts: actuels,
-    };
+  ): Situations {
+    const actuelle = this.situationActuelle(service);
+    const situationsConnues = historique.map(enSituation);
+    const premiereConnue = situationsConnues[0] ?? actuelle;
 
-    const statutsLe = (jour: string): StatutsDates => {
-      const derniersConnus = statutsConnus.findLast(({ date }) => date <= jour);
-      return derniersConnus
-        ? { date: jour, statuts: derniersConnus.statuts }
-        : premiersStatutsConnus;
+    const situationLe = (jour: string): Situation => {
+      const derniereConnue = situationsConnues.findLast(
+        ({ date }) => date <= jour
+      );
+      return derniereConnue
+        ? { ...derniereConnue, date: jour }
+        : premiereConnue;
     };
 
     return {
-      actuels,
+      actuelle,
       enDebutDePeriode: {
-        creation: premiersStatutsConnus,
+        creation: premiereConnue,
         ...(derniereHomologation && {
-          derniereHomologation: statutsLe(derniereHomologation),
+          derniereHomologation: situationLe(derniereHomologation),
         }),
       },
     };
+  }
+
+  private situationActuelle(service: Service): Situation {
+    return enSituation({
+      date: this.adaptateurHorloge.maintenant(),
+      indiceCyber: service.indiceCyber(),
+      indiceCyberPersonnalise: service.indiceCyberPersonnalise(),
+      mesuresParStatut: service
+        .statistiquesMesuresGeneralesEtSpecifiques(false)
+        .totauxParCategorie(),
+    });
   }
 
   private evolutionIndiceCyber(

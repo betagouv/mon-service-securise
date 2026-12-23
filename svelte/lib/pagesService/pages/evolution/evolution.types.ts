@@ -15,21 +15,23 @@ export type DebutsDePeriode = {
 
 export type StatutOuADefinir = StatutMesure | 'sansStatut';
 
-export type StatutsDates = {
+export type Situation = {
   date: string;
+  indiceCyber: number;
+  indiceCyberPersonnalise: number;
   statuts: Record<StatutOuADefinir, number>;
 };
 
-export type StatutsDesMesures = {
-  actuels: StatutsDates['statuts'];
+export type Situations = {
+  actuelle: Situation;
   enDebutDePeriode: {
-    creation: StatutsDates;
-    derniereHomologation?: StatutsDates;
+    creation: Situation;
+    derniereHomologation?: Situation;
   };
 };
 
 export type EvolutionService = {
-  statutsDesMesures: StatutsDesMesures;
+  situations: Situations;
   debutsDePeriode: DebutsDePeriode;
   indiceCyber: IndiceCyberMensuel[];
 };
