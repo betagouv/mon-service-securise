@@ -66,11 +66,12 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
     );
   });
 
-  it("renvoie l'évolution mensuelle de l'indice cyber du service", async () => {
+  it("renvoie l'évolution mensuelle de l'indice cyber du service et les débuts de période", async () => {
     const reponse = await testeur.get(url);
 
     expect(reponse.status).toBe(200);
     expect(reponse.body).toEqual({
+      debutsDePeriode: { creation: '2026-01-10' },
       indiceCyber: [
         { mois: '2026-01', indiceCyber: 1, indiceCyberPersonnalise: 1.5 },
         { mois: '2026-02', indiceCyber: 4, indiceCyberPersonnalise: 4.5 },
