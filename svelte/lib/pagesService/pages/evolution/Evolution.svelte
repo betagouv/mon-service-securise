@@ -46,7 +46,7 @@
       {debut}
       onPeriodeChoisie={(choix) => (periodeChoisie = choix)}
     />
-    <ChiffresCles debut={situationDeDebut} {actuelle} />
+    <ChiffresCles debut={situationDeDebut} {actuelle} {idService} />
     <div class="indices-cyber">
       <CarteIndiceCyber evolution={depuis(indiceCyber, debut)} {noteMax} />
       <CarteRepartitionCategories

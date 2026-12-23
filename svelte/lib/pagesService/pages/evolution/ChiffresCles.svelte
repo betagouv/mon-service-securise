@@ -5,26 +5,34 @@
   interface Props {
     debut: Situation;
     actuelle: Situation;
+    idService: string;
   }
 
-  let { debut, actuelle }: Props = $props();
+  let { debut, actuelle, idService }: Props = $props();
 
-  const chiffres = $derived(presenteChiffresCles(debut, actuelle));
+  const chiffres = $derived(presenteChiffresCles(debut, actuelle, idService));
 </script>
 
 <ul>
-  {#each chiffres as { libelle, valeur, precision, sens } (libelle)}
+  {#each chiffres as { libelle, valeur, precision, appreciation, lien } (libelle)}
     <li>
       <dsfr-card
-        class={sens}
+        class={appreciation}
         title={valeur}
         markup="p"
         size="sm"
-        no-link
         has-detail-start
         detail-start={libelle}
-        has-description={precision !== ''}
-        description={precision}
+        {...precision
+          ? { 'has-description': true, description: precision }
+          : {}}
+        {...lien
+          ? {
+              href: lien,
+              enlarge: true,
+              'action-title': `${valeur} - ${libelle}, voir la liste`,
+            }
+          : { 'no-link': true }}
       ></dsfr-card>
     </li>
   {/each}
@@ -45,11 +53,11 @@
     height: 100%;
   }
 
-  .hausse {
+  .favorable {
     --text-default-grey: var(--text-default-success);
   }
 
-  .baisse {
+  .defavorable {
     --text-default-grey: var(--text-default-error);
   }
 </style>
