@@ -190,16 +190,16 @@
     if (!statistiques) return { x: [], series: [] };
 
     const donnees = statistiques.nombreMesuresParStatutEtCategorie;
-    const statuts = Object.keys(referentiel.statutsMesures);
     return {
       x: Object.keys(donnees).map(
         (c) => referentiel.categoriesMesures[c as CategorieMesure]
       ),
-      series: Object.values(donnees).map(
-        (nombreMesuresParStatutPourCategorie, index) => ({
-          nom: Object.values(referentiel.statutsMesures)[index],
-          valeurs: statuts.map(
-            (s) => nombreMesuresParStatutPourCategorie[s as StatutMesure]
+      series: Object.entries(referentiel.statutsMesures).map(
+        ([statut, libelle]) => ({
+          nom: libelle,
+          valeurs: Object.values(donnees).map(
+            (nombreMesuresParStatut) =>
+              nombreMesuresParStatut[statut as StatutMesure]
           ),
         })
       ),
