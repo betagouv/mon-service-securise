@@ -13,10 +13,10 @@ type PresentationIndiceCyber = {
   tendance: Tendance | undefined;
 };
 
-const arrondis = (indice: number) => Number(indice.toFixed(1));
+export const arrondis = (indice: number) => Number(indice.toFixed(1));
 
 const UNE_DECIMALE = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
-const formateIndice = Intl.NumberFormat('fr-FR', UNE_DECIMALE).format;
+export const formateIndice = Intl.NumberFormat('fr-FR', UNE_DECIMALE).format;
 const formateEcart = Intl.NumberFormat('fr-FR', {
   ...UNE_DECIMALE,
   signDisplay: 'exceptZero',
