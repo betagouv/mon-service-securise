@@ -9,6 +9,7 @@ import { Autorisation } from '../../modeles/autorisations/autorisation.js';
 import { dateYYYYMMDD } from '../../utilitaires/date.js';
 import { VersionService } from '../../modeles/versionService.js';
 import { valideQuery } from '../../http/validePayloads.js';
+import { exigeFeatureFlagEvolutionService } from '../../http/exigeFeatureFlagEvolutionService.js';
 
 const { LECTURE, ECRITURE } = Permissions;
 const { CONTACTS, SECURISER, RISQUES, HOMOLOGUER, DECRIRE } = Rubriques;
@@ -187,6 +188,22 @@ const routesConnectePageService = ({
       reponse.render('service/pagesService', {
         service,
         etapeActive: 'indiceCyber',
+        referentiel: service.referentiel,
+      });
+    }
+  );
+
+  routes.get(
+    '/:id/evolution',
+    exigeFeatureFlagEvolutionService,
+    middleware.trouveService(Autorisation.DROITS_VOIR_EVOLUTION),
+    middleware.chargeAutorisationsService,
+    (requete, reponse) => {
+      const { service } = requete;
+
+      reponse.render('service/pagesService', {
+        service,
+        etapeActive: 'evolution',
         referentiel: service.referentiel,
       });
     }
