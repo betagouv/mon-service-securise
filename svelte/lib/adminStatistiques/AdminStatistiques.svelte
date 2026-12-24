@@ -1,6 +1,4 @@
 <script lang="ts">
-  import '@gouvfr/dsfr-chart';
-  import '@gouvfr/dsfr-chart/css';
   import { onMount } from 'svelte';
   import { api } from './adminStatistiques.api';
   import { api as apiEntites } from '../adminEntites/adminEntites.api';
@@ -10,8 +8,10 @@
     TrancheExpirationHomologation,
   } from './adminStatistiques.types';
   import donneesNiveauxDeSecurite from '../niveauxDeSecurite/donneesNiveauxDeSecurite';
-  import PieChart from './charts/PieChart.svelte';
-  import LineChart from './charts/LineChart.svelte';
+  import CarteGraphique from './CarteGraphique.svelte';
+  import GraphiqueBarres from '../ui/graphiques/GraphiqueBarres.svelte';
+  import GraphiqueCirculaire from '../ui/graphiques/GraphiqueCirculaire.svelte';
+  import GraphiqueLineaire from '../ui/graphiques/GraphiqueLineaire.svelte';
   import { singulierPluriel } from '../outils/string';
   import {
     CategorieMesure,
@@ -20,7 +20,6 @@
   } from '../ui/types.d';
   import type { EntiteSupervisee } from '../adminEntites/adminEntites.types';
   import CarteChiffreCle from './CarteChiffreCle.svelte';
-  import BarChart from './charts/BarChart.svelte';
   import type { StatutMesure } from '../modeles/modeleMesure';
   import { donneesVisiteGuidee } from './donneesVisiteGuidee';
   import { ciblage, cibleDeVisiteGuidee } from '../visiteGuideeSPA/ciblage';
@@ -188,20 +187,22 @@
   });
 
   let mesuresParCategorieEtStatut = $derived.by(() => {
-    if (!statistiques) return { x: [], y: [] };
+    if (!statistiques) return { x: [], series: [] };
 
     const donnees = statistiques.nombreMesuresParStatutEtCategorie;
-    const statuts = Object.keys(referentiel.statutsMesures);
     return {
       x: Object.keys(donnees).map(
         (c) => referentiel.categoriesMesures[c as CategorieMesure]
       ),
-      y: Object.values(donnees).map((nombreMesuresParStatutPourCategorie) =>
-        statuts.map(
-          (s) => nombreMesuresParStatutPourCategorie[s as StatutMesure]
-        )
+      series: Object.entries(referentiel.statutsMesures).map(
+        ([statut, libelle]) => ({
+          nom: libelle,
+          valeurs: Object.values(donnees).map(
+            (nombreMesuresParStatut) =>
+              nombreMesuresParStatut[statut as StatutMesure]
+          ),
+        })
       ),
-      libelles: Object.values(referentiel.statutsMesures),
     };
   });
 
@@ -324,7 +325,7 @@
       class="ligne-deux-items"
       {@attach cibleDeVisiteGuidee(ciblage().statistiques().id())}
     >
-      <LineChart
+      <CarteGraphique
         titre="Évolution du nombre d’entités"
         baniereAvecChiffre={{
           chiffre: nombreTotalEntites,
@@ -335,12 +336,15 @@
           ),
           icone: 'city_hall',
         }}
-        x={parEntite.x}
-        y={parEntite.y}
-        nom="Nombre d'entités"
-        unite="entités"
-      />
-      <LineChart
+      >
+        <GraphiqueLineaire
+          abscisses={parEntite.x}
+          series={[{ nom: "Nombre d'entités", valeurs: parEntite.y }]}
+          unite="entités"
+          min={0}
+        />
+      </CarteGraphique>
+      <CarteGraphique
         titre="Évolution du nombre de services"
         baniereAvecChiffre={{
           chiffre: nombreTotalServices,
@@ -351,11 +355,14 @@
           ),
           icone: 'internet',
         }}
-        x={parDateCreation.x}
-        y={parDateCreation.y}
-        nom="Nombre de services"
-        unite="services"
-      />
+      >
+        <GraphiqueLineaire
+          abscisses={parDateCreation.x}
+          series={[{ nom: 'Nombre de services', valeurs: parDateCreation.y }]}
+          unite="services"
+          min={0}
+        />
+      </CarteGraphique>
     </div>
     <div class="ligne-un-tiers-deux-tiers">
       <CarteChiffreCle
@@ -363,13 +370,15 @@
         description="Moyenne Indice Cyber"
         icone="data_visualization"
       />
-      <BarChart
-        titre="Répartition des Indices Cybers"
-        x={parTrancheIndiceCyber.x}
-        y={[parTrancheIndiceCyber.y]}
-        unite="services"
-        name={['nombre de services']}
-      />
+      <CarteGraphique titre="Répartition des Indices Cybers">
+        <GraphiqueBarres
+          categories={parTrancheIndiceCyber.x}
+          series={[
+            { nom: 'nombre de services', valeurs: parTrancheIndiceCyber.y },
+          ]}
+          unite="services"
+        />
+      </CarteGraphique>
     </div>
 
     <div class="ligne-trois-items">
@@ -382,19 +391,25 @@
         )}
         icone="success"
       />
-      <LineChart
-        titre="Évolution du nombre d'homologations"
-        x={parDateHomologation.x}
-        y={parDateHomologation.y}
-        nom="Nombre d'homologations"
-        unite="homologations"
-      />
-      <PieChart
+      <CarteGraphique titre="Évolution du nombre d'homologations">
+        <GraphiqueLineaire
+          abscisses={parDateHomologation.x}
+          series={[
+            { nom: "Nombre d'homologations", valeurs: parDateHomologation.y },
+          ]}
+          unite="homologations"
+          min={0}
+        />
+      </CarteGraphique>
+      <CarteGraphique
         titre="Répartition des dates d’expiration des homologations "
-        x={parTrancheDureeExpirationHomologation.x}
-        y={parTrancheDureeExpirationHomologation.y}
-        unite="services"
-      />
+      >
+        <GraphiqueCirculaire
+          categories={parTrancheDureeExpirationHomologation.x}
+          valeurs={parTrancheDureeExpirationHomologation.y}
+          unite="services"
+        />
+      </CarteGraphique>
     </div>
 
     <div class="ligne-trois-items">
@@ -407,44 +422,55 @@
         )} dont les mesures de sécurité sont remplies à plus de 80%"
         icone="data_security"
       />
-      <BarChart
-        titre="Taux de complétion moyen des mesures"
-        x={parTrancheCompletude.x}
-        y={[parTrancheCompletude.y]}
-        unite="services"
-        name={['nombre de services']}
-      />
-      <BarChart
-        titre="Répartition des mesures par catégorie et statut"
-        x={mesuresParCategorieEtStatut.x}
-        y={mesuresParCategorieEtStatut.y}
-        name={mesuresParCategorieEtStatut.libelles}
-        unite="mesures"
-        empile
-        horizontal
-      />
+      <CarteGraphique titre="Taux de complétion moyen des mesures">
+        <GraphiqueBarres
+          categories={parTrancheCompletude.x}
+          series={[
+            { nom: 'nombre de services', valeurs: parTrancheCompletude.y },
+          ]}
+          unite="services"
+        />
+      </CarteGraphique>
+      <CarteGraphique titre="Répartition des mesures par catégorie et statut">
+        <GraphiqueBarres
+          categories={mesuresParCategorieEtStatut.x}
+          series={mesuresParCategorieEtStatut.series}
+          unite="mesures"
+          empile
+          horizontal
+        />
+      </CarteGraphique>
     </div>
     <div class="ligne-trois-items-egaux">
-      <PieChart
-        titre="Besoins de sécurité"
-        x={parNiveauDeSecurite.x}
-        y={parNiveauDeSecurite.y}
-        unite="services"
-      />
-      <PieChart
-        titre="Types de services"
-        x={parType.x}
-        y={parType.y}
-        unite="services"
-      />
-      <BarChart
+      <CarteGraphique titre="Besoins de sécurité">
+        <GraphiqueCirculaire
+          categories={parNiveauDeSecurite.x}
+          valeurs={parNiveauDeSecurite.y}
+          unite="services"
+        />
+      </CarteGraphique>
+      <CarteGraphique titre="Types de services">
+        <GraphiqueCirculaire
+          categories={parType.x}
+          valeurs={parType.y}
+          unite="services"
+        />
+      </CarteGraphique>
+      <CarteGraphique
         titre="Répartitions des services en fonction de la dernière mise à jour"
-        x={parTrancheDateModification.x}
-        y={[parTrancheDateModification.y]}
-        name={['nombre de services']}
-        unite="services"
-        horizontal
-      />
+      >
+        <GraphiqueBarres
+          categories={parTrancheDateModification.x}
+          series={[
+            {
+              nom: 'nombre de services',
+              valeurs: parTrancheDateModification.y,
+            },
+          ]}
+          unite="services"
+          horizontal
+        />
+      </CarteGraphique>
     </div>
   </div>
 {/if}
@@ -528,66 +554,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 24px;
-    }
-
-    /* Les graphiques DSFR se mettent en page en supposant le reset et les classes
-       utilitaires du DSFR, que MSS ne charge pas. On les redéfinit ici, à l'identique,
-       plutôt que d'importer dsfr.min.css dont le reset s'appliquerait à tout le site.
-       Sans le reset, la marge par défaut du navigateur sur `p` désaligne les pastilles
-       de la légende, et le `content-box` fait déborder l'en-tête des infobulles de la
-       largeur de son padding. */
-    :global {
-      *,
-      ::before,
-      ::after {
-        box-sizing: inherit;
-      }
-
-      p {
-        margin: var(--text-spacing, 0 0 1.5rem);
-      }
-
-      .fr-grid-row {
-        display: flex;
-        flex-wrap: wrap;
-        margin: 0;
-        padding: 0;
-      }
-
-      .fr-col-12 {
-        flex: 0 0 100%;
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .fr-mb-0 {
-        margin-bottom: 0;
-      }
-
-      .fr-mb-1v {
-        margin-bottom: 0.25rem;
-      }
-
-      .fr-ml-1w {
-        margin-left: 0.5rem;
-      }
-
-      .fr-mt-3v {
-        margin-top: 0.75rem;
-      }
-
-      .fr-mt-4v {
-        margin-top: 1rem;
-      }
-
-      .fr-text--bold {
-        font-weight: 700;
-      }
-
-      .fr-text--sm {
-        font-size: 0.875rem;
-        line-height: 1.5rem;
-      }
     }
   }
 
