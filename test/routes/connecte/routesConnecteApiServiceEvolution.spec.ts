@@ -5,6 +5,10 @@ import {
   Permissions,
   Rubriques,
 } from '../../../src/modeles/autorisations/gestionDroits.ts';
+import {
+  StatistiquesDUneCategorie,
+  StatistiquesMesures,
+} from '../../../src/modeles/statistiquesMesures.ts';
 import { DonneesIndiceCyber } from '../../../src/modeles/indiceCyber.type.ts';
 
 const { LECTURE } = Permissions;
@@ -17,10 +21,20 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
 
   const unIndiceCyber = (total: number) => ({ total }) as DonneesIndiceCyber;
 
+  const desStatuts = (fait: number): StatistiquesDUneCategorie => ({
+    fait,
+    enCours: 0,
+    nonFait: 0,
+    aLancer: 0,
+    sansStatut: 0,
+  });
+
   const leService = () => {
     const service = unService().avecId(idService).construis();
     service.indiceCyber = () => unIndiceCyber(4);
     service.indiceCyberPersonnalise = () => unIndiceCyber(4.5);
+    service.statistiquesMesuresGeneralesEtSpecifiques = () =>
+      ({ totauxParCategorie: () => desStatuts(4) }) as StatistiquesMesures;
     return service;
   };
 
@@ -39,6 +53,7 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
         date: new Date('2026-01-10'),
         indiceCyber: unIndiceCyber(1),
         indiceCyberPersonnalise: unIndiceCyber(1.5),
+        mesuresParStatut: desStatuts(1),
       },
     ];
     initialiseAvecFeatureFlag(true);
@@ -66,12 +81,18 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
     );
   });
 
-  it("renvoie l'évolution mensuelle de l'indice cyber du service et les débuts de période", async () => {
+  it("renvoie l'évolution mensuelle de l'indice cyber du service, les débuts de période et les statuts des mesures", async () => {
     const reponse = await testeur.get(url);
 
     expect(reponse.status).toBe(200);
     expect(reponse.body).toEqual({
       debutsDePeriode: { creation: '2026-01-10' },
+      statutsDesMesures: {
+        actuels: desStatuts(4),
+        enDebutDePeriode: {
+          creation: { date: '2026-01-10', statuts: desStatuts(1) },
+        },
+      },
       indiceCyber: [
         { mois: '2026-01', indiceCyber: 1, indiceCyberPersonnalise: 1.5 },
         { mois: '2026-02', indiceCyber: 4, indiceCyberPersonnalise: 4.5 },

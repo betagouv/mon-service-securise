@@ -9,7 +9,7 @@ export type DonneesEvolutionIndiceCyber = {
   mesuresParStatut: StatistiquesDUneCategorie;
 };
 
-export type PointEvolutionIndiceCyber = Pick<
+export type PointEvolutionIndiceCyber = Omit<
   DonneesEvolutionIndiceCyber,
-  'indiceCyber' | 'indiceCyberPersonnalise'
+  'idService'
 > & { date: Date };

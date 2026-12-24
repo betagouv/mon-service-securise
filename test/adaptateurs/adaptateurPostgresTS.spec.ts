@@ -1456,11 +1456,13 @@ describe("L'adaptateur persistance Postgres", () => {
           date: new Date('2026-01-01T10:00:00Z'),
           indiceCyber: unIndiceCyber(1),
           indiceCyberPersonnalise: unIndiceCyber(2),
+          mesuresParStatut: uneEvolution().mesuresParStatut,
         },
         {
           date: new Date('2026-03-01T10:00:00Z'),
           indiceCyber: unIndiceCyber(3),
           indiceCyberPersonnalise: unIndiceCyber(4),
+          mesuresParStatut: uneEvolution().mesuresParStatut,
         },
       ]);
     });
