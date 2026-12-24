@@ -1433,5 +1433,44 @@ describe("L'adaptateur persistance Postgres", () => {
 
       expect(dernier).toBeUndefined();
     });
+
+    it("retourne l'historique du service demandé, du plus ancien au plus récent", async () => {
+      await insereEvolution('2026-03-01T10:00:00Z', {
+        indiceCyber: unIndiceCyber(3),
+        indiceCyberPersonnalise: unIndiceCyber(4),
+      });
+      await insereEvolution('2026-01-01T10:00:00Z', {
+        indiceCyber: unIndiceCyber(1),
+        indiceCyberPersonnalise: unIndiceCyber(2),
+      });
+      await insereEvolution('2026-02-01T10:00:00Z', {
+        idService: unUUID('2'),
+      });
+
+      const evolutions = await persistance.lisEvolutionsIndiceCyber(
+        unUUID('1')
+      );
+
+      expect(evolutions).toEqual([
+        {
+          date: new Date('2026-01-01T10:00:00Z'),
+          indiceCyber: unIndiceCyber(1),
+          indiceCyberPersonnalise: unIndiceCyber(2),
+        },
+        {
+          date: new Date('2026-03-01T10:00:00Z'),
+          indiceCyber: unIndiceCyber(3),
+          indiceCyberPersonnalise: unIndiceCyber(4),
+        },
+      ]);
+    });
+
+    it("retourne un historique vide si le service n'a aucun indice cyber sauvegardé", async () => {
+      const evolutions = await persistance.lisEvolutionsIndiceCyber(
+        unUUID('1')
+      );
+
+      expect(evolutions).toEqual([]);
+    });
   });
 });

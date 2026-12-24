@@ -52,4 +52,34 @@ describe("Le dépôt de données des évolutions d'indice cyber", () => {
     const dernier = await persistance.lisDernierIndiceCyber(unUUID('1'));
     expect(dernier).toEqual(uneEvolution());
   });
+
+  it("délègue à l'adaptateur persistance la lecture de l'historique d'indice cyber d'un service", async () => {
+    const evolutionLe = (date: string, idService = unUUID('1')) => ({
+      ...uneEvolution(idService),
+      date: new Date(date),
+    });
+    persistance = new AdaptateurPersistanceMemoireTS({
+      evolutionsIndiceCyber: [
+        evolutionLe('2026-03-01'),
+        evolutionLe('2026-01-01'),
+        evolutionLe('2026-02-01', unUUID('2')),
+      ],
+    });
+    depot = new DepotDonneesEvolutionsIndiceCyber({ persistance });
+
+    const evolutions = await depot.lisEvolutionsIndiceCyber(unUUID('1'));
+
+    expect(evolutions).toEqual([
+      {
+        date: new Date('2026-01-01'),
+        indiceCyber: unIndiceCyber(1),
+        indiceCyberPersonnalise: unIndiceCyber(2),
+      },
+      {
+        date: new Date('2026-03-01'),
+        indiceCyber: unIndiceCyber(1),
+        indiceCyberPersonnalise: unIndiceCyber(2),
+      },
+    ]);
+  });
 });

@@ -12,7 +12,10 @@ import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
-import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
+import {
+  DonneesEvolutionIndiceCyber,
+  PointEvolutionIndiceCyber,
+} from '../modeles/evolutionIndiceCyber.types.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
@@ -595,6 +598,19 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       })
       .orderBy('date', 'desc')
       .first();
+  }
+
+  async lisEvolutionsIndiceCyber(
+    idService: UUID
+  ): Promise<PointEvolutionIndiceCyber[]> {
+    return this.knex(TABLES.EVOLUTIONS_INDICE_CYBER)
+      .where({ id_service: idService })
+      .select({
+        date: 'date',
+        indiceCyber: 'indice_cyber',
+        indiceCyberPersonnalise: 'indice_cyber_personnalise',
+      })
+      .orderBy('date');
   }
 
   async sauvegardeNouvelIndiceCyber({
