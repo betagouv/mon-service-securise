@@ -9,6 +9,17 @@ import {
 import { DonneesDossier } from '../../src/modeles/dossier.ts';
 import { creeReferentiel } from '../../src/referentiel.ts';
 import { UUID } from '../../src/typesBasiques.ts';
+import Mesures from '../../src/modeles/mesures.ts';
+import { DonneesMesureSpecifique } from '../../src/modeles/mesureSpecifique.ts';
+import ActiviteMesure, {
+  IdMesure,
+  TypeActiviteMesure,
+} from '../../src/modeles/activiteMesure.ts';
+import {
+  mesuresGeneralesDeTest,
+  mesuresPersonnaliseesDeTest,
+  mesuresSpecifiquesDeTest,
+} from '../constructeurs/mesuresDeTest.ts';
 import { depotVide } from '../depots/depotVide.js';
 import { unService } from '../constructeurs/constructeurService.js';
 import { unDossier } from '../constructeurs/constructeurDossier.ts';
@@ -69,6 +80,7 @@ describe("Le service d'évolution d'un service", () => {
       idServiceLu = id;
       return historique;
     };
+    depotDonnees.lisActivitesDuService = async () => [];
   });
 
   describe("concernant l'indice cyber", () => {
@@ -211,11 +223,19 @@ describe("Le service d'évolution d'un service", () => {
     });
   });
 
-  describe('concernant les statuts des mesures', () => {
+  describe('concernant la situation du service', () => {
     const referentiel = creeReferentiel();
     const statutsActuels = desStatuts(9);
+    const situationActuelle = {
+      date: '2026-03-15',
+      indiceCyber: 4,
+      indiceCyberPersonnalise: 4.5,
+      statuts: statutsActuels,
+      mesuresP1NonFaites: 0,
+      mesuresEcheanceDepassee: 0,
+    };
 
-    const statutsDesMesures = async (dateHomologation?: string) => {
+    const situations = async (dateHomologation?: string) => {
       const service = unService(referentiel)
         .avecId(idService)
         .avecDossiers(
@@ -228,6 +248,8 @@ describe("Le service d'évolution d'un service", () => {
             : []
         )
         .construis();
+      service.indiceCyber = () => unIndiceCyber(4);
+      service.indiceCyberPersonnalise = () => unIndiceCyber(4.5);
       service.statistiquesMesuresGeneralesEtSpecifiques = (
         exclueMesuresNonPrisesEnCompte: boolean
       ) =>
@@ -240,67 +262,336 @@ describe("Le service d'évolution d'un service", () => {
         depotDonnees,
         adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
       }).evolution(service);
-      return evolution.statutsDesMesures;
+      return evolution.situations;
     };
 
     beforeEach(() => {
       historique = [
-        unPoint('2026-01-10T10:00:00Z', 1, 1, desStatuts(1)),
-        unPoint('2026-02-10T10:00:00Z', 2, 2, desStatuts(2)),
-        unPoint('2026-03-10T10:00:00Z', 3, 3, desStatuts(3)),
+        unPoint('2026-01-10T10:00:00Z', 1, 1.5, desStatuts(1)),
+        unPoint('2026-02-10T10:00:00Z', 2, 2.5, desStatuts(2)),
+        unPoint('2026-03-10T10:00:00Z', 3, 3.5, desStatuts(3)),
       ];
     });
 
-    it('fournit les statuts actuels, mesures non prises en compte incluses', async () => {
-      const { actuels } = await statutsDesMesures();
+    it('fournit la situation actuelle, mesures non prises en compte incluses', async () => {
+      const { actuelle } = await situations();
 
-      expect(actuels).toEqual(statutsActuels);
+      expect(actuelle).toEqual(situationActuelle);
     });
 
-    it('fait débuter la création aux premiers statuts connus', async () => {
-      const { enDebutDePeriode } = await statutsDesMesures();
+    it('fait débuter la création à la première situation connue', async () => {
+      const { enDebutDePeriode } = await situations();
 
       expect(enDebutDePeriode).toEqual({
-        creation: { date: '2026-01-10', statuts: desStatuts(1) },
+        creation: {
+          date: '2026-01-10',
+          indiceCyber: 1,
+          indiceCyberPersonnalise: 1.5,
+          statuts: desStatuts(1),
+          mesuresP1NonFaites: 0,
+          mesuresEcheanceDepassee: 0,
+        },
       });
     });
 
-    it("retient les derniers statuts connus le jour de l'homologation", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+    it("retient la dernière situation connue le jour de l'homologation", async () => {
+      const { enDebutDePeriode } = await situations('2026-02-20');
 
       expect(enDebutDePeriode.derniereHomologation).toEqual({
         date: '2026-02-20',
+        indiceCyber: 2,
+        indiceCyberPersonnalise: 2.5,
         statuts: desStatuts(2),
+        mesuresP1NonFaites: 0,
+        mesuresEcheanceDepassee: 0,
       });
     });
 
     it("inclut les changements survenus le jour même de l'homologation", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-10');
+      const { enDebutDePeriode } = await situations('2026-02-10');
 
       expect(enDebutDePeriode.derniereHomologation?.statuts).toEqual(
         desStatuts(2)
       );
     });
 
-    it("retient les premiers statuts connus, avec leur date, si l'homologation est antérieure à l'historique", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2025-12-01');
+    it("retient la première situation connue, avec sa date, si l'homologation est antérieure à l'historique", async () => {
+      const { enDebutDePeriode } = await situations('2025-12-01');
 
       expect(enDebutDePeriode.derniereHomologation).toEqual({
         date: '2026-01-10',
+        indiceCyber: 1,
+        indiceCyberPersonnalise: 1.5,
         statuts: desStatuts(1),
+        mesuresP1NonFaites: 0,
+        mesuresEcheanceDepassee: 0,
       });
     });
 
-    it("retient les statuts actuels, à la date du jour, si le service n'a pas d'historique", async () => {
+    it("retient la situation actuelle si le service n'a pas d'historique", async () => {
       historique = [];
 
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+      const { enDebutDePeriode } = await situations('2026-02-20');
 
-      const aujourdhui = { date: '2026-03-15', statuts: statutsActuels };
       expect(enDebutDePeriode).toEqual({
-        creation: aujourdhui,
-        derniereHomologation: aujourdhui,
+        creation: situationActuelle,
+        derniereHomologation: situationActuelle,
       });
+    });
+  });
+
+  describe("concernant les mesures du plan d'action", () => {
+    const referentiel = creeReferentiel();
+    const idSpecifique = unUUID('S');
+
+    let mesuresGenerales: Parameters<typeof mesuresGeneralesDeTest>[0];
+    let mesuresSpecifiques: Array<Partial<DonneesMesureSpecifique>>;
+    let activites: ActiviteMesure[];
+
+    const uneActivite = (
+      date: string,
+      type: TypeActiviteMesure,
+      details: Record<string, unknown>,
+      idMesure: IdMesure = 'audit' as IdMesure
+    ) =>
+      new ActiviteMesure({
+        idActeur: unUUID('A'),
+        idService,
+        idMesure,
+        type,
+        typeMesure: 'generale',
+        details,
+        date: new Date(date),
+      });
+
+    const lesMesuresDuPlanDAction = async () => {
+      const service = unService(referentiel)
+        .avecId(idService)
+        .avecMesures(
+          new Mesures(
+            {
+              mesuresGenerales: mesuresGeneralesDeTest(mesuresGenerales),
+              mesuresSpecifiques: mesuresSpecifiquesDeTest(mesuresSpecifiques),
+            },
+            referentiel,
+            mesuresPersonnaliseesDeTest({
+              audit: { categorie: 'gouvernance' },
+              exigencesSecurite: { categorie: 'defense' },
+            })
+          )
+        )
+        .construis();
+      depotDonnees.lisActivitesDuService = async (id: UUID) =>
+        id === idService ? activites : [];
+
+      const { situations } = await new ServiceEvolutionService({
+        depotDonnees,
+        adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
+      }).evolution(service);
+
+      const { actuelle, enDebutDePeriode } = situations;
+      return { actuelle, creation: enDebutDePeriode.creation };
+    };
+
+    beforeEach(() => {
+      historique = [unPoint('2026-01-10T10:00:00Z', 1, 1.5)];
+      mesuresGenerales = [];
+      mesuresSpecifiques = [];
+      activites = [];
+    });
+
+    it.each([
+      { statut: 'aLancer', attendu: 1 },
+      { statut: 'enCours', attendu: 1 },
+      { statut: undefined, attendu: 1 },
+      { statut: 'fait', attendu: 0 },
+      { statut: 'nonFait', attendu: 0 },
+    ])(
+      'compte $attendu mesure P1 non faite pour le statut $statut',
+      async ({ statut, attendu }) => {
+        mesuresGenerales = [{ id: 'audit', statut: 'fait' }];
+        mesuresSpecifiques = [
+          {
+            id: idSpecifique,
+            description: 'une mesure',
+            categorie: 'gouvernance',
+            statut,
+            priorite: 'p1',
+          },
+        ];
+
+        const { actuelle } = await lesMesuresDuPlanDAction();
+
+        expect(actuelle.mesuresP1NonFaites).toBe(attendu);
+      }
+    );
+
+    it('ne compte que les mesures de priorité P1', async () => {
+      mesuresGenerales = [
+        { id: 'audit', statut: 'aLancer', priorite: 'p1' },
+        { id: 'exigencesSecurite', statut: 'aLancer', priorite: 'p2' },
+      ];
+
+      const { actuelle } = await lesMesuresDuPlanDAction();
+
+      expect(actuelle.mesuresP1NonFaites).toBe(1);
+    });
+
+    it.each([
+      { statut: 'aLancer', echeance: '2026-03-14', attendu: 1 },
+      { statut: 'enCours', echeance: '2026-03-14', attendu: 1 },
+      { statut: 'fait', echeance: '2026-03-14', attendu: 0 },
+      { statut: 'nonFait', echeance: '2026-03-14', attendu: 0 },
+      { statut: 'aLancer', echeance: '2026-03-15', attendu: 0 },
+      { statut: 'aLancer', echeance: undefined, attendu: 0 },
+    ])(
+      "compte $attendu échéance dépassée le 15/03 pour le statut $statut et l'échéance $echeance",
+      async ({ statut, echeance, attendu }) => {
+        mesuresGenerales = [{ id: 'audit', statut, echeance }];
+
+        const { actuelle } = await lesMesuresDuPlanDAction();
+
+        expect(actuelle.mesuresEcheanceDepassee).toBe(attendu);
+      }
+    );
+
+    it('conserve en début de période les valeurs des mesures sans activité', async () => {
+      mesuresGenerales = [
+        {
+          id: 'audit',
+          statut: 'aLancer',
+          priorite: 'p1',
+          echeance: '2026-01-09',
+        },
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(1);
+      expect(creation.mesuresEcheanceDepassee).toBe(1);
+    });
+
+    it("compare les échéances d'alors au début de la période", async () => {
+      mesuresGenerales = [
+        { id: 'audit', statut: 'aLancer', echeance: '2026-02-01' },
+      ];
+
+      const { creation, actuelle } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresEcheanceDepassee).toBe(0);
+      expect(actuelle.mesuresEcheanceDepassee).toBe(1);
+    });
+
+    it("retrouve l'ancienne valeur des propriétés modifiées pendant la période", async () => {
+      mesuresGenerales = [
+        {
+          id: 'audit',
+          statut: 'fait',
+          priorite: 'p3',
+          echeance: '2026-06-01',
+        },
+      ];
+      activites = [
+        uneActivite('2026-02-03', 'miseAJourEcheance', {
+          ancienneValeur: '2026-01-05T00:00:00.000Z',
+          nouvelleValeur: '2026-06-01T00:00:00.000Z',
+        }),
+        uneActivite('2026-02-02', 'miseAJourPriorite', {
+          ancienneValeur: 'p1',
+          nouvelleValeur: 'p3',
+        }),
+        uneActivite('2026-02-01', 'miseAJourStatut', {
+          ancienneValeur: 'aLancer',
+          nouvelleValeur: 'fait',
+        }),
+      ];
+
+      const { creation, actuelle } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(1);
+      expect(creation.mesuresEcheanceDepassee).toBe(1);
+      expect(actuelle.mesuresP1NonFaites).toBe(0);
+      expect(actuelle.mesuresEcheanceDepassee).toBe(0);
+    });
+
+    it('remonte à la valeur la plus ancienne quand une propriété a changé plusieurs fois', async () => {
+      mesuresGenerales = [{ id: 'audit', statut: 'aLancer', priorite: 'p3' }];
+      activites = [
+        uneActivite('2026-02-02', 'miseAJourPriorite', {
+          ancienneValeur: 'p2',
+          nouvelleValeur: 'p3',
+        }),
+        uneActivite('2026-02-01', 'miseAJourPriorite', {
+          ancienneValeur: 'p1',
+          nouvelleValeur: 'p2',
+        }),
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(1);
+    });
+
+    it('ignore en début de période les propriétés ajoutées depuis', async () => {
+      mesuresGenerales = [
+        {
+          id: 'audit',
+          statut: 'aLancer',
+          priorite: 'p1',
+          echeance: '2026-01-05',
+        },
+      ];
+      activites = [
+        uneActivite('2026-02-02', 'ajoutEcheance', {
+          nouvelleValeur: '2026-01-05T00:00:00.000Z',
+        }),
+        uneActivite('2026-02-01', 'ajoutPriorite', { nouvelleValeur: 'p1' }),
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(0);
+      expect(creation.mesuresEcheanceDepassee).toBe(0);
+    });
+
+    it('retrouve une échéance supprimée depuis', async () => {
+      mesuresGenerales = [{ id: 'audit', statut: 'aLancer' }];
+      activites = [
+        uneActivite('2026-02-01', 'suppressionEcheance', {
+          ancienneValeur: '2026-01-05T00:00:00.000Z',
+        }),
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresEcheanceDepassee).toBe(1);
+    });
+
+    it('inclut les changements survenus le premier jour de la période', async () => {
+      mesuresGenerales = [{ id: 'audit', statut: 'aLancer', priorite: 'p1' }];
+      activites = [
+        uneActivite('2026-01-10T18:00:00Z', 'ajoutPriorite', {
+          nouvelleValeur: 'p1',
+        }),
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(1);
+    });
+
+    it("n'applique une activité qu'à la mesure concernée", async () => {
+      mesuresGenerales = [
+        { id: 'audit', statut: 'aLancer', priorite: 'p1' },
+        { id: 'exigencesSecurite', statut: 'aLancer', priorite: 'p1' },
+      ];
+      activites = [
+        uneActivite('2026-02-01', 'ajoutPriorite', { nouvelleValeur: 'p1' }),
+      ];
+
+      const { creation } = await lesMesuresDuPlanDAction();
+
+      expect(creation.mesuresP1NonFaites).toBe(1);
     });
   });
 });

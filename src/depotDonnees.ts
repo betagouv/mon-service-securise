@@ -317,6 +317,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
 
   const {
     ajouteActiviteMesure,
+    lisActivitesDuService,
     lisActivitesMesure,
     migreActivitesMesuresVersV2,
   } = depotActivitesMesure;
@@ -415,6 +416,7 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     servicesParmi,
     enregistreDossier,
     finaliseDossierCourant,
+    lisActivitesDuService,
     lisActivitesMesure,
     lisBrouillonService,
     lisBrouillonsService,

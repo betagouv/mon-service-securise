@@ -76,3 +76,6 @@ export {
   premierJourMoisSuivant,
   secondesJusqua23h59m59s,
 };
+
+export const enJour = (date: Date) =>
+  date.toISOString().slice(0, 'AAAA-MM-JJ'.length);

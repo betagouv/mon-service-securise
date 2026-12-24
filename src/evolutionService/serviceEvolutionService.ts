@@ -1,18 +1,23 @@
 import { DepotDonnees } from '../depotDonnees.interface.js';
 import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
+import ActiviteMesure from '../modeles/activiteMesure.js';
 import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
-import { debutDeMois, premierJourMoisSuivant } from '../utilitaires/date.js';
+import {
+  debutDeMois,
+  enJour,
+  premierJourMoisSuivant,
+} from '../utilitaires/date.js';
+import { decompteDesMesuresPlanAction } from './mesuresPlanAction.js';
 import {
   DebutsDePeriode,
   EvolutionService,
   IndiceCyberMensuel,
   IndicesCyber,
-  StatutsDates,
-  StatutsDesMesures,
+  Situation,
+  SituationHistorisee,
+  Situations,
 } from './serviceEvolutionService.types.js';
-
-const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
 
 const enIndiceMensuel = (
   premierJourDuMois: string,
@@ -21,6 +26,18 @@ const enIndiceMensuel = (
   mois: premierJourDuMois.slice(0, 'AAAA-MM'.length),
   indiceCyber: indiceCyber.total,
   indiceCyberPersonnalise: indiceCyberPersonnalise.total,
+});
+
+const enSituation = ({
+  date,
+  indiceCyber,
+  indiceCyberPersonnalise,
+  mesuresParStatut,
+}: PointEvolutionIndiceCyber): SituationHistorisee => ({
+  date: enJour(date),
+  indiceCyber: indiceCyber.total,
+  indiceCyberPersonnalise: indiceCyberPersonnalise.total,
+  statuts: mesuresParStatut,
 });
 
 export class ServiceEvolutionService {
@@ -39,17 +56,19 @@ export class ServiceEvolutionService {
   }
 
   async evolution(service: Service): Promise<EvolutionService> {
-    const historique = await this.depotDonnees.lisEvolutionsIndiceCyber(
-      service.id
-    );
+    const [historique, activites] = await Promise.all([
+      this.depotDonnees.lisEvolutionsIndiceCyber(service.id),
+      this.depotDonnees.lisActivitesDuService(service.id),
+    ]);
 
     const debutsDePeriode = this.debutsDePeriode(service, historique);
 
     return {
       debutsDePeriode,
-      statutsDesMesures: this.statutsDesMesures(
+      situations: this.situations(
         service,
         historique,
+        activites,
         debutsDePeriode
       ),
       indiceCyber: this.evolutionIndiceCyber(service, historique),
@@ -75,39 +94,51 @@ export class ServiceEvolutionService {
     };
   }
 
-  private statutsDesMesures(
+  private situations(
     service: Service,
     historique: PointEvolutionIndiceCyber[],
+    activites: ActiviteMesure[],
     { derniereHomologation }: DebutsDePeriode
-  ): StatutsDesMesures {
-    const actuels = service
-      .statistiquesMesuresGeneralesEtSpecifiques(false)
-      .totauxParCategorie();
-    const statutsConnus = historique.map((point) => ({
-      date: enJour(point.date),
-      statuts: point.mesuresParStatut,
-    }));
-    const premiersStatutsConnus = statutsConnus[0] ?? {
-      date: enJour(this.adaptateurHorloge.maintenant()),
-      statuts: actuels,
+  ): Situations {
+    const actuelle = this.situationActuelle(service);
+    const situationsConnues = historique.map(enSituation);
+    const premiereConnue = situationsConnues[0] ?? actuelle;
+
+    const situationLe = (jour: string): SituationHistorisee => {
+      const derniereConnue = situationsConnues.findLast(
+        ({ date }) => date <= jour
+      );
+      return derniereConnue
+        ? { ...derniereConnue, date: jour }
+        : premiereConnue;
     };
 
-    const statutsLe = (jour: string): StatutsDates => {
-      const derniersConnus = statutsConnus.findLast(({ date }) => date <= jour);
-      return derniersConnus
-        ? { date: jour, statuts: derniersConnus.statuts }
-        : premiersStatutsConnus;
-    };
+    const decompteLe = decompteDesMesuresPlanAction(service, activites);
+    const avecDecompte = (situation: SituationHistorisee): Situation => ({
+      ...situation,
+      ...decompteLe(situation.date),
+    });
 
     return {
-      actuels,
+      actuelle: avecDecompte(actuelle),
       enDebutDePeriode: {
-        creation: premiersStatutsConnus,
+        creation: avecDecompte(premiereConnue),
         ...(derniereHomologation && {
-          derniereHomologation: statutsLe(derniereHomologation),
+          derniereHomologation: avecDecompte(situationLe(derniereHomologation)),
         }),
       },
     };
+  }
+
+  private situationActuelle(service: Service): SituationHistorisee {
+    return enSituation({
+      date: this.adaptateurHorloge.maintenant(),
+      indiceCyber: service.indiceCyber(),
+      indiceCyberPersonnalise: service.indiceCyberPersonnalise(),
+      mesuresParStatut: service
+        .statistiquesMesuresGeneralesEtSpecifiques(false)
+        .totauxParCategorie(),
+    });
   }
 
   private evolutionIndiceCyber(

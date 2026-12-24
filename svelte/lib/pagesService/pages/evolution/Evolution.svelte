@@ -7,6 +7,7 @@
   import CarteIndiceCyber from './CarteIndiceCyber.svelte';
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
+  import ChiffresCles from './ChiffresCles.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import { evolutionAPI } from './evolution.api';
   import type { EvolutionService, Periode } from './evolution.types';
@@ -33,16 +34,19 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { debutsDePeriode, indiceCyber, statutsDesMesures } = evolution}
-    {@const { actuels, enDebutDePeriode } = statutsDesMesures}
+    {@const { debutsDePeriode, indiceCyber, situations } = evolution}
+    {@const { actuelle, enDebutDePeriode } = situations}
     {@const periode = periodeChoisie ?? periodeParDefaut(debutsDePeriode)}
     {@const debut = debutsDePeriode[periode] ?? debutsDePeriode.creation}
+    {@const situationDeDebut =
+      enDebutDePeriode[periode] ?? enDebutDePeriode.creation}
     <FiltrePeriode
       {debutsDePeriode}
       {periode}
       {debut}
       onPeriodeChoisie={(choix) => (periodeChoisie = choix)}
     />
+    <ChiffresCles debut={situationDeDebut} {actuelle} {idService} />
     <div class="indices-cyber">
       <CarteIndiceCyber evolution={depuis(indiceCyber, debut)} {noteMax} />
       <CarteRepartitionCategories
@@ -54,8 +58,8 @@
     </div>
     <CarteStatutsMesures
       libellesStatuts={statuts}
-      debut={enDebutDePeriode[periode] ?? enDebutDePeriode.creation}
-      {actuels}
+      debut={situationDeDebut}
+      {actuelle}
     />
   {:else}
     <Loader />

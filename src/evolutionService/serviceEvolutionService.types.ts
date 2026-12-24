@@ -12,22 +12,31 @@ export type DebutsDePeriode = {
   derniereHomologation?: string;
 };
 
-export type StatutsDates = {
+export type DecompteMesuresPlanAction = {
+  mesuresP1NonFaites: number;
+  mesuresEcheanceDepassee: number;
+};
+
+export type SituationHistorisee = {
   date: string;
+  indiceCyber: number;
+  indiceCyberPersonnalise: number;
   statuts: StatistiquesDUneCategorie;
 };
 
-export type StatutsDesMesures = {
-  actuels: StatistiquesDUneCategorie;
+export type Situation = SituationHistorisee & DecompteMesuresPlanAction;
+
+export type Situations = {
+  actuelle: Situation;
   enDebutDePeriode: {
-    creation: StatutsDates;
-    derniereHomologation?: StatutsDates;
+    creation: Situation;
+    derniereHomologation?: Situation;
   };
 };
 
 export type EvolutionService = {
   debutsDePeriode: DebutsDePeriode;
-  statutsDesMesures: StatutsDesMesures;
+  situations: Situations;
   indiceCyber: IndiceCyberMensuel[];
 };
 
