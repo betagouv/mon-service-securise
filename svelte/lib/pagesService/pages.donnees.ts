@@ -4,6 +4,7 @@ import DecrireV2 from '../decrireV2/DecrireV2.svelte';
 import { type PageServiceGeree } from './pagesServiceGerees';
 import ContactsUtiles from './pages/contactsUtiles/ContactsUtiles.svelte';
 import IndiceCyber from './pages/indiceCyber/IndiceCyber.svelte';
+import Evolution from './pages/evolution/Evolution.svelte';
 import Homologuer from './pages/homologuer/Homologuer.svelte';
 import ParcoursHomologation from './pages/parcoursHomologation/ParcoursHomologation.svelte';
 import PageRisques from '../risques/PageRisques.svelte';
@@ -33,6 +34,11 @@ export const metadonneesPages: Record<PageServiceGeree, DonneesPage> = {
     sousTitre:
       "Réalisez les mesures de securité, évaluez vos risques et suivez la progression de l'indice cyber",
     composant: PageRisques,
+  },
+  evolution: {
+    titre: 'Évolution du service',
+    sousTitre: "Suivez l'activité du service et l'évolution de sa sécurité",
+    composant: Evolution,
   },
   descriptionService: {
     titre: 'Récapitulatif',

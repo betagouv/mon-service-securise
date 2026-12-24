@@ -8,6 +8,7 @@ export const pagesServiceGerees = enEtape([
   'risques',
   'rolesResponsabilites',
   'indiceCyber',
+  'evolution',
   'dossiers',
   'homologation',
 ] as const);
