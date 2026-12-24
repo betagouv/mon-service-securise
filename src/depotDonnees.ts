@@ -12,7 +12,7 @@ import * as depotDonneesUtilisateurs from './depots/depotDonneesUtilisateurs.js'
 import * as depotDonneesNotifications from './depots/depotDonneesNotifications.js';
 import * as depotDonneesSuggestionsActions from './depots/depotDonneesSuggestionsActions.js';
 import * as depotDonneesActivitesMesure from './depots/depotDonneesActivitesMesure.js';
-import * as depotDonneesEvolutionsIndiceCyber from './depots/depotDonneesEvolutionsIndiceCyber.js';
+import { DepotDonneesEvolutionsIndiceCyber } from './depots/depotDonneesEvolutionsIndiceCyber.js';
 import * as depotDonneesParrainages from './depots/depotDonneesParrainages.js';
 import * as depotDonneesSelsDeHachage from './depots/depotDonneesSelsDeHachage.js';
 import * as depotDonneesTeleversementServices from './depots/depotDonneesTeleversementServices.js';
@@ -129,10 +129,9 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     busEvenements,
   });
 
-  const depotEvolutionsIndiceCyber =
-    depotDonneesEvolutionsIndiceCyber.creeDepot({
-      adaptateurPersistance,
-    });
+  const depotEvolutionsIndiceCyber = new DepotDonneesEvolutionsIndiceCyber({
+    persistance: adaptateurPersistanceTS,
+  });
 
   const depotParrainages = depotDonneesParrainages.creeDepot({
     adaptateurPersistance,
@@ -322,9 +321,6 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     migreActivitesMesuresVersV2,
   } = depotActivitesMesure;
 
-  const { lisDernierIndiceCyber, sauvegardeNouvelIndiceCyber } =
-    depotEvolutionsIndiceCyber;
-
   const { ajouteParrainage, parrainagePour, metsAJourParrainage } =
     depotParrainages;
 
@@ -422,7 +418,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     lisActivitesMesure,
     lisBrouillonService,
     lisBrouillonsService,
-    lisDernierIndiceCyber,
+    lisDernierIndiceCyber:
+      depotEvolutionsIndiceCyber.lisDernierIndiceCyber.bind(
+        depotEvolutionsIndiceCyber
+      ),
     lisModelesMesureSpecifiquePourUtilisateur,
     lisParcoursUtilisateur,
     lisPourcentageProgressionTeleversementServices,
@@ -463,7 +462,10 @@ const creeDepot = (config: ConfigDepotDonnees) => {
     sauvegardeAutorisation,
     sauvegardeBrouillonService,
     sauvegardeParcoursUtilisateur,
-    sauvegardeNouvelIndiceCyber,
+    sauvegardeNouvelIndiceCyber:
+      depotEvolutionsIndiceCyber.sauvegardeNouvelIndiceCyber.bind(
+        depotEvolutionsIndiceCyber
+      ),
     enregistreNouvelleConnexionUtilisateur,
     sauvegardeSimulationMigrationReferentiel,
     supprimeBrouillonService,

@@ -12,6 +12,7 @@ import { DonneesGroupeServices } from '../modeles/groupeServices.js';
 import { DonneesGroupeEntites } from '../modeles/groupeEntites.js';
 import { TagDetaille } from '../modeles/tagsMesure.types.js';
 import { DonneesTagsDuService } from '../modeles/tagsDuService.js';
+import { DonneesEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 
 enum TABLES {
   ADMINS_ORGANISATIONS = 'admins_organisations',
@@ -22,6 +23,7 @@ enum TABLES {
   GROUPES_ENTITES = 'groupes_entites',
   ASSOCIATION_GROUPES_ENTITES = 'groupes_entites_association_aux_entites',
   TAGS_MESURES = 'tags_mesures',
+  EVOLUTIONS_INDICE_CYBER = 'evolutions_indice_cyber',
 }
 
 export class AdaptateurPostgresTS implements PersistanceTS {
@@ -578,5 +580,34 @@ export class AdaptateurPostgresTS implements PersistanceTS {
       )
       .whereIn('id_service', idsServices)
       .groupBy('tag');
+  }
+
+  async lisDernierIndiceCyber(
+    idService: UUID
+  ): Promise<DonneesEvolutionIndiceCyber | undefined> {
+    return this.knex(TABLES.EVOLUTIONS_INDICE_CYBER)
+      .where({ id_service: idService })
+      .select({
+        idService: 'id_service',
+        indiceCyber: 'indice_cyber',
+        indiceCyberPersonnalise: 'indice_cyber_personnalise',
+        mesuresParStatut: 'mesures_par_statut',
+      })
+      .orderBy('date', 'desc')
+      .first();
+  }
+
+  async sauvegardeNouvelIndiceCyber({
+    idService,
+    indiceCyber,
+    indiceCyberPersonnalise,
+    mesuresParStatut,
+  }: DonneesEvolutionIndiceCyber): Promise<void> {
+    await this.knex(TABLES.EVOLUTIONS_INDICE_CYBER).insert({
+      id_service: idService,
+      indice_cyber: indiceCyber,
+      indice_cyber_personnalise: indiceCyberPersonnalise,
+      mesures_par_statut: mesuresParStatut,
+    });
   }
 }
