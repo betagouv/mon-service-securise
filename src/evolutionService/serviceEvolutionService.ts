@@ -10,7 +10,13 @@ export type IndiceCyberMensuel = {
   indiceCyberPersonnalise: number;
 };
 
+export type DebutsDePeriode = {
+  creation: string;
+  derniereHomologation?: string;
+};
+
 export type EvolutionService = {
+  debutsDePeriode: DebutsDePeriode;
   indiceCyber: IndiceCyberMensuel[];
 };
 
@@ -18,6 +24,8 @@ type IndicesCyber = Pick<
   PointEvolutionIndiceCyber,
   'indiceCyber' | 'indiceCyberPersonnalise'
 >;
+
+const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
 
 const enIndiceMensuel = (
   premierJourDuMois: string,
@@ -44,15 +52,39 @@ export class ServiceEvolutionService {
   }
 
   async evolution(service: Service): Promise<EvolutionService> {
-    return { indiceCyber: await this.evolutionIndiceCyber(service) };
-  }
-
-  private async evolutionIndiceCyber(
-    service: Service
-  ): Promise<IndiceCyberMensuel[]> {
     const historique = await this.depotDonnees.lisEvolutionsIndiceCyber(
       service.id
     );
+
+    return {
+      debutsDePeriode: this.debutsDePeriode(service, historique),
+      indiceCyber: this.evolutionIndiceCyber(service, historique),
+    };
+  }
+
+  private debutsDePeriode(
+    service: Service,
+    historique: PointEvolutionIndiceCyber[]
+  ): DebutsDePeriode {
+    const maintenant = this.adaptateurHorloge.maintenant();
+    const premierIndiceConnu = historique[0]?.date ?? maintenant;
+    const dateHomologation =
+      service.dossiers.dossierActif()?.decision.dateHomologation;
+    const homologationEffective =
+      dateHomologation && new Date(dateHomologation) <= maintenant;
+
+    return {
+      creation: enJour(premierIndiceConnu),
+      ...(homologationEffective && {
+        derniereHomologation: enJour(new Date(dateHomologation)),
+      }),
+    };
+  }
+
+  private evolutionIndiceCyber(
+    service: Service,
+    historique: PointEvolutionIndiceCyber[]
+  ): IndiceCyberMensuel[] {
     const moisCourant = debutDeMois(this.adaptateurHorloge.maintenant());
     const indicesActuels = {
       indiceCyber: service.indiceCyber(),
