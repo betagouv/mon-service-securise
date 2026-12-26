@@ -47,17 +47,20 @@ describe("Le middleware de chargement d'un service accessible", () => {
       '/services/:id',
       chargeServiceAccessible({ depotDonnees })({ [SECURISER]: LECTURE }),
       (requete: RequeteServiceApiPublique, reponse) => {
-        reponse.json({ idService: requete.service!.id });
+        reponse.json({
+          idService: requete.service!.id,
+          idServiceAutorise: requete.autorisation!.idService,
+        });
       }
     );
     return app;
   };
 
-  it('charge le service dans la requête', async () => {
+  it("charge le service et l'autorisation dans la requête", async () => {
     const reponse = await request(uneApp()).get(`/services/${idService}`);
 
     expect(reponse.status).toBe(200);
-    expect(reponse.body).toEqual({ idService });
+    expect(reponse.body).toEqual({ idService, idServiceAutorise: idService });
   });
 
   it("renvoie une erreur 400 si l'identifiant n'est pas un UUID", async () => {

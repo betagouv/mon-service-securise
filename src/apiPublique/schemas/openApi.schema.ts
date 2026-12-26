@@ -8,6 +8,7 @@ import { schemaReponseIndiceCyber } from './indiceCyber.schema.js';
 import { schemaReponseMesures } from './mesures.schema.js';
 import { schemaReponseHomologation } from './homologation.schema.js';
 import { schemaReponseRisques } from './risques.schema.js';
+import { schemaReponseContributeurs } from './contributeurs.schema.js';
 import { schemaErreur } from './erreur.schema.js';
 
 const reponseJson = (description: string, schema: typeof schemaErreur) => ({
@@ -132,6 +133,15 @@ const enregistreLesRoutes = (registry: OpenAPIRegistry) => {
       "Les risques du service : ceux du référentiel ANSSI, puis ceux ajoutés par l'équipe, avec leur gravité et leur vraisemblance. Les risques désactivés par l'équipe ne sont pas renvoyés. Nécessite le droit de lecture sur la rubrique « Risques ».",
     descriptionReponse: 'Les risques du service.',
     schemaReponse: schemaReponseRisques,
+  });
+
+  enregistreUneRouteDUnService(registry, {
+    chemin: '/v1/services/{id}/contributeurs',
+    resume: "Contributeurs d'un service",
+    description:
+      'Les personnes ayant accès au service. Accessible à tous les contributeurs du service.',
+    descriptionReponse: 'Les contributeurs du service.',
+    schemaReponse: schemaReponseContributeurs,
   });
 };
 

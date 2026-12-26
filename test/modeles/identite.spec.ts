@@ -47,6 +47,15 @@ describe('Une identité', () => {
     });
   });
 
+  it('sait si son nom est renseigné', () => {
+    const avecNom = new Identite(donneesIdentite());
+    // @ts-expect-error On force une valeur incorrecte
+    const sansNom = new Identite(donneesIdentite({ prenom: null, nom: null }));
+
+    expect(avecNom.aUnNomRenseigne()).toBe(true);
+    expect(sansNom.aUnNomRenseigne()).toBe(false);
+  });
+
   it('combine toutes les informations de postes sur demande de son poste détaillé', () => {
     const plusieursPostes = new Identite(
       donneesIdentite({ postes: ['RSSI', 'DPO', 'Maire'] })

@@ -5,6 +5,7 @@ import {
   unService,
   unServiceV2,
 } from '../../constructeurs/constructeurService.js';
+import { unUtilisateur } from '../../constructeurs/constructeurUtilisateur.js';
 import { uneAutorisation } from '../../constructeurs/constructeurAutorisation.js';
 import { uneDescriptionV2Valide } from '../../constructeurs/constructeurDescriptionServiceV2.ts';
 import { unUUID, unUUIDRandom } from '../../constructeurs/UUID.ts';
@@ -12,6 +13,7 @@ import { schemaReponseServices } from '../../../src/apiPublique/schemas/services
 import { schemaReponseIndiceCyber } from '../../../src/apiPublique/schemas/indiceCyber.schema.ts';
 import { schemaReponseMesures } from '../../../src/apiPublique/schemas/mesures.schema.ts';
 import { schemaReponseHomologation } from '../../../src/apiPublique/schemas/homologation.schema.ts';
+import { schemaReponseContributeurs } from '../../../src/apiPublique/schemas/contributeurs.schema.ts';
 import { schemaReponseRisques } from '../../../src/apiPublique/schemas/risques.schema.ts';
 import Risques from '../../../src/modeles/risques.ts';
 import { RisquesV2 } from '../../../src/moteurRisques/v2/risquesV2.ts';
@@ -213,9 +215,9 @@ describe("Les routes d'API publique `/v1`", () => {
           .construis();
     });
 
-    describe.each(routesDUnService)(
+    describe.each([...routesDUnService, { route: 'contributeurs' }])(
       'sur GET /v1/services/:id/$route',
-      ({ route, rubriqueRequise }) => {
+      ({ route }) => {
         it("exige une clé d'API", async () => {
           const reponse = await request(uneApp()).get(
             `/v1/services/${idService}/${route}`
@@ -234,7 +236,12 @@ describe("Les routes d'API publique `/v1`", () => {
           expect(reponse.status).toBe(404);
           expect(reponse.body).toEqual({ erreur: 'RESSOURCE_INEXISTANTE' });
         });
+      }
+    );
 
+    describe.each(routesDUnService)(
+      'sur GET /v1/services/:id/$route',
+      ({ route, rubriqueRequise }) => {
         it(`renvoie une erreur 403 sans le droit de lire la rubrique ${rubriqueRequise}`, async () => {
           depotDonnees.autorisationPour = async () =>
             uneAutorisation()
@@ -704,6 +711,123 @@ describe("Les routes d'API publique `/v1`", () => {
             true
           );
         });
+      });
+    });
+
+    describe('sur GET /v1/services/:id/contributeurs', () => {
+      const idProprietaire = unUUIDRandom();
+      const idAdmin = unUUIDRandom();
+
+      const recupereContributeurs = () =>
+        request(uneApp())
+          .get(`/v1/services/${idService}/contributeurs`)
+          .set('Authorization', enTeteAuthorization);
+
+      beforeEach(() => {
+        const service = unServiceV2()
+          .avecId(idService)
+          .ajouteUnContributeur({
+            ...unUtilisateur()
+              .avecId(idProprietaire)
+              .quiSAppelle('Jean Valjean')
+              .avecEmail('jean.valjean@example.com')
+              .avecPostes(['RSSI']).donnees,
+            estProprietaire: true,
+            estAdmin: null,
+          })
+          .ajouteUnContributeur({
+            ...unUtilisateur()
+              .avecId(idAdmin)
+              .quiSAppelle('Jeanine Valjean')
+              .avecEmail('jeanine.valjean@example.com')
+              .avecPostes([]).donnees,
+            estProprietaire: false,
+            estAdmin: true,
+          })
+          .construis();
+        depotDonnees.service = async () => service;
+      });
+
+      it('renvoie les contributeurs du service', async () => {
+        const reponse = await recupereContributeurs();
+
+        expect(reponse.status).toBe(200);
+        expect(reponse.body).toEqual({
+          donnees: [
+            {
+              id: idProprietaire,
+              prenomNom: 'Jean Valjean',
+              poste: 'RSSI',
+              estProprietaire: true,
+              estAdmin: false,
+            },
+            {
+              id: idAdmin,
+              prenomNom: 'Jeanine Valjean',
+              poste: null,
+              estProprietaire: false,
+              estAdmin: true,
+            },
+          ],
+        });
+      });
+
+      it("n'exige aucun droit particulier sur le service", async () => {
+        depotDonnees.autorisationPour = async () =>
+          uneAutorisation()
+            .deContributeur(unUUID('U'), idService)
+            .avecDroits({})
+            .construis();
+
+        const reponse = await recupereContributeurs();
+
+        expect(reponse.status).toBe(200);
+      });
+
+      it("renvoie l'email des contributeurs au propriétaire du service", async () => {
+        depotDonnees.autorisationPour = async () =>
+          uneAutorisation().deProprietaire(unUUID('U'), idService).construis();
+
+        const reponse = await recupereContributeurs();
+
+        expect(
+          reponse.body.donnees.map((c: { email?: string }) => c.email)
+        ).toEqual(['jean.valjean@example.com', 'jeanine.valjean@example.com']);
+      });
+
+      it("ne renvoie pas l'email des contributeurs à un non-propriétaire", async () => {
+        const reponse = await recupereContributeurs();
+
+        reponse.body.donnees.forEach((contributeur: object) =>
+          expect(contributeur).not.toHaveProperty('email')
+        );
+      });
+
+      it("ne renvoie pas l'email à la place du nom si celui-ci n'est pas renseigné", async () => {
+        const service = unServiceV2()
+          .avecId(idService)
+          .ajouteUnContributeur({
+            ...unUtilisateur().avecEmail('jean.valjean@example.com').donnees,
+            prenom: undefined,
+            nom: undefined,
+          })
+          .construis();
+        depotDonnees.service = async () => service;
+
+        const reponse = await recupereContributeurs();
+
+        expect(reponse.body.donnees[0].prenomNom).toBe(null);
+      });
+
+      it('renvoie une réponse conforme au schéma documenté', async () => {
+        depotDonnees.autorisationPour = async () =>
+          uneAutorisation().deProprietaire(unUUID('U'), idService).construis();
+
+        const reponse = await recupereContributeurs();
+
+        expect(schemaReponseContributeurs.safeParse(reponse.body).success).toBe(
+          true
+        );
       });
     });
   });

@@ -66,6 +66,10 @@ describe('La génération de la documentation OpenAPI', () => {
       schemaReponse: 'ReponseHomologation',
     },
     { chemin: '/v1/services/{id}/risques', schemaReponse: 'ReponseRisques' },
+    {
+      chemin: '/v1/services/{id}/contributeurs',
+      schemaReponse: 'ReponseContributeurs',
+    },
   ])('concernant la route $chemin', ({ chemin, schemaReponse }) => {
     it("documente l'identifiant du service en paramètre de chemin", async () => {
       const document = documentOpenApi({ urlBaseApi });

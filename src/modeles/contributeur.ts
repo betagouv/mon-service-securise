@@ -26,6 +26,14 @@ class Contributeur {
     this.estProprietaire = estProprietaire;
   }
 
+  email() {
+    return this.identite.email;
+  }
+
+  aUnNomRenseigne() {
+    return this.identite.aUnNomRenseigne();
+  }
+
   prenomNom() {
     return this.identite.prenomNom();
   }
