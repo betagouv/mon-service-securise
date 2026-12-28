@@ -157,6 +157,7 @@ serviceVerificationCoherenceSels.verifieLaCoherenceDesSels().then(() => {
     adaptateurZip,
     adaptateurProtection,
     adaptateurJournal,
+    adaptateurChiffrement,
     adaptateurOidc,
     adaptateurEnvironnement,
     adaptateurStatistiques,

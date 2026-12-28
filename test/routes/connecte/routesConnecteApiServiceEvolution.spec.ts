@@ -139,6 +139,38 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
       );
     });
 
+    it('lit les évènements du service dans le journal', async () => {
+      testeur.adaptateurJournalMSS().evenementsDuService = async (
+        idServiceHache: string
+      ) =>
+        idServiceHache === `${idService}-haché256`
+          ? [
+              {
+                type: 'COLLABORATIF_SERVICE_MODIFIE',
+                date: new Date('2026-01-01'),
+                donnees: { autorisations: [] },
+              },
+              {
+                type: 'COLLABORATIF_SERVICE_MODIFIE',
+                date: new Date('2026-01-02'),
+                donnees: {
+                  autorisations: [{ idUtilisateur: 'X', droit: 'LECTURE' }],
+                },
+              },
+            ]
+          : [];
+
+      const reponse = await testeur.get(urlActivites);
+
+      expect(reponse.body).toEqual([
+        {
+          categorie: 'contributeurs',
+          date: '2026-01-02T00:00:00.000Z',
+          apres: 'LECTURE',
+        },
+      ]);
+    });
+
     it("renvoie le fil d'activité du service", async () => {
       testeur.depotDonnees().lisActivitesDuService = async () => [
         {

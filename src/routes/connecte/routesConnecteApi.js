@@ -65,6 +65,7 @@ const routesConnecteApi = ({
   adaptateurCsv,
   adaptateurZip,
   adaptateurJournal,
+  adaptateurChiffrement,
   serviceStatistiquesAdmin,
   procedures,
   serviceAdministrationOrganisations,
@@ -337,6 +338,7 @@ const routesConnecteApi = ({
       adaptateurTamponHomologation,
       adaptateurZip,
       adaptateurJournal,
+      adaptateurChiffrement,
       busEvenements,
     })
   );

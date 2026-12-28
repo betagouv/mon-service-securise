@@ -1,4 +1,8 @@
 import { ServiceFilActivite } from '../../src/evolutionService/serviceFilActivite.ts';
+import {
+  AdaptateurJournalMSS,
+  EvenementJournal,
+} from '../../src/adaptateurs/adaptateurJournalMSS.interface.ts';
 import { DepotDonnees } from '../../src/depotDonnees.interface.ts';
 import ActiviteMesure, {
   IdMesure,
@@ -14,9 +18,11 @@ import { unService } from '../constructeurs/constructeurService.js';
 import { unUtilisateur } from '../constructeurs/constructeurUtilisateur.js';
 import { unUUID } from '../constructeurs/UUID.ts';
 import { depotVide } from '../depots/depotVide.js';
+import fauxAdaptateurChiffrement from '../mocks/adaptateurChiffrement.js';
 
 describe("Le service du fil d'activité d'un service", () => {
   const referentiel = creeReferentiel();
+  const adaptateurChiffrement = fauxAdaptateurChiffrement();
   const idService = unUUID('1');
   const idCamille = unUUID('C');
   const idSacha = unUUID('S');
@@ -24,6 +30,7 @@ describe("Le service du fil d'activité d'un service", () => {
 
   let depotDonnees: DepotDonnees;
   let activitesMesure: ActiviteMesure[];
+  let evenementsDuJournal: EvenementJournal[];
   let dossiers: Partial<DonneesDossier>[];
   let mesuresSpecifiques: DonneesMesureSpecifique[];
 
@@ -58,12 +65,20 @@ describe("Le service du fil d'activité d'un service", () => {
 
     return new ServiceFilActivite({
       depotDonnees,
+      adaptateurChiffrement,
+      adaptateurJournal: {
+        evenementsDuService: async (idServiceHache, types) =>
+          idServiceHache === adaptateurChiffrement.hacheSha256(idService)
+            ? evenementsDuJournal.filter(({ type }) => types.includes(type))
+            : [],
+      } as AdaptateurJournalMSS,
       adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
     }).activites(service);
   };
 
   beforeEach(async () => {
     activitesMesure = [];
+    evenementsDuJournal = [];
     dossiers = [];
     mesuresSpecifiques = [];
     depotDonnees = await depotVide();
@@ -248,6 +263,106 @@ describe("Le service du fil d'activité d'un service", () => {
       dossiers = [unDossierHomologueLe('2026-04-01').donnees];
 
       expect(await leFil()).toEqual([]);
+    });
+  });
+
+  describe('concernant les contributeurs', () => {
+    const lesDroits = (
+      date: string,
+      droits: Record<UUID, string>
+    ): EvenementJournal => ({
+      type: 'COLLABORATIF_SERVICE_MODIFIE',
+      date: new Date(date),
+      donnees: {
+        autorisations: Object.entries(droits).map(([id, droit]) => ({
+          idUtilisateur: adaptateurChiffrement.hacheSha256(id),
+          droit,
+        })),
+      },
+    });
+
+    it("n'affiche rien pour le premier état connu", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idCamille]: 'PROPRIETAIRE' }),
+      ];
+
+      expect(await leFil()).toEqual([]);
+    });
+
+    it("signale l'ajout d'un contributeur", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idCamille]: 'PROPRIETAIRE' }),
+        lesDroits('2026-01-02', {
+          [idCamille]: 'PROPRIETAIRE',
+          [idSacha]: 'LECTURE',
+        }),
+      ];
+
+      expect(await leFil()).toEqual([
+        {
+          categorie: 'contributeurs',
+          date: '2026-01-02T00:00:00.000Z',
+          contributeur: 'Sacha Bernard',
+          apres: 'LECTURE',
+        },
+      ]);
+    });
+
+    it('signale un changement de droit', async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idSacha]: 'LECTURE' }),
+        lesDroits('2026-01-02', { [idSacha]: 'ECRITURE' }),
+      ];
+
+      expect(await leFil()).toEqual([
+        {
+          categorie: 'contributeurs',
+          date: '2026-01-02T00:00:00.000Z',
+          contributeur: 'Sacha Bernard',
+          avant: 'LECTURE',
+          apres: 'ECRITURE',
+        },
+      ]);
+    });
+
+    it("signale le retrait d'un contributeur, sans son nom puisqu'il est parti", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', {
+          [idCamille]: 'PROPRIETAIRE',
+          [unUUID('X')]: 'LECTURE',
+        }),
+        lesDroits('2026-01-02', { [idCamille]: 'PROPRIETAIRE' }),
+      ];
+
+      expect(await leFil()).toEqual([
+        {
+          categorie: 'contributeurs',
+          date: '2026-01-02T00:00:00.000Z',
+          avant: 'LECTURE',
+        },
+      ]);
+    });
+
+    it('ignore un état identique au précédent', async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idSacha]: 'LECTURE' }),
+        lesDroits('2026-01-02', { [idSacha]: 'LECTURE' }),
+      ];
+
+      expect(await leFil()).toEqual([]);
+    });
+
+    it("compare les états dans l'ordre chronologique, quel que soit leur ordre de lecture", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-03', { [idSacha]: 'PROPRIETAIRE' }),
+        lesDroits('2026-01-01', { [idSacha]: 'LECTURE' }),
+        lesDroits('2026-01-02', { [idSacha]: 'ECRITURE' }),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { avant: 'ECRITURE', apres: 'PROPRIETAIRE' },
+        { avant: 'LECTURE', apres: 'ECRITURE' },
+      ]);
     });
   });
 

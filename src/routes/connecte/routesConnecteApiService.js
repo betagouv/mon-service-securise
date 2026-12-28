@@ -52,6 +52,7 @@ const routesConnecteApiService = ({
   adaptateurTamponHomologation,
   adaptateurZip,
   adaptateurJournal,
+  adaptateurChiffrement,
   busEvenements,
 }) => {
   const routes = express.Router();
@@ -159,7 +160,9 @@ const routesConnecteApiService = ({
   routes.use(
     routesConnecteApiServiceEvolution({
       depotDonnees,
+      adaptateurChiffrement,
       adaptateurHorloge,
+      adaptateurJournal,
       middleware,
     })
   );
