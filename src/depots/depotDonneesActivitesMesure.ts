@@ -30,6 +30,11 @@ export type PersistanceActiviteMesure = {
   supprimeToutesActivitesMesure: (idService: UUID) => Promise<void>;
 };
 
+const deLaPlusRecenteALaPlusAncienne = (activites: DonneesActiviteMesure[]) =>
+  activites
+    .map((a) => new ActiviteMesure({ ...a, date: new Date(a.date) }))
+    .sort((a, b) => +b.date - +a.date);
+
 const creeDepot = (config: {
   adaptateurPersistance: PersistanceActiviteMesure;
   busEvenements: BusEvenements;
@@ -65,10 +70,13 @@ const creeDepot = (config: {
       idService,
       idMesure
     );
-    return activitesMesure
-      .map((a) => new ActiviteMesure({ ...a, date: new Date(a.date) }))
-      .sort((a, b) => +b.date - +a.date);
+    return deLaPlusRecenteALaPlusAncienne(activitesMesure);
   };
+
+  const lisActivitesDuService = async (idService: UUID) =>
+    deLaPlusRecenteALaPlusAncienne(
+      await adaptateurPersistance.lisToutesActivitesMesures(idService)
+    );
 
   const migreActivitesMesuresVersV2 = async (
     simulation: SimulationMigrationReferentiel
@@ -85,6 +93,7 @@ const creeDepot = (config: {
 
   return {
     ajouteActiviteMesure,
+    lisActivitesDuService,
     lisActivitesMesure,
     migreActivitesMesuresVersV2,
   };

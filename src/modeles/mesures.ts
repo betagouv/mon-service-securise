@@ -28,6 +28,13 @@ export type DonneesMesures = {
 
 export type MesuresPersonnalisees = Record<string, MesurePersonnalisee>;
 
+export type MesureDuPlanAction = {
+  idMesure: IdMesure | UUID;
+  statut?: string;
+  priorite?: string;
+  echeance?: string | Date;
+};
+
 class Mesures extends InformationsService {
   mesuresGenerales: MesuresGenerales<IdMesure>;
   readonly mesuresSpecifiques: MesuresSpecifiques;
@@ -78,6 +85,18 @@ class Mesures extends InformationsService {
       { mesuresGenerales: donneesMesuresGeneralesApplicables },
       this.referentiel
     );
+  }
+
+  duPlanAction(): MesureDuPlanAction[] {
+    return [
+      ...this.mesuresGeneralesApplicables().toutes(),
+      ...this.mesuresSpecifiques.toutes(),
+    ].map(({ id, statut, priorite, echeance }) => ({
+      idMesure: id,
+      statut,
+      priorite,
+      echeance,
+    }));
   }
 
   completude() {
