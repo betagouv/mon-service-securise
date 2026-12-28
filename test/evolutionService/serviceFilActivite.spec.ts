@@ -278,11 +278,15 @@ describe("Le service du fil d'activité d'un service", () => {
   describe('concernant les contributeurs', () => {
     const lesDroits = (
       date: string,
-      droits: Record<UUID, string>
+      droits: Record<UUID, string>,
+      idAuteur?: UUID
     ): EvenementJournal => ({
       type: 'COLLABORATIF_SERVICE_MODIFIE',
       date: new Date(date),
       donnees: {
+        ...(idAuteur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idAuteur),
+        }),
         autorisations: Object.entries(droits).map(([id, droit]) => ({
           idUtilisateur: adaptateurChiffrement.hacheSha256(id),
           droit,
@@ -364,6 +368,31 @@ describe("Le service du fil d'activité d'un service", () => {
       expect(await leFil()).toMatchObject([
         { contributeur: 'Sacha Bernard', apres: 'ADMIN' },
       ]);
+    });
+
+    it("fournit l'auteur du changement", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idSacha]: 'LECTURE' }),
+        lesDroits('2026-01-02', { [idSacha]: 'ECRITURE' }, idCamille),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { contributeur: 'Sacha Bernard', auteur: 'Camille Martin' },
+      ]);
+    });
+
+    it.each([
+      { cas: "le journal n'en connaît pas", idAuteur: undefined },
+      { cas: "l'auteur n'est plus contributeur", idAuteur: unUUID('X') },
+    ])("n'a pas d'auteur si $cas", async ({ idAuteur }) => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idSacha]: 'LECTURE' }),
+        lesDroits('2026-01-02', { [idSacha]: 'ECRITURE' }, idAuteur),
+      ];
+
+      const [activite] = await leFil();
+
+      expect(activite).toHaveProperty('auteur', undefined);
     });
 
     it('ignore un état identique au précédent', async () => {
