@@ -275,6 +275,7 @@ class MigrationHash {
           case 'RISQUES_V2_SERVICE_MODIFIES':
             nouvellesDonnees = {
               ...donnees,
+              idUtilisateur: fonctionDeMigration(donnees.idUtilisateur),
               idService: fonctionDeMigration(donnees.idService),
               risquesSpecifiques: donnees.risquesSpecifiques.map((rs) => ({
                 ...rs,

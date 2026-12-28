@@ -25,6 +25,7 @@ describe("L'abonnement qui consigne les risques v2dans le journal MSS", () => {
     await consigneRisquesV2DansJournal({ adaptateurJournal })(
       new MssRisquesV2ServiceModifies(
         unUUID('S'),
+        unUUID('U'),
         new RisquesV2({
           risques: [new RisqueV2('V3', { OV1: 3 }, 4, [], {})],
           risquesBruts: [],
@@ -35,5 +36,9 @@ describe("L'abonnement qui consigne les risques v2dans le journal MSS", () => {
     );
 
     expect(evenementRecu!.type).toEqual('RISQUES_V2_SERVICE_MODIFIES');
+    expect(evenementRecu!.donnees).toMatchObject({
+      idUtilisateur: expect.any(String),
+      risquesGeneraux: [expect.objectContaining({ id: 'R3' })],
+    });
   });
 });

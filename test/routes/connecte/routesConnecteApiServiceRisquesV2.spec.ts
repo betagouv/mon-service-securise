@@ -147,14 +147,18 @@ describe('Les routes /service/:id/risques/v2', () => {
 
     it('mets à jour les données du risque dans le service', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let idRisqueRecues;
       let donneesRisqueRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().metsAJourRisqueV2 = (
         idService: UUID,
+        idUtilisateur: UUID,
         idRisque: IdRisqueV2,
         donneesRisque: DonneesRisqueV2
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         donneesRisqueRecues = donneesRisque;
         idRisqueRecues = idRisque;
       };
@@ -167,6 +171,7 @@ describe('Les routes /service/:id/risques/v2', () => {
 
       expect(status).toBe(204);
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(idRisqueRecues).toBe('R3');
       expect(donneesRisqueRecues!.desactive).toBe(true);
       expect(donneesRisqueRecues!.commentaire).toBe('un commentaire');
@@ -270,12 +275,16 @@ describe('Les routes /service/:id/risques/v2', () => {
 
     it("délègue au dépôt de données l'ajout du risque spécifique", async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let donneesRisqueRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().ajouteRisqueSpecifiqueV2 = (
         idService: UUID,
+        idUtilisateur: UUID,
         donneesRisque: DonneesMiseAJourRisqueSpecifiqueV2
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         donneesRisqueRecues = donneesRisque;
         return {
           id: unUUID('RS'),
@@ -292,6 +301,7 @@ describe('Les routes /service/:id/risques/v2', () => {
       expect(status).toBe(201);
       expect(body).toEqual({ id: unUUID('RS'), identifiantNumerique: 'RS1' });
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(donneesRisqueRecues).toEqual({
         intitule: 'Initulé du risque',
         description: 'une description',
@@ -402,14 +412,18 @@ describe('Les routes /service/:id/risques/v2', () => {
 
     it('délègue au dépôt de données la modification du risque spécifique', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let idRisqueRecu;
       let donneesRisqueRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().metsAJourRisqueSpecifiqueV2 = (
         idService: UUID,
+        idUtilisateur: UUID,
         idRisque: UUID,
         donneesRisque: DonneesMiseAJourRisqueSpecifiqueV2
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         idRisqueRecu = idRisque;
         donneesRisqueRecues = donneesRisque;
       };
@@ -422,6 +436,7 @@ describe('Les routes /service/:id/risques/v2', () => {
 
       expect(status).toBe(200);
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(idRisqueRecu).toBe(idRisque);
       expect(donneesRisqueRecues).toEqual({
         intitule: 'Initulé du risque',
@@ -471,12 +486,16 @@ describe('Les routes /service/:id/risques/v2', () => {
 
     it('délègue au dépôt de données la suppression du risque spécifique', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let idRisqueRecu;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().supprimeRisqueSpecifiqueV2 = (
         idService: UUID,
+        idUtilisateur: UUID,
         idRisque: UUID
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         idRisqueRecu = idRisque;
       };
 
@@ -487,6 +506,7 @@ describe('Les routes /service/:id/risques/v2', () => {
 
       expect(status).toBe(200);
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(idRisqueRecu).toBe(idRisque);
     });
   });

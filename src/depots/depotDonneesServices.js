@@ -848,7 +848,12 @@ const creeDepot = (config = {}) => {
     );
   };
 
-  const metsAJourRisqueV2 = async (idService, idRisqueV2, donneesRisque) => {
+  const metsAJourRisqueV2 = async (
+    idService,
+    idUtilisateur,
+    idRisqueV2,
+    donneesRisque
+  ) => {
     const s = await p.lis.un(idService);
 
     s.risquesV2.metsAJour(idRisqueV2, donneesRisque);
@@ -856,11 +861,15 @@ const creeDepot = (config = {}) => {
     await p.sauvegarde(idService, s.donneesAPersister().toutes());
 
     busEvenements.publie(
-      new EvenementRisquesV2ServiceModifies(s.id, s.risquesV2)
+      new EvenementRisquesV2ServiceModifies(s.id, idUtilisateur, s.risquesV2)
     );
   };
 
-  const ajouteRisqueSpecifiqueV2 = async (idService, donneesRisque) => {
+  const ajouteRisqueSpecifiqueV2 = async (
+    idService,
+    idUtilisateur,
+    donneesRisque
+  ) => {
     const s = await p.lis.un(idService);
     const idRisqueV2 = adaptateurUUID.genereUUID();
     const risque = { ...donneesRisque, id: idRisqueV2 };
@@ -870,7 +879,7 @@ const creeDepot = (config = {}) => {
     await p.sauvegarde(idService, s.donneesAPersister().toutes());
 
     busEvenements.publie(
-      new EvenementRisquesV2ServiceModifies(s.id, s.risquesV2)
+      new EvenementRisquesV2ServiceModifies(s.id, idUtilisateur, s.risquesV2)
     );
 
     return risque;
@@ -878,6 +887,7 @@ const creeDepot = (config = {}) => {
 
   const metsAJourRisqueSpecifiqueV2 = async (
     idService,
+    idUtilisateur,
     idRisque,
     donneesRisque
   ) => {
@@ -888,16 +898,24 @@ const creeDepot = (config = {}) => {
     await p.sauvegarde(idService, s.donneesAPersister().toutes());
 
     busEvenements.publie(
-      new EvenementRisquesV2ServiceModifies(s.id, s.risquesV2)
+      new EvenementRisquesV2ServiceModifies(s.id, idUtilisateur, s.risquesV2)
     );
   };
 
-  const supprimeRisqueSpecifiqueV2 = async (idService, idRisque) => {
+  const supprimeRisqueSpecifiqueV2 = async (
+    idService,
+    idUtilisateur,
+    idRisque
+  ) => {
     const s = await p.lis.un(idService);
 
     s.risquesV2.supprimeRisqueSpecifique(idRisque);
 
     await p.sauvegarde(idService, s.donneesAPersister().toutes());
+
+    busEvenements.publie(
+      new EvenementRisquesV2ServiceModifies(s.id, idUtilisateur, s.risquesV2)
+    );
   };
 
   return {

@@ -10,10 +10,23 @@ describe("L'événement `Risques v2 modifiés`", () => {
     ).toThrow('ID Service');
   });
 
+  it("lève une exception s'il est instancié sans ID d'utilisateur", () => {
+    expect(
+      () =>
+        // @ts-expect-error On fait exprès d'omettre un argument
+        new EvenementRisquesV2ServiceModifies(unUUIDRandom(), null)
+    ).toThrow('ID Utilisateur');
+  });
+
   it("lève une exception s'il est instancié sans risques", () => {
     expect(
-      // @ts-expect-error On fait exprès d'omettre un argument
-      () => new EvenementRisquesV2ServiceModifies(unUUIDRandom(), null)
+      () =>
+        new EvenementRisquesV2ServiceModifies(
+          unUUIDRandom(),
+          unUUIDRandom(),
+          // @ts-expect-error On fait exprès de passer des risques vides
+          null
+        )
     ).toThrow('risques');
   });
 });

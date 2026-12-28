@@ -133,7 +133,7 @@ const inventaire: Record<
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementRisquesV2ServiceModifies.ts': {
-    occurrences: 2,
+    occurrences: 3,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementRoleUtilisateurAdministreAttribue.ts': {
