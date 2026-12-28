@@ -12,22 +12,24 @@ export type JalonsDuService = {
   derniereHomologation?: string;
 };
 
-export type StatutsDates = {
+export type Situation = {
   date: string;
+  indiceCyber: number;
+  indiceCyberPersonnalise: number;
   statuts: StatistiquesDUneCategorie;
 };
 
-export type StatutsDesMesures = {
-  actuels: StatistiquesDUneCategorie;
+export type Situations = {
+  actuelle: Situation;
   parJalon: {
-    creation: StatutsDates;
-    derniereHomologation?: StatutsDates;
+    creation: Situation;
+    derniereHomologation?: Situation;
   };
 };
 
 export type EvolutionService = {
   jalons: JalonsDuService;
-  statutsDesMesures: StatutsDesMesures;
+  situations: Situations;
   indiceCyber: IndiceCyberMensuel[];
 };
 

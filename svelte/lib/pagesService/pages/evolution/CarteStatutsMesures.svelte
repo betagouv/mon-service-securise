@@ -4,22 +4,22 @@
   import { formateDateCourte } from '../../../ui/formatDate';
   import type { StatutMesure } from '../../../modeles/modeleMesure';
   import BadgeTendance from './BadgeTendance.svelte';
-  import type { StatutsDates } from './evolution.types';
+  import type { Situation } from './evolution.types';
   import { presenteStatuts, STATUTS } from './presentationStatuts';
 
   interface Props {
     libellesStatuts: Record<StatutMesure, string>;
-    debut: StatutsDates;
-    actuels: StatutsDates['statuts'];
+    debut: Situation;
+    actuelle: Situation;
   }
 
-  let { libellesStatuts, debut, actuels }: Props = $props();
+  let { libellesStatuts, debut, actuelle }: Props = $props();
 
   const libelles = $derived({
     ...libellesStatuts,
     sansStatut: 'Statut à définir',
   });
-  const presentation = $derived(presenteStatuts(libelles, debut, actuels));
+  const presentation = $derived(presenteStatuts(libelles, debut, actuelle));
 </script>
 
 {#snippet badgeTendance()}

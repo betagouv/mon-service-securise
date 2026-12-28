@@ -211,11 +211,17 @@ describe("Le service d'évolution d'un service", () => {
     });
   });
 
-  describe('concernant les statuts des mesures', () => {
+  describe('concernant la situation du service', () => {
     const referentiel = creeReferentiel();
     const statutsActuels = desStatuts(9);
+    const situationActuelle = {
+      date: '2026-03-15',
+      indiceCyber: 4,
+      indiceCyberPersonnalise: 4.5,
+      statuts: statutsActuels,
+    };
 
-    const statutsDesMesures = async (dateHomologation?: string) => {
+    const situations = async (dateHomologation?: string) => {
       const service = unService(referentiel)
         .avecId(idService)
         .avecDossiers(
@@ -228,6 +234,8 @@ describe("Le service d'évolution d'un service", () => {
             : []
         )
         .construis();
+      service.indiceCyber = () => unIndiceCyber(4);
+      service.indiceCyberPersonnalise = () => unIndiceCyber(4.5);
       service.statistiquesMesuresGeneralesEtSpecifiques = (
         exclueMesuresNonPrisesEnCompte: boolean
       ) =>
@@ -240,64 +248,72 @@ describe("Le service d'évolution d'un service", () => {
         depotDonnees,
         adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
       }).evolution(service);
-      return evolution.statutsDesMesures;
+      return evolution.situations;
     };
 
     beforeEach(() => {
       historique = [
-        unPoint('2026-01-10T10:00:00Z', 1, 1, desStatuts(1)),
-        unPoint('2026-02-10T10:00:00Z', 2, 2, desStatuts(2)),
-        unPoint('2026-03-10T10:00:00Z', 3, 3, desStatuts(3)),
+        unPoint('2026-01-10T10:00:00Z', 1, 1.5, desStatuts(1)),
+        unPoint('2026-02-10T10:00:00Z', 2, 2.5, desStatuts(2)),
+        unPoint('2026-03-10T10:00:00Z', 3, 3.5, desStatuts(3)),
       ];
     });
 
-    it('fournit les statuts actuels, mesures non prises en compte incluses', async () => {
-      const { actuels } = await statutsDesMesures();
+    it('fournit la situation actuelle, mesures non prises en compte incluses', async () => {
+      const { actuelle } = await situations();
 
-      expect(actuels).toEqual(statutsActuels);
+      expect(actuelle).toEqual(situationActuelle);
     });
 
-    it('fait débuter la création aux premiers statuts connus', async () => {
-      const { parJalon } = await statutsDesMesures();
+    it('fait débuter la création à la première situation connue', async () => {
+      const { parJalon } = await situations();
 
       expect(parJalon).toEqual({
-        creation: { date: '2026-01-10', statuts: desStatuts(1) },
+        creation: {
+          date: '2026-01-10',
+          indiceCyber: 1,
+          indiceCyberPersonnalise: 1.5,
+          statuts: desStatuts(1),
+        },
       });
     });
 
-    it("retient les derniers statuts connus le jour de l'homologation", async () => {
-      const { parJalon } = await statutsDesMesures('2026-02-20');
+    it("retient la dernière situation connue le jour de l'homologation", async () => {
+      const { parJalon } = await situations('2026-02-20');
 
       expect(parJalon.derniereHomologation).toEqual({
         date: '2026-02-20',
+        indiceCyber: 2,
+        indiceCyberPersonnalise: 2.5,
         statuts: desStatuts(2),
       });
     });
 
     it("inclut les changements survenus le jour même de l'homologation", async () => {
-      const { parJalon } = await statutsDesMesures('2026-02-10');
+      const { parJalon } = await situations('2026-02-10');
 
       expect(parJalon.derniereHomologation?.statuts).toEqual(desStatuts(2));
     });
 
-    it("retient les premiers statuts connus, avec leur date, si l'homologation est antérieure à l'historique", async () => {
-      const { parJalon } = await statutsDesMesures('2025-12-01');
+    it("retient la première situation connue, avec sa date, si l'homologation est antérieure à l'historique", async () => {
+      const { parJalon } = await situations('2025-12-01');
 
       expect(parJalon.derniereHomologation).toEqual({
         date: '2026-01-10',
+        indiceCyber: 1,
+        indiceCyberPersonnalise: 1.5,
         statuts: desStatuts(1),
       });
     });
 
-    it("retient les statuts actuels, à la date du jour, si le service n'a pas d'historique", async () => {
+    it("retient la situation actuelle si le service n'a pas d'historique", async () => {
       historique = [];
 
-      const { parJalon } = await statutsDesMesures('2026-02-20');
+      const { parJalon } = await situations('2026-02-20');
 
-      const aujourdhui = { date: '2026-03-15', statuts: statutsActuels };
       expect(parJalon).toEqual({
-        creation: aujourdhui,
-        derniereHomologation: aujourdhui,
+        creation: situationActuelle,
+        derniereHomologation: situationActuelle,
       });
     });
   });
