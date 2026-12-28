@@ -8,12 +8,13 @@ const leveException = (raison) => {
 
 function consigneCompletudeDansJournal({ adaptateurJournal }) {
   return async (evenement) => {
-    const { service } = evenement;
+    const { service, utilisateur } = evenement;
 
     if (!service) leveException('service');
 
     const completude = new EvenementCompletudeServiceModifiee({
       service,
+      idUtilisateur: utilisateur?.id,
     });
 
     await adaptateurJournal.consigneEvenement(completude.toJSON());

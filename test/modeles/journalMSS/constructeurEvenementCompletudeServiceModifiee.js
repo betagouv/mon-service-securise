@@ -37,6 +37,11 @@ class ConstructeurEvenementCompletudeServiceModifiee {
     return this;
   }
 
+  aLInitiativeDe(idUtilisateur) {
+    this.donnees.idUtilisateur = idUtilisateur;
+    return this;
+  }
+
   quiChiffreAvec(adaptateurChiffrement) {
     this.adaptateurChiffrement = adaptateurChiffrement;
     return this;

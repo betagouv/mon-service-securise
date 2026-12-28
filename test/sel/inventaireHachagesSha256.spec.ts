@@ -68,6 +68,10 @@ const inventaire: Record<
     occurrences: 1,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
+  'src/modeles/journalMSS/evenementCompletudeServiceModifiee.ts': {
+    occurrences: 1,
+    couvertPar: 'migreLesEvenementsDuJournal',
+  },
   'src/modeles/journalMSS/evenementConnexionUtilisateur.ts': {
     occurrences: 1,
     couvertPar: 'migreLesEvenementsDuJournal',
@@ -125,7 +129,7 @@ const inventaire: Record<
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementRisquesServiceModifies.ts': {
-    occurrences: 1,
+    occurrences: 2,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementRisquesV2ServiceModifies.ts': {
