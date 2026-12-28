@@ -142,6 +142,7 @@ const middlewareFantaisie = {
       [RISQUES]: {},
       [CONTACTS]: {},
       peutHomologuer: true,
+      peutVoirEvolution: true,
     };
     autorisationsChargees = true;
     requete.autorisationService = autorisationChargee;

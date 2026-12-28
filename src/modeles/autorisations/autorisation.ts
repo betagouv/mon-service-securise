@@ -106,6 +106,10 @@ export class Autorisation extends Base {
     return this.estProprietaire as boolean;
   }
 
+  peutVoirEvolution(): boolean {
+    return this.aLesPermissions(Autorisation.DROITS_VOIR_EVOLUTION);
+  }
+
   peutSupprimerService() {
     return this.estProprietaire;
   }

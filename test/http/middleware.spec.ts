@@ -760,6 +760,7 @@ describe('Le middleware MSS', () => {
         SECURISER: { estLectureSeule: true, estMasque: false },
         HOMOLOGUER: { estLectureSeule: false, estMasque: true },
         peutHomologuer: false,
+        peutVoirEvolution: false,
       });
     });
   });
