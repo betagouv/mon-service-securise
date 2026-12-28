@@ -22,4 +22,23 @@ describe("L'événement `AutorisationsServiceModifiees`", () => {
       () => new EvenementAutorisationsServiceModifiees(payload)
     ).toThrow("Impossible d'instancier l'événement sans autorisations");
   });
+
+  it("connaît l'acteur de la modification", () => {
+    const evenement = new EvenementAutorisationsServiceModifiees({
+      idService: unUUID('S'),
+      idActeur: unUUID('A'),
+      autorisations: [{ idUtilisateur: unUUID('U'), droit: 'PROPRIETAIRE' }],
+    });
+
+    expect(evenement.idActeur).toBe(unUUID('A'));
+  });
+
+  it("accepte l'absence d'acteur, pour les modifications faites par le système", () => {
+    const evenement = new EvenementAutorisationsServiceModifiees({
+      idService: unUUID('S'),
+      autorisations: [{ idUtilisateur: unUUID('U'), droit: 'PROPRIETAIRE' }],
+    });
+
+    expect(evenement.idActeur).toBe(undefined);
+  });
 });

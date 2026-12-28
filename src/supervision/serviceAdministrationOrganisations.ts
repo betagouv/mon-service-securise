@@ -161,10 +161,13 @@ export class ServiceAdministrationOrganisations {
   }
 
   private async sauvegardeAutorisations(
-    nouvellesAutorisations: Autorisation[]
+    autorisations: Autorisation[],
+    idActeur?: UUID
   ) {
     await Promise.all(
-      nouvellesAutorisations.map(this.depotDonnees.sauvegardeAutorisation)
+      autorisations.map((a) =>
+        this.depotDonnees.sauvegardeAutorisation(a, idActeur)
+      )
     );
   }
 
@@ -290,7 +293,7 @@ export class ServiceAdministrationOrganisations {
       autorisationsExistantes
     );
 
-    await this.appliqueRole(autorisationsExistantes, role);
+    await this.appliqueRole(autorisationsExistantes, role, idAdmin);
 
     const autorisationsACreer = idsServices
       .filter(
@@ -307,9 +310,7 @@ export class ServiceAdministrationOrganisations {
           droits,
         });
       });
-    await Promise.all(
-      autorisationsACreer.map(this.depotDonnees.sauvegardeAutorisation)
-    );
+    await this.sauvegardeAutorisations(autorisationsACreer, idAdmin);
 
     await this.busEvenements.publie(
       new EvenementRoleUtilisateurAdministreAttribue({
@@ -386,14 +387,13 @@ export class ServiceAdministrationOrganisations {
 
   private async appliqueRole(
     autorisationsConcernees: Autorisation[],
-    role: Role
+    role: Role,
+    idActeur: UUID
   ) {
     autorisationsConcernees.forEach((a) =>
       a.appliqueDroits(ServiceAdministrationOrganisations.roleEnDroits(role))
     );
-    await Promise.all(
-      autorisationsConcernees.map(this.depotDonnees.sauvegardeAutorisation)
-    );
+    await this.sauvegardeAutorisations(autorisationsConcernees, idActeur);
   }
 
   private static verifieNeConcernePasUneAutorisationDePerimetre(

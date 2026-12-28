@@ -303,7 +303,8 @@ describe('Le dépôt de données des autorisations', () => {
         uneAutorisation()
           .deContributeur('000', '123')
           .avecTousDroitsEcriture()
-          .construis()
+          .construis(),
+        '999'
       );
 
       expect(
@@ -314,6 +315,7 @@ describe('Le dépôt de données des autorisations', () => {
         EvenementAutorisationsServiceModifiees
       );
       expect(recu.idService).to.be('123');
+      expect(recu.idActeur).to.be('999');
       expect(recu.autorisations).to.eql([
         { idUtilisateur: '999', droit: 'PROPRIETAIRE' },
         { idUtilisateur: '000', droit: 'ECRITURE' },
@@ -501,6 +503,7 @@ describe('Le dépôt de données des autorisations', () => {
         bus.recupereEvenement(EvenementAutorisationsServiceModifiees)
       ).to.eql({
         idService: 'S1',
+        idActeur: 'U2',
         autorisations: [{ droit: 'PROPRIETAIRE', idUtilisateur: 'U2' }],
       });
     });
@@ -595,6 +598,7 @@ describe('Le dépôt de données des autorisations', () => {
         bus.recupereEvenement(EvenementAutorisationsServiceModifiees)
       ).to.eql({
         idService: 'S1',
+        idActeur: undefined,
         autorisations: [{ droit: 'ADMIN', idUtilisateur: 'U2' }],
       });
     });
@@ -681,12 +685,13 @@ describe('Le dépôt de données des autorisations', () => {
         .deContributeur('U2', 'S1')
         .avecTousDroitsEcriture()
         .construis();
-      await depot.sauvegardeAutorisation(ecriturePourU2);
+      await depot.sauvegardeAutorisation(ecriturePourU2, 'U1');
 
       expect(
         bus.recupereEvenement(EvenementAutorisationsServiceModifiees)
       ).to.eql({
         idService: 'S1',
+        idActeur: 'U1',
         autorisations: [
           { droit: 'PROPRIETAIRE', idUtilisateur: 'U1' },
           { droit: 'ECRITURE', idUtilisateur: 'U2' },

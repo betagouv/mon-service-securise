@@ -577,6 +577,12 @@ describe('Le serveur MSS des routes /api/service/*', () => {
     });
 
     it("récupère l'autorisation cible et lui applique les droits demandés puis persiste la modification", async () => {
+      testeur.middleware().reinitialise({
+        idUtilisateur: 'AAA',
+        autorisationACharger: uneAutorisation()
+          .deProprietaire('AAA', '456')
+          .construis(),
+      });
       let autorisationCiblee;
       testeur.depotDonnees().autorisation = async (id) => {
         autorisationCiblee = id;
@@ -584,8 +590,13 @@ describe('Le serveur MSS des routes /api/service/*', () => {
       };
 
       let autorisationPersistee;
-      testeur.depotDonnees().sauvegardeAutorisation = async (autorisation) => {
+      let idActeurRecu;
+      testeur.depotDonnees().sauvegardeAutorisation = async (
+        autorisation,
+        idActeur
+      ) => {
         autorisationPersistee = autorisation;
+        idActeurRecu = idActeur;
       };
 
       const droitsCible = {
@@ -602,6 +613,7 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
       expect(autorisationCiblee).to.be(idAutorisation);
       expect(autorisationPersistee.droits).to.eql(droitsCible);
+      expect(idActeurRecu).to.be('AAA');
     });
 
     describe("concernant la dissociation des modèles de l'utilisateur concerné", () => {

@@ -27,6 +27,21 @@ describe("L'abonnement qui consigne (dans le journal MSS) la modification d'auto
     expect(autorisations[0].droit).to.be('PROPRIETAIRE');
   });
 
+  it("consigne l'acteur de la modification", async () => {
+    let evenementRecu = {};
+    adaptateurJournal.consigneEvenement = async (evenement) => {
+      evenementRecu = evenement;
+    };
+
+    await consigneAutorisationsModifieesDansJournal({ adaptateurJournal })({
+      idService: 'S1',
+      idActeur: 'U2',
+      autorisations: [{ droit: 'PROPRIETAIRE', idUtilisateur: 'U1' }],
+    });
+
+    expect(evenementRecu.donnees.idUtilisateur).to.be.ok();
+  });
+
   it("lève une exception s'il ne reçoit pas d'ID de service", async () => {
     try {
       await consigneAutorisationsModifieesDansJournal({ adaptateurJournal })({

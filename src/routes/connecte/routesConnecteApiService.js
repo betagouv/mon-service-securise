@@ -367,7 +367,7 @@ const routesConnecteApiService = ({
           service.id
         );
       }
-      await depotDonnees.sauvegardeAutorisation(ciblee);
+      await depotDonnees.sauvegardeAutorisation(ciblee, idUtilisateurCourant);
 
       reponse.json(objetGetAutorisation.donnees(ciblee));
     }

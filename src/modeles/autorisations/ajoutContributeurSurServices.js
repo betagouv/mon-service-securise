@@ -90,7 +90,12 @@ const ajoutContributeurSurServices = ({
   const recupereParEmail = async (emailContributeur) =>
     depotDonnees.utilisateurAvecEmail(emailContributeur);
 
-  const ajouteContributeur = async (contributeur, services, droits) => {
+  const ajouteContributeur = async (
+    contributeur,
+    services,
+    droits,
+    emetteur
+  ) => {
     const ajouteAuService = async (s) => {
       await depotDonnees.ajouteContributeurAuService(
         droits.estProprietaire
@@ -102,7 +107,8 @@ const ajoutContributeurSurServices = ({
               idUtilisateur: contributeur.id,
               idService: s.id,
               droits,
-            })
+            }),
+        emetteur.id
       );
     };
 
@@ -115,7 +121,7 @@ const ajoutContributeurSurServices = ({
     droits,
     emetteur
   ) => {
-    await ajouteContributeur(utilisateurExistant, cibles, droits);
+    await ajouteContributeur(utilisateurExistant, cibles, droits, emetteur);
     await envoieEmailNouvelleContribution(
       utilisateurExistant,
       emetteur,
@@ -145,7 +151,7 @@ const ajoutContributeurSurServices = ({
     try {
       await envoieEmailInvitation(nouvelUtilisateur, emetteur, cibles);
       await publieEvenementInvitationEnvoyee(nouvelUtilisateur, emetteur);
-      await ajouteContributeur(nouvelUtilisateur, cibles, droits);
+      await ajouteContributeur(nouvelUtilisateur, cibles, droits, emetteur);
       return nouvelUtilisateur;
     } catch (e) {
       if (e instanceof EchecEnvoiMessage) {

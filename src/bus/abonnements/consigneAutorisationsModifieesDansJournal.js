@@ -7,12 +7,13 @@ const leveException = (raison) => {
 };
 
 function consigneAutorisationsModifieesDansJournal({ adaptateurJournal }) {
-  return async ({ idService, autorisations }) => {
+  return async ({ idService, idActeur, autorisations }) => {
     if (!idService) leveException("l'ID du service");
     if (!autorisations) leveException('les autorisations');
 
     const collaboratifServiceModifie = new EvenementCollaboratifServiceModifie({
       idService,
+      idUtilisateur: idActeur,
       autorisations,
     });
 

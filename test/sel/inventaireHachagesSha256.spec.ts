@@ -61,7 +61,7 @@ const inventaire: Record<
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementCollaboratifServiceModifie.js': {
-    occurrences: 2,
+    occurrences: 3,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementCompletudeServiceModifiee.commun.ts': {
