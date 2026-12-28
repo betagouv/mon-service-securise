@@ -1,5 +1,4 @@
 import lisDonneesPartagees from '../modules/donneesPartagees.mjs';
-import peutVoirEvolution from '../modules/peutVoirEvolution.mjs';
 
 $(() => {
   const idService = $('#pages-service').data('id-service');
@@ -10,6 +9,7 @@ $(() => {
   const nonce = lisDonneesPartagees('nonce-commentaires');
 
   const autorisationsService = lisDonneesPartagees('autorisations-service');
+  const { avecEvolutionService } = lisDonneesPartagees('feature-flags');
   document.body.dispatchEvent(
     new CustomEvent('svelte-recharge-pages-service', {
       detail: {
@@ -26,7 +26,8 @@ $(() => {
           risques: !autorisationsService.RISQUES.estMasque,
           descriptionService: !autorisationsService.DECRIRE.estMasque,
           mesures: !autorisationsService.SECURISER.estMasque,
-          evolution: peutVoirEvolution(autorisationsService),
+          evolution:
+            avecEvolutionService && autorisationsService.peutVoirEvolution,
           indiceCyber: !autorisationsService.SECURISER.estMasque,
           dossiers: !autorisationsService.HOMOLOGUER.estMasque,
           homologation: !autorisationsService.HOMOLOGUER.estMasque,
