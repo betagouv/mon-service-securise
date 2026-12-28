@@ -98,12 +98,16 @@ describe('Les routes API des risques spécifiques de services', () => {
 
     it("délègue au dépôt de donnée l'ajout du risque", async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let donneesRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().ajouteRisqueSpecifiqueAService = async (
         idService: UUID,
+        idUtilisateur: UUID,
         donnees: RisqueSpecifique
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         donneesRecues = donnees;
         Object.assign(donnees, { id: unUUIDRandom() });
       };
@@ -114,6 +118,7 @@ describe('Les routes API des risques spécifiques de services', () => {
       );
 
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(donneesRecues!.intitule).to.eql('risque');
       expect(donneesRecues!.niveauGravite).to.eql('significatif');
       expect(donneesRecues!.niveauVraisemblance).to.eql('peuVraisemblable');
@@ -124,6 +129,7 @@ describe('Les routes API des risques spécifiques de services', () => {
       const idRisqueAjoute = unUUIDRandom();
       testeur.depotDonnees().ajouteRisqueSpecifiqueAService = async (
         _: UUID,
+        __: UUID,
         risque: RisqueSpecifique
       ) => {
         Object.assign(risque, { id: idRisqueAjoute });
@@ -268,12 +274,16 @@ describe('Les routes API des risques spécifiques de services', () => {
 
     it('délègue au dépôt de donnée la mise à jour du risque', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let donneesRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().metsAJourRisqueSpecifiqueDuService = async (
         idService: UUID,
+        idUtilisateur: UUID,
         donnees: RisqueSpecifique
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         donneesRecues = donnees;
       };
 
@@ -284,6 +294,7 @@ describe('Les routes API des risques spécifiques de services', () => {
       );
 
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(donneesRecues!.id).to.eql(idRisque);
       expect(donneesRecues!.intitule).to.eql('risque');
       expect(donneesRecues!.niveauGravite).to.eql('significatif');
@@ -332,12 +343,16 @@ describe('Les routes API des risques spécifiques de services', () => {
 
     it('délègue au dépôt de donnée la suppression du risque', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let idRisqueRecu;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().supprimeRisqueSpecifiqueDuService = async (
         idService: UUID,
+        idUtilisateur: UUID,
         idRisque: UUID
       ) => {
         idServiceRecu = idService;
+        idUtilisateurRecu = idUtilisateur;
         idRisqueRecu = idRisque;
       };
 
@@ -345,6 +360,7 @@ describe('Les routes API des risques spécifiques de services', () => {
       await testeur.delete(`/api/service/456/risquesSpecifiques/${idRisque}`);
 
       expect(idServiceRecu).toBe('456');
+      expect(idUtilisateurRecu).toBe('U1');
       expect(idRisqueRecu).toBe(idRisque);
     });
   });

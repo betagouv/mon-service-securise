@@ -2,13 +2,16 @@ import EvenementRisquesServiceModifies from '../../modeles/journalMSS/evenementR
 
 function consigneRisquesDansJournal({ adaptateurJournal }) {
   return async (evenement) => {
-    const { service } = evenement;
+    const { service, idUtilisateur } = evenement;
     if (!service)
       throw new Error(
         `Impossible de consigner les risques dans le journal MSS sans avoir le service en paramètre.`
       );
 
-    const risques = new EvenementRisquesServiceModifies({ service });
+    const risques = new EvenementRisquesServiceModifies({
+      service,
+      idUtilisateur,
+    });
     await adaptateurJournal.consigneEvenement(risques.toJSON());
   };
 }

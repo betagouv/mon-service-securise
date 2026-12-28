@@ -1,4 +1,4 @@
-import express, { Request } from 'express';
+import express from 'express';
 import { z } from 'zod';
 import RisqueSpecifique from '../../modeles/risqueSpecifique.js';
 import { ErreurRisqueInconnu } from '../../erreurs.js';
@@ -9,20 +9,16 @@ import {
 import { Middleware } from '../../http/middleware.interface.js';
 import { ReferentielV2 } from '../../referentiel.interface.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
-import Service from '../../modeles/service.js';
 import { valideBody, valideParams } from '../../http/validePayloads.js';
 import {
   schemaPostRisqueSpecifique,
   schemaPutRisqueSpecifique,
 } from './routesConnecteApiServiceRisquesSpecifiques.schema.js';
 import { UUID } from '../../typesBasiques.js';
+import { RequestRouteConnecteService } from './routesConnecte.types.js';
 
 const { ECRITURE } = Permissions;
 const { RISQUES } = Rubriques;
-
-type RequeteAvecService = Request & {
-  service: Service;
-};
 
 export const routesConnecteApiServiceRisquesSpecifiques = ({
   depotDonnees,
@@ -40,7 +36,8 @@ export const routesConnecteApiServiceRisquesSpecifiques = ({
     middleware.trouveService({ [RISQUES]: ECRITURE }),
     valideBody(z.strictObject(schemaPostRisqueSpecifique(referentielV2))),
     async (requete, reponse) => {
-      const { service } = requete as unknown as RequeteAvecService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
       const {
         niveauGravite,
         niveauVraisemblance,
@@ -73,7 +70,11 @@ export const routesConnecteApiServiceRisquesSpecifiques = ({
         referentielV2
       );
 
-      await depotDonnees.ajouteRisqueSpecifiqueAService(service.id, risque);
+      await depotDonnees.ajouteRisqueSpecifiqueAService(
+        service.id,
+        idUtilisateurCourant,
+        risque
+      );
 
       reponse.status(201).send(risque.toJSON());
     }
@@ -94,7 +95,8 @@ export const routesConnecteApiServiceRisquesSpecifiques = ({
         categories,
       } = requete.body;
       const { idRisque } = requete.params;
-      const { service } = requete as unknown as RequeteAvecService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
       try {
         RisqueSpecifique.valide(
           {
@@ -121,6 +123,7 @@ export const routesConnecteApiServiceRisquesSpecifiques = ({
         );
         await depotDonnees.metsAJourRisqueSpecifiqueDuService(
           service.id,
+          idUtilisateurCourant,
           risque
         );
         reponse.status(200).send(risque.toJSON());
@@ -140,10 +143,12 @@ export const routesConnecteApiServiceRisquesSpecifiques = ({
     valideParams(z.looseObject({ idRisque: z.uuid() })),
     async (requete, reponse) => {
       const { idRisque } = requete.params;
-      const { service } = requete as unknown as RequeteAvecService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
 
       await depotDonnees.supprimeRisqueSpecifiqueDuService(
         service.id,
+        idUtilisateurCourant,
         idRisque
       );
 
