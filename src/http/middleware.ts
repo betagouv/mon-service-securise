@@ -354,6 +354,7 @@ const middleware = (configuration: ConfigurationMiddleware) => {
         reponse.locals.autorisationsService = {
           ...droitsRubriques,
           peutHomologuer: autorisation.peutHomologuer(),
+          peutVoirEvolution: autorisation.peutVoirEvolution(),
         };
 
         requete.autorisationService = autorisation;

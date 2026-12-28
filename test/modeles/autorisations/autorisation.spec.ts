@@ -7,6 +7,7 @@ import {
   Permissions,
   Rubriques,
   tousDroitsEnEcriture,
+  tousDroitsEnLecture,
 } from '../../../src/modeles/autorisations/gestionDroits.js';
 import Service from '../../../src/modeles/service.js';
 import { unUUID } from '../../constructeurs/UUID.js';
@@ -260,6 +261,32 @@ describe('Une autorisation', () => {
 
       expect(contributeur.peutHomologuer()).toBe(false);
     });
+  });
+
+  describe("sur demande de permission de voir l'évolution d'un service", () => {
+    it('autorise un contributeur ayant la lecture sur toutes les rubriques', () => {
+      const contributeur = Autorisation.NouvelleAutorisationContributeur({
+        ...donneesAutorisation,
+        droits: tousDroitsEnLecture(),
+      });
+
+      expect(contributeur.peutVoirEvolution()).toBe(true);
+    });
+
+    it.each(Object.values(Rubriques))(
+      'interdit un contributeur pour qui la rubrique %s est invisible',
+      (rubrique) => {
+        const contributeur = Autorisation.NouvelleAutorisationContributeur({
+          ...donneesAutorisation,
+          droits: {
+            ...tousDroitsEnEcriture(),
+            [rubrique]: INVISIBLE,
+          },
+        });
+
+        expect(contributeur.peutVoirEvolution()).toBe(false);
+      }
+    );
   });
 
   describe('sur demande des données à persister', () => {
