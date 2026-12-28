@@ -1,9 +1,9 @@
 import { EvenementJournal } from '../adaptateurs/adaptateurJournalMSS.interface.js';
 import { Role } from '../modeles/autorisations/autorisation.js';
+import { auteurDe } from './auteurDuJournal.js';
 import { ActiviteDeContributeur } from './serviceFilActivite.types.js';
 
 type DonneesDesDroits = {
-  idUtilisateur?: string;
   autorisations: Array<{ idUtilisateur: string; droit: Role }>;
 };
 
@@ -13,14 +13,6 @@ const droitsParContributeur = ({ donnees }: EvenementJournal) =>
       ({ idUtilisateur, droit }) => [idUtilisateur, droit]
     )
   );
-
-const auteurDe = (
-  { donnees }: EvenementJournal,
-  nomsParIdHache: Map<string, string>
-) => {
-  const { idUtilisateur } = donnees as DonneesDesDroits;
-  return idUtilisateur && nomsParIdHache.get(idUtilisateur);
-};
 
 export const activitesDesContributeurs = (
   evenements: EvenementJournal[],
