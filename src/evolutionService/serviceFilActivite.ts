@@ -4,6 +4,7 @@ import { AdaptateurJournalMSS } from '../adaptateurs/adaptateurJournalMSS.interf
 import { DepotDonnees } from '../depotDonnees.interface.js';
 import Service from '../modeles/service.js';
 import { UUID } from '../typesBasiques.js';
+import { activitesDeLaDescription } from './activitesDeLaDescription.js';
 import { activitesDesContributeurs } from './activitesDesContributeurs.js';
 import { activitesDesMesures } from './activitesDesMesures.js';
 import {
@@ -42,11 +43,16 @@ export class ServiceFilActivite {
   async activites(service: Service): Promise<ActiviteDuService[]> {
     const [activitesMesure, evenements] = await Promise.all([
       this.depotDonnees.lisActivitesDuService(service.id),
-      this.adaptateurJournal.evenementsDuService(this.hache(service.id), [
-        'COLLABORATIF_SERVICE_MODIFIE',
-        'RISQUES_SERVICE_MODIFIES',
-        'RISQUES_V2_SERVICE_MODIFIES',
-      ]),
+      this.adaptateurJournal.evenementsDuService(
+        this.hache(service.id),
+        [
+          'COLLABORATIF_SERVICE_MODIFIE',
+          'COMPLETUDE_SERVICE_MODIFIEE',
+          'RISQUES_SERVICE_MODIFIES',
+          'RISQUES_V2_SERVICE_MODIFIES',
+        ],
+        ['detailMesures', 'detailIndiceCyber']
+      ),
     ]);
 
     const evenementsDeType = (typeVoulu: string) =>
@@ -58,6 +64,10 @@ export class ServiceFilActivite {
       ...this.homologations(service),
       ...activitesDesContributeurs(
         evenementsDeType('COLLABORATIF_SERVICE_MODIFIE'),
+        nomsParIdHache
+      ),
+      ...activitesDeLaDescription(
+        evenementsDeType('COMPLETUDE_SERVICE_MODIFIEE'),
         nomsParIdHache
       ),
       ...activitesDesRisquesV1(

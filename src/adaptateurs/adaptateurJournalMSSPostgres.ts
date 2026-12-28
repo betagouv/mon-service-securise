@@ -71,16 +71,17 @@ export class AdaptateurJournalMSSPostgres implements AdaptateurJournalMSS {
 
   async evenementsDuService(
     idServiceHache: string,
-    types: string[]
+    types: string[],
+    clesExclues: string[] = []
   ): Promise<EvenementJournal[]> {
     const { rows } = await this.knex.raw(
       `
-        SELECT type, date, donnees
+        SELECT type, date, donnees - :clesExclues::text[] AS donnees
         FROM journal_mss.evenements
         WHERE donnees ->> 'idService' = :idServiceHache
           AND type = ANY(:types)
       `,
-      { idServiceHache, types }
+      { idServiceHache, types, clesExclues }
     );
 
     return rows;

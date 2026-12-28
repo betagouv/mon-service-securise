@@ -403,5 +403,22 @@ describe("L'adaptateur Postgres du Journal MSS", () => {
         'TYPE_B',
       ]);
     });
+
+    it('écarte les clés de données dont on ne veut pas', async () => {
+      const journalMSS = new AdaptateurJournalMSSPostgres(trx);
+      const evenement = unEvenement('TYPE_A', 'S1', '2026-05-18T08:00:00.000Z');
+      await trx('journal_mss.evenements').insert({
+        ...evenement,
+        donnees: { idService: 'S1', utile: 1, lourd: [1, 2], detail: [3] },
+      });
+
+      const [{ donnees }] = await journalMSS.evenementsDuService(
+        'S1',
+        ['TYPE_A'],
+        ['lourd', 'detail']
+      );
+
+      expect(donnees).toEqual({ idService: 'S1', utile: 1 });
+    });
   });
 });
