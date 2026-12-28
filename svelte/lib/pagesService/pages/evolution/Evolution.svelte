@@ -8,7 +8,7 @@
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
-  import { evolutionAPI } from './evolution.api';
+  import * as api from './evolution.api';
   import type { EvolutionService, Periode } from './evolution.types';
   import { depuis, periodeParDefaut } from './periode';
 
@@ -27,7 +27,7 @@
   let periodeChoisie: Periode | undefined = $state();
 
   onMount(async () => {
-    evolution = await evolutionAPI.lis(idService);
+    evolution = await api.lisEvolution(idService);
   });
 </script>
 
