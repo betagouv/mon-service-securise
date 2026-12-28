@@ -14,6 +14,11 @@ class EvenementNouvelleHomologationCreee extends Evenement {
       'NOUVELLE_HOMOLOGATION_CREEE',
       {
         idService: adaptateurChiffrement.hacheSha256(donnees.idService),
+        ...(donnees.idUtilisateur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(
+            donnees.idUtilisateur
+          ),
+        }),
         dateHomologation: donnees.dateHomologation,
         dureeHomologationMois: donnees.dureeHomologationMois,
         ...(donnees.refusee && { refusee: true }),

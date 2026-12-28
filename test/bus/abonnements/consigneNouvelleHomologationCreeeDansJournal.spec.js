@@ -33,6 +33,24 @@ describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un d
     expect(evenementRecu.type).to.be('NOUVELLE_HOMOLOGATION_CREEE');
   });
 
+  it("consigne l'utilisateur à l'origine de l'homologation", async () => {
+    let evenementRecu = {};
+    adaptateurJournal.consigneEvenement = async (evenement) => {
+      evenementRecu = evenement;
+    };
+
+    await consigneNouvelleHomologationCreeeDansJournal({
+      adaptateurJournal,
+      referentiel,
+    })({
+      idService: '123',
+      idUtilisateur: 'U1',
+      dossier: unDossier(referentiel).quiEstComplet().quiEstActif().construis(),
+    });
+
+    expect(evenementRecu.donnees.idUtilisateur).to.be.ok();
+  });
+
   it('peut consigner un événement de "nouvelle homologation `importee`"', async () => {
     let evenementRecu = {};
     adaptateurJournal.consigneEvenement = async (evenement) => {

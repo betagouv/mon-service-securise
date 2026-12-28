@@ -113,7 +113,7 @@ const inventaire: Record<
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementNouvelleHomologationCreee.js': {
-    occurrences: 1,
+    occurrences: 2,
     couvertPar: 'migreLesEvenementsDuJournal',
   },
   'src/modeles/journalMSS/evenementProfilUtilisateurModifie.js': {
