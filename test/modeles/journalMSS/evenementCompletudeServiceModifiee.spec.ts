@@ -35,6 +35,16 @@ describe('Un événement de complétude modifiée', () => {
       expect(evenement.donnees.idService).toBe('ABC');
     });
 
+    it("chiffre l'identifiant de l'utilisateur à l'origine de la modification", () => {
+      const evenement = unEvenementSurV1()
+        .aLInitiativeDe('def')
+        .quiChiffreAvec(hacheEnMajuscules)
+        .construis()
+        .toJSON();
+
+      expect(evenement.donnees.idUtilisateur).toBe('DEF');
+    });
+
     it('complète avec le niveau de sécurité minimal', () => {
       const referentiel = creeReferentielVide();
       const service = unService()
