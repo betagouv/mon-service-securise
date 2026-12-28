@@ -31,6 +31,10 @@ import {
   appliqueFiltreParPriorite,
   rechercheParPriorite,
 } from './rechercheParPriorite.store';
+import {
+  appliqueFiltreEcheanceDepassee,
+  rechercheEcheanceDepassee,
+} from './rechercheParEcheance.store';
 import type { PrioriteMesure } from '../../ui/types';
 import {
   appliqueFiltreMesMesures,
@@ -68,6 +72,7 @@ const construisFiltres = (
   referentiels: IdReferentiel[],
   avancement: 'statutADefinir' | 'enAction' | 'traite' | 'toutes',
   uniquementMesMesures: boolean,
+  uniquementEcheanceDepassee: boolean,
   thematiques: IdThematique[],
   partiesResponsables: PartieResponsable[],
   referentielsExternes: ReferentielExterne[],
@@ -112,6 +117,8 @@ const construisFiltres = (
     );
   }
 
+  if (uniquementEcheanceDepassee) filtres.push(appliqueFiltreEcheanceDepassee);
+
   if (partiesResponsables.length > 0)
     filtres.push((mesure: MesureSpecifique | MesureGenerale) =>
       appliqueFiltrePartieResponsable(mesure, partiesResponsables)
@@ -138,6 +145,7 @@ const predicats = derived<
     typeof rechercheParReferentiel,
     typeof rechercheParAvancement,
     typeof rechercheMesMesures,
+    typeof rechercheEcheanceDepassee,
     typeof rechercheParThematique,
     typeof rechercheParPartieResponsable,
     typeof rechercheParReferentielExterne,
@@ -153,6 +161,7 @@ const predicats = derived<
     rechercheParReferentiel,
     rechercheParAvancement,
     rechercheMesMesures,
+    rechercheEcheanceDepassee,
     rechercheParThematique,
     rechercheParPartieResponsable,
     rechercheParReferentielExterne,
@@ -166,6 +175,7 @@ const predicats = derived<
     $rechercheParReferentiel,
     $rechercheParAvancement,
     $rechercheMesMesures,
+    $rechercheEcheanceDepassee,
     $rechercheParThematique,
     $rechercheParPartieResponsable,
     $rechercheParReferentielExterne,
@@ -179,6 +189,7 @@ const predicats = derived<
       $rechercheParReferentiel,
       $rechercheParAvancement,
       $rechercheMesMesures,
+      $rechercheEcheanceDepassee,
       $rechercheParThematique,
       $rechercheParPartieResponsable,
       $rechercheParReferentielExterne,
@@ -193,6 +204,7 @@ const predicats = derived<
         $rechercheParReferentiel,
         avancementDeSimulation,
         $rechercheMesMesures,
+        $rechercheEcheanceDepassee,
         $rechercheParThematique,
         $rechercheParPartieResponsable,
         $rechercheParReferentielExterne,

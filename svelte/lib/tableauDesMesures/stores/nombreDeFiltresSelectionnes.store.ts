@@ -4,6 +4,7 @@ import { rechercheParThematique } from './rechercheParThematique.store';
 import { rechercheParReferentiel } from './rechercheParReferentiel.store';
 import { rechercheParReferentielExterne } from './rechercheParReferentielExterne.store';
 import { rechercheParPriorite } from './rechercheParPriorite.store';
+import { rechercheEcheanceDepassee } from './rechercheParEcheance.store';
 import { rechercheMesMesures } from './rechercheMesMesures.store';
 import { rechercheParPartieResponsable } from './rechercheParPartieResponsable.store';
 import { rechercheParTags } from './rechercheParTags.store';
@@ -15,6 +16,7 @@ type NombreDeFiltresSelectionnes = {
   referentiels: number;
   referentielsExternes: number;
   priorites: number;
+  echeance: number;
   attribution: number;
   total: number;
 };
@@ -26,6 +28,7 @@ export const nombreDeFiltresSelectionnes = derived(
     rechercheParReferentiel,
     rechercheParReferentielExterne,
     rechercheParPriorite,
+    rechercheEcheanceDepassee,
     rechercheMesMesures,
     rechercheParPartieResponsable,
     rechercheParTags,
@@ -36,6 +39,7 @@ export const nombreDeFiltresSelectionnes = derived(
     $referentiels,
     $referentielsExternes,
     $priorites,
+    $echeanceDepassee,
     $mesMesures,
     $partiesResponsables,
     $tags,
@@ -47,6 +51,7 @@ export const nombreDeFiltresSelectionnes = derived(
       referentiels: $referentiels.length,
       referentielsExternes: $referentielsExternes.length,
       priorites: $priorites.length,
+      echeance: Number($echeanceDepassee),
       attribution: Number($mesMesures) + $partiesResponsables.length,
     };
     const total = Object.values(parGroupe).reduce((a, b) => a + b, 0);
