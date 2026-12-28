@@ -140,13 +140,13 @@ describe("Le service d'évolution d'un service", () => {
     });
   });
 
-  describe('concernant les débuts de période', () => {
+  describe('concernant les jalons', () => {
     const referentiel = creeReferentiel();
 
     const unDossierHomologueLe = (date: string) =>
       unDossier(referentiel).quiEstComplet().avecDecision(date, 'unAn');
 
-    const debutsDePeriodeLe = async (
+    const jalonsLe = async (
       maintenant: string,
       dossiers: Partial<DonneesDossier>[] = []
     ) => {
@@ -154,11 +154,11 @@ describe("Le service d'évolution d'un service", () => {
         .avecId(idService)
         .avecDossiers(dossiers)
         .construis();
-      const { debutsDePeriode } = await new ServiceEvolutionService({
+      const { jalons } = await new ServiceEvolutionService({
         depotDonnees,
         adaptateurHorloge: { maintenant: () => new Date(maintenant) },
       }).evolution(service);
-      return debutsDePeriode;
+      return jalons;
     };
 
     it('fait débuter la création au premier indice connu', async () => {
@@ -167,19 +167,19 @@ describe("Le service d'évolution d'un service", () => {
         unPoint('2026-02-10', 2, 2.5),
       ];
 
-      const { creation } = await debutsDePeriodeLe('2026-03-15');
+      const { creation } = await jalonsLe('2026-03-15');
 
       expect(creation).toBe('2026-01-10');
     });
 
     it("fait débuter la création à la date du jour si le service n'a pas d'historique", async () => {
-      const { creation } = await debutsDePeriodeLe('2026-03-15');
+      const { creation } = await jalonsLe('2026-03-15');
 
       expect(creation).toBe('2026-03-15');
     });
 
     it("fournit la date d'homologation du dossier actif", async () => {
-      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+      const { derniereHomologation } = await jalonsLe('2026-03-15', [
         unDossierHomologueLe('2026-02-01').donnees,
       ]);
 
@@ -187,7 +187,7 @@ describe("Le service d'évolution d'un service", () => {
     });
 
     it("fournit la date d'homologation même si elle a expiré", async () => {
-      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+      const { derniereHomologation } = await jalonsLe('2026-03-15', [
         unDossierHomologueLe('2024-02-01').donnees,
       ]);
 
@@ -195,7 +195,7 @@ describe("Le service d'évolution d'un service", () => {
     });
 
     it("ne fournit pas de date d'homologation si aucun dossier n'est actif", async () => {
-      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+      const { derniereHomologation } = await jalonsLe('2026-03-15', [
         unDossierHomologueLe('2026-02-01').quiEstNonFinalise().donnees,
       ]);
 
@@ -203,7 +203,7 @@ describe("Le service d'évolution d'un service", () => {
     });
 
     it("ne fournit pas une date d'homologation dans le futur", async () => {
-      const { derniereHomologation } = await debutsDePeriodeLe('2026-03-15', [
+      const { derniereHomologation } = await jalonsLe('2026-03-15', [
         unDossierHomologueLe('2026-04-01').donnees,
       ]);
 
@@ -258,34 +258,32 @@ describe("Le service d'évolution d'un service", () => {
     });
 
     it('fait débuter la création aux premiers statuts connus', async () => {
-      const { enDebutDePeriode } = await statutsDesMesures();
+      const { parJalon } = await statutsDesMesures();
 
-      expect(enDebutDePeriode).toEqual({
+      expect(parJalon).toEqual({
         creation: { date: '2026-01-10', statuts: desStatuts(1) },
       });
     });
 
     it("retient les derniers statuts connus le jour de l'homologation", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+      const { parJalon } = await statutsDesMesures('2026-02-20');
 
-      expect(enDebutDePeriode.derniereHomologation).toEqual({
+      expect(parJalon.derniereHomologation).toEqual({
         date: '2026-02-20',
         statuts: desStatuts(2),
       });
     });
 
     it("inclut les changements survenus le jour même de l'homologation", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-10');
+      const { parJalon } = await statutsDesMesures('2026-02-10');
 
-      expect(enDebutDePeriode.derniereHomologation?.statuts).toEqual(
-        desStatuts(2)
-      );
+      expect(parJalon.derniereHomologation?.statuts).toEqual(desStatuts(2));
     });
 
     it("retient les premiers statuts connus, avec leur date, si l'homologation est antérieure à l'historique", async () => {
-      const { enDebutDePeriode } = await statutsDesMesures('2025-12-01');
+      const { parJalon } = await statutsDesMesures('2025-12-01');
 
-      expect(enDebutDePeriode.derniereHomologation).toEqual({
+      expect(parJalon.derniereHomologation).toEqual({
         date: '2026-01-10',
         statuts: desStatuts(1),
       });
@@ -294,10 +292,10 @@ describe("Le service d'évolution d'un service", () => {
     it("retient les statuts actuels, à la date du jour, si le service n'a pas d'historique", async () => {
       historique = [];
 
-      const { enDebutDePeriode } = await statutsDesMesures('2026-02-20');
+      const { parJalon } = await statutsDesMesures('2026-02-20');
 
       const aujourdhui = { date: '2026-03-15', statuts: statutsActuels };
-      expect(enDebutDePeriode).toEqual({
+      expect(parJalon).toEqual({
         creation: aujourdhui,
         derniereHomologation: aujourdhui,
       });

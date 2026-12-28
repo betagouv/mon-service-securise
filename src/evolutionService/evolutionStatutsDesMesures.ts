@@ -2,7 +2,7 @@ import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 import { enJour } from '../utilitaires/date.js';
 import {
-  DebutsDePeriode,
+  JalonsDuService,
   StatutsDates,
   StatutsDesMesures,
 } from './serviceEvolutionService.types.js';
@@ -10,7 +10,7 @@ import {
 export const evolutionStatutsDesMesures = (
   service: Service,
   historique: PointEvolutionIndiceCyber[],
-  { derniereHomologation }: DebutsDePeriode,
+  { derniereHomologation }: JalonsDuService,
   maintenant: Date
 ): StatutsDesMesures => {
   const actuels = service
@@ -34,7 +34,7 @@ export const evolutionStatutsDesMesures = (
 
   return {
     actuels,
-    enDebutDePeriode: {
+    parJalon: {
       creation: premiersStatutsConnus,
       ...(derniereHomologation && {
         derniereHomologation: statutsLe(derniereHomologation),

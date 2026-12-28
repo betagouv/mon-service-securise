@@ -1,7 +1,7 @@
 import { DepotDonnees } from '../depotDonnees.interface.js';
 import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
 import Service from '../modeles/service.js';
-import { debutsDePeriodeDuService } from './debutsDePeriode.js';
+import { jalonsDuService } from './jalonsDuService.js';
 import { evolutionIndiceCyber } from './evolutionIndiceCyber.js';
 import { evolutionStatutsDesMesures } from './evolutionStatutsDesMesures.js';
 import { EvolutionService } from './serviceEvolutionService.types.js';
@@ -26,18 +26,14 @@ export class ServiceEvolutionService {
     const historique = await this.depotDonnees.lisEvolutionsIndiceCyber(
       service.id
     );
-    const debutsDePeriode = debutsDePeriodeDuService(
-      service,
-      historique,
-      maintenant
-    );
+    const jalons = jalonsDuService(service, historique, maintenant);
 
     return {
-      debutsDePeriode,
+      jalons,
       statutsDesMesures: evolutionStatutsDesMesures(
         service,
         historique,
-        debutsDePeriode,
+        jalons,
         maintenant
       ),
       indiceCyber: evolutionIndiceCyber(service, historique, maintenant),

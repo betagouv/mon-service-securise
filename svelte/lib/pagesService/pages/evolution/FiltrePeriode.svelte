@@ -1,15 +1,15 @@
 <script lang="ts">
   import { formateDateCourte } from '../../../ui/formatDate';
-  import type { DebutsDePeriode, Periode } from './evolution.types';
+  import type { JalonsDuService, Jalon } from './evolution.types';
 
   interface Props {
-    debutsDePeriode: DebutsDePeriode;
-    periode: Periode;
+    jalons: JalonsDuService;
+    jalon: Jalon;
     debut: string;
-    onPeriodeChoisie: (periode: Periode) => void;
+    onJalonChoisi: (jalon: Jalon) => void;
   }
 
-  let { debutsDePeriode, periode, debut, onPeriodeChoisie }: Props = $props();
+  let { jalons, jalon, debut, onJalonChoisi }: Props = $props();
 
   const options = $derived([
     {
@@ -17,7 +17,7 @@
       name: 'periode',
       value: 'derniereHomologation',
       label: 'Depuis la dernière homologation',
-      disabled: !debutsDePeriode.derniereHomologation,
+      disabled: !jalons.derniereHomologation,
     },
     {
       id: 'periode-creation',
@@ -34,8 +34,8 @@
     size="sm"
     legend="Sélectionnez une période"
     elements={options}
-    value={periode}
-    onvaluechanged={(e: CustomEvent<Periode>) => onPeriodeChoisie(e.detail)}
+    value={jalon}
+    onvaluechanged={(e: CustomEvent<Jalon>) => onJalonChoisi(e.detail)}
   ></dsfr-segmented>
   <p class="dates">
     <lab-anssi-icone nom="calendar-event-line" taille="sm"></lab-anssi-icone>
