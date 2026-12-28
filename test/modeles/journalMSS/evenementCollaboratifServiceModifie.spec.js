@@ -25,6 +25,19 @@ describe("Un événement de modification du collaboratif d'un service", () => {
     expect(id).to.be('DUPONT');
   });
 
+  it("chiffre l'identifiant de l'utilisateur à l'origine de la modification", () => {
+    const evenement = new EvenementCollaboratifServiceModifie(
+      {
+        idService: 'abc',
+        idUtilisateur: 'durand',
+        autorisations: [{ idUtilisateur: 'dupont', droit: PROPRIETAIRE }],
+      },
+      { adaptateurChiffrement: hacheEnMajuscules }
+    );
+
+    expect(evenement.donnees.idUtilisateur).to.be('DURAND');
+  });
+
   it('sait se convertir en JSON', () => {
     expect(unEvenement().toJSON()).to.eql({
       type: 'COLLABORATIF_SERVICE_MODIFIE',

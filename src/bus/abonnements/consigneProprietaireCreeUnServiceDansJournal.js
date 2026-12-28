@@ -18,6 +18,7 @@ function consigneProprietaireCreeUnServiceDansJournal({ adaptateurJournal }) {
 
     const nouveauProprietaire = new EvenementCollaboratifServiceModifie({
       idService: service.id,
+      idUtilisateur: utilisateur.id,
       autorisations: [{ idUtilisateur: utilisateur.id, droit: PROPRIETAIRE }],
     });
 

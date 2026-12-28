@@ -31,6 +31,7 @@ import { Autorisation } from '../../src/modeles/autorisations/autorisation.ts';
 import { Permissions } from '../../src/modeles/autorisations/gestionDroits.ts';
 import { EvenementRoleUtilisateurAdministreAttribue } from '../../src/bus/evenementRoleUtilisateurAdministreAttribue.js';
 import { EvenementAccesUtilisateurAdministreRetires } from '../../src/bus/evenementAccesUtilisateurAdministreRetires.js';
+import { EvenementAutorisationsServiceModifiees } from '../../src/bus/evenementAutorisationsServiceModifiees.ts';
 import { EvenementAdminNommeSurOrganisation } from '../../src/bus/evenementAdminNommeSurOrganisation.ts';
 import { EvenementAdminRetireDeOrganisation } from '../../src/bus/evenementAdminRetireDeOrganisation.ts';
 import { AdaptateurEnvironnement } from '../../src/adaptateurs/adaptateurEnvironnement.interface.ts';
@@ -123,6 +124,18 @@ describe("Le service de gestion des admins d'organisation", () => {
         await depotComplet.autorisationsDuService(idService);
       const [admin] = autorisationsDuService;
       expect(admin.idUtilisateur).toBe(idAdmin);
+    });
+
+    it('ne désigne aucun acteur, car le rattachement est fait par le système', async () => {
+      const administrationOrganisations = leServiceDAdministrationDesOrgas();
+
+      await administrationOrganisations.rattacheLesAdministrateursDe(unService);
+
+      const evenements: EvenementAutorisationsServiceModifiees[] =
+        busEvenements.recupereEvenements(
+          EvenementAutorisationsServiceModifiees
+        );
+      expect(evenements.map((e) => e.idActeur)).toEqual([undefined, undefined]);
     });
 
     it("élève les droits au rôle d'admin si l'admin est un contributeur existant", async () => {
@@ -933,6 +946,26 @@ describe("Le service de gestion des admins d'organisation", () => {
         expect(autorisationAJour.resumeNiveauDroit()).toBe(role);
       }
     );
+
+    it("désigne l'admin comme acteur de chaque autorisation modifiée ou créée", async () => {
+      await service.attribueRoleAUtilisateurAdministre(
+        idAdmin,
+        idU1,
+        Autorisation.RESUME_NIVEAU_DROIT.PROPRIETAIRE,
+        [idS1, idS2]
+      );
+
+      const evenements: EvenementAutorisationsServiceModifiees[] =
+        busEvenements.recupereEvenements(
+          EvenementAutorisationsServiceModifiees
+        );
+      expect(
+        evenements.map(({ idService: id, idActeur }) => ({ id, idActeur }))
+      ).toEqual([
+        { id: idS1, idActeur: idAdmin },
+        { id: idS2, idActeur: idAdmin },
+      ]);
+    });
 
     it('publie un évènement de rôle utilisateur administré attribué sur le bus', async () => {
       await service.attribueRoleAUtilisateurAdministre(

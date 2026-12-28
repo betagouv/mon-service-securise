@@ -29,6 +29,22 @@ describe("L'abonnement qui consigne (dans le journal MSS) le lien entre un propr
     expect(autorisations[0].droit).to.be('PROPRIETAIRE');
   });
 
+  it("consigne le créateur du service comme auteur de l'événement", async () => {
+    let evenementRecu = {};
+    adaptateurJournal.consigneEvenement = async (evenement) => {
+      evenementRecu = evenement;
+    };
+
+    await consigneProprietaireCreeUnServiceDansJournal({ adaptateurJournal })({
+      service: unService().avecId('123').construis(),
+      utilisateur: unUtilisateur().avecId('ABC').construis(),
+    });
+
+    const { idUtilisateur, autorisations } = evenementRecu.donnees;
+    expect(idUtilisateur).to.be.ok();
+    expect(idUtilisateur).to.be(autorisations[0].idUtilisateur);
+  });
+
   it("lève une exception s'il ne reçoit pas de service", async () => {
     try {
       await consigneProprietaireCreeUnServiceDansJournal({ adaptateurJournal })(

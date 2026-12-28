@@ -472,8 +472,13 @@ describe("L'ajout d'un contributeur sur des services", () => {
 
   it("demande au dépôt de données d'ajouter les autorisations", async () => {
     const autorisations = [];
-    depotDonnees.ajouteContributeurAuService = async (nouvelleAutorisation) => {
+    const acteurs = [];
+    depotDonnees.ajouteContributeurAuService = async (
+      nouvelleAutorisation,
+      idActeur
+    ) => {
       autorisations.push(nouvelleAutorisation);
+      acteurs.push(idActeur);
     };
 
     await ajoutContributeurSurServices({
@@ -485,7 +490,7 @@ describe("L'ajout d'un contributeur sur des services", () => {
       'jean.dupont@mail.fr',
       [leService('123'), leService('888')],
       tousDroitsEnEcriture(),
-      unEmetteur()
+      unEmetteur('456')
     );
 
     expect(autorisations.length).to.be(2);
@@ -496,6 +501,7 @@ describe("L'ajout d'un contributeur sur des services", () => {
     expect(a2.estProprietaire).to.be(false);
     expect(a2.idUtilisateur).to.be('999');
     expect(a2.idService).to.be('888');
+    expect(acteurs).to.eql(['456', '456']);
   });
 
   it('sait ajouter un contributeur en tant que « Propriétaire »', async () => {

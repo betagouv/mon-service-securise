@@ -177,6 +177,7 @@ class MigrationHash {
           case 'COLLABORATIF_SERVICE_MODIFIE':
             nouvellesDonnees = {
               ...donnees,
+              idUtilisateur: fonctionDeMigration(donnees.idUtilisateur),
               idService: fonctionDeMigration(donnees.idService),
               autorisations: donnees.autorisations.map((a) => ({
                 ...a,

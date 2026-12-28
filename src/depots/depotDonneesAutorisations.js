@@ -53,12 +53,13 @@ const creeDepot = (config = {}) => {
       .autorisation(id)
       .then((a) => (a ? FabriqueAutorisation.fabrique(a) : undefined));
 
-  const publieAutorisationsDuService = async (idService) => {
+  const publieAutorisationsDuService = async (idService, idActeur) => {
     const donneesFraiches =
       await adaptateurPersistance.autorisationsDuService(idService);
 
     const evenement = new EvenementAutorisationsServiceModifiees({
       idService,
+      idActeur,
       autorisations: donneesFraiches
         .map(FabriqueAutorisation.fabrique)
         .map((a) => ({
@@ -70,11 +71,11 @@ const creeDepot = (config = {}) => {
     await busEvenements.publie(evenement);
   };
 
-  const sauvegardeAutorisation = async (uneAutorisation) => {
+  const sauvegardeAutorisation = async (uneAutorisation, idActeur) => {
     const { id, ...donnees } = uneAutorisation.donneesAPersister();
     await adaptateurPersistance.sauvegardeAutorisation(id, donnees);
 
-    await publieAutorisationsDuService(uneAutorisation.idService);
+    await publieAutorisationsDuService(uneAutorisation.idService, idActeur);
   };
 
   const autorisationsDuService = async (id) => {
@@ -90,7 +91,10 @@ const creeDepot = (config = {}) => {
   const autorisationExiste = (...params) =>
     autorisationPour(...params).then((a) => !!a);
 
-  const ajouteContributeurAuService = async (nouvelleAutorisation) => {
+  const ajouteContributeurAuService = async (
+    nouvelleAutorisation,
+    idActeur
+  ) => {
     const verifieUtilisateurExiste = async (id) => {
       const existe = await depotUtilisateurs.utilisateurExiste(id);
       if (!existe)
@@ -126,7 +130,10 @@ const creeDepot = (config = {}) => {
       nouvelleAutorisation.donneesAPersister()
     );
 
-    await publieAutorisationsDuService(nouvelleAutorisation.idService);
+    await publieAutorisationsDuService(
+      nouvelleAutorisation.idService,
+      idActeur
+    );
   };
 
   const supprimeContributeur = async (
@@ -162,7 +169,7 @@ const creeDepot = (config = {}) => {
     await verifieSuppressionPermise();
     await adaptateurPersistance.supprimeAutorisation(idContributeur, idService);
     await depotServices.supprimeContributeur(idService, idContributeur);
-    await publieAutorisationsDuService(idService);
+    await publieAutorisationsDuService(idService, idUtilisateurCourant);
   };
 
   const supprimeContributeurParSysteme = async (idContributeur, idService) => {
