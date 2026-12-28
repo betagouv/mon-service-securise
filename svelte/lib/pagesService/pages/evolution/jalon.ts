@@ -7,7 +7,7 @@ import type {
 export const jalonParDefaut = (jalons: JalonsDuService): Jalon =>
   jalons.derniereHomologation ? 'derniereHomologation' : 'creation';
 
-export const depuis = (evolution: IndiceCyberMensuel[], debut: string) => {
-  const moisDeDebut = debut.slice(0, 'AAAA-MM'.length);
+export const depuis = (evolution: IndiceCyberMensuel[], debut: Date) => {
+  const moisDeDebut = debut.toISOString().slice(0, 'AAAA-MM'.length);
   return evolution.filter(({ mois }) => mois >= moisDeDebut);
 };
