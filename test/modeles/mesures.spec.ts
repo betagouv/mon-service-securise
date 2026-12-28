@@ -315,6 +315,47 @@ describe('Les mesures liées à un service', () => {
     });
   });
 
+  describe("sur demande des mesures du plan d'action", () => {
+    it('fournissent les générales applicables, même non saisies, et les spécifiques', () => {
+      const idSpecifique = unUUID('S');
+      const referentiel = creeReferentiel(
+        donneesReferentielDeTest({
+          mesures: { mesure1: {}, mesure2: {} },
+          categoriesMesures: { categorie1: 'Catégorie 1' },
+          prioritesMesures: { p1: {} },
+        })
+      );
+      const mesures = new Mesures(
+        {
+          mesuresGenerales: [
+            {
+              id: 'mesure1',
+              statut: 'enCours',
+              priorite: 'p1',
+              echeance: '2026-03-14',
+            },
+          ],
+          mesuresSpecifiques: mesuresSpecifiquesDeTest([
+            { id: idSpecifique, statut: 'fait', categorie: 'categorie1' },
+          ]),
+        },
+        referentiel,
+        mesuresPersonnaliseesDeTest({ mesure1: {}, mesure2: {} })
+      );
+
+      expect(mesures.duPlanAction()).toEqual([
+        {
+          idMesure: 'mesure1',
+          statut: 'enCours',
+          priorite: 'p1',
+          echeance: new Date('2026-03-14'),
+        },
+        { idMesure: 'mesure2' },
+        { idMesure: idSpecifique, statut: 'fait' },
+      ]);
+    });
+  });
+
   describe('sur demande des mesures enrichies', () => {
     let referentiel: Referentiel;
 

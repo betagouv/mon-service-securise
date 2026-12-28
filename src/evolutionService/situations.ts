@@ -1,9 +1,12 @@
+import ActiviteMesure from '../modeles/activiteMesure.js';
 import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 import { enJour } from '../utilitaires/date.js';
+import { decompteDesMesuresPlanAction } from './mesuresPlanAction.js';
 import {
   JalonsDuService,
   Situation,
+  SituationHistorisee,
   Situations,
 } from './serviceEvolutionService.types.js';
 
@@ -12,14 +15,17 @@ const enSituation = ({
   indiceCyber,
   indiceCyberPersonnalise,
   mesuresParStatut,
-}: PointEvolutionIndiceCyber): Situation => ({
+}: PointEvolutionIndiceCyber): SituationHistorisee => ({
   date: enJour(date),
   indiceCyber: indiceCyber.total,
   indiceCyberPersonnalise: indiceCyberPersonnalise.total,
   statuts: mesuresParStatut,
 });
 
-const situationActuelle = (service: Service, maintenant: Date): Situation =>
+const situationActuelle = (
+  service: Service,
+  maintenant: Date
+): SituationHistorisee =>
   enSituation({
     date: maintenant,
     indiceCyber: service.indiceCyber(),
@@ -32,6 +38,7 @@ const situationActuelle = (service: Service, maintenant: Date): Situation =>
 export const situationsDuService = (
   service: Service,
   historique: PointEvolutionIndiceCyber[],
+  activites: ActiviteMesure[],
   { derniereHomologation }: JalonsDuService,
   maintenant: Date
 ): Situations => {
@@ -39,19 +46,25 @@ export const situationsDuService = (
   const situationsConnues = historique.map(enSituation);
   const premiereConnue = situationsConnues[0] ?? actuelle;
 
-  const situationLe = (jour: string): Situation => {
+  const situationLe = (jour: string): SituationHistorisee => {
     const derniereConnue = situationsConnues.findLast(
       ({ date }) => date <= jour
     );
     return derniereConnue ? { ...derniereConnue, date: jour } : premiereConnue;
   };
 
+  const decompteLe = decompteDesMesuresPlanAction(service, activites);
+  const avecDecompte = (situation: SituationHistorisee): Situation => ({
+    ...situation,
+    ...decompteLe(situation.date),
+  });
+
   return {
-    actuelle,
+    actuelle: avecDecompte(actuelle),
     parJalon: {
-      creation: premiereConnue,
+      creation: avecDecompte(premiereConnue),
       ...(derniereHomologation && {
-        derniereHomologation: situationLe(derniereHomologation),
+        derniereHomologation: avecDecompte(situationLe(derniereHomologation)),
       }),
     },
   };

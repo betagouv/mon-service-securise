@@ -23,14 +23,21 @@ export class ServiceEvolutionService {
 
   async evolution(service: Service): Promise<EvolutionService> {
     const maintenant = this.adaptateurHorloge.maintenant();
-    const historique = await this.depotDonnees.lisEvolutionsIndiceCyber(
-      service.id
-    );
+    const [historique, activites] = await Promise.all([
+      this.depotDonnees.lisEvolutionsIndiceCyber(service.id),
+      this.depotDonnees.lisActivitesDuService(service.id),
+    ]);
     const jalons = jalonsDuService(service, historique, maintenant);
 
     return {
       jalons,
-      situations: situationsDuService(service, historique, jalons, maintenant),
+      situations: situationsDuService(
+        service,
+        historique,
+        activites,
+        jalons,
+        maintenant
+      ),
       indiceCyber: evolutionIndiceCyber(service, historique, maintenant),
     };
   }
