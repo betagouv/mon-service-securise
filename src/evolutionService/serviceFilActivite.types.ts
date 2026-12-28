@@ -2,6 +2,10 @@ import { IdMesure } from '../modeles/activiteMesure.js';
 import { Role } from '../modeles/autorisations/autorisation.js';
 import { Gravite } from '../moteurRisques/v2/graviteObjectifsVises.js';
 import { Vraisemblance } from '../moteurRisques/v2/vraisemblance/vraisemblance.types.js';
+import {
+  IdNiveauGravite,
+  IdVraisemblanceRisque,
+} from '../referentiel.types.js';
 
 export type ProprieteMesureSuivie =
   'statut' | 'priorite' | 'echeance' | 'responsable' | 'commentaire';
@@ -42,6 +46,16 @@ export type ChangementDeRisque =
       changement: 'vraisemblance';
       avant: Vraisemblance;
       apres: Vraisemblance;
+    }
+  | {
+      changement: 'gravite';
+      avant?: IdNiveauGravite;
+      apres?: IdNiveauGravite;
+    }
+  | {
+      changement: 'vraisemblance';
+      avant?: IdVraisemblanceRisque;
+      apres?: IdVraisemblanceRisque;
     };
 
 export type ActiviteDeRisque = ChangementDeRisque & {
