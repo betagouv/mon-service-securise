@@ -12,7 +12,9 @@ import { DonneesDossier } from '../../src/modeles/dossier.ts';
 import { DonneesMesureSpecifique } from '../../src/modeles/mesureSpecifique.ts';
 import Service from '../../src/modeles/service.ts';
 import Mesures from '../../src/modeles/mesures.ts';
+import Risques from '../../src/modeles/risques.ts';
 import { creeReferentiel } from '../../src/referentiel.ts';
+import { creeReferentielV2 } from '../../src/referentielV2.ts';
 import { UUID } from '../../src/typesBasiques.ts';
 import { unDossier } from '../constructeurs/constructeurDossier.ts';
 import {
@@ -421,6 +423,197 @@ describe("Le service du fil d'activité d'un service", () => {
         { avant: 'ECRITURE', apres: 'PROPRIETAIRE' },
         { avant: 'LECTURE', apres: 'ECRITURE' },
       ]);
+    });
+  });
+
+  describe('concernant les risques V1', () => {
+    const idRisque = unUUID('R');
+    const idAutreRisque = unUUID('Q');
+    const idGeneral = 'indisponibiliteService';
+    const intituleGeneral = referentiel.descriptionRisque(idGeneral);
+
+    const general = (niveaux: Record<string, unknown> = {}) => ({
+      id: idGeneral,
+      niveauGravite: 'minime',
+      niveauVraisemblance: 'vraisemblable',
+      ...niveaux,
+    });
+
+    const specifique = (
+      id: UUID = idRisque,
+      niveaux: Record<string, unknown> = {}
+    ) => ({ ...general(niveaux), id, categories: ['disponibilite'] });
+
+    const leServiceAvecRisques = () => {
+      const service = leServiceV1();
+      return Object.assign(service, {
+        risques: new Risques(
+          {
+            risquesSpecifiques: [
+              {
+                id: idRisque,
+                intitule: 'Un risque maison',
+                identifiantNumerique: 'RS1',
+                categories: ['disponibilite'],
+                niveauGravite: 'minime',
+                niveauVraisemblance: 'vraisemblable',
+              },
+            ],
+          },
+          referentiel
+        ),
+      });
+    };
+
+    const lesRisques = (
+      date: string,
+      {
+        risquesGeneraux = [],
+        risquesSpecifiques = [],
+      }: { risquesGeneraux?: unknown[]; risquesSpecifiques?: unknown[] },
+      idAuteur?: UUID
+    ): EvenementJournal => ({
+      type: 'RISQUES_SERVICE_MODIFIES',
+      date: new Date(date),
+      donnees: {
+        ...(idAuteur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idAuteur),
+        }),
+        risquesGeneraux,
+        risquesSpecifiques,
+      },
+    });
+
+    it("fournit la date, l'auteur, le risque et le changement", async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-01-01', {
+          risquesGeneraux: [general()],
+          risquesSpecifiques: [specifique()],
+        }),
+        lesRisques(
+          '2026-01-02',
+          {
+            risquesGeneraux: [general({ niveauGravite: 'grave' })],
+            risquesSpecifiques: [specifique()],
+          },
+          idCamille
+        ),
+      ];
+
+      expect(await leFil(leServiceAvecRisques())).toEqual([
+        {
+          categorie: 'risques',
+          date: '2026-01-02T00:00:00.000Z',
+          auteur: 'Camille Martin',
+          intitule: intituleGeneral,
+          changement: 'gravite',
+          avant: 'minime',
+          apres: 'grave',
+        },
+      ]);
+    });
+
+    it.each([
+      {
+        cas: "la première gravité d'un risque général",
+        avant: {},
+        apres: { risquesGeneraux: [general({ niveauVraisemblance: '' })] },
+        attendu: { changement: 'gravite', avant: undefined, apres: 'minime' },
+      },
+      {
+        cas: 'une vraisemblance renseignée après la gravité',
+        avant: { risquesGeneraux: [general({ niveauVraisemblance: '' })] },
+        apres: { risquesGeneraux: [general()] },
+        attendu: {
+          changement: 'vraisemblance',
+          avant: undefined,
+          apres: 'vraisemblable',
+        },
+      },
+      {
+        cas: "l'ajout d'un risque spécifique",
+        avant: {},
+        apres: { risquesSpecifiques: [specifique()] },
+        attendu: { changement: 'ajout', intitule: 'Un risque maison' },
+      },
+      {
+        cas: "la suppression d'un risque spécifique, sans son intitulé",
+        avant: { risquesSpecifiques: [specifique(idAutreRisque)] },
+        apres: {},
+        attendu: { changement: 'suppression', intitule: undefined },
+      },
+      {
+        cas: "un changement de gravité d'un risque spécifique",
+        avant: { risquesSpecifiques: [specifique()] },
+        apres: {
+          risquesSpecifiques: [
+            specifique(idRisque, { niveauGravite: 'critique' }),
+          ],
+        },
+        attendu: {
+          changement: 'gravite',
+          avant: 'minime',
+          apres: 'critique',
+          intitule: 'Un risque maison',
+        },
+      },
+    ])('signale $cas', async ({ avant, apres, attendu }) => {
+      evenementsDuJournal = [
+        lesRisques('2026-01-01', avant),
+        lesRisques('2026-01-02', apres),
+      ];
+
+      const activitesDuSecondEtat = (
+        await leFil(leServiceAvecRisques())
+      ).filter(({ date }) => date.startsWith('2026-01-02'));
+
+      expect(activitesDuSecondEtat).toHaveLength(1);
+      expect(activitesDuSecondEtat[0]).toMatchObject(attendu);
+    });
+
+    it('ignore un risque enregistré sans niveau, que le niveau soit vide ou absent', async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-01-01', {}),
+        lesRisques('2026-01-02', {
+          risquesGeneraux: [
+            general({ niveauGravite: '', niveauVraisemblance: '' }),
+          ],
+        }),
+        lesRisques('2026-01-03', { risquesGeneraux: [{ id: idGeneral }] }),
+      ];
+
+      expect(await leFil(leServiceAvecRisques())).toEqual([]);
+    });
+
+    it("n'affiche rien pour un premier état qui cumule plusieurs risques, car leurs dates sont inconnues", async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-01-01', {
+          risquesGeneraux: [general()],
+          risquesSpecifiques: [specifique()],
+        }),
+      ];
+
+      expect(await leFil(leServiceAvecRisques())).toEqual([]);
+    });
+
+    it("garde l'historique V1 d'un service migré en V2", async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-01-01', { risquesGeneraux: [general()] }),
+        lesRisques('2026-01-02', {
+          risquesGeneraux: [general({ niveauGravite: 'grave' })],
+        }),
+      ];
+      const serviceMigre = unServiceV2(creeReferentielV2())
+        .avecId(idService)
+        .construis();
+
+      const [activite] = await leFil(serviceMigre);
+
+      expect(activite).toMatchObject({
+        intitule: intituleGeneral,
+        avant: 'minime',
+        apres: 'grave',
+      });
     });
   });
 

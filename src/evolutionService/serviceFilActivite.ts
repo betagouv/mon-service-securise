@@ -6,6 +6,10 @@ import Service from '../modeles/service.js';
 import { UUID } from '../typesBasiques.js';
 import { activitesDesContributeurs } from './activitesDesContributeurs.js';
 import { activitesDesMesures } from './activitesDesMesures.js';
+import {
+  activitesDesRisquesV1,
+  intitulesDesRisquesV1,
+} from './activitesDesRisquesV1.js';
 import { activitesDesRisquesV2 } from './activitesDesRisquesV2.js';
 import {
   ActiviteDuService,
@@ -40,6 +44,7 @@ export class ServiceFilActivite {
       this.depotDonnees.lisActivitesDuService(service.id),
       this.adaptateurJournal.evenementsDuService(this.hache(service.id), [
         'COLLABORATIF_SERVICE_MODIFIE',
+        'RISQUES_SERVICE_MODIFIES',
         'RISQUES_V2_SERVICE_MODIFIES',
       ]),
     ]);
@@ -54,6 +59,11 @@ export class ServiceFilActivite {
       ...activitesDesContributeurs(
         evenementsDeType('COLLABORATIF_SERVICE_MODIFIE'),
         nomsParIdHache
+      ),
+      ...activitesDesRisquesV1(
+        evenementsDeType('RISQUES_SERVICE_MODIFIES'),
+        nomsParIdHache,
+        intitulesDesRisquesV1(service)
       ),
       ...activitesDesRisquesV2(
         evenementsDeType('RISQUES_V2_SERVICE_MODIFIES'),

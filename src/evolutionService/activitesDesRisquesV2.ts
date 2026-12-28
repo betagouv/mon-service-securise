@@ -1,11 +1,8 @@
 import { EvenementJournal } from '../adaptateurs/adaptateurJournalMSS.interface.js';
 import { Gravite } from '../moteurRisques/v2/graviteObjectifsVises.js';
 import { Vraisemblance } from '../moteurRisques/v2/vraisemblance/vraisemblance.types.js';
-import { auteurDe } from './auteurDuJournal.js';
-import {
-  ActiviteDeRisque,
-  ChangementDeRisque,
-} from './serviceFilActivite.types.js';
+import { activitesDesRisques } from './activitesDesRisques.js';
+import { ChangementDeRisque } from './serviceFilActivite.types.js';
 
 type RisqueGeneral = {
   id: string;
@@ -18,18 +15,6 @@ type RisqueSpecifique = {
   id: string;
   valeurGravite: Gravite;
   valeurVraisemblance: Vraisemblance;
-};
-
-type DonneesDesRisques = {
-  risquesGeneraux: RisqueGeneral[];
-  risquesSpecifiques: RisqueSpecifique[];
-};
-
-type ChangementIdentifie = ChangementDeRisque & { idRisque: string };
-
-const AUCUN_RISQUE: DonneesDesRisques = {
-  risquesGeneraux: [],
-  risquesSpecifiques: [],
 };
 
 const changementsDuRisqueGeneral = (
@@ -56,12 +41,9 @@ const changementsDuRisqueGeneral = (
 };
 
 const changementsDuRisqueSpecifique = (
-  avant?: RisqueSpecifique,
-  apres?: RisqueSpecifique
+  apres: RisqueSpecifique,
+  avant: RisqueSpecifique
 ): ChangementDeRisque[] => {
-  if (!avant) return [{ changement: 'ajout' }];
-  if (!apres) return [{ changement: 'suppression' }];
-
   const changements: ChangementDeRisque[] = [];
 
   if (avant.valeurGravite !== apres.valeurGravite)
@@ -81,67 +63,17 @@ const changementsDuRisqueSpecifique = (
   return changements;
 };
 
-const changementsEntre = (
-  avant: DonneesDesRisques,
-  apres: DonneesDesRisques
-): ChangementIdentifie[] => {
-  const generauxAvant = new Map(avant.risquesGeneraux.map((r) => [r.id, r]));
-  const specifiquesAvant = new Map(
-    avant.risquesSpecifiques.map((r) => [r.id, r])
-  );
-  const specifiquesApres = new Map(
-    apres.risquesSpecifiques.map((r) => [r.id, r])
-  );
-  const idsSpecifiques = new Set([
-    ...specifiquesAvant.keys(),
-    ...specifiquesApres.keys(),
-  ]);
-
-  return [
-    ...apres.risquesGeneraux.flatMap((risque) =>
-      changementsDuRisqueGeneral(risque, generauxAvant.get(risque.id)).map(
-        (changement) => ({ idRisque: risque.id, ...changement })
-      )
-    ),
-    ...[...idsSpecifiques].flatMap((idRisque) =>
-      changementsDuRisqueSpecifique(
-        specifiquesAvant.get(idRisque),
-        specifiquesApres.get(idRisque)
-      ).map((changement) => ({ idRisque, ...changement }))
-    ),
-  ];
-};
-
-const concerneUnSeulRisque = (changements: ChangementIdentifie[]) =>
-  new Set(changements.map(({ idRisque }) => idRisque)).size === 1;
-
 export const activitesDesRisquesV2 = (
   evenements: EvenementJournal[],
   nomsParIdHache: Map<string, string>,
   intitulesParId: Map<string, string>
-): ActiviteDeRisque[] => {
-  const chronologiques = evenements.toSorted((a, b) => +a.date - +b.date);
-  const etats = chronologiques.map(
-    ({ donnees }) => donnees as DonneesDesRisques
+) =>
+  activitesDesRisques<RisqueGeneral, RisqueSpecifique>(
+    evenements,
+    {
+      general: changementsDuRisqueGeneral,
+      specifique: changementsDuRisqueSpecifique,
+    },
+    nomsParIdHache,
+    intitulesParId
   );
-
-  return chronologiques.flatMap((evenement, index) => {
-    const estPremierEtat = index === 0;
-    const changements = changementsEntre(
-      estPremierEtat ? AUCUN_RISQUE : etats[index - 1],
-      etats[index]
-    );
-
-    // Chaque évènement naît d'une action sur un seul risque : un premier état
-    // qui en montre plusieurs contient des changements antérieurs au journal.
-    if (estPremierEtat && !concerneUnSeulRisque(changements)) return [];
-
-    return changements.map(({ idRisque, ...changement }) => ({
-      categorie: 'risques',
-      date: evenement.date.toISOString(),
-      auteur: auteurDe(evenement, nomsParIdHache),
-      intitule: intitulesParId.get(idRisque),
-      ...changement,
-    }));
-  });
-};
