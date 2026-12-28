@@ -7,6 +7,7 @@
   import CarteIndiceCyber from './CarteIndiceCyber.svelte';
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
+  import ChiffresCles from './ChiffresCles.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import * as api from './evolution.api';
   import type { EvolutionService, Jalon } from './evolution.types';
@@ -33,16 +34,18 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { jalons, indiceCyber, statutsDesMesures } = evolution}
-    {@const { actuels, parJalon } = statutsDesMesures}
+    {@const { jalons, indiceCyber, situations } = evolution}
+    {@const { actuelle, parJalon } = situations}
     {@const jalon = jalonChoisi ?? jalonParDefaut(jalons)}
     {@const debut = new Date(jalons[jalon] ?? jalons.creation)}
+    {@const auJalonInitial = parJalon[jalon] ?? parJalon.creation}
     <FiltrePeriode
       {jalons}
       {jalon}
       {debut}
       onJalonChoisi={(choix) => (jalonChoisi = choix)}
     />
+    <ChiffresCles debut={auJalonInitial} {actuelle} />
     <div class="indices-cyber">
       <CarteIndiceCyber evolution={depuis(indiceCyber, debut)} {noteMax} />
       <CarteRepartitionCategories
@@ -54,8 +57,8 @@
     </div>
     <CarteStatutsMesures
       libellesStatuts={statuts}
-      debut={parJalon[jalon] ?? parJalon.creation}
-      {actuels}
+      debut={auJalonInitial}
+      {actuelle}
     />
   {:else}
     <Loader />

@@ -3,7 +3,7 @@ import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
 import Service from '../modeles/service.js';
 import { jalonsDuService } from './jalonsDuService.js';
 import { evolutionIndiceCyber } from './evolutionIndiceCyber.js';
-import { evolutionStatutsDesMesures } from './evolutionStatutsDesMesures.js';
+import { situationsDuService } from './situations.js';
 import { EvolutionService } from './serviceEvolutionService.types.js';
 
 export class ServiceEvolutionService {
@@ -30,12 +30,7 @@ export class ServiceEvolutionService {
 
     return {
       jalons,
-      statutsDesMesures: evolutionStatutsDesMesures(
-        service,
-        historique,
-        jalons,
-        maintenant
-      ),
+      situations: situationsDuService(service, historique, jalons, maintenant),
       indiceCyber: evolutionIndiceCyber(service, historique, maintenant),
     };
   }
