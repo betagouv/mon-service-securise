@@ -6,6 +6,7 @@ import Service from '../modeles/service.js';
 import { UUID } from '../typesBasiques.js';
 import { activitesDesContributeurs } from './activitesDesContributeurs.js';
 import { activitesDesMesures } from './activitesDesMesures.js';
+import { activitesDesRisquesV2 } from './activitesDesRisquesV2.js';
 import {
   ActiviteDuService,
   ActiviteHomologation,
@@ -35,19 +36,29 @@ export class ServiceFilActivite {
   }
 
   async activites(service: Service): Promise<ActiviteDuService[]> {
-    const [activitesMesure, evenementsDesDroits] = await Promise.all([
+    const [activitesMesure, evenements] = await Promise.all([
       this.depotDonnees.lisActivitesDuService(service.id),
       this.adaptateurJournal.evenementsDuService(this.hache(service.id), [
         'COLLABORATIF_SERVICE_MODIFIE',
+        'RISQUES_V2_SERVICE_MODIFIES',
       ]),
     ]);
+
+    const evenementsDeType = (typeVoulu: string) =>
+      evenements.filter(({ type }) => type === typeVoulu);
+    const nomsParIdHache = this.nomsParIdHache(service);
 
     return [
       ...activitesDesMesures(service, activitesMesure),
       ...this.homologations(service),
       ...activitesDesContributeurs(
-        evenementsDesDroits,
-        this.nomsParIdHache(service)
+        evenementsDeType('COLLABORATIF_SERVICE_MODIFIE'),
+        nomsParIdHache
+      ),
+      ...activitesDesRisquesV2(
+        evenementsDeType('RISQUES_V2_SERVICE_MODIFIES'),
+        nomsParIdHache,
+        this.intitulesDesRisquesV2(service)
       ),
     ].sort((a, b) => b.date.localeCompare(a.date));
   }
@@ -63,6 +74,18 @@ export class ServiceFilActivite {
         contributeur.prenomNom(),
       ])
     );
+  }
+
+  private intitulesDesRisquesV2(service: Service) {
+    const { risques = [], risquesSpecifiques = [] } =
+      service.risquesV2?.toJSON() ?? {};
+
+    return new Map<string, string>([
+      ...risques.map(({ id, intitule }) => [id, intitule] as const),
+      ...risquesSpecifiques.map(
+        ({ id, intitule }) => [this.hache(id), intitule] as const
+      ),
+    ]);
   }
 
   private homologations(service: Service): ActiviteHomologation[] {

@@ -1,5 +1,7 @@
 import { IdMesure } from '../modeles/activiteMesure.js';
 import { Role } from '../modeles/autorisations/autorisation.js';
+import { Gravite } from '../moteurRisques/v2/graviteObjectifsVises.js';
+import { Vraisemblance } from '../moteurRisques/v2/vraisemblance/vraisemblance.types.js';
 
 export type ProprieteMesureSuivie =
   'statut' | 'priorite' | 'echeance' | 'responsable' | 'commentaire';
@@ -33,5 +35,24 @@ export type ActiviteDeContributeur = {
   apres?: Role;
 };
 
+export type ChangementDeRisque =
+  | { changement: 'ajout' | 'suppression' | 'desactivation' | 'reactivation' }
+  | { changement: 'gravite'; avant: Gravite; apres: Gravite }
+  | {
+      changement: 'vraisemblance';
+      avant: Vraisemblance;
+      apres: Vraisemblance;
+    };
+
+export type ActiviteDeRisque = ChangementDeRisque & {
+  categorie: 'risques';
+  date: string;
+  auteur?: string;
+  intitule?: string;
+};
+
 export type ActiviteDuService =
-  ActiviteDeMesure | ActiviteHomologation | ActiviteDeContributeur;
+  | ActiviteDeMesure
+  | ActiviteHomologation
+  | ActiviteDeContributeur
+  | ActiviteDeRisque;

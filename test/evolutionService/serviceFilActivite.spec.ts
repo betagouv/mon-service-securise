@@ -10,11 +10,15 @@ import ActiviteMesure, {
 } from '../../src/modeles/activiteMesure.ts';
 import { DonneesDossier } from '../../src/modeles/dossier.ts';
 import { DonneesMesureSpecifique } from '../../src/modeles/mesureSpecifique.ts';
+import Service from '../../src/modeles/service.ts';
 import Mesures from '../../src/modeles/mesures.ts';
 import { creeReferentiel } from '../../src/referentiel.ts';
 import { UUID } from '../../src/typesBasiques.ts';
 import { unDossier } from '../constructeurs/constructeurDossier.ts';
-import { unService } from '../constructeurs/constructeurService.js';
+import {
+  unService,
+  unServiceV2,
+} from '../constructeurs/constructeurService.js';
 import { unUtilisateur } from '../constructeurs/constructeurUtilisateur.js';
 import { unUUID } from '../constructeurs/UUID.ts';
 import { depotVide } from '../depots/depotVide.js';
@@ -27,6 +31,12 @@ describe("Le service du fil d'activité d'un service", () => {
   const idCamille = unUUID('C');
   const idSacha = unUUID('S');
   const idSpecifique = unUUID('M');
+  const camille = unUtilisateur()
+    .avecId(idCamille)
+    .quiSAppelle('Camille Martin').donnees;
+  const sacha = unUtilisateur()
+    .avecId(idSacha)
+    .quiSAppelle('Sacha Bernard').donnees;
 
   let depotDonnees: DepotDonnees;
   let activitesMesure: ActiviteMesure[];
@@ -50,20 +60,17 @@ describe("Le service du fil d'activité d'un service", () => {
       ...surcharge,
     });
 
-  const leFil = async () => {
-    const service = unService(referentiel)
+  const leServiceV1 = () =>
+    unService(referentiel)
       .avecId(idService)
       .avecDossiers(dossiers)
       .avecMesures(new Mesures({ mesuresSpecifiques }, referentiel))
-      .ajouteUnContributeur(
-        unUtilisateur().avecId(idCamille).quiSAppelle('Camille Martin').donnees
-      )
-      .ajouteUnContributeur(
-        unUtilisateur().avecId(idSacha).quiSAppelle('Sacha Bernard').donnees
-      )
+      .ajouteUnContributeur(camille)
+      .ajouteUnContributeur(sacha)
       .construis();
 
-    return new ServiceFilActivite({
+  const leFil = async (service: Service = leServiceV1()) =>
+    new ServiceFilActivite({
       depotDonnees,
       adaptateurChiffrement,
       adaptateurJournal: {
@@ -74,7 +81,6 @@ describe("Le service du fil d'activité d'un service", () => {
       } as AdaptateurJournalMSS,
       adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
     }).activites(service);
-  };
 
   beforeEach(async () => {
     activitesMesure = [];
@@ -415,6 +421,191 @@ describe("Le service du fil d'activité d'un service", () => {
         { avant: 'ECRITURE', apres: 'PROPRIETAIRE' },
         { avant: 'LECTURE', apres: 'ECRITURE' },
       ]);
+    });
+  });
+
+  describe('concernant les risques V2', () => {
+    const idRisque = unUUID('R');
+    const idAutreRisque = unUUID('Q');
+
+    const leServiceV2 = () =>
+      unServiceV2()
+        .avecId(idService)
+        .avecRisquesV2({
+          risquesSpecifiques: [
+            {
+              id: idRisque,
+              identifiantNumerique: 'RS1',
+              intitule: 'Un risque maison',
+              categories: ['disponibilite'],
+              risqueBrut: { gravite: 4, vraisemblance: 4 },
+              gravite: 2,
+              vraisemblance: 2,
+            },
+          ],
+        })
+        .ajouteUnContributeur(camille)
+        .construis();
+
+    const [risqueGeneral] = leServiceV2().risquesV2!.toJSON().risques;
+
+    const general = (surcharge: Record<string, unknown> = {}) => ({
+      id: risqueGeneral.id,
+      desactive: false,
+      avecCommentaire: false,
+      valeurGraviteCalculee: 3,
+      valeurGraviteSurchargee: null,
+      ...surcharge,
+    });
+
+    const specifique = (
+      id: UUID = idRisque,
+      surcharge: Record<string, unknown> = {}
+    ) => ({
+      id: adaptateurChiffrement.hacheSha256(id),
+      valeurGravite: 2,
+      valeurVraisemblance: 2,
+      ...surcharge,
+    });
+
+    const lesRisques = (
+      date: string,
+      {
+        risquesGeneraux = [general()],
+        risquesSpecifiques = [],
+      }: { risquesGeneraux?: unknown[]; risquesSpecifiques?: unknown[] },
+      idAuteur?: UUID
+    ): EvenementJournal => ({
+      type: 'RISQUES_V2_SERVICE_MODIFIES',
+      date: new Date(date),
+      donnees: {
+        ...(idAuteur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idAuteur),
+        }),
+        risquesGeneraux,
+        risquesSpecifiques,
+      },
+    });
+
+    it("fournit la date, l'auteur, le risque et le changement", async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-07-01', {}),
+        lesRisques(
+          '2026-07-02',
+          { risquesGeneraux: [general({ valeurGraviteSurchargee: 1 })] },
+          idCamille
+        ),
+      ];
+
+      expect(await leFil(leServiceV2())).toEqual([
+        {
+          categorie: 'risques',
+          date: '2026-07-02T00:00:00.000Z',
+          auteur: 'Camille Martin',
+          intitule: risqueGeneral.intitule,
+          changement: 'gravite',
+          avant: 3,
+          apres: 1,
+        },
+      ]);
+    });
+
+    it.each([
+      {
+        cas: "la désactivation d'un risque général",
+        avant: { risquesGeneraux: [general()] },
+        apres: { risquesGeneraux: [general({ desactive: true })] },
+        attendu: { changement: 'desactivation' },
+      },
+      {
+        cas: "la réactivation d'un risque général",
+        avant: { risquesGeneraux: [general({ desactive: true })] },
+        apres: { risquesGeneraux: [general()] },
+        attendu: { changement: 'reactivation' },
+      },
+      {
+        cas: 'le retour à la gravité calculée',
+        avant: { risquesGeneraux: [general({ valeurGraviteSurchargee: 1 })] },
+        apres: { risquesGeneraux: [general()] },
+        attendu: { changement: 'gravite', avant: 1, apres: 3 },
+      },
+      {
+        cas: "l'ajout d'un risque spécifique",
+        avant: { risquesSpecifiques: [] },
+        apres: { risquesSpecifiques: [specifique()] },
+        attendu: { changement: 'ajout', intitule: 'Un risque maison' },
+      },
+      {
+        cas: "la suppression d'un risque spécifique, sans son intitulé",
+        avant: { risquesSpecifiques: [specifique(idAutreRisque)] },
+        apres: { risquesSpecifiques: [] },
+        attendu: { changement: 'suppression', intitule: undefined },
+      },
+      {
+        cas: "un changement de gravité d'un risque spécifique",
+        avant: { risquesSpecifiques: [specifique()] },
+        apres: {
+          risquesSpecifiques: [specifique(idRisque, { valeurGravite: 4 })],
+        },
+        attendu: { changement: 'gravite', avant: 2, apres: 4 },
+      },
+      {
+        cas: "un changement de vraisemblance d'un risque spécifique",
+        avant: { risquesSpecifiques: [specifique()] },
+        apres: {
+          risquesSpecifiques: [
+            specifique(idRisque, { valeurVraisemblance: 1 }),
+          ],
+        },
+        attendu: { changement: 'vraisemblance', avant: 2, apres: 1 },
+      },
+    ])('signale $cas', async ({ avant, apres, attendu }) => {
+      evenementsDuJournal = [
+        lesRisques('2026-07-01', avant),
+        lesRisques('2026-07-02', apres),
+      ];
+
+      const activitesDuSecondEtat = (await leFil(leServiceV2())).filter(
+        ({ date }) => date.startsWith('2026-07-02')
+      );
+
+      expect(activitesDuSecondEtat).toHaveLength(1);
+      expect(activitesDuSecondEtat[0]).toMatchObject(attendu);
+    });
+
+    it('ignore une gravité calculée qui change, car elle vient de la description du service', async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-07-01', {
+          risquesGeneraux: [general({ valeurGraviteCalculee: 3 })],
+        }),
+        lesRisques('2026-07-02', {
+          risquesGeneraux: [general({ valeurGraviteCalculee: 4 })],
+        }),
+      ];
+
+      expect(await leFil(leServiceV2())).toEqual([]);
+    });
+
+    it('signale le changement visible dès le premier état connu', async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-07-01', {
+          risquesGeneraux: [general({ desactive: true })],
+        }),
+      ];
+
+      expect(await leFil(leServiceV2())).toMatchObject([
+        { date: '2026-07-01T00:00:00.000Z', changement: 'desactivation' },
+      ]);
+    });
+
+    it("n'affiche rien pour un premier état qui cumule plusieurs risques modifiés, car leurs dates sont inconnues", async () => {
+      evenementsDuJournal = [
+        lesRisques('2026-07-01', {
+          risquesSpecifiques: [specifique(), specifique(idAutreRisque)],
+        }),
+      ];
+
+      expect(await leFil(leServiceV2())).toEqual([]);
     });
   });
 
