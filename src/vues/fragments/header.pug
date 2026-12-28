@@ -103,7 +103,6 @@ mixin header(avertissementMaintenance, featureFlags, fluide, lienSurLogo, titreL
             links=JSON.stringify(liensMonEspace)
           )
         .conteneur-outils-entete(slot="toolLinks")
-          lab-anssi-bouton-suite-cyber-navigation(sourceUtm="MonServiceSécurisé")
           #centre-notifications
           dsfr-user(
             user-name=utilisateurConnecte.prenomNom
@@ -115,8 +114,9 @@ mixin header(avertissementMaintenance, featureFlags, fluide, lienSurLogo, titreL
             has-logout
             links=JSON.stringify(liensMonEspace)
           )
+          lab-anssi-bouton-suite-cyber-navigation(sourceUtm="MonServiceSécurisé")
       else
-        lab-anssi-bouton-suite-cyber-navigation(sourceUtm="MonServiceSécurisé", slot="beforetoolslinks")
+        lab-anssi-bouton-suite-cyber-navigation(sourceUtm="MonServiceSécurisé", slot="translate")
 
   if avertissementMaintenance
     .banniere-maintenance
