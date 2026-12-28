@@ -5,7 +5,7 @@
   interface Props {
     jalons: JalonsDuService;
     jalon: Jalon;
-    debut: string;
+    debut: Date;
     onJalonChoisi: (jalon: Jalon) => void;
   }
 

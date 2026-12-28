@@ -36,7 +36,7 @@
     {@const { jalons, indiceCyber, statutsDesMesures } = evolution}
     {@const { actuels, parJalon } = statutsDesMesures}
     {@const jalon = jalonChoisi ?? jalonParDefaut(jalons)}
-    {@const debut = jalons[jalon] ?? jalons.creation}
+    {@const debut = new Date(jalons[jalon] ?? jalons.creation)}
     <FiltrePeriode
       {jalons}
       {jalon}
