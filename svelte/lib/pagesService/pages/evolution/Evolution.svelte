@@ -45,7 +45,7 @@
       {debut}
       onJalonChoisi={(choix) => (jalonChoisi = choix)}
     />
-    <ChiffresCles debut={auJalonInitial} {actuelle} />
+    <ChiffresCles debut={auJalonInitial} {actuelle} {idService} />
     <div class="indices-cyber">
       <CarteIndiceCyber evolution={depuis(indiceCyber, debut)} {noteMax} />
       <CarteRepartitionCategories
