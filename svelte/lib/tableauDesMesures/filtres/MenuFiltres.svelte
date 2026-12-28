@@ -8,6 +8,7 @@
   import { rechercheParCategorie } from '../stores/rechercheParCategorie.store';
   import type { PrioriteMesure, ReferentielPriorite } from '../../ui/types.d';
   import { rechercheParPriorite } from '../stores/rechercheParPriorite.store';
+  import { rechercheEcheanceDepassee } from '../stores/rechercheParEcheance.store';
   import { rechercheMesMesures } from '../stores/rechercheMesMesures.store';
   import {
     rechercheParThematique,
@@ -333,6 +334,22 @@
               ))}
           ></dsfr-checkbox>
         {/each}
+      </div>
+    </dsfr-accordion>
+
+    <dsfr-accordion
+      label={avecNombre('Échéance', $nombreDeFiltresSelectionnes.echeance)}
+    >
+      <div class="cases">
+        <dsfr-checkbox
+          id="filtre-echeance-depassee"
+          name="filtre-echeance-depassee"
+          label="Échéance dépassée"
+          size="md"
+          checked={$rechercheEcheanceDepassee}
+          onvaluechanged={(e: CustomEvent<boolean>) =>
+            ($rechercheEcheanceDepassee = e.detail)}
+        ></dsfr-checkbox>
       </div>
     </dsfr-accordion>
 
