@@ -6,9 +6,9 @@ export type IndiceCyberMensuel = {
   indiceCyberPersonnalise: number;
 };
 
-export type Periode = 'derniereHomologation' | 'creation';
+export type Jalon = 'derniereHomologation' | 'creation';
 
-export type DebutsDePeriode = {
+export type JalonsDuService = {
   creation: string;
   derniereHomologation?: string;
 };
@@ -22,7 +22,7 @@ export type StatutsDates = {
 
 export type StatutsDesMesures = {
   actuels: StatutsDates['statuts'];
-  enDebutDePeriode: {
+  parJalon: {
     creation: StatutsDates;
     derniereHomologation?: StatutsDates;
   };
@@ -30,7 +30,7 @@ export type StatutsDesMesures = {
 
 export type EvolutionService = {
   statutsDesMesures: StatutsDesMesures;
-  debutsDePeriode: DebutsDePeriode;
+  jalons: JalonsDuService;
   indiceCyber: IndiceCyberMensuel[];
 };
 

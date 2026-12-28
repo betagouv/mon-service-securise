@@ -9,8 +9,8 @@
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import * as api from './evolution.api';
-  import type { EvolutionService, Periode } from './evolution.types';
-  import { depuis, periodeParDefaut } from './periode';
+  import type { EvolutionService, Jalon } from './evolution.types';
+  import { depuis, jalonParDefaut } from './jalon';
 
   interface Props {
     idService: string;
@@ -24,7 +24,7 @@
     $props();
 
   let evolution: EvolutionService | undefined = $state.raw();
-  let periodeChoisie: Periode | undefined = $state();
+  let jalonChoisi: Jalon | undefined = $state();
 
   onMount(async () => {
     evolution = await api.lisEvolution(idService);
@@ -33,15 +33,15 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { debutsDePeriode, indiceCyber, statutsDesMesures } = evolution}
-    {@const { actuels, enDebutDePeriode } = statutsDesMesures}
-    {@const periode = periodeChoisie ?? periodeParDefaut(debutsDePeriode)}
-    {@const debut = debutsDePeriode[periode] ?? debutsDePeriode.creation}
+    {@const { jalons, indiceCyber, statutsDesMesures } = evolution}
+    {@const { actuels, parJalon } = statutsDesMesures}
+    {@const jalon = jalonChoisi ?? jalonParDefaut(jalons)}
+    {@const debut = jalons[jalon] ?? jalons.creation}
     <FiltrePeriode
-      {debutsDePeriode}
-      {periode}
+      {jalons}
+      {jalon}
       {debut}
-      onPeriodeChoisie={(choix) => (periodeChoisie = choix)}
+      onJalonChoisi={(choix) => (jalonChoisi = choix)}
     />
     <div class="indices-cyber">
       <CarteIndiceCyber evolution={depuis(indiceCyber, debut)} {noteMax} />
@@ -54,7 +54,7 @@
     </div>
     <CarteStatutsMesures
       libellesStatuts={statuts}
-      debut={enDebutDePeriode[periode] ?? enDebutDePeriode.creation}
+      debut={parJalon[jalon] ?? parJalon.creation}
       {actuels}
     />
   {:else}

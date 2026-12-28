@@ -1,11 +1,11 @@
 import type {
-  DebutsDePeriode,
+  JalonsDuService,
   IndiceCyberMensuel,
-  Periode,
+  Jalon,
 } from './evolution.types';
 
-export const periodeParDefaut = (debuts: DebutsDePeriode): Periode =>
-  debuts.derniereHomologation ? 'derniereHomologation' : 'creation';
+export const jalonParDefaut = (jalons: JalonsDuService): Jalon =>
+  jalons.derniereHomologation ? 'derniereHomologation' : 'creation';
 
 export const depuis = (evolution: IndiceCyberMensuel[], debut: string) => {
   const moisDeDebut = debut.slice(0, 'AAAA-MM'.length);

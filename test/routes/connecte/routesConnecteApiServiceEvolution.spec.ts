@@ -86,10 +86,10 @@ describe('Le serveur MSS des routes privées /api/service/:id/evolution', () => 
 
     expect(reponse.status).toBe(200);
     expect(reponse.body).toEqual({
-      debutsDePeriode: { creation: '2026-01-10' },
+      jalons: { creation: '2026-01-10' },
       statutsDesMesures: {
         actuels: desStatuts(4),
-        enDebutDePeriode: {
+        parJalon: {
           creation: { date: '2026-01-10', statuts: desStatuts(1) },
         },
       },

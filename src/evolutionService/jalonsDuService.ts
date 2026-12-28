@@ -1,13 +1,13 @@
 import Service from '../modeles/service.js';
 import { PointEvolutionIndiceCyber } from '../modeles/evolutionIndiceCyber.types.js';
 import { enJour } from '../utilitaires/date.js';
-import { DebutsDePeriode } from './serviceEvolutionService.types.js';
+import { JalonsDuService } from './serviceEvolutionService.types.js';
 
-export const debutsDePeriodeDuService = (
+export const jalonsDuService = (
   service: Service,
   historique: PointEvolutionIndiceCyber[],
   maintenant: Date
-): DebutsDePeriode => {
+): JalonsDuService => {
   const premierIndiceConnu = historique[0]?.date ?? maintenant;
   const dateHomologation =
     service.dossiers.dossierActif()?.decision.dateHomologation;
