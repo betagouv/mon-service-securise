@@ -69,6 +69,23 @@ export class AdaptateurJournalMSSPostgres implements AdaptateurJournalMSS {
     });
   }
 
+  async evenementsDuService(
+    idServiceHache: string,
+    types: string[]
+  ): Promise<EvenementJournal[]> {
+    const { rows } = await this.knex.raw(
+      `
+        SELECT type, date, donnees
+        FROM journal_mss.evenements
+        WHERE donnees ->> 'idService' = :idServiceHache
+          AND type = ANY(:types)
+      `,
+      { idServiceHache, types }
+    );
+
+    return rows;
+  }
+
   async dateDerniereMiseAJourServices(idsServicesHaches: Array<string>) {
     const resultat = await this.knex.raw(
       `

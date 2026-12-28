@@ -364,4 +364,44 @@ describe("L'adaptateur Postgres du Journal MSS", () => {
       ).toEqual([]);
     });
   });
+
+  describe("sur demande des évènements d'un service", () => {
+    const unEvenement = (type: string, idService: string, date: string) => ({
+      type,
+      date: new Date(date),
+      donnees: { idService },
+    });
+
+    it('fournit les évènements du service, pour les types demandés', async () => {
+      const journalMSS = new AdaptateurJournalMSSPostgres(trx);
+      const attendu = unEvenement('TYPE_A', 'S1', '2026-05-18T08:00:00.000Z');
+      await trx('journal_mss.evenements').insert([
+        attendu,
+        unEvenement('TYPE_B', 'S1', '2026-05-19T08:00:00.000Z'),
+        unEvenement('TYPE_A', 'S2', '2026-05-20T08:00:00.000Z'),
+      ]);
+
+      const resultat = await journalMSS.evenementsDuService('S1', ['TYPE_A']);
+
+      expect(resultat).toEqual([attendu]);
+    });
+
+    it('accepte plusieurs types', async () => {
+      const journalMSS = new AdaptateurJournalMSSPostgres(trx);
+      await trx('journal_mss.evenements').insert([
+        unEvenement('TYPE_A', 'S1', '2026-05-18T08:00:00.000Z'),
+        unEvenement('TYPE_B', 'S1', '2026-05-19T08:00:00.000Z'),
+      ]);
+
+      const resultat = await journalMSS.evenementsDuService('S1', [
+        'TYPE_A',
+        'TYPE_B',
+      ]);
+
+      expect(resultat.map(({ type }) => type).sort()).toEqual([
+        'TYPE_A',
+        'TYPE_B',
+      ]);
+    });
+  });
 });

@@ -17,6 +17,10 @@ export interface AdaptateurJournalMSS {
   dateDerniereMiseAJourServices: (
     idsServicesHaches: Array<string>
   ) => Promise<Date[]>;
+  evenementsDuService(
+    idServiceHache: string,
+    types: string[]
+  ): Promise<EvenementJournal[]>;
   servicesCreesDansIntervalle(
     idsServicesHaches: string[],
     intervalle: { debut: Date; fin: Date }

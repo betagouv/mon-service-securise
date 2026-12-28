@@ -18,6 +18,7 @@ const nouvelAdaptateur = (): AdaptateurJournalMSS => {
   return {
     consigneEvenement,
     dateDerniereMiseAJourServices: async () => [],
+    evenementsDuService: async () => [],
     evolutionNombreServices: async () => [],
     evolutionNombreOrganisations: async () => [],
     servicesCreesDansIntervalle: async () => [],
