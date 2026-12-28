@@ -64,6 +64,8 @@ const premierJourMoisSuivant = (mois: string): string => {
   return debutDeMois(date);
 };
 
+const enJour = (date: Date) => date.toISOString().slice(0, 'AAAA-MM-JJ'.length);
+
 export {
   ajouteMoisADate,
   dateEnFrancais,
@@ -72,6 +74,7 @@ export {
   chaineDateFrEnChaineDateISO,
   dateInvalide,
   dateYYYYMMDD,
+  enJour,
   nombreDeJoursCalendaires,
   premierJourMoisSuivant,
   secondesJusqua23h59m59s,
