@@ -48,6 +48,8 @@ const changementDe = (
       return { propriete: 'responsable', apres: responsable() };
     case 'suppressionResponsable':
       return { propriete: 'responsable', avant: responsable() };
+    case 'ajoutCommentaire':
+      return { propriete: 'commentaire' };
     default:
       return undefined;
   }

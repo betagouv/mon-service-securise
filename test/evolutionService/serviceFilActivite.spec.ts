@@ -168,12 +168,21 @@ describe("Le service du fil d'activité d'un service", () => {
       expect({ propriete, avant, apres }).toEqual(attendu);
     });
 
-    it('ignore les commentaires', async () => {
+    it("signale l'ajout d'un commentaire, sans fournir son contenu", async () => {
       activitesMesure = [
         uneActivite('ajoutCommentaire', { contenu: 'Un échange' }),
       ];
 
-      expect(await leFil()).toEqual([]);
+      expect(await leFil()).toEqual([
+        {
+          categorie: 'mesures',
+          date: '2026-02-01T10:00:00.000Z',
+          idMesure: 'audit',
+          intitule: referentiel.mesure('audit').description,
+          auteur: 'Camille Martin',
+          propriete: 'commentaire',
+        },
+      ]);
     });
 
     it("fournit l'intitulé d'une mesure spécifique", async () => {
@@ -340,6 +349,20 @@ describe("Le service du fil d'activité d'un service", () => {
           date: '2026-01-02T00:00:00.000Z',
           avant: 'LECTURE',
         },
+      ]);
+    });
+
+    it("signale l'ajout d'un admin d'organisation comme celui de tout contributeur", async () => {
+      evenementsDuJournal = [
+        lesDroits('2026-01-01', { [idCamille]: 'PROPRIETAIRE' }),
+        lesDroits('2026-01-02', {
+          [idCamille]: 'PROPRIETAIRE',
+          [idSacha]: 'ADMIN',
+        }),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { contributeur: 'Sacha Bernard', apres: 'ADMIN' },
       ]);
     });
 

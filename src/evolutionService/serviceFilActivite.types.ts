@@ -2,7 +2,7 @@ import { IdMesure } from '../modeles/activiteMesure.js';
 import { Role } from '../modeles/autorisations/autorisation.js';
 
 export type ProprieteMesureSuivie =
-  'statut' | 'priorite' | 'echeance' | 'responsable';
+  'statut' | 'priorite' | 'echeance' | 'responsable' | 'commentaire';
 
 export type ChangementDeMesure = {
   propriete: ProprieteMesureSuivie;
