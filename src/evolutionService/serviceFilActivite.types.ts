@@ -27,6 +27,7 @@ export type ActiviteHomologation = {
 export type ActiviteDeContributeur = {
   categorie: 'contributeurs';
   date: string;
+  auteur?: string;
   contributeur?: string;
   avant?: Role;
   apres?: Role;
