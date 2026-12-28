@@ -307,10 +307,16 @@ const creeDepot = (config = {}) => {
     return dossier;
   };
 
-  const ajouteRisqueGeneralAService = async (unService, risque) => {
+  const ajouteRisqueGeneralAService = async (
+    unService,
+    idUtilisateur,
+    risque
+  ) => {
     await ajouteAItemsDuService('risquesGeneraux', unService.id, risque);
     const s = await p.lis.un(unService.id);
-    busEvenements.publie(new EvenementRisqueServiceModifie({ service: s }));
+    busEvenements.publie(
+      new EvenementRisqueServiceModifie({ service: s, idUtilisateur })
+    );
   };
 
   const serviceExiste = async (idUtilisateur, nomService, idServiceMisAJour) =>
@@ -737,28 +743,45 @@ const creeDepot = (config = {}) => {
     );
   };
 
-  const metsAJourServiceApresModificationDesRisques = async (s) => {
+  const metsAJourServiceApresModificationDesRisques = async (
+    s,
+    idUtilisateur
+  ) => {
     await metsAJourService(s);
-    busEvenements.publie(new EvenementRisqueServiceModifie({ service: s }));
+    busEvenements.publie(
+      new EvenementRisqueServiceModifie({ service: s, idUtilisateur })
+    );
   };
 
-  const ajouteRisqueSpecifiqueAService = async (idService, risque) => {
+  const ajouteRisqueSpecifiqueAService = async (
+    idService,
+    idUtilisateur,
+    risque
+  ) => {
     risque.id = adaptateurUUID.genereUUID();
     const s = await p.lis.un(idService);
     s.ajouteRisqueSpecifique(risque);
-    await metsAJourServiceApresModificationDesRisques(s);
+    await metsAJourServiceApresModificationDesRisques(s, idUtilisateur);
   };
 
-  const metsAJourRisqueSpecifiqueDuService = async (idService, risque) => {
+  const metsAJourRisqueSpecifiqueDuService = async (
+    idService,
+    idUtilisateur,
+    risque
+  ) => {
     const s = await p.lis.un(idService);
     s.metsAJourRisqueSpecifique(risque);
-    await metsAJourServiceApresModificationDesRisques(s);
+    await metsAJourServiceApresModificationDesRisques(s, idUtilisateur);
   };
 
-  const supprimeRisqueSpecifiqueDuService = async (idService, idRisque) => {
+  const supprimeRisqueSpecifiqueDuService = async (
+    idService,
+    idUtilisateur,
+    idRisque
+  ) => {
     const s = await p.lis.un(idService);
     s.supprimeRisqueSpecifique(idRisque);
-    await metsAJourServiceApresModificationDesRisques(s);
+    await metsAJourServiceApresModificationDesRisques(s, idUtilisateur);
   };
 
   const supprimeContributeur = async (idService, idUtilisateur) => {

@@ -36,6 +36,17 @@ describe('Un événement de risques modifiés', () => {
     expect(json.donnees.idService).toBe('ABC');
   });
 
+  it("chiffre l'identifiant de l'utilisateur à l'origine de la modification", () => {
+    const evenement = new EvenementRisquesServiceModifies(
+      { service: unService().construis(), idUtilisateur: unUUID('u') },
+      { adaptateurChiffrement: hacheEnMajuscules }
+    );
+
+    const json = evenement.toJSON();
+
+    expect(json.donnees.idUtilisateur).toBe(unUUID('u').toUpperCase());
+  });
+
   it('sait se convertir en JSON', () => {
     const risquesGeneraux: DonneesRisqueGeneral[] = [
       { id: 'R1', niveauGravite: 'moyen', niveauVraisemblance: 'quasiCertain' },

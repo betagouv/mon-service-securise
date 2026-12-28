@@ -30,6 +30,22 @@ describe("L'abonnement qui consigne les risques dans le journal MSS", () => {
     });
   });
 
+  it("consigne l'utilisateur à l'origine de la modification", async () => {
+    let evenementRecu = {};
+    adaptateurJournal.consigneEvenement = async (evenement) => {
+      evenementRecu = evenement;
+    };
+
+    await consigneRisquesDansJournal({
+      adaptateurJournal,
+    })({
+      service: unService().construis(),
+      idUtilisateur: 'U1',
+    });
+
+    expect(evenementRecu.donnees.idUtilisateur).to.be.ok();
+  });
+
   it("lève une exception s'il ne reçoit pas de service", async () => {
     try {
       await consigneRisquesDansJournal({

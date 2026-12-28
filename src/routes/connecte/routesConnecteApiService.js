@@ -205,7 +205,11 @@ const routesConnecteApiService = ({
         { id, niveauGravite, niveauVraisemblance, commentaire, desactive },
         referentielV2
       );
-      await depotDonnees.ajouteRisqueGeneralAService(requete.service, risque);
+      await depotDonnees.ajouteRisqueGeneralAService(
+        requete.service,
+        requete.idUtilisateurCourant,
+        risque
+      );
 
       reponse.status(200).send(risque.toJSON());
     }

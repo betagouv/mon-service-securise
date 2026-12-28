@@ -646,7 +646,7 @@ describe('Le dépôt de données des services', () => {
 
     it('sait associer un risque général à un service', async () => {
       const risque = new RisqueGeneral({ id: 'R1' });
-      await depot.ajouteRisqueGeneralAService(service, risque);
+      await depot.ajouteRisqueGeneralAService(service, 'U1', risque);
 
       const { risques } = await depot.service('S1');
       expect(risques.risquesGeneraux.nombre()).to.equal(1);
@@ -656,7 +656,7 @@ describe('Le dépôt de données des services', () => {
 
     it("publie un événement de 'Risques service modifiés' avec le service à jour", async () => {
       const risque = new RisqueGeneral({ id: 'R1' });
-      await depot.ajouteRisqueGeneralAService(service, risque);
+      await depot.ajouteRisqueGeneralAService(service, 'U1', risque);
 
       expect(
         busEvenements.aRecuUnEvenement(EvenementRisqueServiceModifie)
@@ -666,6 +666,7 @@ describe('Le dépôt de données des services', () => {
       );
       expect(evenement.service).not.to.be(undefined);
       expect(evenement.service.id).to.be('S1');
+      expect(evenement.idUtilisateur).to.be('U1');
       expect(evenement.service.risques.risquesGeneraux.nombre()).to.equal(1);
     });
   });
@@ -701,7 +702,7 @@ describe('Le dépôt de données des services', () => {
       it('sait associer un risque spécifique à un service', async () => {
         const risque = new RisqueSpecifique({ intitule: 'risque' });
 
-        await depot.ajouteRisqueSpecifiqueAService('S1', risque);
+        await depot.ajouteRisqueSpecifiqueAService('S1', 'U1', risque);
 
         const { risques } = await depot.service('S1');
         expect(risques.risquesSpecifiques.nombre()).to.equal(1);
@@ -711,7 +712,7 @@ describe('Le dépôt de données des services', () => {
       it("publie un événement de 'Risques service modifiés'", async () => {
         const risque = new RisqueSpecifique({ intitule: 'risque' });
 
-        await depot.ajouteRisqueSpecifiqueAService('S1', risque);
+        await depot.ajouteRisqueSpecifiqueAService('S1', 'U1', risque);
 
         expect(
           busEvenements.aRecuUnEvenement(EvenementRisqueServiceModifie)
@@ -721,6 +722,7 @@ describe('Le dépôt de données des services', () => {
         );
         expect(evenement.service).not.to.be(undefined);
         expect(evenement.service.id).to.be('S1');
+        expect(evenement.idUtilisateur).to.be('U1');
       });
     });
 
@@ -750,14 +752,14 @@ describe('Le dépôt de données des services', () => {
       });
 
       it("sait supprimer un risque spécifique d'un service", async () => {
-        await depot.supprimeRisqueSpecifiqueDuService('S1', 'RS1');
+        await depot.supprimeRisqueSpecifiqueDuService('S1', 'U1', 'RS1');
 
         const { risques } = await depot.service('S1');
         expect(risques.risquesSpecifiques.nombre()).to.equal(0);
       });
 
       it("publie un événement de 'Risques service modifiés'", async () => {
-        await depot.supprimeRisqueSpecifiqueDuService('S1', 'RS1');
+        await depot.supprimeRisqueSpecifiqueDuService('S1', 'U1', 'RS1');
 
         expect(
           busEvenements.aRecuUnEvenement(EvenementRisqueServiceModifie)
@@ -767,6 +769,7 @@ describe('Le dépôt de données des services', () => {
         );
         expect(evenement.service).not.to.be(undefined);
         expect(evenement.service.id).to.be('S1');
+        expect(evenement.idUtilisateur).to.be('U1');
       });
     });
 
@@ -803,7 +806,7 @@ describe('Le dépôt de données des services', () => {
           intitule: 'un autre intitulé',
         });
 
-        await depot.metsAJourRisqueSpecifiqueDuService('S1', risque);
+        await depot.metsAJourRisqueSpecifiqueDuService('S1', 'U1', risque);
 
         const { risques } = await depot.service('S1');
         expect(risques.risquesSpecifiques.nombre()).to.equal(1);
@@ -820,7 +823,7 @@ describe('Le dépôt de données des services', () => {
             intitule: 'un intitulé',
           });
 
-          await depot.metsAJourRisqueSpecifiqueDuService('S1', risque);
+          await depot.metsAJourRisqueSpecifiqueDuService('S1', 'U1', risque);
         } catch (e) {
           expect(e).to.be.an(ErreurRisqueInconnu);
           expect(e.message).to.be('Le risque "INTROUVABLE" est introuvable.');
@@ -833,7 +836,7 @@ describe('Le dépôt de données des services', () => {
           intitule: 'un autre intitulé',
         });
 
-        await depot.metsAJourRisqueSpecifiqueDuService('S1', risque);
+        await depot.metsAJourRisqueSpecifiqueDuService('S1', 'U1', risque);
 
         expect(
           busEvenements.aRecuUnEvenement(EvenementRisqueServiceModifie)
@@ -843,13 +846,14 @@ describe('Le dépôt de données des services', () => {
         );
         expect(evenement.service).not.to.be(undefined);
         expect(evenement.service.id).to.be('S1');
+        expect(evenement.idUtilisateur).to.be('U1');
       });
     });
 
     it('génère un id pour le nouveau risque', async () => {
       const risque = new RisqueSpecifique({ intitule: 'risque' });
 
-      await depot.ajouteRisqueSpecifiqueAService('S1', risque);
+      await depot.ajouteRisqueSpecifiqueAService('S1', 'U1', risque);
 
       const { risques } = await depot.service('S1');
       expect(risques.risquesSpecifiques.item(0).id).to.equal('NouveauRS');

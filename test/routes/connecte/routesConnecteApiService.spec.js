@@ -122,12 +122,16 @@ describe('Le serveur MSS des routes /api/service/*', () => {
 
     it('délègue au dépôt de donnée la mise à jour du risque', async () => {
       let idServiceRecu;
+      let idUtilisateurRecu;
       let donneesRecues;
+      testeur.middleware().reinitialise({ idUtilisateur: 'U1' });
       testeur.depotDonnees().ajouteRisqueGeneralAService = async (
         service,
+        idUtilisateur,
         donnees
       ) => {
         idServiceRecu = service.id;
+        idUtilisateurRecu = idUtilisateur;
         donneesRecues = donnees;
       };
 
@@ -139,6 +143,7 @@ describe('Le serveur MSS des routes /api/service/*', () => {
       });
 
       expect(idServiceRecu).to.be('456');
+      expect(idUtilisateurRecu).to.be('U1');
       expect(donneesRecues.niveauGravite).to.eql('nonConcerne');
       expect(donneesRecues.niveauVraisemblance).to.eql('peuVraisemblable');
       expect(donneesRecues.commentaire).to.eql("c'est important");

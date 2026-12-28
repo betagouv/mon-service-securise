@@ -3,9 +3,13 @@ import Evenement from './evenement.js';
 import Service from '../service.js';
 import RisqueGeneral from '../risqueGeneral.js';
 import RisqueSpecifique from '../risqueSpecifique.js';
+import { UUID } from '../../typesBasiques.js';
 
 class EvenementRisquesServiceModifies extends Evenement {
-  constructor({ service }: { service: Service }, options = {}) {
+  constructor(
+    { service, idUtilisateur }: { service: Service; idUtilisateur?: UUID },
+    options = {}
+  ) {
     const { date, adaptateurChiffrement } = Evenement.optionsParDefaut(options);
 
     if (!service) throw new ErreurServiceManquant();
@@ -27,6 +31,9 @@ class EvenementRisquesServiceModifies extends Evenement {
       'RISQUES_SERVICE_MODIFIES',
       {
         idService: adaptateurChiffrement.hacheSha256(service.id),
+        ...(idUtilisateur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idUtilisateur),
+        }),
         risquesGeneraux: service
           .risquesGeneraux()
           .items.map(donneesPerninentesRisqueGeneral),
