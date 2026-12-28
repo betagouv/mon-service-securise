@@ -15,6 +15,7 @@ import { fabriqueAdaptateurProfilAnssiVide } from '../../src/adaptateurs/adaptat
 import { fabriqueAdaptateurGestionErreurVide } from '../../src/adaptateurs/adaptateurGestionErreurVide.js';
 import { fabriqueAdaptateurHorloge } from '../../src/adaptateurs/adaptateurHorloge.js';
 import { creeReferentielV2 } from '../../src/referentielV2.js';
+import fauxAdaptateurChiffrement from '../mocks/adaptateurChiffrement.js';
 
 const testeurMss = () => {
   let serviceAnnuaire;
@@ -150,6 +151,7 @@ const testeurMss = () => {
     };
     adaptateurJournal = {
       consigneEvenement: async () => {},
+      evenementsDuService: async () => [],
     };
     adaptateurOidc = {};
     adaptateurStatistiques = {
@@ -196,6 +198,7 @@ const testeurMss = () => {
         adaptateurZip,
         adaptateurProtection,
         adaptateurJournal,
+        adaptateurChiffrement: fauxAdaptateurChiffrement(),
         adaptateurOidc,
         adaptateurEnvironnement,
         adaptateurStatistiques,

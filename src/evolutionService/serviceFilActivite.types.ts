@@ -1,4 +1,5 @@
 import { IdMesure } from '../modeles/activiteMesure.js';
+import { Role } from '../modeles/autorisations/autorisation.js';
 
 export type ProprieteMesureSuivie =
   'statut' | 'priorite' | 'echeance' | 'responsable';
@@ -23,4 +24,13 @@ export type ActiviteHomologation = {
   refusee: boolean;
 };
 
-export type ActiviteDuService = ActiviteDeMesure | ActiviteHomologation;
+export type ActiviteDeContributeur = {
+  categorie: 'contributeurs';
+  date: string;
+  contributeur?: string;
+  avant?: Role;
+  apres?: Role;
+};
+
+export type ActiviteDuService =
+  ActiviteDeMesure | ActiviteHomologation | ActiviteDeContributeur;

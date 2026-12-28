@@ -180,6 +180,10 @@ const inventaire: Record<
     occurrences: 13,
     couvertPar: 'aucun hash persisté',
   },
+  'src/evolutionService/serviceFilActivite.ts': {
+    occurrences: 1,
+    couvertPar: 'aucun hash persisté',
+  },
   'src/notifications/rapportMensuel.ts': {
     occurrences: 1,
     couvertPar: 'aucun hash persisté',
