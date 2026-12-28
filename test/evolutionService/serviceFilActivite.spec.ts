@@ -43,6 +43,7 @@ describe("Le service du fil d'activité d'un service", () => {
   let depotDonnees: DepotDonnees;
   let activitesMesure: ActiviteMesure[];
   let evenementsDuJournal: EvenementJournal[];
+  let clesExcluesDeLaLecture: string[] | undefined;
   let dossiers: Partial<DonneesDossier>[];
   let mesuresSpecifiques: DonneesMesureSpecifique[];
 
@@ -76,10 +77,12 @@ describe("Le service du fil d'activité d'un service", () => {
       depotDonnees,
       adaptateurChiffrement,
       adaptateurJournal: {
-        evenementsDuService: async (idServiceHache, types) =>
-          idServiceHache === adaptateurChiffrement.hacheSha256(idService)
+        evenementsDuService: async (idServiceHache, types, clesExclues) => {
+          clesExcluesDeLaLecture = clesExclues;
+          return idServiceHache === adaptateurChiffrement.hacheSha256(idService)
             ? evenementsDuJournal.filter(({ type }) => types.includes(type))
-            : [],
+            : [];
+        },
       } as AdaptateurJournalMSS,
       adaptateurHorloge: { maintenant: () => new Date('2026-03-15') },
     }).activites(service);
@@ -799,6 +802,136 @@ describe("Le service du fil d'activité d'un service", () => {
       ];
 
       expect(await leFil(leServiceV2())).toEqual([]);
+    });
+  });
+
+  describe('concernant la description du service', () => {
+    const descriptionV1 = {
+      versionService: 'v1',
+      typeService: ['siteInternet'],
+      statutDeploiement: 'enProjet',
+      pointsAcces: 1,
+      nombreOrganisationsUtilisatrices: { borneBasse: 1, borneHaute: 5 },
+      niveauSecurite: 'niveau1',
+      niveauSecuriteMinimal: 'niveau1',
+      nombreMesuresCompletes: 0,
+    };
+
+    const laDescription = (
+      date: string,
+      surcharge: Record<string, unknown> = {},
+      idAuteur?: UUID
+    ): EvenementJournal => ({
+      type: 'COMPLETUDE_SERVICE_MODIFIEE',
+      date: new Date(date),
+      donnees: {
+        ...descriptionV1,
+        ...(idAuteur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idAuteur),
+        }),
+        ...surcharge,
+      },
+    });
+
+    it("fournit la date, l'auteur et toutes les caractéristiques modifiées en une seule activité", async () => {
+      evenementsDuJournal = [
+        laDescription('2026-01-01'),
+        laDescription(
+          '2026-01-02',
+          { statutDeploiement: 'enLigne', pointsAcces: 2 },
+          idCamille
+        ),
+      ];
+
+      expect(await leFil()).toEqual([
+        {
+          categorie: 'description',
+          date: '2026-01-02T00:00:00.000Z',
+          auteur: 'Camille Martin',
+          caracteristiques: ['pointsAcces', 'statutDeploiement'],
+        },
+      ]);
+    });
+
+    it("n'affiche rien pour le premier état connu", async () => {
+      evenementsDuJournal = [laDescription('2026-01-01')];
+
+      expect(await leFil()).toEqual([]);
+    });
+
+    it.each([
+      {
+        cas: 'une modification de mesure, qui laisse la description intacte',
+        avant: {},
+        apres: { nombreMesuresCompletes: 3 },
+      },
+      {
+        cas: 'le niveau de sécurité minimal, qui est calculé',
+        avant: {},
+        apres: { niveauSecuriteMinimal: 'niveau2' },
+      },
+      {
+        cas: "l'ordre et les doublons d'une liste de choix",
+        avant: { typeService: ['api', 'siteInternet'] },
+        apres: { typeService: ['siteInternet', 'api', 'api'] },
+      },
+      {
+        cas: "une caractéristique que l'état précédent n'enregistrait pas encore",
+        avant: { niveauSecurite: undefined },
+        apres: {},
+      },
+      {
+        cas: 'la migration en V2, dont le questionnaire est différent',
+        avant: { versionService: undefined },
+        apres: { versionService: 'v2', typeService: ['serviceEnLigne'] },
+      },
+    ])('ignore $cas', async ({ avant, apres }) => {
+      evenementsDuJournal = [
+        laDescription('2026-01-01', avant),
+        laDescription('2026-01-02', apres),
+      ];
+
+      expect(await leFil()).toEqual([]);
+    });
+
+    it("compare les états qui n'indiquent pas encore la version du service", async () => {
+      evenementsDuJournal = [
+        laDescription('2025-01-01', { versionService: undefined }),
+        laDescription('2025-01-02', { niveauSecurite: 'niveau2' }),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { caracteristiques: ['niveauSecurite'] },
+      ]);
+    });
+
+    it("signale les caractéristiques propres à la V2, y compris la fin d'une liste", async () => {
+      const v2 = {
+        versionService: 'v2',
+        typeHebergement: 'cloud',
+        specificitesProjet: ['annuaire'],
+      };
+      evenementsDuJournal = [
+        laDescription('2026-01-01', v2),
+        laDescription('2026-01-02', {
+          ...v2,
+          typeHebergement: 'onPremise',
+          specificitesProjet: [],
+        }),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { caracteristiques: ['specificitesProjet', 'typeHebergement'] },
+      ]);
+    });
+
+    it('ne lit pas le détail des mesures, trop lourd et inutile ici', async () => {
+      await leFil();
+
+      expect(clesExcluesDeLaLecture).toEqual([
+        'detailMesures',
+        'detailIndiceCyber',
+      ]);
     });
   });
 

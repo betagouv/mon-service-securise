@@ -1,5 +1,7 @@
 import { IdMesure } from '../modeles/activiteMesure.js';
 import { Role } from '../modeles/autorisations/autorisation.js';
+import { completudeV1 } from '../modeles/journalMSS/evenementCompletudeServiceModifiee.serviceV1.js';
+import { completudeV2 } from '../modeles/journalMSS/evenementCompletudeServiceModifiee.serviceV2.js';
 import { Gravite } from '../moteurRisques/v2/graviteObjectifsVises.js';
 import { Vraisemblance } from '../moteurRisques/v2/vraisemblance/vraisemblance.types.js';
 import {
@@ -65,8 +67,24 @@ export type ActiviteDeRisque = ChangementDeRisque & {
   intitule?: string;
 };
 
+export type CaracteristiqueSuivie =
+  | keyof ReturnType<typeof completudeV1>
+  | keyof ReturnType<typeof completudeV2>
+  | 'niveauSecurite'
+  | 'pointsAcces'
+  | 'statutDeploiement'
+  | 'typeService';
+
+export type ActiviteDeDescription = {
+  categorie: 'description';
+  date: string;
+  auteur?: string;
+  caracteristiques: CaracteristiqueSuivie[];
+};
+
 export type ActiviteDuService =
   | ActiviteDeMesure
   | ActiviteHomologation
   | ActiviteDeContributeur
-  | ActiviteDeRisque;
+  | ActiviteDeRisque
+  | ActiviteDeDescription;
