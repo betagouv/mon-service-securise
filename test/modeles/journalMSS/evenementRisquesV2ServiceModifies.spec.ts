@@ -41,6 +41,7 @@ describe('Un événement de risques V2 modifiés', () => {
   it("hache l'identifiant du service qui lui est donné", () => {
     const evenement = new EvenementRisquesV2ServiceModifies(
       unUUID('s'),
+      unUUID('u'),
       desRisques(),
       { adaptateurChiffrement: hacheSimple }
     );
@@ -50,9 +51,23 @@ describe('Un événement de risques V2 modifiés', () => {
     expect(json.donnees.idService).toBe(`${unUUID('s')}-haché`);
   });
 
+  it("hache l'identifiant de l'utilisateur à l'origine de la modification", () => {
+    const evenement = new EvenementRisquesV2ServiceModifies(
+      unUUID('s'),
+      unUUID('u'),
+      desRisques(),
+      { adaptateurChiffrement: hacheSimple }
+    );
+
+    const json = evenement.toJSON();
+
+    expect(json.donnees.idUtilisateur).toBe(`${unUUID('u')}-haché`);
+  });
+
   it('sait se convertir en JSON', () => {
     const evenement = new EvenementRisquesV2ServiceModifies(
       unUUID('s'),
+      unUUID('u'),
       desRisques(),
       {
         date: '26/06/2026',
@@ -64,6 +79,7 @@ describe('Un événement de risques V2 modifiés', () => {
       type: 'RISQUES_V2_SERVICE_MODIFIES',
       donnees: {
         idService: `${unUUID('s')}-haché`,
+        idUtilisateur: `${unUUID('u')}-haché`,
         risquesGeneraux: [
           {
             id: 'R3',

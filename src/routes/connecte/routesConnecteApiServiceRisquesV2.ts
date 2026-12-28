@@ -59,11 +59,17 @@ const routesConnecteApiServiceRisquesV2 = ({
     ),
     valideBody(z.strictObject(schemaPutRisqueGeneralV2(referentielV2))),
     async (requete, reponse) => {
-      const { service } = requete as unknown as RequestRouteConnecteService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
       const { idRisque } = requete.params;
 
       const miseAJour = requete.body as DonneesRisqueV2;
-      await depotDonnees.metsAJourRisqueV2(service.id, idRisque, miseAJour);
+      await depotDonnees.metsAJourRisqueV2(
+        service.id,
+        idUtilisateurCourant,
+        idRisque,
+        miseAJour
+      );
 
       reponse.sendStatus(204);
     }
@@ -75,7 +81,8 @@ const routesConnecteApiServiceRisquesV2 = ({
     middleware.chargeAutorisationsService,
     valideBody(z.strictObject(schemaPostRisqueSpecifiqueV2(referentielV2))),
     async (requete, reponse) => {
-      const { service } = requete as unknown as RequestRouteConnecteService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
 
       const {
         intitule,
@@ -105,6 +112,7 @@ const routesConnecteApiServiceRisquesV2 = ({
 
       const risque = await depotDonnees.ajouteRisqueSpecifiqueV2(
         service.id,
+        idUtilisateurCourant,
         donnees
       );
 
@@ -123,7 +131,8 @@ const routesConnecteApiServiceRisquesV2 = ({
     valideParams(z.looseObject({ idRisque: z.uuid() })),
     valideBody(z.strictObject(schemaPutRisqueSpecifiqueV2(referentielV2))),
     async (requete, reponse) => {
-      const { service } = requete as unknown as RequestRouteConnecteService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
 
       const {
         intitule,
@@ -153,6 +162,7 @@ const routesConnecteApiServiceRisquesV2 = ({
 
       await depotDonnees.metsAJourRisqueSpecifiqueV2(
         service.id,
+        idUtilisateurCourant,
         idRisque,
         donnees
       );
@@ -168,10 +178,15 @@ const routesConnecteApiServiceRisquesV2 = ({
     // @ts-expect-error problème de typage incompréhensible avec les requetes express et zod
     valideParams(z.looseObject({ idRisque: z.uuid() })),
     async (requete, reponse) => {
-      const { service } = requete as unknown as RequestRouteConnecteService;
+      const { service, idUtilisateurCourant } =
+        requete as unknown as RequestRouteConnecteService;
       const { idRisque } = requete.params;
 
-      await depotDonnees.supprimeRisqueSpecifiqueV2(service.id, idRisque);
+      await depotDonnees.supprimeRisqueSpecifiqueV2(
+        service.id,
+        idUtilisateurCourant,
+        idRisque
+      );
 
       reponse.sendStatus(200);
     }

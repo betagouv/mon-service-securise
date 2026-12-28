@@ -10,6 +10,7 @@ export function consigneRisquesV2DansJournal({
   return async (evenementMss: MssRisquesV2ServiceModifies) => {
     const evenementJournal = new JournalRisquesV2ServiceModifies(
       evenementMss.idService,
+      evenementMss.idUtilisateur,
       evenementMss.risques
     );
 

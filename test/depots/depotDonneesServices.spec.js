@@ -3461,7 +3461,7 @@ describe('Le dépôt de données des services', () => {
     });
 
     it('sauvegarde le risque mis à jour', async () => {
-      await depot.metsAJourRisqueV2('S1', 'R3', {
+      await depot.metsAJourRisqueV2('S1', 'U1', 'R3', {
         commentaire: 'Un commentaire',
         desactive: true,
       });
@@ -3475,11 +3475,13 @@ describe('Le dépôt de données des services', () => {
     });
 
     it("publie un événement de 'Risques v2 modifiés'", async () => {
-      await depot.metsAJourRisqueV2('S1', 'R3', { commentaire: 'ABC' });
+      await depot.metsAJourRisqueV2('S1', 'U1', 'R3', { commentaire: 'ABC' });
 
-      expect(
-        busEvenements.aRecuUnEvenement(EvenementRisquesV2ServiceModifies)
-      ).to.be(true);
+      const evenement = busEvenements.recupereEvenement(
+        EvenementRisquesV2ServiceModifies
+      );
+      expect(evenement.idService).to.be('S1');
+      expect(evenement.idUtilisateur).to.be('U1');
     });
   });
 
@@ -3508,7 +3510,7 @@ describe('Le dépôt de données des services', () => {
     });
 
     it('sauvegarde le nouveau risque avec le prochain identifiant numérique disponible pour ce service', async () => {
-      await depot.ajouteRisqueSpecifiqueV2('S1', {
+      await depot.ajouteRisqueSpecifiqueV2('S1', 'U1', {
         intitule: 'Initulé du risque',
         description: 'une description',
         categories: ['disponibilite'],
@@ -3531,7 +3533,7 @@ describe('Le dépôt de données des services', () => {
     });
 
     it("publie un événement de 'Risques v2 modifiés'", async () => {
-      await depot.ajouteRisqueSpecifiqueV2('S1', {
+      await depot.ajouteRisqueSpecifiqueV2('S1', 'U1', {
         intitule: 'Initulé du risque',
         description: 'une description',
         categories: ['disponibilite'],
@@ -3544,9 +3546,11 @@ describe('Le dépôt de données des services', () => {
         commentaire: 'un commentaire',
       });
 
-      expect(
-        busEvenements.aRecuUnEvenement(EvenementRisquesV2ServiceModifies)
-      ).to.be(true);
+      const evenement = busEvenements.recupereEvenement(
+        EvenementRisquesV2ServiceModifies
+      );
+      expect(evenement.idService).to.be('S1');
+      expect(evenement.idUtilisateur).to.be('U1');
     });
   });
 
@@ -3581,7 +3585,7 @@ describe('Le dépôt de données des services', () => {
         .avecAdaptateurPersistance(persistance)
         .construis();
 
-      await depot.ajouteRisqueSpecifiqueV2('S1', donneesRisque);
+      await depot.ajouteRisqueSpecifiqueV2('S1', 'U1', donneesRisque);
       busEvenements.videEvenements();
     });
 
@@ -3589,7 +3593,7 @@ describe('Le dépôt de données des services', () => {
       const service = await depot.service('S1');
       const idRisque = service.risquesV2.toJSON().risquesSpecifiques[0].id;
 
-      await depot.metsAJourRisqueSpecifiqueV2('S1', idRisque, {
+      await depot.metsAJourRisqueSpecifiqueV2('S1', 'U1', idRisque, {
         ...donneesRisque,
         intitule: 'Un autre intitulé',
       });
@@ -3604,14 +3608,16 @@ describe('Le dépôt de données des services', () => {
       const service = await depot.service('S1');
       const idRisque = service.risquesV2.toJSON().risquesSpecifiques[0].id;
 
-      await depot.metsAJourRisqueSpecifiqueV2('S1', idRisque, {
+      await depot.metsAJourRisqueSpecifiqueV2('S1', 'U1', idRisque, {
         ...donneesRisque,
         intitule: 'Un autre intitulé',
       });
 
-      expect(
-        busEvenements.aRecuUnEvenement(EvenementRisquesV2ServiceModifies)
-      ).to.be(true);
+      const evenement = busEvenements.recupereEvenement(
+        EvenementRisquesV2ServiceModifies
+      );
+      expect(evenement.idService).to.be('S1');
+      expect(evenement.idUtilisateur).to.be('U1');
     });
   });
 
@@ -3630,10 +3636,11 @@ describe('Le dépôt de données des services', () => {
         .construis();
 
       depot = unDepotDeDonneesServices()
+        .avecBusEvenements(busEvenements)
         .avecAdaptateurPersistance(persistance)
         .construis();
 
-      await depot.ajouteRisqueSpecifiqueV2('S1', {
+      await depot.ajouteRisqueSpecifiqueV2('S1', 'U1', {
         intitule: 'Initulé du risque',
         description: 'une description',
         categories: ['disponibilite'],
@@ -3645,17 +3652,32 @@ describe('Le dépôt de données des services', () => {
         gravite: 'nonConcerne',
         commentaire: 'un commentaire',
       });
+      busEvenements.videEvenements();
     });
 
     it('supprime le risque', async () => {
       const service = await depot.service('S1');
       const idRisque = service.risquesV2.toJSON().risquesSpecifiques[0].id;
 
-      await depot.supprimeRisqueSpecifiqueV2('S1', idRisque);
+      await depot.supprimeRisqueSpecifiqueV2('S1', 'U1', idRisque);
 
       const serviceAJour = await depot.service('S1');
       const risquesAJour = serviceAJour.risquesV2.toJSON().risquesSpecifiques;
       expect(risquesAJour.length).to.be(0);
+    });
+
+    it("publie un événement de 'Risques v2 modifiés'", async () => {
+      const service = await depot.service('S1');
+      const idRisque = service.risquesV2.toJSON().risquesSpecifiques[0].id;
+
+      await depot.supprimeRisqueSpecifiqueV2('S1', 'U1', idRisque);
+
+      const evenement = busEvenements.recupereEvenement(
+        EvenementRisquesV2ServiceModifies
+      );
+      expect(evenement.idService).to.be('S1');
+      expect(evenement.idUtilisateur).to.be('U1');
+      expect(evenement.risques.toJSON().risquesSpecifiques).to.eql([]);
     });
   });
 });
