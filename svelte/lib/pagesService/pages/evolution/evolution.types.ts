@@ -20,6 +20,8 @@ export type Situation = {
   indiceCyber: number;
   indiceCyberPersonnalise: number;
   statuts: Record<StatutOuADefinir, number>;
+  mesuresP1NonFaites: number;
+  mesuresEcheanceDepassee: number;
 };
 
 export type Situations = {
