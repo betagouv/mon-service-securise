@@ -4,7 +4,7 @@ function consigneNouvelleHomologationCreeeDansJournal({
   adaptateurJournal,
   referentiel,
 }) {
-  return async ({ idService, dossier, importe }) => {
+  return async ({ idService, idUtilisateur, dossier, importe }) => {
     if (!idService)
       throw new Error(
         "Impossible de consigner la finalisation d'un dossier d'homologation sans avoir l'ID du service en paramètre."
@@ -17,6 +17,7 @@ function consigneNouvelleHomologationCreeeDansJournal({
 
     const nouvelleHomologationCreee = new EvenementNouvelleHomologationCreee({
       idService,
+      idUtilisateur,
       dateHomologation: dossier.decision.dateHomologation,
       dureeHomologationMois: referentiel.nbMoisDecalage(
         dossier.decision.dureeValidite

@@ -20,6 +20,20 @@ describe('Un événement de nouvelle homologation', () => {
     expect(evenement.donnees.idService).to.be('ABC');
   });
 
+  it("chiffre l'identifiant de l'utilisateur à l'origine de l'homologation", () => {
+    const evenement = new EvenementNouvelleHomologationCreee(
+      {
+        idService: 'abc',
+        idUtilisateur: 'def',
+        dateHomologation: '2023-03-30',
+        dureeHomologationMois: 24,
+      },
+      { adaptateurChiffrement: hacheEnMajuscules }
+    );
+
+    expect(evenement.donnees.idUtilisateur).to.be('DEF');
+  });
+
   it('sait se convertir en JSON', () => {
     const evenement = new EvenementNouvelleHomologationCreee(
       {

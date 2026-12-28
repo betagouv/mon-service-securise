@@ -185,7 +185,6 @@ class MigrationHash {
             };
             break;
           case 'COMPLETUDE_SERVICE_MODIFIEE':
-          case 'NOUVELLE_HOMOLOGATION_CREEE':
           case 'RISQUES_SERVICE_MODIFIES':
           case 'SERVICE_RATTACHE_A_PRESTATAIRE':
           case 'SERVICE_SUPPRIME':
@@ -210,6 +209,7 @@ class MigrationHash {
           case 'RETOUR_UTILISATEUR_MESURE_RECU':
           case 'SERVICE_V1_MIGRE_EN_V2':
           case 'NOUVEAU_SERVICE_CREE':
+          case 'NOUVELLE_HOMOLOGATION_CREEE':
             nouvellesDonnees = {
               ...donnees,
               idUtilisateur: fonctionDeMigration(donnees.idUtilisateur),
