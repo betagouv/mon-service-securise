@@ -80,6 +80,8 @@ export type Activite =
   | ActiviteDeRisque
   | ActiviteDeDescription;
 
+export type CategorieActivite = Activite['categorie'];
+
 export type Evenement = Activite[];
 
 export type EvenementsDuMois = { mois: string; evenements: Evenement[] };

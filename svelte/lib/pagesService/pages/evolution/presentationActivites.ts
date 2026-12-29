@@ -16,11 +16,12 @@ import type {
   ActivitePresentee,
   Badge,
   Caracteristique,
+  CategorieActivite,
   NiveauV1OuV2,
   ReferentielsActivite,
 } from './filActivite.types';
 
-export const THEMATIQUES: Record<Activite['categorie'], string> = {
+export const THEMATIQUES: Record<CategorieActivite, string> = {
   mesures: 'Mesures',
   risques: 'Risques',
   homologation: 'Homologation',
