@@ -1,41 +1,41 @@
 <script lang="ts">
   import EvenementActivite from './EvenementActivite.svelte';
-  import type { Activite, ReferentielsActivite } from './filActivite.types';
+  import type { Evenement, ReferentielsActivite } from './filActivite.types';
   import { nombreEvenements } from './regroupementActivites';
 
   interface Props {
     mois: string;
-    activites: Activite[];
+    evenements: Evenement[];
     referentiels: ReferentielsActivite;
   }
 
-  let { mois, activites, referentiels }: Props = $props();
+  let { mois, evenements, referentiels }: Props = $props();
 
   const NOMBRE_VISIBLES = 3;
 
   let toutVisible = $state(false);
 
   const visibles = $derived(
-    toutVisible ? activites : activites.slice(0, NOMBRE_VISIBLES)
+    toutVisible ? evenements : evenements.slice(0, NOMBRE_VISIBLES)
   );
-  const nombreMasquees = $derived(activites.length - visibles.length);
+  const nombreMasques = $derived(evenements.length - visibles.length);
 </script>
 
 <div>
   <div class="entete-mois">
     <h3>{mois}</h3>
-    <span>{nombreEvenements(activites.length)}</span>
+    <span>{nombreEvenements(evenements.length)}</span>
   </div>
   <ul>
-    {#each visibles as activite, index (index)}
-      <EvenementActivite {activite} {referentiels} />
+    {#each visibles as evenement, index (index)}
+      <EvenementActivite {evenement} {referentiels} />
     {/each}
   </ul>
-  {#if nombreMasquees > 0}
+  {#if nombreMasques > 0}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <dsfr-button
-      label={nombreMasquees > 1
-        ? `Voir les ${nombreMasquees} autres évènements`
+      label={nombreMasques > 1
+        ? `Voir les ${nombreMasques} autres évènements`
         : "Voir l'autre évènement"}
       kind="tertiary-no-outline"
       size="sm"

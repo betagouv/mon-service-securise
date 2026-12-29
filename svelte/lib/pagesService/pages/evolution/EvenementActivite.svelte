@@ -1,15 +1,18 @@
 <script lang="ts">
+  import ChangementsDeMesure from './ChangementsDeMesure.svelte';
+  import TransitionActivite from './TransitionActivite.svelte';
   import { formateDateCourte } from '../../../ui/formatDate';
-  import type { Activite, ReferentielsActivite } from './filActivite.types';
+  import type { Evenement, ReferentielsActivite } from './filActivite.types';
   import { presenteActivite, THEMATIQUES } from './presentationActivites';
 
   interface Props {
-    activite: Activite;
+    evenement: Evenement;
     referentiels: ReferentielsActivite;
   }
 
-  let { activite, referentiels }: Props = $props();
+  let { evenement, referentiels }: Props = $props();
 
+  const activite = $derived(evenement[0]);
   const { titre, precision, transition } = $derived(
     presenteActivite(activite, referentiels)
   );
@@ -19,28 +22,18 @@
   <time datetime={activite.date}>{formateDateCourte(activite.date)}</time>
   <div class="contenu">
     <p class="titre">{titre}</p>
-    {#if precision}
-      <p>{precision}</p>
-    {/if}
-    {#if transition}
-      <div class="transition">
-        <dsfr-badge
-          label={transition.avant.label}
-          type="accent"
-          accent={transition.avant.accent}
-          size="sm"
-        ></dsfr-badge>
-        <span>→</span>
-        <dsfr-badge
-          label={transition.apres.label}
-          type="accent"
-          accent={transition.apres.accent}
-          size="sm"
-        ></dsfr-badge>
-      </div>
-    {/if}
-    {#if activite.auteur}
-      <p class="auteur">Par {activite.auteur}</p>
+    {#if evenement.length > 1}
+      <ChangementsDeMesure changements={evenement} {referentiels} />
+    {:else}
+      {#if precision}
+        <p>{precision}</p>
+      {/if}
+      {#if transition}
+        <TransitionActivite {...transition} />
+      {/if}
+      {#if activite.auteur}
+        <p class="auteur">Par {activite.auteur}</p>
+      {/if}
     {/if}
   </div>
   <dsfr-tag label={THEMATIQUES[activite.categorie]} size="sm"></dsfr-tag>
@@ -84,12 +77,5 @@
   .titre {
     color: var(--text-title-grey);
     font-weight: bold;
-  }
-
-  .transition {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
   }
 </style>

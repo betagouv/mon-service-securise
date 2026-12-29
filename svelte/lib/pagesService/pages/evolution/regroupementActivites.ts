@@ -1,4 +1,8 @@
-import type { Activite, ActivitesDuMois } from './filActivite.types';
+import type {
+  Activite,
+  Evenement,
+  EvenementsDuMois,
+} from './filActivite.types';
 
 const moisDe = (date: string) => {
   const mois = new Date(date).toLocaleDateString('fr-FR', {
@@ -22,10 +26,17 @@ export const separeSelonPeriode = (activites: Activite[], debut: Date) => {
   };
 };
 
-export const regroupeParMois = (activites: Activite[]): ActivitesDuMois[] => {
+const regroupeParMesure = (activites: Activite[]): Evenement[] => {
+  const parMesure = Map.groupBy(activites, (activite) =>
+    activite.categorie === 'mesures' ? activite.idMesure : activite
+  );
+  return [...parMesure.values()];
+};
+
+export const regroupeParMois = (activites: Activite[]): EvenementsDuMois[] => {
   const parMois = Map.groupBy(activites, ({ date }) => moisDe(date));
   return [...parMois].map(([mois, activitesDuMois]) => ({
     mois,
-    activites: activitesDuMois,
+    evenements: regroupeParMesure(activitesDuMois),
   }));
 };

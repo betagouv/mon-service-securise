@@ -80,7 +80,9 @@ export type Activite =
   | ActiviteDeRisque
   | ActiviteDeDescription;
 
-export type ActivitesDuMois = { mois: string; activites: Activite[] };
+export type Evenement = Activite[];
+
+export type EvenementsDuMois = { mois: string; evenements: Evenement[] };
 
 export type ReferentielsActivite = {
   statuts: Record<StatutMesure, string>;
@@ -91,8 +93,10 @@ export type ReferentielsActivite = {
 
 export type Badge = { label: string; accent: string };
 
+export type Transition = { avant: Badge; apres: Badge };
+
 export type ActivitePresentee = {
   titre: string;
   precision?: string;
-  transition?: { avant: Badge; apres: Badge };
+  transition?: Transition;
 };

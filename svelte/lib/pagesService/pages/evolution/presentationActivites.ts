@@ -226,3 +226,16 @@ export const presenteActivite = (
       return presenteDescription(activite);
   }
 };
+
+export const resumeChangements = (changements: Activite[]) => {
+  const mois = new Date(changements[0].date).toLocaleDateString('fr-FR', {
+    month: 'long',
+  });
+  const resume = `${changements.length} changements en ${mois}`;
+
+  const auteurs = changements.map(({ auteur }) => auteur);
+  if (auteurs.includes(undefined)) return resume;
+
+  const nombreAuteurs = new Set(auteurs).size;
+  return `${resume} · ${nombreAuteurs} ${nombreAuteurs > 1 ? 'contributeurs' : 'contributeur'}`;
+};
