@@ -1,4 +1,8 @@
-import type { MesureAEditer, Mesures } from './tableauDesMesures.d';
+import type {
+  MesureAEditer,
+  Mesures,
+  MesureSpecifique,
+} from './tableauDesMesures.d';
 import {
   type Avancement,
   avancementDeLaMesure,
@@ -12,12 +16,11 @@ type MesureDemandee = {
 };
 
 const mesureSpecifiqueDemandee = (
-  idModele: string,
-  mesures: Mesures
+  mesures: Mesures,
+  estDemandee: (mesure: MesureSpecifique) => boolean,
+  parametreAEnlever: MesureDemandee['parametreAEnlever']
 ): MesureDemandee | undefined => {
-  const index = mesures.mesuresSpecifiques.findIndex(
-    (mesure) => mesure.idModele === idModele
-  );
+  const index = mesures.mesuresSpecifiques.findIndex(estDemandee);
   if (index === -1) return undefined;
 
   const mesure = mesures.mesuresSpecifiques[index];
@@ -27,7 +30,7 @@ const mesureSpecifiqueDemandee = (
       metadonnees: { typeMesure: 'SPECIFIQUE', idMesure: index },
     },
     avancement: avancementDeLaMesure(mesure),
-    parametreAEnlever: 'idModele',
+    parametreAEnlever,
   };
 };
 
@@ -56,8 +59,19 @@ export const mesureDemandeeDansUrl = (
   const idMesure = parametres.get('idMesure');
 
   const demande =
-    (idModele && mesureSpecifiqueDemandee(idModele, mesures)) ||
-    (idMesure && mesureGeneraleDemandee(idMesure, mesures)) ||
+    (idModele &&
+      mesureSpecifiqueDemandee(
+        mesures,
+        (mesure) => mesure.idModele === idModele,
+        'idModele'
+      )) ||
+    (idMesure &&
+      (mesureGeneraleDemandee(idMesure, mesures) ||
+        mesureSpecifiqueDemandee(
+          mesures,
+          (mesure) => mesure.id === idMesure,
+          'idMesure'
+        ))) ||
     undefined;
   if (!demande) return undefined;
 

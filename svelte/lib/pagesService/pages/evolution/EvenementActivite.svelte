@@ -7,12 +7,16 @@
 
   interface Props {
     evenement: Evenement;
+    idService: string;
     referentiels: ReferentielsActivite;
   }
 
-  let { evenement, referentiels }: Props = $props();
+  let { evenement, idService, referentiels }: Props = $props();
 
   const activite = $derived(evenement[0]);
+  const changementsDeMesure = $derived(
+    evenement.filter((a) => a.categorie === 'mesures')
+  );
   const { titre, precision, transition } = $derived(
     presenteActivite(activite, referentiels)
   );
@@ -22,8 +26,12 @@
   <time datetime={activite.date}>{formateDateCourte(activite.date)}</time>
   <div class="contenu">
     <p class="titre">{titre}</p>
-    {#if evenement.length > 1}
-      <ChangementsDeMesure changements={evenement} {referentiels} />
+    {#if changementsDeMesure.length > 1}
+      <ChangementsDeMesure
+        changements={changementsDeMesure}
+        {idService}
+        {referentiels}
+      />
     {:else}
       {#if precision}
         <p>{precision}</p>

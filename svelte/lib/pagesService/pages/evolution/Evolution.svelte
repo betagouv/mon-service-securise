@@ -77,6 +77,7 @@
           {activites}
           {debut}
           creation={jalons.creation}
+          {idService}
           referentiels={referentielsActivite}
         />
       {/key}

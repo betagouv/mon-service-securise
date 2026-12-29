@@ -6,10 +6,11 @@
   interface Props {
     mois: string;
     evenements: Evenement[];
+    idService: string;
     referentiels: ReferentielsActivite;
   }
 
-  let { mois, evenements, referentiels }: Props = $props();
+  let { mois, evenements, idService, referentiels }: Props = $props();
 
   const NOMBRE_VISIBLES = 3;
 
@@ -28,7 +29,7 @@
   </div>
   <ul>
     {#each visibles as evenement, index (index)}
-      <EvenementActivite {evenement} {referentiels} />
+      <EvenementActivite {evenement} {idService} {referentiels} />
     {/each}
   </ul>
   {#if nombreMasques > 0}
