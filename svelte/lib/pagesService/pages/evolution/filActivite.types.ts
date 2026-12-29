@@ -80,6 +80,8 @@ export type Activite =
   | ActiviteDeRisque
   | ActiviteDeDescription;
 
+export type ActivitesDuMois = { mois: string; activites: Activite[] };
+
 export type ReferentielsActivite = {
   statuts: Record<StatutMesure, string>;
   priorites: ReferentielPriorite;
