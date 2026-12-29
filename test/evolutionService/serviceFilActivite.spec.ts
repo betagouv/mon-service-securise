@@ -284,6 +284,84 @@ describe("Le service du fil d'activité d'un service", () => {
 
       expect(await leFil()).toEqual([]);
     });
+
+    const uneHomologation = (
+      donnees: { dateHomologation: string; refusee?: boolean },
+      idAuteur?: UUID
+    ): EvenementJournal => ({
+      type: 'NOUVELLE_HOMOLOGATION_CREEE',
+      date: new Date('2026-02-12'),
+      donnees: {
+        ...(idAuteur && {
+          idUtilisateur: adaptateurChiffrement.hacheSha256(idAuteur),
+        }),
+        ...donnees,
+      },
+    });
+
+    it("fournit l'auteur, retrouvé dans le journal par la date d'homologation", async () => {
+      dossiers = [
+        { ...unDossierHomologueLe('2026-01-10').donnees, archive: true },
+        unDossierHomologueLe('2026-02-10').donnees,
+      ];
+      evenementsDuJournal = [
+        uneHomologation({ dateHomologation: '2026-01-10' }, idSacha),
+        uneHomologation({ dateHomologation: '2026-02-10' }, idCamille),
+      ];
+
+      expect(await leFil()).toMatchObject([
+        { date: '2026-02-10T00:00:00.000Z', auteur: 'Camille Martin' },
+        { date: '2026-01-10T00:00:00.000Z', auteur: 'Sacha Bernard' },
+      ]);
+    });
+
+    it('distingue un refus et une homologation du même jour', async () => {
+      const { donnees: refus } = unDossierHomologueLe('2026-02-10');
+      refus.decision = { dateHomologation: '2026-02-10', refusee: true };
+      refus.archive = true;
+      dossiers = [refus, unDossierHomologueLe('2026-02-10').donnees];
+      evenementsDuJournal = [
+        uneHomologation(
+          { dateHomologation: '2026-02-10', refusee: true },
+          idSacha
+        ),
+        uneHomologation({ dateHomologation: '2026-02-10' }, idCamille),
+      ];
+
+      const fil = await leFil();
+
+      expect(fil).toHaveLength(2);
+      expect(fil).toContainEqual(
+        expect.objectContaining({ refusee: true, auteur: 'Sacha Bernard' })
+      );
+      expect(fil).toContainEqual(
+        expect.objectContaining({ refusee: false, auteur: 'Camille Martin' })
+      );
+    });
+
+    it.each([
+      {
+        cas: "le journal n'en connaît pas",
+        auteurs: [undefined],
+      },
+      {
+        cas: "l'auteur n'est plus contributeur",
+        auteurs: [unUUID('X')],
+      },
+      {
+        cas: 'plusieurs personnes correspondent',
+        auteurs: [idCamille, idSacha],
+      },
+    ])("n'a pas d'auteur si $cas", async ({ auteurs }) => {
+      dossiers = [unDossierHomologueLe('2026-02-10').donnees];
+      evenementsDuJournal = auteurs.map((idAuteur) =>
+        uneHomologation({ dateHomologation: '2026-02-10' }, idAuteur)
+      );
+
+      const [activite] = await leFil();
+
+      expect(activite).toHaveProperty('auteur', undefined);
+    });
   });
 
   describe('concernant les contributeurs', () => {

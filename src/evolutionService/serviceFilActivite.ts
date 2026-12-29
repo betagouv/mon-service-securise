@@ -6,16 +6,14 @@ import Service from '../modeles/service.js';
 import { UUID } from '../typesBasiques.js';
 import { activitesDeLaDescription } from './activitesDeLaDescription.js';
 import { activitesDesContributeurs } from './activitesDesContributeurs.js';
+import { activitesDesHomologations } from './activitesDesHomologations.js';
 import { activitesDesMesures } from './activitesDesMesures.js';
 import {
   activitesDesRisquesV1,
   intitulesDesRisquesV1,
 } from './activitesDesRisquesV1.js';
 import { activitesDesRisquesV2 } from './activitesDesRisquesV2.js';
-import {
-  ActiviteDuService,
-  ActiviteHomologation,
-} from './serviceFilActivite.types.js';
+import { ActiviteDuService } from './serviceFilActivite.types.js';
 
 export class ServiceFilActivite {
   private readonly depotDonnees: DepotDonnees;
@@ -48,6 +46,7 @@ export class ServiceFilActivite {
         [
           'COLLABORATIF_SERVICE_MODIFIE',
           'COMPLETUDE_SERVICE_MODIFIEE',
+          'NOUVELLE_HOMOLOGATION_CREEE',
           'RISQUES_SERVICE_MODIFIES',
           'RISQUES_V2_SERVICE_MODIFIES',
         ],
@@ -61,7 +60,12 @@ export class ServiceFilActivite {
 
     return [
       ...activitesDesMesures(service, activitesMesure),
-      ...this.homologations(service),
+      ...activitesDesHomologations(
+        service,
+        evenementsDeType('NOUVELLE_HOMOLOGATION_CREEE'),
+        nomsParIdHache,
+        this.adaptateurHorloge.maintenant()
+      ),
       ...activitesDesContributeurs(
         evenementsDeType('COLLABORATIF_SERVICE_MODIFIE'),
         nomsParIdHache
@@ -106,18 +110,5 @@ export class ServiceFilActivite {
         ({ id, intitule }) => [this.hache(id), intitule] as const
       ),
     ]);
-  }
-
-  private homologations(service: Service): ActiviteHomologation[] {
-    const maintenant = this.adaptateurHorloge.maintenant().toISOString();
-
-    return service.dossiers
-      .finalises()
-      .map(({ decision }) => ({
-        categorie: 'homologation' as const,
-        date: new Date(decision.dateHomologation).toISOString(),
-        refusee: !!decision.refusee,
-      }))
-      .filter(({ date }) => date <= maintenant);
   }
 }
