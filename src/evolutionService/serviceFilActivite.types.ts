@@ -29,6 +29,7 @@ export type ActiviteDeMesure = ChangementDeMesure & {
 export type ActiviteHomologation = {
   categorie: 'homologation';
   date: string;
+  auteur?: string;
   refusee: boolean;
 };
 
