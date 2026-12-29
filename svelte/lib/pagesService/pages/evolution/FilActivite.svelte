@@ -19,10 +19,18 @@
     debut: Date;
     creation: string;
     idService: string;
+    toutDeplier: boolean;
     referentiels: ReferentielsActivite;
   }
 
-  let { activites, debut, creation, idService, referentiels }: Props = $props();
+  let {
+    activites,
+    debut,
+    creation,
+    idService,
+    toutDeplier,
+    referentiels,
+  }: Props = $props();
 
   let categorie: CategorieActivite | undefined = $state();
   let debutAffiche = $derived(debut);
@@ -57,7 +65,7 @@
     onCategorieChoisie={(choix) => (categorie = choix)}
   />
   {#each regroupeParMois(affichees) as groupe (groupe.mois)}
-    <EvenementsDunMois {...groupe} {idService} {referentiels} />
+    <EvenementsDunMois {...groupe} {toutDeplier} {idService} {referentiels} />
   {/each}
   {#if anterieures.length === 0}
     <p>
