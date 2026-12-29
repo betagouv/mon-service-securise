@@ -43,6 +43,7 @@
 </ul>
 {#if intitule}
   <dsfr-link
+    class="invisible-print"
     label="Voir tout l'historique de cette mesure"
     href="/service/{idService}/mesures?idMesure={idMesure}&onglet=activite"
     size="sm"

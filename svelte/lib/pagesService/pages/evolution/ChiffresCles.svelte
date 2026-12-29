@@ -53,6 +53,12 @@
     height: 100%;
   }
 
+  @media print {
+    ul {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
   .favorable {
     --text-default-grey: var(--text-default-success);
   }

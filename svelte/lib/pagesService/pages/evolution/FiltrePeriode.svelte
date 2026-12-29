@@ -31,6 +31,7 @@
 
 <div class="filtre-periode">
   <dsfr-segmented
+    class="invisible-print"
     size="sm"
     legend="Sélectionnez une période"
     elements={options}
@@ -44,6 +45,17 @@
       <strong>{formateDateCourte(new Date())}</strong>
     </span>
   </p>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <dsfr-button
+    class="export invisible-print"
+    label="Exporter l'activité du service en PDF"
+    kind="tertiary-no-outline"
+    size="sm"
+    has-icon
+    icon="file-download-line"
+    icon-place="left"
+    onclick={() => window.print()}
+  ></dsfr-button>
 </div>
 
 <style lang="scss">
@@ -61,6 +73,10 @@
       color: var(--text-title-grey);
       font-size: 0.875rem;
       line-height: 1.625rem;
+    }
+
+    .export {
+      margin-left: auto;
     }
   }
 </style>

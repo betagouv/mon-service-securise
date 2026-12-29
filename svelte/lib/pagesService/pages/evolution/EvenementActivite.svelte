@@ -86,4 +86,10 @@
     color: var(--text-title-grey);
     font-weight: bold;
   }
+
+  @media print {
+    li {
+      break-inside: avoid;
+    }
+  }
 </style>
