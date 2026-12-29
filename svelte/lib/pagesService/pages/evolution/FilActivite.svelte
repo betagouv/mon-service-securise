@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formateDateCourte } from '../../../ui/formatDate';
-  import ActivitesDunMois from './ActivitesDunMois.svelte';
+  import EvenementsDunMois from './EvenementsDunMois.svelte';
   import type { Activite, ReferentielsActivite } from './filActivite.types';
   import {
     nombreEvenements,
@@ -22,12 +22,18 @@
   const { deLaPeriode, anterieures } = $derived(
     separeSelonPeriode(activites, debut)
   );
+  const nombreDansLaPeriode = $derived(
+    regroupeParMois(deLaPeriode).reduce(
+      (somme, { evenements }) => somme + evenements.length,
+      0
+    )
+  );
   const moisPrecedents = $derived(regroupeParMois(anterieures));
   const affichees = $derived([
     ...deLaPeriode,
     ...moisPrecedents
       .slice(0, nombreMoisPrecedents)
-      .flatMap((groupe) => groupe.activites),
+      .flatMap(({ evenements }) => evenements.flat()),
   ]);
   const historiqueComplet = $derived(
     nombreMoisPrecedents >= moisPrecedents.length
@@ -38,13 +44,13 @@
   <header>
     <h2 id="titre-fil-activite">Évolution du plan d'action et activité</h2>
     <p>
-      {nombreEvenements(deLaPeriode.length)} depuis le {formateDateCourte(
+      {nombreEvenements(nombreDansLaPeriode)} depuis le {formateDateCourte(
         debut
       )}
     </p>
   </header>
   {#each regroupeParMois(affichees) as groupe (groupe.mois)}
-    <ActivitesDunMois {...groupe} {referentiels} />
+    <EvenementsDunMois {...groupe} {referentiels} />
   {/each}
   {#if historiqueComplet}
     <p>
