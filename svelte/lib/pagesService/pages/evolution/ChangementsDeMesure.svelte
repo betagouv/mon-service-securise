@@ -1,15 +1,21 @@
 <script lang="ts">
   import { formateDateCourte } from '../../../ui/formatDate';
-  import type { Activite, ReferentielsActivite } from './filActivite.types';
+  import type {
+    ActiviteDeMesure,
+    ReferentielsActivite,
+  } from './filActivite.types';
   import { presenteActivite, resumeChangements } from './presentationActivites';
   import TransitionActivite from './TransitionActivite.svelte';
 
   interface Props {
-    changements: Activite[];
+    changements: ActiviteDeMesure[];
+    idService: string;
     referentiels: ReferentielsActivite;
   }
 
-  let { changements, referentiels }: Props = $props();
+  let { changements, idService, referentiels }: Props = $props();
+
+  const { idMesure, intitule } = $derived(changements[0]);
 </script>
 
 <p class="secondaire">{resumeChangements(changements)}</p>
@@ -35,6 +41,13 @@
     </li>
   {/each}
 </ul>
+{#if intitule}
+  <dsfr-link
+    label="Voir tout l'historique de cette mesure"
+    href="/service/{idService}/mesures?idMesure={idMesure}&onglet=activite"
+    size="sm"
+  ></dsfr-link>
+{/if}
 
 <style lang="scss">
   p {

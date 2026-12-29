@@ -12,10 +12,11 @@
     activites: Activite[];
     debut: Date;
     creation: string;
+    idService: string;
     referentiels: ReferentielsActivite;
   }
 
-  let { activites, debut, creation, referentiels }: Props = $props();
+  let { activites, debut, creation, idService, referentiels }: Props = $props();
 
   let nombreMoisPrecedents = $state(0);
 
@@ -50,7 +51,7 @@
     </p>
   </header>
   {#each regroupeParMois(affichees) as groupe (groupe.mois)}
-    <EvenementsDunMois {...groupe} {referentiels} />
+    <EvenementsDunMois {...groupe} {idService} {referentiels} />
   {/each}
   {#if historiqueComplet}
     <p>
