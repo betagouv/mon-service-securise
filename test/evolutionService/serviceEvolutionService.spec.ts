@@ -223,6 +223,23 @@ describe("Le service d'évolution d'un service", () => {
     });
   });
 
+  it("signale l'homologation à renouveler", async () => {
+    const referentiel = creeReferentiel();
+    const service = unService(referentiel)
+      .avecId(idService)
+      .avecDossiers([
+        unDossier(referentiel).quiEstComplet().quiEstExpire().donnees,
+      ])
+      .construis();
+
+    const evolution = await new ServiceEvolutionService({
+      depotDonnees,
+      adaptateurHorloge: { maintenant: () => new Date() },
+    }).evolution(service);
+
+    expect(evolution.homologationARenouveler?.statut).toBe('expiree');
+  });
+
   describe('concernant la situation du service', () => {
     const referentiel = creeReferentiel();
     const statutsActuels = desStatuts(9);
