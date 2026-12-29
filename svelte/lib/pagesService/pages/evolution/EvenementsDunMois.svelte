@@ -7,17 +7,19 @@
     mois: string;
     evenements: Evenement[];
     idService: string;
+    toutDeplier: boolean;
     referentiels: ReferentielsActivite;
   }
 
-  let { mois, evenements, idService, referentiels }: Props = $props();
+  let { mois, evenements, idService, toutDeplier, referentiels }: Props =
+    $props();
 
   const NOMBRE_VISIBLES = 3;
 
-  let toutVisible = $state(false);
+  let deplie = $state(false);
 
   const visibles = $derived(
-    toutVisible ? evenements : evenements.slice(0, NOMBRE_VISIBLES)
+    deplie || toutDeplier ? evenements : evenements.slice(0, NOMBRE_VISIBLES)
   );
   const nombreMasques = $derived(evenements.length - visibles.length);
 </script>
@@ -41,7 +43,7 @@
         : "Voir l'autre évènement"}
       kind="tertiary-no-outline"
       size="sm"
-      onclick={() => (toutVisible = true)}
+      onclick={() => (deplie = true)}
     ></dsfr-button>
   {/if}
 </div>

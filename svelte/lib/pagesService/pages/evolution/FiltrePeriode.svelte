@@ -7,9 +7,10 @@
     jalon: Jalon;
     debut: Date;
     onJalonChoisi: (jalon: Jalon) => void;
+    onExport: () => void;
   }
 
-  let { jalons, jalon, debut, onJalonChoisi }: Props = $props();
+  let { jalons, jalon, debut, onJalonChoisi, onExport }: Props = $props();
 
   const options = $derived([
     {
@@ -54,7 +55,7 @@
     has-icon
     icon="file-download-line"
     icon-place="left"
-    onclick={() => window.print()}
+    onclick={onExport}
   ></dsfr-button>
 </div>
 

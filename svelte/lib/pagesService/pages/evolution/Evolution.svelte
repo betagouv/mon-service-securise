@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Loader from '../../../ui/Loader.svelte';
   import type { IdCategorie } from '../../../tableauDesMesures/tableauDesMesures.d';
   import type { IndicesCyber } from '../indiceCyber/indiceCyber.types';
@@ -34,6 +34,7 @@
   let evolution: EvolutionService | undefined = $state.raw();
   let activites: Activite[] | undefined = $state.raw();
   let jalonChoisi: Jalon | undefined = $state();
+  let exportEnCours = $state(false);
 
   onMount(async () => {
     evolution = await api.lisEvolution(idService);
@@ -42,7 +43,19 @@
   onMount(async () => {
     activites = await api.lisActivites(idService);
   });
+
+  const prochainAffichage = () =>
+    new Promise((resolve) => requestAnimationFrame(resolve));
+
+  const exporteEnPDF = async () => {
+    exportEnCours = true;
+    await tick();
+    await prochainAffichage();
+    window.print();
+  };
 </script>
+
+<svelte:window onafterprint={() => (exportEnCours = false)} />
 
 <div class="page-evolution">
   {#if evolution}
@@ -60,6 +73,7 @@
       {jalon}
       {debut}
       onJalonChoisi={(choix) => (jalonChoisi = choix)}
+      onExport={exporteEnPDF}
     />
     <ChiffresCles debut={auJalonInitial} {actuelle} {idService} />
     <div class="indices-cyber">
@@ -81,6 +95,7 @@
         {activites}
         {debut}
         creation={jalons.creation}
+        toutDeplier={exportEnCours}
         {idService}
         referentiels={referentielsActivite}
       />
