@@ -32,7 +32,16 @@ export type Situations = {
   };
 };
 
+export type HomologationARenouveler = {
+  statut: 'bientotExpiree' | 'expiree';
+  dateHomologation: string;
+  dateExpiration: string;
+  dureeValidite: string;
+  estUnRenouvellement: boolean;
+};
+
 export type EvolutionService = {
+  homologationARenouveler?: HomologationARenouveler;
   situations: Situations;
   jalons: JalonsDuService;
   indiceCyber: IndiceCyberMensuel[];

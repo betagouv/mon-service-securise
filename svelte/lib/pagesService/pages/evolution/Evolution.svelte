@@ -7,6 +7,7 @@
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
   import ChiffresCles from './ChiffresCles.svelte';
+  import EncartHomologation from './EncartHomologation.svelte';
   import FilActivite from './FilActivite.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import * as api from './evolution.api';
@@ -45,11 +46,15 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { jalons, indiceCyber, situations } = evolution}
+    {@const { jalons, indiceCyber, situations, homologationARenouveler } =
+      evolution}
     {@const { actuelle, parJalon } = situations}
     {@const jalon = jalonChoisi ?? jalonParDefaut(jalons)}
     {@const debut = new Date(jalons[jalon] ?? jalons.creation)}
     {@const auJalonInitial = parJalon[jalon] ?? parJalon.creation}
+    {#if homologationARenouveler}
+      <EncartHomologation homologation={homologationARenouveler} {idService} />
+    {/if}
     <FiltrePeriode
       {jalons}
       {jalon}
