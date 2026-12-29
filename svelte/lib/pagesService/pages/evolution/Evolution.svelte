@@ -109,4 +109,24 @@
       }
     }
   }
+
+  @media print {
+    :global(body:has(.page-evolution)) {
+      print-color-adjust: exact;
+
+      :global(#dsfr-header),
+      :global(#footer),
+      :global(lab-anssi-centre-aide),
+      :global(.conteneur-bandeau-referentiel-v2),
+      :global(.entete-service .indices-cyber),
+      :global(.menu-navigation-service),
+      :global(.invisible-print) {
+        display: none;
+      }
+
+      :global(.conteneur-pages-service .contenu-page .conteneur-page) {
+        padding: 24px 0 0;
+      }
+    }
+  }
 </style>

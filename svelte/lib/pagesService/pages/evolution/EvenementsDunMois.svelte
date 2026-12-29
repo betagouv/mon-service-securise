@@ -35,6 +35,7 @@
   {#if nombreMasques > 0}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <dsfr-button
+      class="invisible-print"
       label={nombreMasques > 1
         ? `Voir les ${nombreMasques} autres évènements`
         : "Voir l'autre évènement"}
@@ -77,5 +78,11 @@
   dsfr-button {
     display: block;
     margin-top: 8px;
+  }
+
+  @media print {
+    .entete-mois {
+      break-after: avoid;
+    }
   }
 </style>

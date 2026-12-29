@@ -203,4 +203,14 @@
       }
     }
   }
+
+  @media print {
+    .carte-donnees {
+      break-inside: avoid;
+
+      .choix-vue {
+        display: none;
+      }
+    }
+  }
 </style>

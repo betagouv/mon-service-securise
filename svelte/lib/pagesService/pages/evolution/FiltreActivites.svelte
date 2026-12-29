@@ -33,7 +33,10 @@
     onCategorieChoisie(categorie === id ? undefined : id);
 </script>
 
-<ul aria-label="Filtrer les évènements par type">
+<ul
+  class:invisible-print={categorie === undefined}
+  aria-label="Filtrer les évènements par type"
+>
   <li>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <dsfr-tag
