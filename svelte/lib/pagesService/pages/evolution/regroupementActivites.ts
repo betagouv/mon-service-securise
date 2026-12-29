@@ -15,6 +15,11 @@ const moisDe = (date: string) => {
 export const nombreEvenements = (nombre: number) =>
   `${nombre || 'Aucun'} ${nombre > 1 ? 'évènements' : 'évènement'}`;
 
+export const debutDuMois = (date: string) => {
+  const jour = new Date(date);
+  return new Date(jour.getFullYear(), jour.getMonth(), 1);
+};
+
 export const separeSelonPeriode = (activites: Activite[], debut: Date) => {
   const debutDeJournee = new Date(debut).setHours(0, 0, 0, 0);
   const estDansLaPeriode = ({ date }: Activite) =>

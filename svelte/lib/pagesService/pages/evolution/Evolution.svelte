@@ -72,15 +72,13 @@
       {actuelle}
     />
     {#if activites}
-      {#key jalon}
-        <FilActivite
-          {activites}
-          {debut}
-          creation={jalons.creation}
-          {idService}
-          referentiels={referentielsActivite}
-        />
-      {/key}
+      <FilActivite
+        {activites}
+        {debut}
+        creation={jalons.creation}
+        {idService}
+        referentiels={referentielsActivite}
+      />
     {:else}
       <Loader />
     {/if}

@@ -1,8 +1,14 @@
 <script lang="ts">
   import { formateDateCourte } from '../../../ui/formatDate';
   import EvenementsDunMois from './EvenementsDunMois.svelte';
-  import type { Activite, ReferentielsActivite } from './filActivite.types';
+  import FiltreActivites from './FiltreActivites.svelte';
+  import type {
+    Activite,
+    CategorieActivite,
+    ReferentielsActivite,
+  } from './filActivite.types';
   import {
+    debutDuMois,
     nombreEvenements,
     regroupeParMois,
     separeSelonPeriode,
@@ -18,26 +24,21 @@
 
   let { activites, debut, creation, idService, referentiels }: Props = $props();
 
-  let nombreMoisPrecedents = $state(0);
+  let categorie: CategorieActivite | undefined = $state();
+  let debutAffiche = $derived(debut);
 
-  const { deLaPeriode, anterieures } = $derived(
-    separeSelonPeriode(activites, debut)
-  );
-  const nombreDansLaPeriode = $derived(
-    regroupeParMois(deLaPeriode).reduce(
-      (somme, { evenements }) => somme + evenements.length,
-      0
+  const evenementsDeLaPeriode = $derived(
+    regroupeParMois(separeSelonPeriode(activites, debut).deLaPeriode).flatMap(
+      ({ evenements }) => evenements
     )
   );
-  const moisPrecedents = $derived(regroupeParMois(anterieures));
-  const affichees = $derived([
-    ...deLaPeriode,
-    ...moisPrecedents
-      .slice(0, nombreMoisPrecedents)
-      .flatMap(({ evenements }) => evenements.flat()),
-  ]);
-  const historiqueComplet = $derived(
-    nombreMoisPrecedents >= moisPrecedents.length
+  const activitesFiltrees = $derived(
+    categorie
+      ? activites.filter((activite) => activite.categorie === categorie)
+      : activites
+  );
+  const { deLaPeriode: affichees, anterieures } = $derived(
+    separeSelonPeriode(activitesFiltrees, debutAffiche)
   );
 </script>
 
@@ -45,15 +46,20 @@
   <header>
     <h2 id="titre-fil-activite">Évolution du plan d'action et activité</h2>
     <p>
-      {nombreEvenements(nombreDansLaPeriode)} depuis le {formateDateCourte(
+      {nombreEvenements(evenementsDeLaPeriode.length)} depuis le {formateDateCourte(
         debut
       )}
     </p>
   </header>
+  <FiltreActivites
+    evenements={evenementsDeLaPeriode}
+    {categorie}
+    onCategorieChoisie={(choix) => (categorie = choix)}
+  />
   {#each regroupeParMois(affichees) as groupe (groupe.mois)}
     <EvenementsDunMois {...groupe} {idService} {referentiels} />
   {/each}
-  {#if historiqueComplet}
+  {#if anterieures.length === 0}
     <p>
       Début de l'historique du service (création le {formateDateCourte(
         creation
@@ -65,7 +71,7 @@
       label="Afficher les mois précédents"
       kind="tertiary-no-outline"
       size="sm"
-      onclick={() => (nombreMoisPrecedents += 1)}
+      onclick={() => (debutAffiche = debutDuMois(anterieures[0].date))}
     ></dsfr-button>
   {/if}
 </section>
