@@ -2,6 +2,7 @@ import { DepotDonnees } from '../depotDonnees.interface.js';
 import { AdaptateurHorloge } from '../adaptateurs/adaptateurHorloge.js';
 import Service from '../modeles/service.js';
 import { jalonsDuService } from './jalonsDuService.js';
+import { homologationARenouveler } from './homologationARenouveler.js';
 import { evolutionIndiceCyber } from './evolutionIndiceCyber.js';
 import { situationsDuService } from './situations.js';
 import { EvolutionService } from './serviceEvolutionService.types.js';
@@ -31,6 +32,7 @@ export class ServiceEvolutionService {
 
     return {
       jalons,
+      homologationARenouveler: homologationARenouveler(service),
       situations: situationsDuService(
         service,
         historique,
