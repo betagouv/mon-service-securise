@@ -2,15 +2,16 @@
   import { onMount } from 'svelte';
   import Loader from '../../../ui/Loader.svelte';
   import type { IdCategorie } from '../../../tableauDesMesures/tableauDesMesures.d';
-  import type { StatutMesure } from '../../../modeles/modeleMesure';
   import type { IndicesCyber } from '../indiceCyber/indiceCyber.types';
   import CarteIndiceCyber from './CarteIndiceCyber.svelte';
   import CarteRepartitionCategories from './CarteRepartitionCategories.svelte';
   import CarteStatutsMesures from './CarteStatutsMesures.svelte';
   import ChiffresCles from './ChiffresCles.svelte';
+  import FilActivite from './FilActivite.svelte';
   import FiltrePeriode from './FiltrePeriode.svelte';
   import * as api from './evolution.api';
   import type { EvolutionService, Jalon } from './evolution.types';
+  import type { Activite, ReferentielsActivite } from './filActivite.types';
   import { depuis, jalonParDefaut } from './jalon';
 
   interface Props {
@@ -18,17 +19,27 @@
     noteMax: number;
     categories: Record<IdCategorie, string>;
     indicesCyber: IndicesCyber;
-    statuts: Record<StatutMesure, string>;
+    referentielsActivite: ReferentielsActivite;
   }
 
-  let { idService, noteMax, categories, indicesCyber, statuts }: Props =
-    $props();
+  let {
+    idService,
+    noteMax,
+    categories,
+    indicesCyber,
+    referentielsActivite,
+  }: Props = $props();
 
   let evolution: EvolutionService | undefined = $state.raw();
+  let activites: Activite[] | undefined = $state.raw();
   let jalonChoisi: Jalon | undefined = $state();
 
   onMount(async () => {
     evolution = await api.lisEvolution(idService);
+  });
+
+  onMount(async () => {
+    activites = await api.lisActivites(idService);
   });
 </script>
 
@@ -56,10 +67,15 @@
       />
     </div>
     <CarteStatutsMesures
-      libellesStatuts={statuts}
+      libellesStatuts={referentielsActivite.statuts}
       debut={auJalonInitial}
       {actuelle}
     />
+    {#if activites}
+      <FilActivite {activites} {debut} referentiels={referentielsActivite} />
+    {:else}
+      <Loader />
+    {/if}
   {:else}
     <Loader />
   {/if}
