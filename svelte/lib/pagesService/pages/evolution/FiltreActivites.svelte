@@ -1,10 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { CategorieActivite, Evenement } from './filActivite.types';
+  import type {
+    ActivitesGroupees,
+    CategorieActivite,
+  } from './filActivite.types';
   import { LIBELLES_CATEGORIES } from './presentationActivites';
 
   interface Props {
-    evenements: Evenement[];
+    evenements: ActivitesGroupees[];
     categorie: CategorieActivite | undefined;
     onCategorieChoisie: (categorie: CategorieActivite | undefined) => void;
   }

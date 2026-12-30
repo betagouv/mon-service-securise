@@ -1,11 +1,14 @@
 <script lang="ts">
   import EvenementActivite from './EvenementActivite.svelte';
-  import type { Evenement, ReferentielsActivite } from './filActivite.types';
+  import type {
+    ActivitesGroupees,
+    ReferentielsActivite,
+  } from './filActivite.types';
   import { nombreEvenements } from './regroupementActivites';
 
   interface Props {
     mois: string;
-    evenements: Evenement[];
+    evenements: ActivitesGroupees[];
     idService: string;
     toutDeplier: boolean;
     referentiels: ReferentielsActivite;
