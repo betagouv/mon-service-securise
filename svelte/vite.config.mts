@@ -40,13 +40,13 @@ export default defineConfig({
   root: './lib',
   build: {
     // on build vers le dossier de fichiers statiques /public pour servir les bundles depuis le pug
-    outDir: resolve(__dirname, '../public/composants-svelte'),
+    outDir: resolve(import.meta.dirname, '../public/composants-svelte'),
     lib: {
       // Seuls les points de montage `lib/<nom>/<nom>.ts` sont des entrées :
       // tout le reste devient des chunks hashés par contenu, compatibles
       // avec le cache `immutable` de /statique/composants-svelte
       entry: glob
-        .sync(resolve(__dirname, './lib/*/*.ts'))
+        .sync(resolve(import.meta.dirname, './lib/*/*.ts'))
         .filter((file) => basename(dirname(file)) === basename(file, '.ts')),
       fileName: (_, entryname) => `${entryname}.js`,
       formats: ['es'],
