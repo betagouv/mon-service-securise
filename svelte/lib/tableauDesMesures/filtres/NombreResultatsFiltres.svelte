@@ -4,8 +4,10 @@
 </script>
 
 <p
-  class="nombre-resultat"
-  class:visible={$nombreResultats.aDesFiltresAppliques}
+  class={[
+    'nombre-resultat',
+    { visible: $nombreResultats.aDesFiltresAppliques },
+  ]}
 >
   <strong>
     {$nombreResultats.filtrees}&nbsp;

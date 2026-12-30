@@ -105,12 +105,16 @@
   <div class="niveaux">
     {#each donneesNiveauxDeSecurite as niveau, index (index)}
       <button
-        class:mode-visite-guidee={modeVisiteGuidee}
         type="button"
-        class="boite-niveau"
-        class:est-niveau-recommande={niveau.id === niveauDeSecuriteMinimal}
-        class:niveau-choisi={niveau.id === niveauChoisi}
-        class:boite-en-surbrillance={niveau.id === niveauSurbrillance}
+        class={[
+          'boite-niveau',
+          {
+            'mode-visite-guidee': modeVisiteGuidee,
+            'est-niveau-recommande': niveau.id === niveauDeSecuriteMinimal,
+            'niveau-choisi': niveau.id === niveauChoisi,
+            'boite-en-surbrillance': niveau.id === niveauSurbrillance,
+          },
+        ]}
         onclick={() => {
           if (!modeVisiteGuidee) niveauSurbrillance = niveau.id;
         }}
@@ -141,8 +145,10 @@
             {/if}
           {:else if !lectureSeule || niveau.id === niveauChoisi}
             <label
-              class:niveau-choisi={niveau.id === niveauChoisi}
-              class:lectureSeule
+              class={{
+                'niveau-choisi': niveau.id === niveauChoisi,
+                lectureSeule,
+              }}
               for={niveau.id}
             >
               {niveau.id === niveauChoisi ? 'Sélectionné' : 'Sélectionner'}
@@ -153,17 +159,24 @@
     {/each}
   </div>
   {#if niveauSurbrillance}
-    {@const indexNiveau = donneesNiveauxDeSecurite.findIndex(
-      (n) => n.id === niveauSurbrillance
+    {const indexNiveau = $derived(
+      donneesNiveauxDeSecurite.findIndex((n) => n.id === niveauSurbrillance)
     )}
-    {@const descriptionNiveau =
-      donneesNiveauxDeSecurite[indexNiveau]?.description}
-    {@const niveauPrecedent = donneesNiveauxDeSecurite[indexNiveau - 1] ?? null}
-    {@const niveauSuivant = donneesNiveauxDeSecurite[indexNiveau + 1] ?? null}
+    {const descriptionNiveau = $derived(
+      donneesNiveauxDeSecurite[indexNiveau]?.description
+    )}
+    {const niveauPrecedent = $derived(
+      donneesNiveauxDeSecurite[indexNiveau - 1] ?? null
+    )}
+    {const niveauSuivant = $derived(
+      donneesNiveauxDeSecurite[indexNiveau + 1] ?? null
+    )}
     {#if descriptionNiveau}
       <div
-        class="details-niveau"
-        class:details-niveau-choisi={niveauChoisi === niveauSurbrillance}
+        class={[
+          'details-niveau',
+          { 'details-niveau-choisi': niveauChoisi === niveauSurbrillance },
+        ]}
       >
         {#if estNiveauSuperieur(niveauSurbrillance)}
           <Avertissement niveau="avertissement">
@@ -239,8 +252,7 @@
           <div class="precedent">
             <button
               type="button"
-              class="fleche-navigation"
-              class:masque={!niveauPrecedent}
+              class={['fleche-navigation', { masque: !niveauPrecedent }]}
               onclick={() => {
                 if (niveauPrecedent) niveauSurbrillance = niveauPrecedent.id;
               }}
@@ -253,7 +265,7 @@
               <button
                 type="button"
                 aria-label={`Aller au niveau ${niveau.titreNiveau}`}
-                class:actif={niveauSurbrillance === niveau.id}
+                class={{ actif: niveauSurbrillance === niveau.id }}
                 onclick={() => (niveauSurbrillance = niveau.id)}
               ></button>
             {/each}
@@ -261,8 +273,7 @@
           <div class="suivant">
             <button
               type="button"
-              class="fleche-navigation"
-              class:masque={!niveauSuivant}
+              class={['fleche-navigation', { masque: !niveauSuivant }]}
               onclick={() => {
                 if (niveauSuivant) niveauSurbrillance = niveauSuivant.id;
               }}

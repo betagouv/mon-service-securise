@@ -267,8 +267,10 @@
     ></dsfr-textarea>
 
     <div
-      class="conteneur-liste-champs"
-      class:inactif={seulementNomServiceEditable}
+      class={[
+        'conteneur-liste-champs',
+        { inactif: seulementNomServiceEditable },
+      ]}
       id="url-du-service"
     >
       <span class="label">URL du service</span>
@@ -436,8 +438,10 @@
     ></lab-anssi-multi-select>
 
     <div
-      class="conteneur-liste-champs conteneur-marge-haute-negative"
-      class:inactif={seulementNomServiceEditable}
+      class={[
+        'conteneur-liste-champs conteneur-marge-haute-negative',
+        { inactif: seulementNomServiceEditable },
+      ]}
     >
       <span class="label">Données traitées supplémentaires</span>
       <ListeChampTexte

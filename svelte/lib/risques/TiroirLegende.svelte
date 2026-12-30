@@ -18,7 +18,7 @@
   };
 </script>
 
-<div class="tiroir-legende" class:ouvert>
+<div class={['tiroir-legende', { ouvert }]}>
   <div class="entete-tiroir">
     <div>
       <h2 class="titre-tiroir-legende">{titre}</h2>

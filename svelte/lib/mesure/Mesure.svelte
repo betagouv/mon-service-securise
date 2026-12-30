@@ -347,8 +347,7 @@
           {/if}
           <button
             type="submit"
-            class="bouton"
-            class:en-cours-chargement={enCoursEnvoi}
+            class={['bouton', { 'en-cours-chargement': enCoursEnvoi }]}
             disabled={enCoursEnvoi}
           >
             Enregistrer

@@ -20,7 +20,7 @@
   }: Props = $props();
 </script>
 
-<div class="conteneur-radio" class:avec-illustration={!!illustration}>
+<div class={['conteneur-radio', { 'avec-illustration': !!illustration }]}>
   <input type="radio" {id} value={id} bind:group={valeur} {onchange} />
   <label for={id}>
     {#if illustration}

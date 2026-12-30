@@ -42,9 +42,11 @@
   {#snippet cellule({ donnee, colonne })}
     {#if colonne.cle === 'nom'}
       {#if avecNomCliquable}
-        {@const urlSecuriserService = `/service/${donnee.id}/mesures?${
-          donnee.mesure.type === 'generale' ? 'idMesure=' : 'idModele='
-        }${donnee.mesure.id}`}
+        {const urlSecuriserService = $derived(
+          `/service/${donnee.id}/mesures?${
+            donnee.mesure.type === 'generale' ? 'idMesure=' : 'idModele='
+          }${donnee.mesure.id}`
+        )}
         <a
           class="intitule-service intitule-service-cliquable"
           href={urlSecuriserService}
@@ -83,8 +85,8 @@
         <TagStatutMesure {referentielStatuts} statut={donnee.mesure.statut} />
       </div>
     {:else if colonne.cle === 'modalites'}
-      {@const contenu = donnee.mesure.modalites ?? ''}
-      {@const contenuTropLong = contenu.length > 90}
+      {const contenu = $derived(donnee.mesure.modalites ?? '')}
+      {const contenuTropLong = $derived(contenu.length > 90)}
       <div class="precision">
         <span>{contenuTropLong ? contenu.slice(0, 90) + '...' : contenu}</span>
         {#if contenuTropLong}

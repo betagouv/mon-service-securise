@@ -100,13 +100,23 @@
   multiline
 >
   {#each tousLesRisques as donnee, i (donnee.id)}
-    {@const { type: _type, desactive: _desactive, ...donneeRisque } = donnee}
-    {@const risqueBrut = risques.risquesBruts.find((r) => r.id === donnee.id)}
+    {const {
+      type: _type,
+      desactive: _desactive,
+      ...donneeRisque
+    } = $derived(donnee)}
+    {const risqueBrut = $derived(
+      risques.risquesBruts.find((r) => r.id === donnee.id)
+    )}
     <div
       slot="cell:id:{i}"
-      class="colonne-identifiant colonne"
-      class:inactif={donnee.desactive}
-      class:avec-risques-specifiques={risques.risquesSpecifiques.length}
+      class={[
+        'colonne-identifiant colonne',
+        {
+          inactif: donnee.desactive,
+          'avec-risques-specifiques': risques.risquesSpecifiques.length,
+        },
+      ]}
       {@attach cibleDeVisiteGuidee(ciblage().securiser().ligneRisque(i).id())}
     >
       {#if estRisqueGeneral(donnee)}
@@ -118,8 +128,7 @@
     {#if estRisqueGeneral(donnee)}
       <div
         slot="cell:intitule:{i}"
-        class="colonne-intitule colonne"
-        class:inactif={donnee.desactive}
+        class={['colonne-intitule colonne', { inactif: donnee.desactive }]}
       >
         <span>{donnee.intitule}</span>
         <CartouchesRisqueV2 risque={donnee} />
@@ -132,22 +141,22 @@
     {/if}
     <div
       slot="cell:gravite:{i}"
-      class="colonne-gravite colonne"
-      class:inactif={donnee.desactive}
+      class={['colonne-gravite colonne', { inactif: donnee.desactive }]}
     >
       <Niveau niveau={donnee.gravite} desactive={donnee.desactive} />
     </div>
     <div
       slot="cell:vraisemblance:{i}"
-      class="colonne-vraisemblance colonne"
-      class:inactif={donnee.desactive}
+      class={['colonne-vraisemblance colonne', { inactif: donnee.desactive }]}
     >
       <Niveau niveau={donnee.vraisemblance} desactive={donnee.desactive} />
     </div>
     <div
       slot="cell:mesuresAssociees:{i}"
-      class="colonne-mesures-associees colonne"
-      class:inactif={donnee.desactive}
+      class={[
+        'colonne-mesures-associees colonne',
+        { inactif: donnee.desactive },
+      ]}
     >
       {#if risqueBrut}
         <Bouton

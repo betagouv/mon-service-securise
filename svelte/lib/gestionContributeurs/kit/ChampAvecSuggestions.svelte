@@ -72,7 +72,7 @@
     autocomplete="off"
     placeholder="Si nouveau contributeur email, sinon nom ou prénom"
   />
-  <div class="liste-suggestions" class:visible={suggestionsVisibles}>
+  <div class={['liste-suggestions', { visible: suggestionsVisibles }]}>
     {#if proposeAjout && !modeVisiteGuidee}
       <div
         class="create option-ajout"

@@ -129,7 +129,7 @@
 </script>
 
 {#if etapeCourante && dossier && detailsEtapeCourante}
-  {@const Composant = composants[etapeCourante]}
+  {const Composant = $derived(composants[etapeCourante])}
   <dsfr-stepper
     title={detailsEtapeCourante.libelle}
     next-step={detailsEtapeSuivante?.libelle}

@@ -43,7 +43,7 @@
   );
 </script>
 
-<div id="contenu-onglet-plan-action" class:visible>
+<div id="contenu-onglet-plan-action" class={{ visible }}>
   {#if afficheAvertissementStatut}
     <Avertissement niveau="info">
       <div class="info-accessibilite-plan-action">
@@ -84,13 +84,13 @@
     estLectureSeule={selectionDesactivee}
   />
   <div>
-    <p class="label" class:estLectureSeule={selectionDesactivee}>
+    <p class={['label', { estLectureSeule: selectionDesactivee }]}>
       Responsable(s)
     </p>
-    <p class="sous-titre" class:estLectureSeule={selectionDesactivee}>
+    <p class={['sous-titre', { estLectureSeule: selectionDesactivee }]}>
       Vous pouvrez attribuer cette mesure à un ou plusieurs responsables.
     </p>
-    <p class="sous-titre" class:estLectureSeule={selectionDesactivee}>
+    <p class={['sous-titre', { estLectureSeule: selectionDesactivee }]}>
       <button
         disabled={selectionDesactivee || !service}
         type="button"
@@ -113,7 +113,7 @@
             valeur={contributeur.initiales}
             resumeNiveauDroit={niveauDeDroitDe(contributeur.id)}
           />
-          <div class="nom" class:estLectureSeule={selectionDesactivee}>
+          <div class={['nom', { estLectureSeule: selectionDesactivee }]}>
             {contributeur.prenomNom}
           </div>
           <input

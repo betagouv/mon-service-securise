@@ -38,7 +38,9 @@
   <span class="titre-question">Où sont localisées les données traitées ?*</span>
   <span class="indication">Sélectionnez une réponse</span>
   {#each localisations as [idType, { nom }] (idType)}
-    {@const illustration = `/statique/assets/images/localisationDonneesTraitees/${illustrations[idType]}`}
+    {const illustration = $derived(
+      `/statique/assets/images/localisationDonneesTraitees/${illustrations[idType]}`
+    )}
     <Radio
       id={idType}
       {nom}

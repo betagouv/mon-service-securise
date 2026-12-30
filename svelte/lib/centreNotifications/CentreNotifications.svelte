@@ -64,8 +64,7 @@
   elements={elementCentreNotifications ? [elementCentreNotifications] : []}
 />
 <div
-  class="centre-notifications"
-  class:ouvert
+  class={['centre-notifications', { ouvert }]}
   bind:this={elementCentreNotifications}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

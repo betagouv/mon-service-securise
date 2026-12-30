@@ -158,11 +158,14 @@
         bind:selection={idsModelesSelectionnes}
       >
         {#snippet cellule({ donnee, colonne })}
-          {@const { description, descriptionLongue, categorie } = donnee}
-          {@const desactive = donnee.idsServicesAssocies.includes(idService)}
+          {const { description, descriptionLongue, categorie } =
+            $derived(donnee)}
+          {const desactive = $derived(
+            donnee.idsServicesAssocies.includes(idService)
+          )}
           {#if colonne.cle === 'description'}
             <div class="contenu-intitule">
-              <b class:desactive>{description}</b>
+              <b class={{ desactive }}>{description}</b>
               {#if desactive}
                 <Infobulle
                   contenu="Vous ne pouvez pas sélectionner cette mesure car elle est déjà associée à ce service."
@@ -170,9 +173,9 @@
               {/if}
             </div>
           {:else if colonne.cle === 'descriptionLongue'}
-            <span class:desactive>{descriptionLongue}</span>
+            <span class={{ desactive }}>{descriptionLongue}</span>
           {:else if colonne.cle === 'categorie'}
-            <div class:desactive>
+            <div class={{ desactive }}>
               <CartoucheCategorieMesure {categorie} />
             </div>
           {/if}
@@ -180,7 +183,7 @@
       </Tableau>
     {/if}
   {:else}
-    {@const pluralise = idsModelesSelectionnes.length > 1 ? 's' : ''}
+    {const pluralise = $derived(idsModelesSelectionnes.length > 1 ? 's' : '')}
     <div class="largeur-contrainte">
       <Toast
         avecOmbre={false}
@@ -207,7 +210,7 @@
       )}
     >
       {#snippet cellule({ donnee, colonne })}
-        {@const { description, descriptionLongue, categorie } = donnee}
+        {const { description, descriptionLongue, categorie } = $derived(donnee)}
         {#if colonne.cle === 'description'}
           <b>{description}</b>
         {:else if colonne.cle === 'descriptionLongue'}

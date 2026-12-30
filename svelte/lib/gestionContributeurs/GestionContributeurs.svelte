@@ -29,9 +29,12 @@
     <ul class="liste-contributeurs contributeurs-actifs">
       {#if $serviceUnique}
         {#each $serviceUnique.contributeurs as contributeur (contributeur.id)}
-          {@const contributeurPasSoiMeme = !contributeur.estUtilisateurCourant}
-          {@const utilisateurPeutGererLesContributeurs =
-            $serviceUnique.permissions.gestionContributeurs}
+          {const contributeurPasSoiMeme = $derived(
+            !contributeur.estUtilisateurCourant
+          )}
+          {const utilisateurPeutGererLesContributeurs = $derived(
+            $serviceUnique.permissions.gestionContributeurs
+          )}
           <LigneContributeur
             droitsModifiables={contributeurPasSoiMeme &&
               utilisateurPeutGererLesContributeurs &&

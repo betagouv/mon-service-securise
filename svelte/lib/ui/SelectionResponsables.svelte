@@ -54,7 +54,7 @@
 
 <MenuFlottant bind:menuOuvert {estLectureSeule}>
   {#snippet declencheur()}
-    <div class="bouton-declencheur" class:estLectureSeule class:surligne>
+    <div class={['bouton-declencheur', { estLectureSeule, surligne }]}>
       <div class="conteneur-image">
         <img src="/statique/assets/images/icone_utilisateur_trait.svg" alt="" />
       </div>

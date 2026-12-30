@@ -87,7 +87,7 @@
   <fieldset>
     <legend>Données traitées</legend>
     {#each categorieDonneesTraitees as [idType, details] (idType)}
-      {@const nomImage = illustrations[idType]}
+      {const nomImage = $derived(illustrations[idType])}
       <CheckboxIllustree
         id={idType}
         nomGroupe="categories-donnees-traitees"
@@ -99,8 +99,10 @@
   </fieldset>
   <fieldset class="titre-liste-donnees-supplementaires">
     <legend
-      class:visible={$leBrouillon.categoriesDonneesTraiteesSupplementaires
-        ?.length > 0}
+      class={{
+        visible:
+          $leBrouillon.categoriesDonneesTraiteesSupplementaires?.length > 0,
+      }}
     >
       Nom de la donnée
     </legend>

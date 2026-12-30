@@ -36,12 +36,13 @@
 </script>
 
 <button
-  class="bouton {type} {icone} {taille} {classe}"
-  class:avecIcone={!!icone}
+  class={[
+    ['bouton ', type, ' ', icone, ' ', taille, ' ', classe].join(''),
+    { avecIcone: !!icone, 'en-cours-chargement': enCoursEnvoi },
+  ]}
   type={boutonSoumission ? 'submit' : 'button'}
   {onclick}
   disabled={!actif || enCoursEnvoi}
-  class:en-cours-chargement={enCoursEnvoi}
 >
   {titre}
 </button>

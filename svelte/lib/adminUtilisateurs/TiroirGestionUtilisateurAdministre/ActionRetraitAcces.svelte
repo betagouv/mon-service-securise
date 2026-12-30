@@ -41,12 +41,14 @@
   multiline
 >
   {#each servicesSelectionnes as service, i (service.id)}
-    {@const roleActuel = utilisateurAdministre.autorisations.find(
-      (a) => a.idService === service.id
-    )!.role}
-    {@const seulProprietaire = servicesSeulProprietaire
-      .map((s) => s.id)
-      .includes(service.id)}
+    {const roleActuel = $derived(
+      utilisateurAdministre.autorisations.find(
+        (a) => a.idService === service.id
+      )!.role
+    )}
+    {const seulProprietaire = $derived(
+      servicesSeulProprietaire.map((s) => s.id).includes(service.id)
+    )}
     <div slot="cell:entiteService:{i}" class="entite-service">
       <span><b>{service.organisationResponsable}</b></span>
       <span>{service.nomService}</span>

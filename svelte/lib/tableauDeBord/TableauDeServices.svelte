@@ -98,9 +98,9 @@
       </p>
     </div>
     {#each pagination.lignesDeLaPage as ligne, i (ligne.id)}
-      {@const index = pagination.indexPremiereLigneDeLaPage + i}
+      {const index = $derived(pagination.indexPremiereLigneDeLaPage + i)}
       {#if ligne.type === 'brouillon'}
-        {@const brouillon = ligne.brouillon}
+        {const brouillon = $derived(ligne.brouillon)}
         <a
           slot="cell:nom:{index}"
           class="cellule-noms"
@@ -129,9 +129,9 @@
           ></dsfr-button>
         </div>
       {:else}
-        {@const service = ligne.service}
-        {@const idService = service.id}
-        {@const indiceCyberDuService = service.indiceCyber}
+        {const service = $derived(ligne.service)}
+        {const idService = $derived(service.id)}
+        {const indiceCyberDuService = $derived(service.indiceCyber)}
         <a
           slot="cell:nom:{index}"
           class="cellule-noms"

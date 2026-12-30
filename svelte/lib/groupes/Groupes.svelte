@@ -61,7 +61,7 @@
     </div>
   {/each}
   {#each tabs as tab, index (tab.id)}
-    {@const Onglet = tab.composant}
+    {const Onglet = $derived(tab.composant)}
     <div slot="panel-{index + 1}">
       <Onglet />
     </div>

@@ -30,7 +30,7 @@
   placeholder={aideSaisie}
   use:validationChamp={requis ? messageErreur : ''}
   rows={lignes}
-  class:sans-hauteur={!lignes}
+  class={{ 'sans-hauteur': !lignes }}
   maxlength={max}></textarea>
 
 <style>

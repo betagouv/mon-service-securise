@@ -209,7 +209,7 @@
       {/if}
     </div>
   {:else if mode === 'Résumé'}
-    {@const niveau = descriptionEditable.niveauSecurite}
+    {const niveau = $derived(descriptionEditable.niveauSecurite)}
     {#if niveau}
       <div class="conteneur-besoins-securite">
         <div class="conteneur-titre">

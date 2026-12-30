@@ -82,16 +82,18 @@
   </div>
   <div class="conteneur-matrice">
     {#each new Array(16).fill(0) as _, index (index)}
-      {@const x = index % 4}
-      {@const y = Math.floor(index / 4)}
-      {@const classe = niveauRisqueCellule(x, y)}
-      {@const risquesPresent = grille[y][x]}
-      {@const titreCellule = risquesPresent
-        ? risquesPresent.map((r) => r.identifiantNumerique).join(', ')
-        : 'Aucun risque à ce niveau'}
-      {@const titreCelluleAvecEllipse = risquesPresent
-        ? avecEllipse(risquesPresent)
-        : ''}
+      {const x = $derived(index % 4)}
+      {const y = $derived(Math.floor(index / 4))}
+      {const classe = $derived(niveauRisqueCellule(x, y))}
+      {const risquesPresent = $derived(grille[y][x])}
+      {const titreCellule = $derived(
+        risquesPresent
+          ? risquesPresent.map((r) => r.identifiantNumerique).join(', ')
+          : 'Aucun risque à ce niveau'
+      )}
+      {const titreCelluleAvecEllipse = $derived(
+        risquesPresent ? avecEllipse(risquesPresent) : ''
+      )}
       <div class="cellule-matrice {classe} {index}" title={titreCellule}>
         {titreCelluleAvecEllipse}
       </div>

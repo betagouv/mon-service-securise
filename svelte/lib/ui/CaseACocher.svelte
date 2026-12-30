@@ -28,7 +28,7 @@
   };
 </script>
 
-<label for={id} class:inactif={!actif}>
+<label for={id} class={{ inactif: !actif }}>
   <input
     type="checkbox"
     {id}

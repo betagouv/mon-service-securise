@@ -14,7 +14,12 @@
   }: Props = $props();
 </script>
 
-<div class="bloc {variation}" class:sans-marge-laterale={sansMargeLaterale}>
+<div
+  class={[
+    ['bloc ', variation].join(''),
+    { 'sans-marge-laterale': sansMargeLaterale },
+  ]}
+>
   <div class="contenu-bloc {classe ?? ''}">
     {@render children?.()}
   </div>

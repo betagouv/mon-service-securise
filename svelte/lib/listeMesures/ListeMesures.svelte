@@ -562,18 +562,19 @@
               (idsModelesSelectionnes = e.detail.keys)}
           >
             {#each lignes as donnee, i (donnee.idPourDOM)}
-              {@const aDesServicesAssocies =
-                donnee.idsServicesAssocies?.length > 0}
-              {@const typeMesure = donnee.type}
-              {@const cliquable =
-                typeMesure === 'specifique' || aDesServicesAssocies}
-              {@const cibleLigne = cibleDeVisiteGuidee(
-                ciblage().celluleLigneListeMesures(i).id()
+              {const aDesServicesAssocies = $derived(
+                donnee.idsServicesAssocies?.length > 0
+              )}
+              {const typeMesure = $derived(donnee.type)}
+              {const cliquable = $derived(
+                typeMesure === 'specifique' || aDesServicesAssocies
+              )}
+              {const cibleLigne = $derived(
+                cibleDeVisiteGuidee(ciblage().celluleLigneListeMesures(i).id())
               )}
               <div
                 slot="cell:description:{i}"
-                class="description-mesure"
-                class:cliquable
+                class={['description-mesure', { cliquable }]}
                 role="button"
                 tabindex="0"
                 onkeypress={() => cliquable && ouvreTiroirEdition(donnee)}
@@ -622,7 +623,9 @@
                 {/if}
               </div>
               {#if ongletActif !== 'specifiques'}
-                {@const servicesSansStatut = servicesAssociesSansStatut(donnee)}
+                {const servicesSansStatut = $derived(
+                  servicesAssociesSansStatut(donnee)
+                )}
                 <div
                   slot="cell:servicesStatutADefinir:{i}"
                   class="services-associes"

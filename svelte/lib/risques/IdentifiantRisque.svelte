@@ -25,7 +25,7 @@
 </script>
 
 <dsfr-badge
-  class:inactif={risque.desactive}
+  class={{ inactif: risque.desactive }}
   label={libelle}
   type="accent"
   accent={risque.desactive ? '' : mappingCouleursDSFR[risque.niveauRisque]}

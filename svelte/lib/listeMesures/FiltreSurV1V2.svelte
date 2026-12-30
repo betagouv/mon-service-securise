@@ -14,7 +14,7 @@
 
 <div class="filtre-version">
   <div>
-    <label for="version-v2" class:actif={value === 'v2'}>
+    <label for="version-v2" class={{ actif: value === 'v2' }}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <lab-anssi-bouton
         titre="Nouveau référentiel"
@@ -26,7 +26,7 @@
         onclick={() => selectionneVersion('v2')}
       ></lab-anssi-bouton>
     </label>
-    <label for="version-v1" class:actif={value === 'v1'}>
+    <label for="version-v1" class={{ actif: value === 'v1' }}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <lab-anssi-bouton
         titre="Ancien référentiel"

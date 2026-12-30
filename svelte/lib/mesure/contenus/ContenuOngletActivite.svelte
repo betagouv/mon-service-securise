@@ -50,7 +50,7 @@
 </script>
 
 <svelte:body on:activites-modifiees={rechargeActivites} />
-<div id="contenu-onglet-activite" class:visible>
+<div id="contenu-onglet-activite" class={{ visible }}>
   {#each $storeActivites as activite, i (i)}
     {#key $storeActivites}
       <Activite {priorites} {statuts} {activite} />

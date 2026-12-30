@@ -47,8 +47,7 @@
     Annuler
   </button>
   <button
-    class="bouton"
-    class:en-cours-chargement={enCoursEnvoi}
+    class={['bouton', { 'en-cours-chargement': enCoursEnvoi }]}
     disabled={enCoursEnvoi}
     onclick={supprimeMesure}
   >

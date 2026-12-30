@@ -49,7 +49,7 @@
   <td>
     <IdentifiantRisque {risque} />
   </td>
-  <td class="intitule" class:inactif={risque.desactive} {onclick}>
+  <td class={['intitule', { inactif: risque.desactive }]} {onclick}>
     <p
       class="intitule-risques"
       title={estSpecifiqueAMettreAJour ? 'Ce risque doit être mis à jour' : ''}

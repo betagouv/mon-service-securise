@@ -418,7 +418,9 @@
       ($rechercheParAvancement = avancements[e.detail.index])}
   >
     {#each avancements as avancement, i (avancement)}
-      {@const nombre = $nombreResultats.nombreParAvancement[avancement]}
+      {const nombre = $derived(
+        $nombreResultats.nombreParAvancement[avancement]
+      )}
       <div slot="tab-{i + 1}">
         <TitreOngletDSFR
           active={i === indexOngletActif}
@@ -461,11 +463,14 @@
             (clesSelectionnees = e.detail.keys)}
         >
           {#each lignes as ligne, i (ligne.cle)}
-            {@const cibleLigne = cibleDeVisiteGuidee(
-              ciblage().securiser().celluleLigneMesure(i).id()
+            {const cibleLigne = $derived(
+              cibleDeVisiteGuidee(
+                ciblage().securiser().celluleLigneMesure(i).id()
+              )
             )}
-            {@const planDActionBloque =
-              estBloque || !planDActionDisponible(ligne.mesure.statut)}
+            {const planDActionBloque = $derived(
+              estBloque || !planDActionDisponible(ligne.mesure.statut)
+            )}
             <div slot="cell:titre:{i}" {@attach cibleLigne}>
               <TitreMesure
                 {idService}

@@ -22,9 +22,10 @@
 <div class="conteneur-gravite">
   <select
     aria-label="Sélection du niveau de gravité"
-    class="niveau-gravite {niveauGravite}"
-    class:vide={!niveauGravite}
-    class:avecLibelleOption
+    class={[
+      ['niveau-gravite ', niveauGravite].join(''),
+      { vide: !niveauGravite, avecLibelleOption },
+    ]}
     bind:value={niveauGravite}
     disabled={estLectureSeule}
     {onchange}

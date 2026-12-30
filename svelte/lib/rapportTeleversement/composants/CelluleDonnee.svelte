@@ -16,7 +16,7 @@
   }: Props = $props();
 </script>
 
-<td class:enErreur class:large class:gras>
+<td class={{ enErreur, large, gras }}>
   {#if children}{@render children()}{:else}
     {contenu || '-'}
   {/if}

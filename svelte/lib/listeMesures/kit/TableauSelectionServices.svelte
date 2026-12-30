@@ -73,10 +73,10 @@
   bind:selection={idsServicesSelectionnes}
 >
   {#snippet cellule({ donnee, colonne })}
-    {@const desactive = predicationDesactivation(donnee)}
+    {const desactive = $derived(predicationDesactivation(donnee))}
     {#if colonne.cle === 'nom'}
       <div class="contenu-nom-service">
-        <div class="intitule-service" class:desactive>
+        <div class={['intitule-service', { desactive }]}>
           <span class="nom">{donnee.nomService}</span>
           <span class="organisation">
             {donnee.organisationResponsable ?? '-'}
@@ -90,7 +90,7 @@
       </div>
     {:else if colonne.cle === 'statut'}
       <div class="conteneur-statut">
-        <div class:desactive>
+        <div class={{ desactive }}>
           <TagStatutMesure
             referentielStatuts={statuts}
             statut={donnee.mesure.statut}
@@ -99,8 +99,8 @@
         {@render infoStatutMesure?.({ statut: donnee.mesure.statut })}
       </div>
     {:else if colonne.cle === 'modalites'}
-      {@const contenu = donnee.mesure.modalites ?? ''}
-      {@const contenuTropLong = contenu.length > 90}
+      {const contenu = $derived(donnee.mesure.modalites ?? '')}
+      {const contenuTropLong = $derived(contenu.length > 90)}
       <div class="precision">
         <span>{contenuTropLong ? contenu.slice(0, 90) + '...' : contenu}</span>
         {#if contenuTropLong}

@@ -117,8 +117,7 @@
     <li>
       <!-- svelte-ignore a11y_click_events_have_key_events,a11y_mouse_events_have_key_events -->
       <div
-        class:active={i === indexActif}
-        class="contenu-nom-prenom"
+        class={['contenu-nom-prenom', { active: i === indexActif }]}
         onclick={() => selectionneItem(contributeur)}
         role="button"
         tabindex="0"

@@ -77,10 +77,10 @@
   </foreignObject>
   <mask id="masque">
     {#each new Array(avancement).fill(0) as _, i (i)}
-      {@const angle = (i / nbTraits) * 2 * Math.PI - Math.PI / 2}
-      {@const x = radius * Math.cos(angle) + taille / 2}
-      {@const y = radius * Math.sin(angle) + taille / 2}
-      {@const angleTrait = ((angle + Math.PI / 2) * 180) / Math.PI}
+      {const angle = $derived((i / nbTraits) * 2 * Math.PI - Math.PI / 2)}
+      {const x = $derived(radius * Math.cos(angle) + taille / 2)}
+      {const y = $derived(radius * Math.sin(angle) + taille / 2)}
+      {const angleTrait = $derived(((angle + Math.PI / 2) * 180) / Math.PI)}
       <g transform="translate({x}, {y}) rotate({angleTrait})">
         <rect
           x="0"

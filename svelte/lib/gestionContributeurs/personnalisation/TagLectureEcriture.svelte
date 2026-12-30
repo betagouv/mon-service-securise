@@ -30,7 +30,7 @@
 
 <MenuFlottant fermeMenuSiClicInterne={true}>
   {#snippet declencheur()}
-    <div class="droit" class:lecture={droit === 1} class:ecriture={droit === 2}>
+    <div class={['droit', { lecture: droit === 1, ecriture: droit === 2 }]}>
       {LIBELLE_DROITS[droit]}
     </div>
   {/snippet}
@@ -38,10 +38,11 @@
   <div class="droits-disponibles">
     {#each droitsDisponibles as { nom, description, droit }, i (i)}
       <button
-        class="droit-propose"
+        class={[
+          'droit-propose',
+          { lecture: droit === 1, ecriture: droit === 2 },
+        ]}
         onclick={() => onDroitChange(droit)}
-        class:lecture={droit === 1}
-        class:ecriture={droit === 2}
       >
         <span class="nom">{nom}</span>
         <br />

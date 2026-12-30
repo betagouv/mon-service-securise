@@ -121,8 +121,8 @@
         </div>
         <div class="conteneur-niveaux-securite">
           {#each Object.values(donneesNiveauxDeSecurite) as niveau (niveau.id)}
-            {@const id = niveau.id}
-            {@const donnees = comparaisonNombresMesures[id]}
+            {const id = $derived(niveau.id)}
+            {const donnees = $derived(comparaisonNombresMesures[id])}
             <div class="carte-niveau-securite">
               <h6>{niveau.nom}</h6>
               <div>
@@ -236,9 +236,11 @@
       <div class="conteneur-pagination">
         {#each new Array(3) as _, idx (idx)}
           <button
-            class="pagination-etape"
+            class={[
+              'pagination-etape',
+              { 'etape-courante': idx === indexEtapeCourante },
+            ]}
             aria-label={`Etape ${idx + 1}`}
-            class:etape-courante={idx === indexEtapeCourante}
             onclick={() => afficheEtape(idx)}
           ></button>
         {/each}

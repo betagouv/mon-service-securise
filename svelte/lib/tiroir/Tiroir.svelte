@@ -33,8 +33,7 @@
   tabindex="-1"
   {@attach cibleDeVisiteGuidee(ciblage().tiroir().id())}
   {@attach gereLeFocus}
-  class={configuration?.taille || 'normal'}
-  class:ouvert={$tiroirStore.ouvert}
+  class={[configuration?.taille || 'normal', { ouvert: $tiroirStore.ouvert }]}
 >
   {#key $tiroirStore}
     {#if $tiroirStore.contenu}
@@ -56,12 +55,12 @@
             {/if}
           </div>
           {#if configuration?.composantEntete}
-            {@const ComposantEntete = configuration.composantEntete}
+            {const ComposantEntete = $derived(configuration.composantEntete)}
             <ComposantEntete {...configuration?.propsComposantEntete} />
           {/if}
         </div>
       </div>
-      {@const Composant = $tiroirStore.contenu.composant}
+      {const Composant = $derived($tiroirStore.contenu.composant)}
       <Composant bind:this={composant} {...$tiroirStore.contenu?.props} />
     {/if}
   {/key}

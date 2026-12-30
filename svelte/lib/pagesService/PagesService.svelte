@@ -171,8 +171,8 @@
       />
       <div class="conteneur-page">
         {#key $routeurStore.location}
-          {@const donneesPage = metadonneesPages[pageActive]}
-          {@const Composant = donneesPage?.composant}
+          {const donneesPage = $derived(metadonneesPages[pageActive])}
+          {const Composant = $derived(donneesPage?.composant)}
           {#if $afficheTitrePageServiceStore}
             <div class="entete-titre">
               <div>

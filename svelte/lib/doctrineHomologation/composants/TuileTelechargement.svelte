@@ -23,7 +23,7 @@
   <div class="conteneur-texte">
     <p class="titre">{titre}</p>
     <p class="contenu">{contenu}</p>
-    <span class="lien" class:lien-externe={lienExterne}>
+    <span class={['lien', { 'lien-externe': lienExterne }]}>
       {lienExterne ? 'Découvrir le document' : 'Télécharger le PDF'}
     </span>
   </div>

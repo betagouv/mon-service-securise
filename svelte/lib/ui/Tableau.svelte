@@ -140,8 +140,9 @@
         <thead>
           {@render barre_action_dans_thead?.()}
           {#if configurationSelection}
-            {@const { vide, unique, multiple } =
-              configurationSelection.texteIndicatif}
+            {const { vide, unique, multiple } = $derived(
+              configurationSelection.texteIndicatif
+            )}
             <tr>
               <th colspan={nbColonnes} class="ligne-texte-selection">
                 {selection.length === 0
@@ -181,8 +182,12 @@
                 : undefined}
             >
               {#if configurationSelection}
-                {@const id = donnee[configurationSelection.champSelection]}
-                {@const estImmuable = preSelectionImmuable.includes(id)}
+                {const id = $derived(
+                  donnee[configurationSelection.champSelection]
+                )}
+                {const estImmuable = $derived(
+                  preSelectionImmuable.includes(id)
+                )}
                 <td class="cellule-selection">
                   <div>
                     {#if estImmuable}

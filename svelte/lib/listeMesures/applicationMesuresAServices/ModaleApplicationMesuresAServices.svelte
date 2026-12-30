@@ -90,8 +90,10 @@
   {#snippet contenu()}
     <EncartPreferenceMailMensuel />
     <div
-      class="contenu"
-      class:application-en-cours={etatModale === 'APPLICATION_EN_COURS'}
+      class={[
+        'contenu',
+        { 'application-en-cours': etatModale === 'APPLICATION_EN_COURS' },
+      ]}
     >
       {#if etatModale === 'IDLE'}
         <h4>
