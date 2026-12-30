@@ -16,7 +16,7 @@
     {#if invite}
       <h1>Bienvenue, <br />vous avez été invité à contribuer à un service</h1>
     {:else}
-      <h1>Connectez-vous à MonServiceSécurisé</h1>
+      <h1>Connectez-vous ou créez votre compte</h1>
     {/if}
     <div class="contenu-connexion">
       {#if invite}
@@ -52,11 +52,6 @@
           target="_blank"
         ></dsfr-button>
       </dsfr-callout>
-
-      <div class="pas-encore-compte">
-        <span>Vous n'avez pas encore de compte ?</span>
-        <dsfr-link href="/inscription" label="S'inscrire"></dsfr-link>
-      </div>
     </div>
   </div>
 
@@ -122,12 +117,5 @@
 
   dsfr-callout {
     text-align: left;
-  }
-
-  .pas-encore-compte {
-    margin-top: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
 </style>
