@@ -17,7 +17,6 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
     '/cgu',
     '/confidentialite',
     '/mentionsLegales',
-    '/inscription',
     '/creation-compte?token=unToken',
     '/connexion',
     '/devenir-ambassadeurrice-monservicesecurise',
@@ -369,10 +368,18 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
   });
 
   describe('quand requête GET sur `/inscription`', () => {
-    it("déconnecte l'utilisateur courant", async () => {
-      await testeur
-        .middleware()
-        .verifieRequeteExigeSuppressionCookie(testeur.app(), '/inscription');
+    it('redirige vers la page de connexion', async () => {
+      const reponse = await testeur.get('/inscription');
+
+      expect(reponse.status).to.be(302);
+      expect(reponse.headers.location).to.be('/connexion');
+    });
+
+    it("conserve l'invitation dans la redirection", async () => {
+      const reponse = await testeur.get('/inscription?invite=true');
+
+      expect(reponse.status).to.be(302);
+      expect(reponse.headers.location).to.be('/connexion?invite=true');
     });
   });
 
@@ -399,6 +406,31 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
       );
 
       expect(donneesPartagees(reponse.text, 'url-redirection')).to.eql({});
+    });
+
+    it("indique à la page que l'utilisateur est invité", async () => {
+      const reponse = await testeur.get('/connexion?invite=true');
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({ invite: true });
+    });
+
+    it("indique à la page que l'utilisateur n'est pas invité", async () => {
+      const reponse = await testeur.get('/connexion');
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({
+        invite: false,
+      });
+    });
+
+    it("conserve l'invitation en présence d'une redirection", async () => {
+      const reponse = await testeur.get(
+        '/connexion?invite=true&urlRedirection=/redirige-vers'
+      );
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({ invite: true });
+      expect(donneesPartagees(reponse.text, 'url-redirection')).to.eql({
+        urlRedirection: 'http://localhost:1234/redirige-vers',
+      });
     });
   });
 

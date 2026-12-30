@@ -95,19 +95,16 @@ const routesNonConnectePage = ({
     });
   });
 
-  routes.get(
-    '/inscription',
-    middleware.suppressionCookie,
-    (requete, reponse) => {
-      const { invite } = requete.query;
-      reponse.render('accueilInscription.pug', { invite: !!invite });
-    }
-  );
+  routes.get('/inscription', (requete, reponse) => {
+    const { invite } = requete.query;
+    reponse.redirect(invite ? '/connexion?invite=true' : '/connexion');
+  });
 
   routes.get('/connexion', middleware.suppressionCookie, (requete, reponse) => {
     const { urlRedirection } = requete.query;
+    const invite = !!requete.query.invite;
     if (!urlRedirection) {
-      reponse.render('connexion');
+      reponse.render('connexion', { invite });
       return;
     }
     if (!estUrlLegalePourRedirection(urlRedirection)) {
@@ -119,6 +116,7 @@ const routesNonConnectePage = ({
       .mss()
       .urlBase()}${urlRedirection}`;
     reponse.render('connexion', {
+      invite,
       urlRedirection: urlRedirectionAvecBase,
     });
   });

@@ -253,7 +253,7 @@ const envoieMessageInvitationInscription = (
     {
       emetteur: prenomNomEmetteur,
       nb_services_invitation: Number(nbServices),
-      url: `${process.env.URL_BASE_MSS}/inscription?invite=true`,
+      url: `${process.env.URL_BASE_MSS}/connexion?invite=true`,
     }
   );
 

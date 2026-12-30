@@ -1,9 +1,10 @@
 <script lang="ts">
   interface Props {
     urlRedirection: string;
+    invite: boolean;
   }
 
-  let { urlRedirection }: Props = $props();
+  let { urlRedirection, invite }: Props = $props();
 
   let cheminRedirection = $derived(
     urlRedirection && new URL(urlRedirection).pathname
@@ -12,8 +13,23 @@
 
 <div class="conteneur">
   <div class="contenu-texte">
-    <h1>Connectez-vous à MonServiceSécurisé</h1>
+    {#if invite}
+      <h1>Bienvenue, <br />vous avez été invité à contribuer à un service</h1>
+    {:else}
+      <h1>Connectez-vous ou créez votre compte</h1>
+    {/if}
     <div class="contenu-connexion">
+      {#if invite}
+        <p class="sous-titre">
+          Pour commencer à sécuriser ce service, veuillez vous créer un compte
+          avec l'adresse e-mail avec laquelle vous avez été invité.
+        </p>
+      {:else}
+        <p class="sous-titre">
+          Pilotez en équipe la sécurité de vos services numériques et
+          homologuez-les rapidement.
+        </p>
+      {/if}
       <dsfr-connect
         variant="pro"
         markup="a"
@@ -21,31 +37,6 @@
           ? `/oidc/connexion?urlRedirection=${cheminRedirection}`
           : '/oidc/connexion'}
       ></dsfr-connect>
-      <dsfr-callout
-        text="Depuis le 5 mars 2026, la connexion à MonServiceSécurisé se fait uniquement via ProConnect.
-"
-        title="Évolution des modes de connexion"
-        title-markup="h2"
-        button-label="En savoir plus"
-        icon="info-line"
-        has-title
-        has-icon
-        has-button
-      >
-        <dsfr-button
-          slot="button"
-          markup="a"
-          label="En savoir plus"
-          href="https://aide.monservicesecurise.cyber.gouv.fr/fr/article/la-connexion-a-monservicesecurise-evolue-1jr2z6k"
-          kind="primary"
-          target="_blank"
-        ></dsfr-button>
-      </dsfr-callout>
-
-      <div class="pas-encore-compte">
-        <span>Vous n'avez pas encore de compte ?</span>
-        <dsfr-link href="/inscription" label="S'inscrire"></dsfr-link>
-      </div>
     </div>
   </div>
 
@@ -60,58 +51,77 @@
 <style lang="scss">
   .conteneur {
     display: flex;
+    flex-direction: column;
     width: 100%;
     flex-grow: 1;
+
+    @media (min-width: 992px) {
+      flex-direction: row;
+    }
+  }
+
+  .contenu-texte,
+  .contenu-image {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+
+    @media (min-width: 992px) {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 48px;
+    }
   }
 
   .contenu-texte {
-    flex: 1;
-    padding: 30px 102px;
+    gap: 24px;
     color: var(--texte-fonce);
-    font-size: 1rem;
     background-color: white;
-    flex-direction: column;
-    display: flex;
-    justify-content: center;
+    text-align: center;
   }
 
   .contenu-connexion {
-    width: 496px;
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 496px;
   }
 
   .contenu-texte h1 {
-    color: black;
+    margin: 0;
     max-width: 500px;
-    align-self: center;
+    color: black;
+    font-size: 2rem;
+    line-height: 2.5rem;
     font-weight: bold;
-    font-size: 2.25rem;
-    margin-bottom: 30px;
-    margin-top: 0;
+
+    @media (min-width: 992px) {
+      font-size: 2.25rem;
+      line-height: 2.925rem;
+    }
+  }
+
+  .sous-titre {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
   }
 
   .contenu-image {
-    flex: 1;
-    padding: 127px 85.5px;
+    flex-grow: 1;
     background-color: var(--cyan-clair);
-    flex-direction: column;
-    display: flex;
-    justify-content: center;
+
+    img {
+      width: 100%;
+      max-width: 574px;
+      height: auto;
+    }
   }
 
   dsfr-connect {
     display: block;
-    text-align: center;
-  }
-
-  dsfr-callout {
-    text-align: left;
-  }
-
-  .pas-encore-compte {
-    margin-top: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
 </style>

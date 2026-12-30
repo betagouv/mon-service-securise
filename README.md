@@ -94,7 +94,7 @@ Le serveur devrait être accessible depuis un navigateur à l'URL
 `http://localhost:[PORT_MSS]` (avec comme valeur pour `PORT_MSS` celle indiquée
 dans le fichier `.env`).
 
-Il est alors possible de créer un compte utilisateur à l'url `http://localhost:[PORT_MSS]/inscription`.
+Il est alors possible de créer un compte utilisateur à l'url `http://localhost:[PORT_MSS]/connexion`.
 
 ### 🛠️ Outils en local
 
