@@ -17,7 +17,7 @@
   interface Props {
     activites: Activite[];
     debut: Date;
-    creation: string;
+    creation: Date;
     idService: string;
     toutDeplier: boolean;
     referentiels: ReferentielsActivite;
@@ -80,7 +80,8 @@
       label="Afficher les mois précédents"
       kind="tertiary-no-outline"
       size="sm"
-      onclick={() => (debutAffiche = debutDuMois(anterieures[0].date))}
+      onclick={() =>
+        (debutAffiche = debutDuMois(new Date(anterieures[0].date)))}
     ></dsfr-button>
   {/if}
 </section>
