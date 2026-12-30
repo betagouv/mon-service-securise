@@ -83,7 +83,7 @@ mixin header(avertissementMaintenance, featureFlags, fluide, lienSurLogo, titreL
     brand-tagline="Innovation ANSSI"
     brand-link-title=titreLienSurLogo,
     has-tool-links,
-    tool-links=!estConnecte && !headerAGaucheUniquement ? JSON.stringify([{label: "S'inscrire",url:'/inscription', markup:"a",},{label: "Se connecter",url:'/connexion', markup:"a",icon: "account-circle-fill"}]) : undefined,
+    tool-links=!estConnecte && !headerAGaucheUniquement ? JSON.stringify([{label: "Se connecter",url:'/connexion', markup:"a",icon: "account-circle-fill"}]) : undefined,
     menu-id='boutonMenu',
     fluid=fluide,
     navigation-items=JSON.stringify(itemsMenu)

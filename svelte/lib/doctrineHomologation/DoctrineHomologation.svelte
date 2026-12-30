@@ -163,7 +163,7 @@
   <Lien
     titre="Commencer à homologuer"
     type="bouton-tertiaire"
-    href="/inscription"
+    href="/connexion"
     classe="lien-commencer-homologuer"
   />
 </Bloc>
