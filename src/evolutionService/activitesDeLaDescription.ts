@@ -5,6 +5,7 @@ import {
   ActiviteDeDescription,
   CaracteristiqueSuivie,
 } from './serviceFilActivite.types.js';
+import { parDateAsc } from './triParDate.js';
 
 type DonneesDeLaDescription = Partial<
   Record<CaracteristiqueSuivie, unknown>
@@ -78,7 +79,7 @@ export const activitesDeLaDescription = (
   evenements: EvenementJournal[],
   nomsParIdHache: Map<string, string>
 ): ActiviteDeDescription[] => {
-  const chronologiques = evenements.toSorted((a, b) => +a.date - +b.date);
+  const chronologiques = parDateAsc(evenements);
 
   return chronologiques.slice(1).flatMap((evenement, index) => {
     const caracteristiques = caracteristiquesModifiees(

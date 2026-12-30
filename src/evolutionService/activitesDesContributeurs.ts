@@ -2,6 +2,7 @@ import { EvenementJournal } from '../adaptateurs/adaptateurJournalMSS.interface.
 import { Role } from '../modeles/autorisations/autorisation.js';
 import { auteurDe } from './auteurDuJournal.js';
 import { ActiviteDeContributeur } from './serviceFilActivite.types.js';
+import { parDateAsc } from './triParDate.js';
 
 type DonneesDesDroits = {
   autorisations: Array<{ idUtilisateur: string; droit: Role }>;
@@ -18,13 +19,11 @@ export const activitesDesContributeurs = (
   evenements: EvenementJournal[],
   nomsParIdHache: Map<string, string>
 ): ActiviteDeContributeur[] => {
-  const etats = evenements
-    .toSorted((a, b) => +a.date - +b.date)
-    .map((evenement) => ({
-      date: evenement.date.toISOString(),
-      auteur: auteurDe(evenement, nomsParIdHache),
-      droits: droitsParContributeur(evenement),
-    }));
+  const etats = parDateAsc(evenements).map((evenement) => ({
+    date: evenement.date.toISOString(),
+    auteur: auteurDe(evenement, nomsParIdHache),
+    droits: droitsParContributeur(evenement),
+  }));
 
   return etats.slice(1).flatMap(({ date, auteur, droits }, index) => {
     const droitsPrecedents = etats[index].droits;

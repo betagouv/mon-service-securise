@@ -4,6 +4,7 @@ import {
   ActiviteDeRisque,
   ChangementDeRisque,
 } from './serviceFilActivite.types.js';
+import { parDateAsc } from './triParDate.js';
 
 type AvecId = { id: string };
 
@@ -70,7 +71,7 @@ export const activitesDesRisques = <
   nomsParIdHache: Map<string, string>,
   intitulesParId: Map<string, string>
 ): ActiviteDeRisque[] => {
-  const chronologiques = evenements.toSorted((a, b) => +a.date - +b.date);
+  const chronologiques = parDateAsc(evenements);
   const etats = chronologiques.map(
     ({ donnees }) => donnees as DonneesDesRisques<GENERAL, SPECIFIQUE>
   );
