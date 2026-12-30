@@ -23,7 +23,7 @@
 
 <tr>
   <th scope="row"><TagEtat valide={!aUneErreur} /></th>
-  <th scope="row" class="message-erreur" class:aUneErreur>
+  <th scope="row" class={['message-erreur', { aUneErreur }]}>
     <div class="cellule-erreur">
       {aUneErreur
         ? `${MessagesErreur[ligne.erreurs[0]]}${aDesErreurs ? '…' : ''}`

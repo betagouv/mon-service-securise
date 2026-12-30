@@ -7,7 +7,7 @@
   let { contenu, active = false }: Props = $props();
 </script>
 
-<span class="pastille" class:active>
+<span class={['pastille', { active }]}>
   {contenu}
 </span>
 

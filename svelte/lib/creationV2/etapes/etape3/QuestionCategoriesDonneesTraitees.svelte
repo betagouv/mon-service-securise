@@ -99,8 +99,10 @@
   </fieldset>
   <fieldset class="titre-liste-donnees-supplementaires">
     <legend
-      class:visible={$leBrouillon.categoriesDonneesTraiteesSupplementaires
-        ?.length > 0}
+      class={{
+        visible:
+          $leBrouillon.categoriesDonneesTraiteesSupplementaires?.length > 0,
+      }}
     >
       Nom de la donnée
     </legend>

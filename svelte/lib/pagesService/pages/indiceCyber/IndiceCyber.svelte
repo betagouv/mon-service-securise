@@ -162,7 +162,7 @@
             </span>
             <ul>
               {#each tranches.descriptions as tranche, index (index)}
-                <li class:tranche-courante={tranche.trancheCourante}>
+                <li class={{ 'tranche-courante': tranche.trancheCourante }}>
                   {#if tranche.trancheCourante}
                     <lab-anssi-icone nom="arrow-right-line" taille="md"
                     ></lab-anssi-icone>
@@ -277,7 +277,7 @@
             </span>
             <ul>
               {#each tranchesPersonnalisees.descriptions as tranche, index (index)}
-                <li class:tranche-courante={tranche.trancheCourante}>
+                <li class={{ 'tranche-courante': tranche.trancheCourante }}>
                   {#if tranche.trancheCourante}
                     <lab-anssi-icone nom="arrow-right-line" taille="md"
                     ></lab-anssi-icone>

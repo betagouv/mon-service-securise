@@ -33,7 +33,7 @@
   }: Props = $props();
 </script>
 
-<div class="conteneur-liste-deroulante" class:desactive>
+<div class={['conteneur-liste-deroulante', { desactive }]}>
   <label for={id}>
     {#if requis}
       <AsterisqueChampRequis />
@@ -57,7 +57,7 @@
       use:validationChampDsfr={requis && messageErreur && messageValide
         ? { invalide: messageErreur, valide: messageValide }
         : { invalide: '', valide: '' }}
-      class:avecValidation={messageValide !== ''}
+      class={{ avecValidation: messageValide !== '' }}
       {onchange}
     >
       <option value={null} selected disabled hidden>{aideSaisie}</option>

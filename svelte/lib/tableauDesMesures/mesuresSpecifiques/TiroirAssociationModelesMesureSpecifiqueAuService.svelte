@@ -165,7 +165,7 @@
           )}
           {#if colonne.cle === 'description'}
             <div class="contenu-intitule">
-              <b class:desactive>{description}</b>
+              <b class={{ desactive }}>{description}</b>
               {#if desactive}
                 <Infobulle
                   contenu="Vous ne pouvez pas sélectionner cette mesure car elle est déjà associée à ce service."
@@ -173,9 +173,9 @@
               {/if}
             </div>
           {:else if colonne.cle === 'descriptionLongue'}
-            <span class:desactive>{descriptionLongue}</span>
+            <span class={{ desactive }}>{descriptionLongue}</span>
           {:else if colonne.cle === 'categorie'}
-            <div class:desactive>
+            <div class={{ desactive }}>
               <CartoucheCategorieMesure {categorie} />
             </div>
           {/if}

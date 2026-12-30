@@ -33,8 +33,7 @@
   tabindex="-1"
   {@attach cibleDeVisiteGuidee(ciblage().tiroir().id())}
   {@attach gereLeFocus}
-  class={configuration?.taille || 'normal'}
-  class:ouvert={$tiroirStore.ouvert}
+  class={[configuration?.taille || 'normal', { ouvert: $tiroirStore.ouvert }]}
 >
   {#key $tiroirStore}
     {#if $tiroirStore.contenu}

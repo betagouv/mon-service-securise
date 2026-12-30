@@ -127,7 +127,7 @@
   };
 </script>
 
-<div class="tiroir-risque {risque?.type}" class:ouvert>
+<div class={[['tiroir-risque ', risque?.type].join(''), { ouvert }]}>
   {#if risque}
     <div class="entete-tiroir">
       <div>

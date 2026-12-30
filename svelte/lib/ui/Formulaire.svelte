@@ -61,8 +61,7 @@
   }}
   {id}
   novalidate
-  class={classe}
-  class:formulaireDuTiroir
+  class={[classe, { formulaireDuTiroir }]}
 >
   {@render children?.()}
 </form>

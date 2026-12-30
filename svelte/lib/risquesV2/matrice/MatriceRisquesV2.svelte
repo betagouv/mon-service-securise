@@ -19,9 +19,10 @@
 
 <div class="relatif">
   <table
-    class="relatif"
-    class:transparent
-    class:en-attente={enAttenteCompletionMesures}
+    class={[
+      'relatif',
+      { transparent, 'en-attente': enAttenteCompletionMesures },
+    ]}
   >
     {#if !transparent}
       <caption class="legende"><span>Gravité</span></caption>
@@ -48,8 +49,10 @@
             )}
             <td>
               <div
-                class="contenu-cellule {laCouleur} {taille}"
-                class:en-attente={enAttenteCompletionMesures}
+                class={[
+                  ['contenu-cellule ', laCouleur, ' ', taille].join(''),
+                  { 'en-attente': enAttenteCompletionMesures },
+                ]}
               >
                 {#if idRisques}
                   <span>{idRisques}</span>

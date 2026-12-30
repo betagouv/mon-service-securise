@@ -155,12 +155,11 @@
         {const estAdmin = $derived(services.every((s) => s.role === 'ADMIN'))}
         <tr
           onclick={() => deplieEntite(siretEntite)}
-          class="ligne-entite"
-          class:estAdmin
+          class={['ligne-entite', { estAdmin }]}
         >
           <td>
             <div class="conteneur-ligne-entite">
-              <div class="icone-fleche" class:ouvert>
+              <div class={['icone-fleche', { ouvert }]}>
                 <lab-anssi-icone nom="arrow-down-s-line" taille="sm"
                 ></lab-anssi-icone>
               </div>
@@ -208,7 +207,7 @@
           {#each services as service (service.id)}
             <tr>
               <td>
-                <div class="conteneur-ligne-service" class:estAdmin>
+                <div class={['conteneur-ligne-service', { estAdmin }]}>
                   <dsfr-checkbox
                     id="checkbox-{service.id}"
                     label={service.nomService}

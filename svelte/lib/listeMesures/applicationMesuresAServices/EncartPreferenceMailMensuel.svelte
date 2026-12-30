@@ -41,11 +41,11 @@
     hint="Recevez un récapitulatif mensuel des services sans vos mesures, incluant les nouveaux services ajoutés à votre périmètre. Votre choix est enregistré dès que vous cochez ou décochez la case."
   >
   </dsfr-checkbox>
-  <div class="choix-enregistre" class:visible={messageSauvegardeAffiche}>
+  <div class={['choix-enregistre', { visible: messageSauvegardeAffiche }]}>
     <lab-anssi-icone taille="sm" nom="checkbox-circle-line"></lab-anssi-icone> Préférence
     enregistrée
   </div>
-  <div class="erreur-sauvegarde" class:visible={messageErreurAffiche}>
+  <div class={['erreur-sauvegarde', { visible: messageErreurAffiche }]}>
     <lab-anssi-icone taille="sm" nom="error-warning-line"></lab-anssi-icone> Erreur
     lors de la sauvegarde
   </div>

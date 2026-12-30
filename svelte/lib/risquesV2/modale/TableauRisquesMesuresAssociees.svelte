@@ -52,16 +52,16 @@
           onclick={() => basculeRepliRisque(risque.id)}
         >
           <lab-anssi-icone
-            class:ferme={!avecMesuresVisibles}
+            class={{ ferme: !avecMesuresVisibles }}
             nom="arrow-up-s-line"
             taille="sm"
           ></lab-anssi-icone>
-          <div class:inactif={risque.desactive}>
+          <div class={{ inactif: risque.desactive }}>
             <CartoucheIdentifiantRisque {risque} />
           </div>
         </button>
       </div>
-      <div class="intitule" class:inactif={risque.desactive}>
+      <div class={['intitule', { inactif: risque.desactive }]}>
         <span>{risque.intitule}</span>
         <CartouchesRisqueV2 {risque} />
       </div>
@@ -71,12 +71,12 @@
         {#each risque.mesuresAssociees as idMesure, index (idMesure)}
           {const mesureAssociee = $derived(mesures[idMesure])}
           <div class="ligne-mesure">
-            <div class="intitule-mesure" class:inactif={risque.desactive}>
+            <div class={['intitule-mesure', { inactif: risque.desactive }]}>
               <span><b>{index === 0 ? 'Mesures associées' : ''}</b></span>
             </div>
-            <div class="description-mesure" class:inactif={risque.desactive}>
+            <div class={['description-mesure', { inactif: risque.desactive }]}>
               <span>{mesureAssociee?.description}</span>
-              <div class="tags-mesure" class:inactif={risque.desactive}>
+              <div class={['tags-mesure', { inactif: risque.desactive }]}>
                 <dsfr-tag
                   label={mesureAssociee?.indispensable
                     ? 'Indispensable'
@@ -88,7 +88,7 @@
                 />
               </div>
             </div>
-            <div class:inactif={risque.desactive}>
+            <div class={{ inactif: risque.desactive }}>
               <TagStatutMesure
                 referentielStatuts={statuts}
                 statut={mesureAssociee?.statut}

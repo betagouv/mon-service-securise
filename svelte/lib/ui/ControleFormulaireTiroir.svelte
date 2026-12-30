@@ -9,7 +9,7 @@
 </script>
 
 <label>
-  <span class:requis class="libelle">{libelle}</span>
+  <span class={['libelle', { requis }]}>{libelle}</span>
   <span class="contenu">
     {@render children?.()}
   </span>

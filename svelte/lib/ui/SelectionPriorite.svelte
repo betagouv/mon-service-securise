@@ -34,16 +34,18 @@
   };
 </script>
 
-<label for={`priorite-${id}`} class:a-label={avecLabel} aria-label="Priorité">
+<label
+  for={`priorite-${id}`}
+  class={{ 'a-label': avecLabel }}
+  aria-label="Priorité"
+>
   {#if avecLabel}
     Priorité
   {/if}
   <select
     bind:value={priorite}
     id={`priorite-${id}`}
-    class={priorite}
-    class:avecLibelleOption
-    class:vide={!priorite}
+    class={[priorite, { avecLibelleOption, vide: !priorite }]}
     disabled={estLectureSeule}
     oninput={metAJour}
     onclick={(e) => e.stopPropagation()}

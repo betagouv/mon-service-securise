@@ -76,7 +76,7 @@
     {const desactive = $derived(predicationDesactivation(donnee))}
     {#if colonne.cle === 'nom'}
       <div class="contenu-nom-service">
-        <div class="intitule-service" class:desactive>
+        <div class={['intitule-service', { desactive }]}>
           <span class="nom">{donnee.nomService}</span>
           <span class="organisation">
             {donnee.organisationResponsable ?? '-'}
@@ -90,7 +90,7 @@
       </div>
     {:else if colonne.cle === 'statut'}
       <div class="conteneur-statut">
-        <div class:desactive>
+        <div class={{ desactive }}>
           <TagStatutMesure
             referentielStatuts={statuts}
             statut={donnee.mesure.statut}

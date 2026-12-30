@@ -147,7 +147,7 @@
     )}
     {#if colonne.cle === 'nom'}
       <div class="contenu-nom-service">
-        <div class="intitule-service" class:desactive>
+        <div class={['intitule-service', { desactive }]}>
           <span class="nom">{donnee.nomService}</span>
           <span class="organisation">
             {donnee.organisationResponsable ?? '-'}
@@ -161,7 +161,7 @@
       </div>
     {:else if colonne.cle === 'typeService'}
       <div class="contenu-type-service">
-        <div class:desactive>
+        <div class={{ desactive }}>
           <span class="type-service">
             {donnee.typeService
               .map((t) => referentielTypesService[t].description)
@@ -171,7 +171,7 @@
       </div>
     {:else if colonne.cle === 'niveauSecurite'}
       <div class="contenu-besoin-securite">
-        <div class:desactive>
+        <div class={{ desactive }}>
           <span class="besoin-securite">
             {referentielNiveauxSecurite[donnee.niveauSecurite]}
           </span>

@@ -35,7 +35,7 @@
 </script>
 
 <div class="contenu-groupe" bind:this={elementAccordeon}>
-  <button class:ouvert onclick={() => (ouvert = !ouvert)}>
+  <button class={{ ouvert }} onclick={() => (ouvert = !ouvert)}>
     <lab-anssi-icone nom="folder-2-line" taille="md"></lab-anssi-icone>
     <span>{libelle}</span>
     <Pastille contenu={libellePastille} active={ouvert} />
@@ -43,7 +43,7 @@
     ></lab-anssi-icone>
   </button>
   {#if texteSelection}
-    <div class="selection" class:ouvert>
+    <div class={['selection', { ouvert }]}>
       <p>{texteSelection}</p>
       <!-- svelte-ignore a11y_click_events_have_key_events,a11y_no_static_element_interactions -->
       <dsfr-button
@@ -57,7 +57,7 @@
       </dsfr-button>
     </div>
   {/if}
-  <div class="contenu" class:ouvert>
+  <div class={['contenu', { ouvert }]}>
     {@render children()}
   </div>
 </div>

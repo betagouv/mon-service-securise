@@ -10,7 +10,7 @@
   let { priorite, actif = false, priorites }: Props = $props();
 </script>
 
-<span class={priorite} class:actif>{priorites[priorite].libelleCourt}</span>
+<span class={[priorite, { actif }]}>{priorites[priorite].libelleCourt}</span>
 
 <style>
   span {

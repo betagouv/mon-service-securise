@@ -40,9 +40,7 @@
 
 <label
   for={`statut-${id}`}
-  class:requis
-  class:a-label={avecLabel}
-  class:avecAsterisqueRequis={avecLabel}
+  class={{ requis, 'a-label': avecLabel, avecAsterisqueRequis: avecLabel }}
   aria-label={label}
 >
   {#if avecLabel}
@@ -51,9 +49,7 @@
   <select
     bind:value={statut}
     id={`statut-${id}`}
-    class={`${statut} ${version}`}
-    class:vide={!statut}
-    class:labelChoixVide
+    class={[`${statut} ${version}`, { vide: !statut, labelChoixVide }]}
     disabled={estLectureSeule}
     required={requis}
     use:validationChamp={requis

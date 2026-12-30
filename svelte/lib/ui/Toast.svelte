@@ -59,8 +59,7 @@
 </script>
 
 <article
-  class={niveau}
-  class:avecOmbre
+  class={[niveau, { avecOmbre }]}
   onmouseenter={stoppeFermeture}
   onmouseleave={armeFermeture}
   transition:transitionConditionnelle|global={{

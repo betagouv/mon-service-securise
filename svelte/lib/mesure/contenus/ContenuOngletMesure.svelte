@@ -45,7 +45,7 @@
   );
 </script>
 
-<div class:visible id="contenu-onglet-mesure">
+<div class={{ visible }} id="contenu-onglet-mesure">
   {#if $configurationAffichage.doitAfficherIntitule}
     <label for="intitule" class="requis">
       Intitulé

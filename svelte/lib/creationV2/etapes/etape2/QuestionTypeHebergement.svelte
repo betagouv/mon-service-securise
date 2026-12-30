@@ -60,8 +60,10 @@
 </div>
 
 <div
-  class="titre-question activites-externalisees"
-  class:indisponible={!$leBrouillon.typeHebergement}
+  class={[
+    'titre-question activites-externalisees',
+    { indisponible: !$leBrouillon.typeHebergement },
+  ]}
 >
   <span class="titre-question-activites">
     Quelles activités du projet sont entièrement externalisées ?
@@ -79,7 +81,9 @@
         onchange={async () => await metsAJourActivitesExternalisees()}
       />
       {#if exemple}
-        <span class="indication-libelle" class:inactif={!actif}>{exemple}</span>
+        <span class={['indication-libelle', { inactif: !actif }]}>
+          {exemple}
+        </span>
       {/if}
     </div>
   {/each}

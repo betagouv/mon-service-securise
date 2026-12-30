@@ -574,8 +574,7 @@
               )}
               <div
                 slot="cell:description:{i}"
-                class="description-mesure"
-                class:cliquable
+                class={['description-mesure', { cliquable }]}
                 role="button"
                 tabindex="0"
                 onkeypress={() => cliquable && ouvreTiroirEdition(donnee)}

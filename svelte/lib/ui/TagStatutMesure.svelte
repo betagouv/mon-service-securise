@@ -12,9 +12,9 @@
 </script>
 
 {#if statut}
-  <span class={statut} class:actif>{referentielStatuts[statut]}</span>
+  <span class={[statut, { actif }]}>{referentielStatuts[statut]}</span>
 {:else}
-  <span class="aDefinir" class:actif>Statut à définir</span>
+  <span class={['aDefinir', { actif }]}>Statut à définir</span>
 {/if}
 
 <style>

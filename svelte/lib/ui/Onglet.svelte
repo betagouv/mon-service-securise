@@ -20,9 +20,7 @@
 
 <button
   type="button"
-  class="onglet"
-  class:active={ongletActif === cetOnglet}
-  class:sansBordureEnBas
+  class={['onglet', { active: ongletActif === cetOnglet, sansBordureEnBas }]}
   onclick={() => (ongletActif = cetOnglet)}
 >
   <span class="label">{labelOnglet}</span>

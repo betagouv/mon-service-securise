@@ -10,7 +10,7 @@
 </script>
 
 <label>
-  <span class:requis>{libelle}</span>
+  <span class={{ requis }}>{libelle}</span>
   {#if sousTitre}<span class="sousTitre">{sousTitre}</span>{/if}
   <span class="contenu">
     {@render children?.()}

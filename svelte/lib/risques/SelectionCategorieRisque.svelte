@@ -59,8 +59,10 @@
           type="text"
           role="button"
           placeholder="Définir la/les catégorie·s"
-          class="bouton bouton-secondaire contenu-declencheur"
-          class:complete={valeurs.length > 0}
+          class={[
+            'bouton bouton-secondaire contenu-declencheur',
+            { complete: valeurs.length > 0 },
+          ]}
           bind:value={label}
           required
           use:validationChamp={requis

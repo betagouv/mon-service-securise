@@ -35,7 +35,7 @@
   }: Props = $props();
 </script>
 
-<a
+<!-- @migration-task merge the spread class value with the class: directives --><a
   class="{type} {icone} {taille} {classe || ''}"
   class:avecIcone={!!icone}
   class:inactif

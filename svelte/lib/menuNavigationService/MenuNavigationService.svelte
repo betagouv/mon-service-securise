@@ -50,10 +50,15 @@
           )}
           <li>
             <a
-              class:actif={etapeActive === 'mesures' ||
-                etapeActive === 'indiceCyber' ||
-                etapeActive === 'risques'}
-              class="lien-navigation"
+              class={[
+                'lien-navigation',
+                {
+                  actif:
+                    etapeActive === 'mesures' ||
+                    etapeActive === 'indiceCyber' ||
+                    etapeActive === 'risques',
+                },
+              ]}
               href="/service/{idService}/{destination}"
             >
               <lab-anssi-icone nom="list-unordered" taille="sm"
@@ -65,8 +70,10 @@
         {#if visible.evolution}
           <li>
             <a
-              class:actif={etapeActive === 'evolution'}
-              class="lien-navigation"
+              class={[
+                'lien-navigation',
+                { actif: etapeActive === 'evolution' },
+              ]}
               href="/service/{idService}/evolution"
             >
               <lab-anssi-icone nom="time-line" taille="sm"></lab-anssi-icone>
@@ -77,9 +84,14 @@
         {#if visible.dossiers || visible.homologation}
           <li>
             <a
-              class:actif={etapeActive === 'dossiers' ||
-                etapeActive === 'homologation'}
-              class="lien-navigation"
+              class={[
+                'lien-navigation',
+                {
+                  actif:
+                    etapeActive === 'dossiers' ||
+                    etapeActive === 'homologation',
+                },
+              ]}
               href="/service/{idService}/dossiers"
             >
               <lab-anssi-icone nom="award-line" taille="sm"></lab-anssi-icone>
@@ -90,8 +102,10 @@
         {#if visible.rolesResponsabilites}
           <li>
             <a
-              class:actif={etapeActive === 'rolesResponsabilites'}
-              class="lien-navigation"
+              class={[
+                'lien-navigation',
+                { actif: etapeActive === 'rolesResponsabilites' },
+              ]}
               href="/service/{idService}/rolesResponsabilites"
             >
               <lab-anssi-icone nom="mail-line" taille="sm"></lab-anssi-icone>
@@ -121,8 +135,10 @@
         {#if visible.descriptionService}
           <li>
             <a
-              class:actif={etapeActive === 'descriptionService'}
-              class="lien-navigation"
+              class={[
+                'lien-navigation',
+                { actif: etapeActive === 'descriptionService' },
+              ]}
               href="/service/{idService}/descriptionService"
             >
               <lab-anssi-icone nom="survey-line" taille="sm"></lab-anssi-icone>

@@ -101,8 +101,7 @@
   <h3>2. Importez le template</h3>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    class="conteneur-drag-and-drop"
-    class:pret-a-drop={enCoursDeDrop}
+    class={['conteneur-drag-and-drop', { 'pret-a-drop': enCoursDeDrop }]}
     ondrop={gereDropFichier}
     ondragover={(e) => {
       e.preventDefault();

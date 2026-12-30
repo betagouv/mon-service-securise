@@ -6,7 +6,7 @@
   let { valide }: Props = $props();
 </script>
 
-<span class:valide>{valide ? 'Valide' : 'Erreur'}</span>
+<span class={{ valide }}>{valide ? 'Valide' : 'Erreur'}</span>
 
 <style lang="scss">
   span {

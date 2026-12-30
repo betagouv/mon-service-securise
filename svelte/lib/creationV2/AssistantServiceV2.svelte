@@ -49,8 +49,10 @@
 <div class="conteneur-creation">
   <div class="formulaire-creation">
     <div
-      class="contenu-formulaire"
-      class:sans-explications={$etapeCourante.pleinePage}
+      class={[
+        'contenu-formulaire',
+        { 'sans-explications': $etapeCourante.pleinePage },
+      ]}
     >
       {#if $etapeCourante.estPremiereQuestion && !$navigationStore.modeRapide}
         <div class="conteneur-titre-premiere-question">
@@ -84,8 +86,10 @@
       />
     </div>
     <div
-      class="barre-boutons"
-      class:sans-explications={$etapeCourante.pleinePage}
+      class={[
+        'barre-boutons',
+        { 'sans-explications': $etapeCourante.pleinePage },
+      ]}
     >
       <div>
         {#if $etapeCourante.estPremiereQuestion}

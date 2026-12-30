@@ -49,7 +49,7 @@
 
 <div class="conteneur-date">
   {#if avecLabel}
-    <p class="label" class:estLectureSeule>Échéance</p>
+    <p class={['label', { estLectureSeule }]}>Échéance</p>
   {/if}
   <button
     type="button"
@@ -57,9 +57,8 @@
       e.stopPropagation();
       elementDate?.showPicker();
     }}
-    class:vide={!dateFormattee}
+    class={{ vide: !dateFormattee, avecLabel }}
     disabled={estLectureSeule}
-    class:avecLabel
   >
     {dateFormattee ?? labelVide}
   </button>

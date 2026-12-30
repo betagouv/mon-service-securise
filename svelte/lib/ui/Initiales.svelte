@@ -10,8 +10,10 @@
 </script>
 
 <div
-  class="initiales contributeur {resumeNiveauDroit || ''}"
-  class:persona={!valeur}
+  class={[
+    ['initiales contributeur ', resumeNiveauDroit || ''].join(''),
+    { persona: !valeur },
+  ]}
 >
   <span>{valeur}</span>
 </div>

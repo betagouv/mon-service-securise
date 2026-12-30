@@ -126,8 +126,7 @@
 </script>
 
 <div
-  class="conteneur"
-  class:avec-label={label !== ''}
+  class={['conteneur', { 'avec-label': label !== '' }]}
   bind:this={conteneur}
   onfocusout={marqueChampQuitte}
 >
@@ -152,7 +151,7 @@
     onkeydown={gereTouchePressee}
   >
   </dsfr-input>
-  <div class="liste-suggestions" class:visible={suggestionsVisibles}>
+  <div class={['liste-suggestions', { visible: suggestionsVisibles }]}>
     {#each suggestions as suggestion, index (index)}
       <div
         class="option"

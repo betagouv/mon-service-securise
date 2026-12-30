@@ -26,7 +26,7 @@
   let id = $derived(`toggle-${titre.toLowerCase().replace(' ', '-')}`);
 </script>
 
-<div class:avecBordure>
+<div class={{ avecBordure }}>
   <lab-anssi-icone nom={icone} taille="md"></lab-anssi-icone>
   <dsfr-toggle
     {id}

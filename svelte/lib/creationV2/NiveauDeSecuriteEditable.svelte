@@ -81,8 +81,10 @@
         {@attach cibleDeVisiteGuidee(
           ciblage().decrireV2().besoinsSecurite(niveauSecurite.id).id()
         )}
-        class="conteneur-niveau-securite"
-        class:selectionne={niveauSelectionne === niveauSecurite.id}
+        class={[
+          'conteneur-niveau-securite',
+          { selectionne: niveauSelectionne === niveauSecurite.id },
+        ]}
       >
         <!-- Le clic sur l'en-tête est un raccourci souris : au clavier, le détail s'ouvre avec le bouton bascule. -->
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -128,8 +130,7 @@
           </span>
           <button
             type="button"
-            class="bascule-detail"
-            class:ouvert={estOuvert}
+            class={['bascule-detail', { ouvert: estOuvert }]}
             aria-expanded={estOuvert}
             aria-controls="detail-{niveauSecurite.id}"
             aria-label="Détail des besoins {niveauSecurite.nom}"

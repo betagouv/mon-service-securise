@@ -37,7 +37,7 @@
 </script>
 
 <ul
-  class:invisible-print={categorie === undefined}
+  class={{ 'invisible-print': categorie === undefined }}
   aria-label="Filtrer les évènements par catégorie"
 >
   <li>

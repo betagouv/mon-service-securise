@@ -9,13 +9,13 @@
 <div class="conteneur-onglets">
   <button
     onclick={() => (ongletActif = 'informations')}
-    class:actif={ongletActif === 'informations'}
+    class={{ actif: ongletActif === 'informations' }}
   >
     Informations sur le service
   </button>
   <button
     onclick={() => (ongletActif = 'besoinsSecurite')}
-    class:actif={ongletActif === 'besoinsSecurite'}
+    class={{ actif: ongletActif === 'besoinsSecurite' }}
   >
     Besoins de sécurité
   </button>
