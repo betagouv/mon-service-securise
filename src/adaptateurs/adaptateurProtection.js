@@ -1,5 +1,5 @@
 import lusca from 'lusca';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { fabriqueAdaptateurGestionErreur } from './fabriqueAdaptateurGestionErreur.js';
 
 const uneMinute = 60 * 1000;
