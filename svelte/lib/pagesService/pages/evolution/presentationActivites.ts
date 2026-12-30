@@ -10,7 +10,7 @@ import { presenteDescription } from './presentationActiviteDeDescription';
 import { presenteMesure } from './presentationActiviteDeMesure';
 import { presenteRisque } from './presentationActiviteDeRisque';
 
-export const THEMATIQUES: Record<CategorieActivite, string> = {
+export const LIBELLES_CATEGORIES: Record<CategorieActivite, string> = {
   mesures: 'Mesures',
   risques: 'Risques',
   homologation: 'Homologation',
