@@ -20,9 +20,14 @@
     {/if}
     <div class="contenu-connexion">
       {#if invite}
-        <p class="consigne-invitation">
+        <p class="sous-titre">
           Pour commencer à sécuriser ce service, veuillez vous créer un compte
           avec l'adresse e-mail avec laquelle vous avez été invité.
+        </p>
+      {:else}
+        <p class="sous-titre">
+          Pilotez en équipe la sécurité de vos services numériques et
+          homologuez-les rapidement.
         </p>
       {/if}
       <dsfr-connect
@@ -46,52 +51,77 @@
 <style lang="scss">
   .conteneur {
     display: flex;
+    flex-direction: column;
     width: 100%;
     flex-grow: 1;
+
+    @media (min-width: 992px) {
+      flex-direction: row;
+    }
+  }
+
+  .contenu-texte,
+  .contenu-image {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+
+    @media (min-width: 992px) {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 48px;
+    }
   }
 
   .contenu-texte {
-    flex: 1;
-    padding: 30px 102px;
+    gap: 24px;
     color: var(--texte-fonce);
-    font-size: 1rem;
     background-color: white;
-    flex-direction: column;
-    display: flex;
-    justify-content: center;
+    text-align: center;
   }
 
   .contenu-connexion {
-    width: 496px;
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 496px;
   }
 
   .contenu-texte h1 {
-    color: black;
+    margin: 0;
     max-width: 500px;
-    align-self: center;
+    color: black;
+    font-size: 2rem;
+    line-height: 2.5rem;
     font-weight: bold;
-    font-size: 2.25rem;
-    margin-bottom: 30px;
-    margin-top: 0;
+
+    @media (min-width: 992px) {
+      font-size: 2.25rem;
+      line-height: 2.925rem;
+    }
   }
 
-  .consigne-invitation {
-    margin: 0 0 30px;
-    line-height: 1.5rem;
+  .sous-titre {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
   }
 
   .contenu-image {
-    flex: 1;
-    padding: 127px 85.5px;
+    flex-grow: 1;
     background-color: var(--cyan-clair);
-    flex-direction: column;
-    display: flex;
-    justify-content: center;
+
+    img {
+      width: 100%;
+      max-width: 574px;
+      height: auto;
+    }
   }
 
   dsfr-connect {
     display: block;
-    text-align: center;
   }
 </style>
