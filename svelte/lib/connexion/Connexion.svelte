@@ -32,26 +32,6 @@
           ? `/oidc/connexion?urlRedirection=${cheminRedirection}`
           : '/oidc/connexion'}
       ></dsfr-connect>
-      <dsfr-callout
-        text="Depuis le 5 mars 2026, la connexion à MonServiceSécurisé se fait uniquement via ProConnect.
-"
-        title="Évolution des modes de connexion"
-        title-markup="h2"
-        button-label="En savoir plus"
-        icon="info-line"
-        has-title
-        has-icon
-        has-button
-      >
-        <dsfr-button
-          slot="button"
-          markup="a"
-          label="En savoir plus"
-          href="https://aide.monservicesecurise.cyber.gouv.fr/fr/article/la-connexion-a-monservicesecurise-evolue-1jr2z6k"
-          kind="primary"
-          target="_blank"
-        ></dsfr-button>
-      </dsfr-callout>
     </div>
   </div>
 
@@ -113,9 +93,5 @@
   dsfr-connect {
     display: block;
     text-align: center;
-  }
-
-  dsfr-callout {
-    text-align: left;
   }
 </style>
