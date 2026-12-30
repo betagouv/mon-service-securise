@@ -26,7 +26,7 @@ loggerPersonnalise.info = (msg, options) => {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    svelte(),
+    svelte({ configFile: resolve(import.meta.dirname, 'svelte.config.js') }),
     sentryVitePlugin({
       disable:
         !process.env.SENTRY_AUTH_TOKEN || process.env.NODE_ENV !== 'production',
