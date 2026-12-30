@@ -8,10 +8,7 @@ import { activitesDeLaDescription } from './activitesDeLaDescription.js';
 import { activitesDesContributeurs } from './activitesDesContributeurs.js';
 import { activitesDesHomologations } from './activitesDesHomologations.js';
 import { activitesDesMesures } from './activitesDesMesures.js';
-import {
-  activitesDesRisquesV1,
-  intitulesDesRisquesV1,
-} from './activitesDesRisquesV1.js';
+import { activitesDesRisquesV1 } from './activitesDesRisquesV1.js';
 import { activitesDesRisquesV2 } from './activitesDesRisquesV2.js';
 import { ActiviteDuService } from './serviceFilActivite.types.js';
 
@@ -77,7 +74,7 @@ export class ServiceFilActivite {
       ...activitesDesRisquesV1(
         evenementsDeType('RISQUES_SERVICE_MODIFIES'),
         nomsParIdHache,
-        intitulesDesRisquesV1(service)
+        service.risques.intitulesParId()
       ),
       ...activitesDesRisquesV2(
         evenementsDeType('RISQUES_V2_SERVICE_MODIFIES'),
@@ -101,13 +98,13 @@ export class ServiceFilActivite {
   }
 
   private intitulesDesRisquesV2(service: Service) {
-    const { risques = [], risquesSpecifiques = [] } =
-      service.risquesV2?.toJSON() ?? {};
+    const { generaux = [], specifiques = [] } =
+      service.risquesV2?.intitulesParId() ?? {};
 
     return new Map<string, string>([
-      ...risques.map(({ id, intitule }) => [id, intitule] as const),
-      ...risquesSpecifiques.map(
-        ({ id, intitule }) => [this.hache(id), intitule] as const
+      ...generaux,
+      ...[...specifiques].map(
+        ([id, intitule]) => [this.hache(id), intitule] as const
       ),
     ]);
   }

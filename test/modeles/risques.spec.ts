@@ -8,6 +8,7 @@ import Risques from '../../src/modeles/risques.js';
 import RisquesSpecifiques from '../../src/modeles/risquesSpecifiques.js';
 import { creeReferentiel } from '../../src/referentiel.js';
 import { Referentiel } from '../../src/referentiel.interface.ts';
+import { unServiceV2 } from '../constructeurs/constructeurService.js';
 import { unUUID } from '../constructeurs/UUID.ts';
 import { donneesReferentielDeTest } from '../constructeurs/referentielDeTest.ts';
 
@@ -242,6 +243,34 @@ describe('Les risques liés à un service', () => {
           { description: 'Un risque deux' },
         ],
       });
+    });
+  });
+
+  describe('sur demande de leurs intitulés', () => {
+    it("fournissent celui d'un risque général et celui d'un risque spécifique", () => {
+      const risques = new Risques(
+        {
+          risquesSpecifiques: [
+            donneesRisqueSpecifique({ intitule: 'Un risque maison' }),
+          ],
+        },
+        referentiel
+      );
+
+      const intitules = risques.intitulesParId();
+
+      expect(intitules.get('indisponibiliteService')).toBe(
+        referentiel.descriptionRisque('indisponibiliteService')
+      );
+      expect(intitules.get(unUUID('R'))).toBe('Un risque maison');
+    });
+
+    it('les connaissent encore après la migration du service en V2', () => {
+      const { risques } = unServiceV2().construis();
+
+      expect(risques.intitulesParId().get('indisponibiliteService')).toBe(
+        referentiel.descriptionRisque('indisponibiliteService')
+      );
     });
   });
 });

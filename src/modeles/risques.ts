@@ -5,6 +5,7 @@ import RisquesSpecifiques, {
 } from './risquesSpecifiques.js';
 import { creeReferentielVide } from '../referentiel.js';
 import { Referentiel } from '../referentiel.interface.js';
+import { IdRisque } from '../referentiel.types.js';
 import ListeRisques from './listeRisques.js';
 import Risque from './risque.js';
 
@@ -38,6 +39,20 @@ class Risques extends InformationsService {
       .sort(
         (rs1, rs2) => rs2.positionNiveauGravite() - rs1.positionNiveauGravite()
       );
+  }
+
+  intitulesParId() {
+    return new Map<string, string>([
+      ...this.referentiel
+        .identifiantsRisques()
+        .map(
+          (id) =>
+            [id, this.referentiel.descriptionRisque(id as IdRisque)] as const
+        ),
+      ...this.risquesSpecifiques
+        .tous()
+        .map(({ id, intitule }) => [id, intitule] as const),
+    ]);
   }
 
   parNiveauGravite() {

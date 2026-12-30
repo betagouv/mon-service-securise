@@ -1,8 +1,6 @@
 import { EvenementJournal } from '../adaptateurs/adaptateurJournalMSS.interface.js';
-import Service from '../modeles/service.js';
 import {
   IdNiveauGravite,
-  IdRisque,
   IdVraisemblanceRisque,
 } from '../referentiel.types.js';
 import { activitesDesRisques } from './activitesDesRisques.js';
@@ -52,15 +50,3 @@ export const activitesDesRisquesV1 = (
     nomsParIdHache,
     intitulesParId
   );
-
-export const intitulesDesRisquesV1 = ({ referentiel, risques }: Service) =>
-  new Map<string, string>([
-    ...referentiel
-      .identifiantsRisques()
-      .map(
-        (id) => [id, referentiel.descriptionRisque(id as IdRisque)] as const
-      ),
-    ...risques.risquesSpecifiques
-      .tous()
-      .map(({ id, intitule }) => [id, intitule] as const),
-  ]);
