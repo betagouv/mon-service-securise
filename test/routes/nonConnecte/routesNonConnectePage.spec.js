@@ -400,6 +400,31 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
 
       expect(donneesPartagees(reponse.text, 'url-redirection')).to.eql({});
     });
+
+    it("indique à la page que l'utilisateur est invité", async () => {
+      const reponse = await testeur.get('/connexion?invite=true');
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({ invite: true });
+    });
+
+    it("indique à la page que l'utilisateur n'est pas invité", async () => {
+      const reponse = await testeur.get('/connexion');
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({
+        invite: false,
+      });
+    });
+
+    it("conserve l'invitation en présence d'une redirection", async () => {
+      const reponse = await testeur.get(
+        '/connexion?invite=true&urlRedirection=/redirige-vers'
+      );
+
+      expect(donneesPartagees(reponse.text, 'invite')).to.eql({ invite: true });
+      expect(donneesPartagees(reponse.text, 'url-redirection')).to.eql({
+        urlRedirection: 'http://localhost:1234/redirige-vers',
+      });
+    });
   });
 
   describe('quand requete GET sur `/statistiques`', () => {

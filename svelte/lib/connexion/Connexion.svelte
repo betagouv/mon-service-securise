@@ -1,9 +1,10 @@
 <script lang="ts">
   interface Props {
     urlRedirection: string;
+    invite: boolean;
   }
 
-  let { urlRedirection }: Props = $props();
+  let { urlRedirection, invite }: Props = $props();
 
   let cheminRedirection = $derived(
     urlRedirection && new URL(urlRedirection).pathname
@@ -12,8 +13,18 @@
 
 <div class="conteneur">
   <div class="contenu-texte">
-    <h1>Connectez-vous à MonServiceSécurisé</h1>
+    {#if invite}
+      <h1>Bienvenue, <br />vous avez été invité à contribuer à un service</h1>
+    {:else}
+      <h1>Connectez-vous à MonServiceSécurisé</h1>
+    {/if}
     <div class="contenu-connexion">
+      {#if invite}
+        <p class="consigne-invitation">
+          Pour commencer à sécuriser ce service, veuillez vous créer un compte
+          avec l'adresse e-mail avec laquelle vous avez été invité.
+        </p>
+      {/if}
       <dsfr-connect
         variant="pro"
         markup="a"
@@ -88,6 +99,11 @@
     font-size: 2.25rem;
     margin-bottom: 30px;
     margin-top: 0;
+  }
+
+  .consigne-invitation {
+    margin: 0 0 30px;
+    line-height: 1.5rem;
   }
 
   .contenu-image {

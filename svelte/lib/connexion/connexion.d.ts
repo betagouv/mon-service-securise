@@ -6,4 +6,5 @@ declare global {
 
 export type ConnexionProps = {
   urlRedirection: string;
+  invite: boolean;
 };

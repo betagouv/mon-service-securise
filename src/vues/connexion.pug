@@ -8,6 +8,7 @@ block append styles
 block append scripts
     +composantSvelte('connexion.js')
     +donneesPartagees('url-redirection', {urlRedirection})
+    +donneesPartagees('invite', { invite })
 
 block header
     +header(avertissementMaintenance, featureFlags, true, '/', "Retour à l'accueil du site MonServiceSécurisé - République Française", true)
