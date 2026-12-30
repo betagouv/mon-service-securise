@@ -94,7 +94,7 @@
       <FilActivite
         {activites}
         {debut}
-        creation={jalons.creation}
+        creation={new Date(jalons.creation)}
         toutDeplier={exportEnCours}
         {idService}
         referentiels={referentielsActivite}
