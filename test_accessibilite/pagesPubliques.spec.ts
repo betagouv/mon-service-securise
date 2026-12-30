@@ -17,8 +17,8 @@ const pages = [
   { nom: 'Confidentialité', url: '/confidentialite' },
   { nom: 'Mentions légales', url: '/mentionsLegales' },
   { nom: 'Statistiques', url: '/statistiques' },
-  { nom: 'Inscription', url: '/inscription' },
   { nom: 'Connexion', url: '/connexion' },
+  { nom: 'Connexion sur invitation', url: '/connexion?invite=true' },
   {
     nom: 'Devenir ambassadeur·rice',
     url: 'https://monservicesecurise.cyber.gouv.fr/devenir-ambassadeurrice-monservicesecurise',

@@ -17,7 +17,6 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
     '/cgu',
     '/confidentialite',
     '/mentionsLegales',
-    '/inscription',
     '/creation-compte?token=unToken',
     '/connexion',
     '/devenir-ambassadeurrice-monservicesecurise',
@@ -369,10 +368,18 @@ describe('Le serveur MSS des pages pour un utilisateur "Non connecté"', () => {
   });
 
   describe('quand requête GET sur `/inscription`', () => {
-    it("déconnecte l'utilisateur courant", async () => {
-      await testeur
-        .middleware()
-        .verifieRequeteExigeSuppressionCookie(testeur.app(), '/inscription');
+    it('redirige vers la page de connexion', async () => {
+      const reponse = await testeur.get('/inscription');
+
+      expect(reponse.status).to.be(302);
+      expect(reponse.headers.location).to.be('/connexion');
+    });
+
+    it("conserve l'invitation dans la redirection", async () => {
+      const reponse = await testeur.get('/inscription?invite=true');
+
+      expect(reponse.status).to.be(302);
+      expect(reponse.headers.location).to.be('/connexion?invite=true');
     });
   });
 
