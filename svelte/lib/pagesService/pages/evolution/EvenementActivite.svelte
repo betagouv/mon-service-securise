@@ -2,14 +2,17 @@
   import ChangementsDeMesure from './ChangementsDeMesure.svelte';
   import TransitionActivite from './TransitionActivite.svelte';
   import { formateDateCourte } from '../../../ui/formatDate';
-  import type { Evenement, ReferentielsActivite } from './filActivite.types';
+  import type {
+    ActivitesGroupees,
+    ReferentielsActivite,
+  } from './filActivite.types';
   import {
     presenteActivite,
     LIBELLES_CATEGORIES,
   } from './presentationActivites';
 
   interface Props {
-    evenement: Evenement;
+    evenement: ActivitesGroupees;
     idService: string;
     referentiels: ReferentielsActivite;
   }

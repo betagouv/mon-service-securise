@@ -1,6 +1,6 @@
 import type {
   Activite,
-  Evenement,
+  ActivitesGroupees,
   EvenementsDuMois,
 } from './filActivite.types';
 
@@ -31,7 +31,7 @@ export const separeSelonPeriode = (activites: Activite[], debut: Date) => {
   };
 };
 
-const regroupeParMesure = (activites: Activite[]): Evenement[] => {
+const regroupeParMesure = (activites: Activite[]): ActivitesGroupees[] => {
   const parMesure = Map.groupBy(activites, (activite) =>
     activite.categorie === 'mesures' ? activite.idMesure : activite
   );

@@ -82,9 +82,12 @@ export type Activite =
 
 export type CategorieActivite = Activite['categorie'];
 
-export type Evenement = Activite[];
+export type ActivitesGroupees = Activite[];
 
-export type EvenementsDuMois = { mois: string; evenements: Evenement[] };
+export type EvenementsDuMois = {
+  mois: string;
+  evenements: ActivitesGroupees[];
+};
 
 export type ReferentielsActivite = {
   statuts: Record<StatutMesure, string>;
