@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { CategorieActivite, Evenement } from './filActivite.types';
-  import { THEMATIQUES } from './presentationActivites';
+  import { LIBELLES_CATEGORIES } from './presentationActivites';
 
   interface Props {
     evenements: Evenement[];
@@ -13,7 +13,7 @@
 
   let toutEstActif = $derived(categorie === undefined);
 
-  const categories = Object.keys(THEMATIQUES) as CategorieActivite[];
+  const categories = Object.keys(LIBELLES_CATEGORIES) as CategorieActivite[];
 
   const nombreDe = (categorieCherchee: CategorieActivite) =>
     evenements.filter(([activite]) => activite.categorie === categorieCherchee)
@@ -35,7 +35,7 @@
 
 <ul
   class:invisible-print={categorie === undefined}
-  aria-label="Filtrer les évènements par type"
+  aria-label="Filtrer les évènements par catégorie"
 >
   <li>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -51,7 +51,7 @@
     <li>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <dsfr-tag
-        label="{THEMATIQUES[id]} {nombreDe(id)}"
+        label="{LIBELLES_CATEGORIES[id]} {nombreDe(id)}"
         type="pressable"
         size="sm"
         pressed={categorie === id}

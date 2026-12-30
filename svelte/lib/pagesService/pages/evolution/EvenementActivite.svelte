@@ -3,7 +3,10 @@
   import TransitionActivite from './TransitionActivite.svelte';
   import { formateDateCourte } from '../../../ui/formatDate';
   import type { Evenement, ReferentielsActivite } from './filActivite.types';
-  import { presenteActivite, THEMATIQUES } from './presentationActivites';
+  import {
+    presenteActivite,
+    LIBELLES_CATEGORIES,
+  } from './presentationActivites';
 
   interface Props {
     evenement: Evenement;
@@ -44,7 +47,8 @@
       {/if}
     {/if}
   </div>
-  <dsfr-tag label={THEMATIQUES[activite.categorie]} size="sm"></dsfr-tag>
+  <dsfr-tag label={LIBELLES_CATEGORIES[activite.categorie]} size="sm"
+  ></dsfr-tag>
 </li>
 
 <style lang="scss">
