@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { RequeteApiPublique } from './authentificationParCleApi.js';
 
 export const limiteDeDebitParCleApi = ({
