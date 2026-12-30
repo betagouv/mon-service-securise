@@ -15,6 +15,6 @@ export const homologationARenouveler = (
     dateHomologation: dateEnIso(dossier.decision.dateHomologation),
     dateExpiration: dateEnIso(dossier.dateProchaineHomologation()),
     dureeValidite: dossier.decision.descriptionDureeValidite(),
-    estUnRenouvellement: dossiers.archives().length > 0,
+    estUnRenouvellement: dossiers.aDesHomologationsPrecedentes(),
   };
 };

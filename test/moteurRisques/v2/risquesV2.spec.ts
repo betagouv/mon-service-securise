@@ -57,6 +57,13 @@ describe('Les risques V2', () => {
     expect(risquesSerialises.risquesSpecifiques[0].intitule).toBe('un risque');
   });
 
+  it('connait les intitulés de ses risques, en distinguant les généraux des spécifiques', () => {
+    const { generaux, specifiques } = risquesV2.intitulesParId();
+
+    expect(generaux.get('R3')).toBe(risquesV2.toJSON().risques[0].intitule);
+    expect(specifiques.get(unUUID('a'))).toBe('un risque');
+  });
+
   it("peut mettre à jour les données d'un risque", () => {
     const tousLesRisques = new RisquesV2({
       risques: [new RisqueV2('V3', { OV1: 3 }, 4, [], {})],

@@ -35,6 +35,10 @@ class Dossiers extends ElementsConstructibles<Dossier> {
       );
   }
 
+  aDesHomologationsPrecedentes() {
+    return this.archives().length > 0;
+  }
+
   refuses() {
     return this.items
       .filter((i) => i.archive && i.estRefuse())

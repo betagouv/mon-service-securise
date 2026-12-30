@@ -402,6 +402,47 @@ describe('Les dossiers liés à un service', () => {
     });
   });
 
+  describe("sur demande de l'existence d'homologations précédentes", () => {
+    const dossiersAvec = (...dossiers: ReturnType<typeof unDossier>[]) =>
+      new Dossiers(
+        { dossiers: dossiers.map(({ donnees }) => donnees) },
+        referentiel
+      );
+
+    it('répondent oui quand un dossier homologué est archivé', () => {
+      const dossiers = dossiersAvec(
+        unDossier(referentiel)
+          .avecId(unUUID('a'))
+          .quiEstComplet()
+          .quiEstArchive(),
+        unDossier(referentiel).avecId(unUUID('c')).quiEstComplet()
+      );
+
+      expect(dossiers.aDesHomologationsPrecedentes()).toBe(true);
+    });
+
+    it('répondent non quand le dossier actif est le premier', () => {
+      const dossiers = dossiersAvec(
+        unDossier(referentiel).avecId(unUUID('c')).quiEstComplet()
+      );
+
+      expect(dossiers.aDesHomologationsPrecedentes()).toBe(false);
+    });
+
+    it('ne comptent pas un refus comme une homologation précédente', () => {
+      const dossiers = dossiersAvec(
+        unDossier(referentiel)
+          .avecId(unUUID('a'))
+          .quiEstComplet()
+          .quiEstRefuse()
+          .quiEstArchive(),
+        unDossier(referentiel).avecId(unUUID('c')).quiEstComplet()
+      );
+
+      expect(dossiers.aDesHomologationsPrecedentes()).toBe(false);
+    });
+  });
+
   describe('sur demande de suppression du dossier courant', () => {
     it('suppriment le dossier courant', () => {
       const dossiers = new Dossiers(

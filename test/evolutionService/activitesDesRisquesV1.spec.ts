@@ -1,14 +1,4 @@
-import {
-  activitesDesRisquesV1,
-  intitulesDesRisquesV1,
-} from '../../src/evolutionService/activitesDesRisquesV1.ts';
-import Risques from '../../src/modeles/risques.ts';
-import { creeReferentiel } from '../../src/referentiel.ts';
-import {
-  unService,
-  unServiceV2,
-} from '../constructeurs/constructeurService.js';
-import { unUUID } from '../constructeurs/UUID.ts';
+import { activitesDesRisquesV1 } from '../../src/evolutionService/activitesDesRisquesV1.ts';
 
 describe('Le calcul des activités des risques V1', () => {
   const unRisque = (niveaux: Record<string, unknown> = {}) => ({
@@ -91,48 +81,5 @@ describe('Le calcul des activités des risques V1', () => {
         { risquesGeneraux: [{ id: 'R1' }] }
       )
     ).toEqual([]);
-  });
-
-  describe('pour leurs intitulés', () => {
-    const referentiel = creeReferentiel();
-    const idGeneral = 'indisponibiliteService';
-
-    it("fournit celui d'un risque général et celui d'un risque spécifique", () => {
-      const idSpecifique = unUUID('R');
-      const service = unService(referentiel)
-        .avecRisques(
-          new Risques(
-            {
-              risquesSpecifiques: [
-                {
-                  id: idSpecifique,
-                  intitule: 'Un risque maison',
-                  identifiantNumerique: 'RS1',
-                  categories: ['disponibilite'],
-                  niveauGravite: 'minime',
-                  niveauVraisemblance: 'vraisemblable',
-                },
-              ],
-            },
-            referentiel
-          )
-        )
-        .construis();
-
-      const intitules = intitulesDesRisquesV1(service);
-
-      expect(intitules.get(idGeneral)).toBe(
-        referentiel.descriptionRisque(idGeneral)
-      );
-      expect(intitules.get(idSpecifique)).toBe('Un risque maison');
-    });
-
-    it('les connaît encore après la migration du service en V2', () => {
-      const intitules = intitulesDesRisquesV1(unServiceV2().construis());
-
-      expect(intitules.get(idGeneral)).toBe(
-        referentiel.descriptionRisque(idGeneral)
-      );
-    });
   });
 });

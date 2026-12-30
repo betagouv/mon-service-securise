@@ -46,6 +46,20 @@ export class RisquesV2 {
     };
   }
 
+  intitulesParId() {
+    return {
+      generaux: new Map<string, string>(
+        this.risques.map(({ id, intitule }) => [id, intitule])
+      ),
+      specifiques: new Map<UUID, string>(
+        this.risquesSpecifiques.map((risque) => {
+          const { id, intitule } = risque.toJSON();
+          return [id, intitule];
+        })
+      ),
+    };
+  }
+
   metsAJour(idRisque: IdRisqueV2, donnees: DonneesRisqueV2) {
     this.risques.find((r) => r.id === idRisque)?.metsAJour(donnees);
   }
