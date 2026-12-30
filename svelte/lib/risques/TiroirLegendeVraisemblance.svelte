@@ -16,9 +16,11 @@
   sousTitre="Découvrez les 5 niveaux définis par EBIOS Risk manager."
 >
   {#each Array(5) as _, index (index)}
-    {@const [id, niveauVraisemblance] = Object.entries(
-      referentielVraisemblances
-    ).filter(([_, niveau]) => niveau.position === 4 - index)[0]}
+    {const [id, niveauVraisemblance] = $derived(
+      Object.entries(referentielVraisemblances).filter(
+        ([_, niveau]) => niveau.position === 4 - index
+      )[0]
+    )}
     <div>
       <h4>
         <span class={`badge-niveau niveau-vraisemblance ${id}`}>

@@ -99,7 +99,7 @@
   <div class="barre-actions">
     <span class="sous-texte">
       {#if servicesSelectionnes.size > 0}
-        {@const pluriel = servicesSelectionnes.size > 1 ? 's' : ''}
+        {const pluriel = $derived(servicesSelectionnes.size > 1 ? 's' : '')}
         {servicesSelectionnes.size} service{pluriel} sélectionné{pluriel}
       {:else}
         {nombreTotalServices} service{nombreTotalServices > 1 ? 's' : ''} au total
@@ -148,11 +148,11 @@
     </thead>
     <tbody>
       {#each Object.entries(servicesParEntite) as [siretEntite, services] (siretEntite)}
-        {@const nomEntite = toutesEntites.find(
-          (e) => e.siret === siretEntite
-        )?.nom}
-        {@const ouvert = siretEntitesDepliees.has(siretEntite)}
-        {@const estAdmin = services.every((s) => s.role === 'ADMIN')}
+        {const nomEntite = $derived(
+          toutesEntites.find((e) => e.siret === siretEntite)?.nom
+        )}
+        {const ouvert = $derived(siretEntitesDepliees.has(siretEntite))}
+        {const estAdmin = $derived(services.every((s) => s.role === 'ADMIN'))}
         <tr
           onclick={() => deplieEntite(siretEntite)}
           class="ligne-entite"
@@ -192,9 +192,9 @@
             {#if estAdmin}
               <span class="sous-texte">Géré via le droit admin</span>
             {:else}
-              {@const nombreServicesSelectionnes = services.filter((s) =>
-                servicesSelectionnes.has(s.id)
-              ).length}
+              {const nombreServicesSelectionnes = $derived(
+                services.filter((s) => servicesSelectionnes.has(s.id)).length
+              )}
               <span class="sous-texte">
                 {nombreServicesSelectionnes} sélectionné{nombreServicesSelectionnes >
                 1

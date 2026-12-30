@@ -29,20 +29,23 @@
     {/if}
     <tbody>
       {#each new Array(4).fill(0) as _ligne, indexLigne (indexLigne)}
-        {@const gravite = indexLigne * -1 + 4}
+        {const gravite = $derived(indexLigne * -1 + 4)}
         <tr>
           <th scope="row">
             <span>{indexLigne * -1 + 4}</span>
           </th>
           {#each new Array(4).fill(0) as _colonne, indexColonne (indexColonne)}
-            {@const vraisemblance = indexColonne + 1}
-            {@const laCouleur = couleur(gravite, vraisemblance)}
-            {@const risqueDeCetteCellule = risques.filter(
-              (r) => r.gravite === gravite && r.vraisemblance === vraisemblance
+            {const vraisemblance = $derived(indexColonne + 1)}
+            {const laCouleur = $derived(couleur(gravite, vraisemblance))}
+            {const risqueDeCetteCellule = $derived(
+              risques.filter(
+                (r) =>
+                  r.gravite === gravite && r.vraisemblance === vraisemblance
+              )
             )}
-            {@const idRisques = risqueDeCetteCellule
-              .map((r) => r.id)
-              .join(', ')}
+            {const idRisques = $derived(
+              risqueDeCetteCellule.map((r) => r.id).join(', ')
+            )}
             <td>
               <div
                 class="contenu-cellule {laCouleur} {taille}"

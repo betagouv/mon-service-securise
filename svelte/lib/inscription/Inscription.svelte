@@ -193,8 +193,9 @@
           )}
         </div>
         {#if informationsProfessionnelles.organisation}
-          {@const organisationProConnect =
-            informationsProfessionnelles.organisation}
+          {const organisationProConnect = $derived(
+            informationsProfessionnelles.organisation
+          )}
           <div class="recapitulatif">
             <h3>Votre organisation</h3>
             {@render information(

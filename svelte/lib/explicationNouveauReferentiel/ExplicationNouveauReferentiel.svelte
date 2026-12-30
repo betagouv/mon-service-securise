@@ -121,8 +121,8 @@
         </div>
         <div class="conteneur-niveaux-securite">
           {#each Object.values(donneesNiveauxDeSecurite) as niveau (niveau.id)}
-            {@const id = niveau.id}
-            {@const donnees = comparaisonNombresMesures[id]}
+            {const id = $derived(niveau.id)}
+            {const donnees = $derived(comparaisonNombresMesures[id])}
             <div class="carte-niveau-securite">
               <h6>{niveau.nom}</h6>
               <div>

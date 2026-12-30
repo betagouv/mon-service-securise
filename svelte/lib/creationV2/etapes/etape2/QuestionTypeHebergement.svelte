@@ -67,8 +67,9 @@
     Quelles activités du projet sont entièrement externalisées ?
   </span>
   {#each Object.entries(questionsV2.activiteExternalisee) as [idActivite, { nom, exemple }] (idActivite)}
-    {@const actif =
-      !!$leBrouillon.typeHebergement && $leBrouillon.typeHebergement !== 'saas'}
+    {const actif = $derived(
+      !!$leBrouillon.typeHebergement && $leBrouillon.typeHebergement !== 'saas'
+    )}
     <div class="conteneur-case-avec-exemple">
       <CaseACocher
         id={idActivite}

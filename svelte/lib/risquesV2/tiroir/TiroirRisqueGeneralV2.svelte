@@ -164,8 +164,9 @@
           la vraisemblance de ce risque.
         </p>
         {#each Object.keys(mesuresAssociesParThematique) as thematique, i (i)}
-          {@const mesuresDeLaThematique =
-            mesuresAssociesParThematique[thematique]}
+          {const mesuresDeLaThematique = $derived(
+            mesuresAssociesParThematique[thematique]
+          )}
           {#if mesuresDeLaThematique}
             <div>
               <h3>{thematique}</h3>

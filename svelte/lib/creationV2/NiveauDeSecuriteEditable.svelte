@@ -75,7 +75,7 @@
 
   <div id="niveaux-securite">
     {#each donneesNiveauxDeSecurite as niveauSecurite, index (index)}
-      {@const estOuvert = !!niveauxOuverts[niveauSecurite.id]}
+      {const estOuvert = $derived(!!niveauxOuverts[niveauSecurite.id])}
       <div
         id={niveauSecurite.id}
         {@attach cibleDeVisiteGuidee(

@@ -41,11 +41,13 @@
     <div class="conteneur-menu-navigation-service">
       <ul>
         {#if visible.mesures || visible.indiceCyber || visible.risques}
-          {@const destination = visible.mesures
-            ? 'mesures'
-            : visible.risques
-              ? 'risques'
-              : 'indiceCyber'}
+          {const destination = $derived(
+            visible.mesures
+              ? 'mesures'
+              : visible.risques
+                ? 'risques'
+                : 'indiceCyber'
+          )}
           <li>
             <a
               class:actif={etapeActive === 'mesures' ||

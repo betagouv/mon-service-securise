@@ -94,8 +94,10 @@
   {/each}
 
   {#each radar.libelles as { point, alignement, sousLeCentre }, index (index)}
-    {@const decallageY = sousLeCentre ? DECALLAGE_Y_LIBELLE_SOUS_LE_CENTRE : 0}
-    {@const label = categories[categoriesDeIndiceCyber(index)]}
+    {const decallageY = $derived(
+      sousLeCentre ? DECALLAGE_Y_LIBELLE_SOUS_LE_CENTRE : 0
+    )}
+    {const label = $derived(categories[categoriesDeIndiceCyber(index)])}
     <text x={point[0]} y={point[1]} dy={decallageY} text-anchor={alignement}>
       {label}
     </text>
@@ -122,8 +124,10 @@
   />
 
   {#each pointsIndiceCyber as point, index (index)}
-    {@const valeur = format(indicesCyber[categoriesDeIndiceCyber(index)])}
-    {@const [x, y] = point}
+    {const valeur = $derived(
+      format(indicesCyber[categoriesDeIndiceCyber(index)])
+    )}
+    {const [x, y] = $derived(point)}
     <g class="zone-hover-point-radar">
       <g class="fond-zone-hover">
         <rect

@@ -153,13 +153,18 @@
     {/each}
   </div>
   {#if niveauSurbrillance}
-    {@const indexNiveau = donneesNiveauxDeSecurite.findIndex(
-      (n) => n.id === niveauSurbrillance
+    {const indexNiveau = $derived(
+      donneesNiveauxDeSecurite.findIndex((n) => n.id === niveauSurbrillance)
     )}
-    {@const descriptionNiveau =
-      donneesNiveauxDeSecurite[indexNiveau]?.description}
-    {@const niveauPrecedent = donneesNiveauxDeSecurite[indexNiveau - 1] ?? null}
-    {@const niveauSuivant = donneesNiveauxDeSecurite[indexNiveau + 1] ?? null}
+    {const descriptionNiveau = $derived(
+      donneesNiveauxDeSecurite[indexNiveau]?.description
+    )}
+    {const niveauPrecedent = $derived(
+      donneesNiveauxDeSecurite[indexNiveau - 1] ?? null
+    )}
+    {const niveauSuivant = $derived(
+      donneesNiveauxDeSecurite[indexNiveau + 1] ?? null
+    )}
     {#if descriptionNiveau}
       <div
         class="details-niveau"

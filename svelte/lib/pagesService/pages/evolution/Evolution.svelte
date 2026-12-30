@@ -59,12 +59,12 @@
 
 <div class="page-evolution">
   {#if evolution}
-    {@const { jalons, indiceCyber, situations, homologationARenouveler } =
-      evolution}
-    {@const { actuelle, parJalon } = situations}
-    {@const jalon = jalonChoisi ?? jalonParDefaut(jalons)}
-    {@const debut = new Date(jalons[jalon] ?? jalons.creation)}
-    {@const auJalonInitial = parJalon[jalon] ?? parJalon.creation}
+    {const { jalons, indiceCyber, situations, homologationARenouveler } =
+      $derived(evolution)}
+    {const { actuelle, parJalon } = $derived(situations)}
+    {const jalon = $derived(jalonChoisi ?? jalonParDefaut(jalons))}
+    {const debut = $derived(new Date(jalons[jalon] ?? jalons.creation))}
+    {const auJalonInitial = $derived(parJalon[jalon] ?? parJalon.creation)}
     {#if homologationARenouveler}
       <EncartHomologation homologation={homologationARenouveler} {idService} />
     {/if}

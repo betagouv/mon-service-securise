@@ -16,9 +16,11 @@
   sousTitre="Découvrez les 5 niveaux définis par l'ANSSI."
 >
   {#each Array(5) as _, index (index)}
-    {@const [id, niveauGravite] = Object.entries(referentielGravites).filter(
-      ([_, niveau]) => niveau.position === 4 - index
-    )[0]}
+    {const [id, niveauGravite] = $derived(
+      Object.entries(referentielGravites).filter(
+        ([_, niveau]) => niveau.position === 4 - index
+      )[0]
+    )}
     <div>
       <h4>
         <span class={`badge-niveau niveau-gravite ${id}`}>

@@ -22,7 +22,7 @@
 
 <div class="conteneur-onglets">
   {#each onglets as onglet (onglet.id)}
-    {@const { id, label, badge } = onglet}
+    {const { id, label, badge } = $derived(onglet)}
     <Onglet
       bind:ongletActif
       cetOnglet={id}

@@ -127,7 +127,7 @@
       multiline
     >
       {#each groupes as groupe, i (groupe.id)}
-        {@const lien = lienElements(groupe)}
+        {const lien = $derived(lienElements(groupe))}
         <div slot="cell:libelle:{i}">
           <span class="contenu-libelle">
             <lab-anssi-icone nom="folder-2-line" taille="sm"

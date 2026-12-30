@@ -87,7 +87,7 @@
   <fieldset>
     <legend>Données traitées</legend>
     {#each categorieDonneesTraitees as [idType, details] (idType)}
-      {@const nomImage = illustrations[idType]}
+      {const nomImage = $derived(illustrations[idType])}
       <CheckboxIllustree
         id={idType}
         nomGroupe="categories-donnees-traitees"

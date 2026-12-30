@@ -92,8 +92,8 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
-      {@const etat = etatAffiche(tag)}
-      {@const estModifie = tag in tagsCochesParUtilisateur}
+      {const etat = $derived(etatAffiche(tag))}
+      {const estModifie = $derived(tag in tagsCochesParUtilisateur)}
       <dsfr-checkbox
         id="tag-{tag}"
         name="tag-{tag}"

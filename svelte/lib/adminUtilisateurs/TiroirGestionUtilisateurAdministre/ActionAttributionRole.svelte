@@ -66,9 +66,11 @@
   multiline
 >
   {#each servicesSelectionnes as service, i (service.id)}
-    {@const roleAvantChangement = utilisateurAdministre.autorisations.find(
-      (a) => a.idService === service.id
-    )?.role}
+    {const roleAvantChangement = $derived(
+      utilisateurAdministre.autorisations.find(
+        (a) => a.idService === service.id
+      )?.role
+    )}
     <div slot="cell:entiteService:{i}" class="entite-service">
       <span><b>{service.organisationResponsable}</b></span>
       <span>{service.nomService}</span>

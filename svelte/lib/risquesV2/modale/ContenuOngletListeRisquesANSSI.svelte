@@ -94,8 +94,9 @@
   <AccordeonGroupe libelle={vecteur.intitule} ouvert {libellePastille}>
     <div class="contenu-accordeon">
       {#each Object.entries(vecteur.intitulesObjectifsVises) as [idObjectif, objectif] (idObjectif)}
-        {@const risqueApplique =
-          idLigneVersRisqueApplique[idLigne(idVecteur, idObjectif)]}
+        {const risqueApplique = $derived(
+          idLigneVersRisqueApplique[idLigne(idVecteur, idObjectif)]
+        )}
         {#if etat === 'tous' || (etat === 'appliques' && !!risqueApplique) || (etat === 'nonAppliques' && !risqueApplique)}
           <div class="contenu-objectif">
             <div>{vecteur.intitule} {objectif}</div>

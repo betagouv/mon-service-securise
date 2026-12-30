@@ -95,10 +95,13 @@
   <h4>Tags</h4>
   <div class="conteneur-tags">
     {#each tagsUtilisateur as tag (tag)}
-      {@const nombreMesuresConcernees = nombreMesuresConcerneesParTags[tag]}
-      {@const estIndetermine =
+      {const nombreMesuresConcernees = $derived(
+        nombreMesuresConcerneesParTags[tag]
+      )}
+      {const estIndetermine = $derived(
         nombreMesuresConcernees < mesuresTaguees.length &&
-        nombreMesuresConcernees > 0}
+          nombreMesuresConcernees > 0
+      )}
       <dsfr-checkbox
         id="tag-{tag}"
         name="tag-{tag}"

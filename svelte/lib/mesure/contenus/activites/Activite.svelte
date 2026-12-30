@@ -55,7 +55,7 @@
 </script>
 
 {#if $acteur}
-  {@const Composant = visualisation.composantContenu}
+  {const Composant = $derived(visualisation.composantContenu)}
   <div class="activite">
     <div>
       <div class="cartouche">

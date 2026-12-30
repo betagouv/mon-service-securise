@@ -44,7 +44,7 @@
     <span>Actions</span>
   </div>
   {#each risques as risque (risque.id)}
-    {@const avecMesuresVisibles = !risquesReplies.has(risque.id)}
+    {const avecMesuresVisibles = $derived(!risquesReplies.has(risque.id))}
     <div class="ligne-tableau">
       <div class="identifiant">
         <button
@@ -69,7 +69,7 @@
       <div></div>
       {#if avecMesuresVisibles}
         {#each risque.mesuresAssociees as idMesure, index (idMesure)}
-          {@const mesureAssociee = mesures[idMesure]}
+          {const mesureAssociee = $derived(mesures[idMesure])}
           <div class="ligne-mesure">
             <div class="intitule-mesure" class:inactif={risque.desactive}>
               <span><b>{index === 0 ? 'Mesures associées' : ''}</b></span>

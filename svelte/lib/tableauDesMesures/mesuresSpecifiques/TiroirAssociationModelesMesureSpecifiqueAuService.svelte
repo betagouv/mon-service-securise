@@ -158,8 +158,11 @@
         bind:selection={idsModelesSelectionnes}
       >
         {#snippet cellule({ donnee, colonne })}
-          {@const { description, descriptionLongue, categorie } = donnee}
-          {@const desactive = donnee.idsServicesAssocies.includes(idService)}
+          {const { description, descriptionLongue, categorie } =
+            $derived(donnee)}
+          {const desactive = $derived(
+            donnee.idsServicesAssocies.includes(idService)
+          )}
           {#if colonne.cle === 'description'}
             <div class="contenu-intitule">
               <b class:desactive>{description}</b>
@@ -180,7 +183,7 @@
       </Tableau>
     {/if}
   {:else}
-    {@const pluralise = idsModelesSelectionnes.length > 1 ? 's' : ''}
+    {const pluralise = $derived(idsModelesSelectionnes.length > 1 ? 's' : '')}
     <div class="largeur-contrainte">
       <Toast
         avecOmbre={false}
@@ -207,7 +210,7 @@
       )}
     >
       {#snippet cellule({ donnee, colonne })}
-        {@const { description, descriptionLongue, categorie } = donnee}
+        {const { description, descriptionLongue, categorie } = $derived(donnee)}
         {#if colonne.cle === 'description'}
           <b>{description}</b>
         {:else if colonne.cle === 'descriptionLongue'}

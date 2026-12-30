@@ -140,8 +140,10 @@
   preSelectionImmuable={modeleMesure.idsServicesAssocies}
 >
   {#snippet cellule({ donnee, colonne })}
-    {@const desactive = donnee.mesuresSpecifiques.some(
-      (mesure) => mesure.idModele === modeleMesure.id
+    {const desactive = $derived(
+      donnee.mesuresSpecifiques.some(
+        (mesure) => mesure.idModele === modeleMesure.id
+      )
     )}
     {#if colonne.cle === 'nom'}
       <div class="contenu-nom-service">

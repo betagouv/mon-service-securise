@@ -31,8 +31,8 @@
 </script>
 
 {#each valeurs as valeur, index (index)}
-  {@const afficheInfo = limiteTaille && index === valeurs.length - 1}
-  {@const estInvalide = limiteTaille && valeur.length > limiteTaille}
+  {const afficheInfo = $derived(limiteTaille && index === valeurs.length - 1)}
+  {const estInvalide = $derived(limiteTaille && valeur.length > limiteTaille)}
   <div class="conteneur-champs-texte">
     <dsfr-input
       type="text"

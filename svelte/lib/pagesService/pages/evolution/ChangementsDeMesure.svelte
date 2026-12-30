@@ -21,9 +21,8 @@
 <p class="secondaire">{resumeChangements(changements)}</p>
 <ul>
   {#each changements as changement, index (index)}
-    {@const { precision, transition } = presenteActivite(
-      changement,
-      referentiels
+    {const { precision, transition } = $derived(
+      presenteActivite(changement, referentiels)
     )}
     <li>
       <time class="secondaire" datetime={changement.date}>

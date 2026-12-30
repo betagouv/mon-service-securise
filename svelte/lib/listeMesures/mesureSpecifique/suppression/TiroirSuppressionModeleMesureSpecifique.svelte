@@ -129,10 +129,11 @@
         contenu="La mesure sera définitivement supprimée de la liste centralisée."
       />
     {:else if modeSuppressionSelectionne === ModeDeSuppression.UNIQUEMENT_SERVICES_CHOISIS && etapeSuppressionSelectionService === 2}
-      {@const intitulePluralise =
+      {const intitulePluralise = $derived(
         idsServicesSelectionnes.length > 1
           ? 'services concernés par ces modifications'
-          : 'service concerné par cette modification'}
+          : 'service concerné par cette modification'
+      )}
       <h4>
         Souhaitez-vous vraiment supprimer la mesure «&nbsp;{modeleMesure.description}&nbsp;»
         {idsServicesSelectionnes.length === 1
@@ -198,10 +199,11 @@
           contenu="Cette action impactera tous les services associés à cette mesure."
         />
         <SeparateurHorizontal />
-        {@const intitulePluralise =
+        {const intitulePluralise = $derived(
           modeleMesure.idsServicesAssocies.length > 1
             ? 'services concernés par ces modifications'
-            : 'service concerné par cette modification'}
+            : 'service concerné par cette modification'
+        )}
         <h4 class="titre-etape">
           {modeleMesure.idsServicesAssocies.length}
           {intitulePluralise}
