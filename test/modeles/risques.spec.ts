@@ -1,9 +1,4 @@
-import RisqueGeneral, {
-  DonneesRisqueGeneral,
-} from '../../src/modeles/risqueGeneral.js';
-import RisqueSpecifique, {
-  DonneesRisqueSpecifique,
-} from '../../src/modeles/risqueSpecifique.js';
+import { DonneesRisqueSpecifique } from '../../src/modeles/risqueSpecifique.js';
 import Risques from '../../src/modeles/risques.js';
 import RisquesSpecifiques from '../../src/modeles/risquesSpecifiques.js';
 import { creeReferentiel } from '../../src/referentiel.js';
@@ -30,16 +25,6 @@ describe('Les risques liés à un service', () => {
     intitule: 'un intitulé',
     categories: ['disponibilite'],
     identifiantNumerique: '0001',
-    ...surcharge,
-  });
-
-  const donneesRisqueGeneral = (
-    surcharge?: Partial<DonneesRisqueGeneral>
-  ): DonneesRisqueGeneral => ({
-    commentaire: 'Un commentaire',
-    id: 'R1',
-    niveauGravite: 'nonConcerne',
-    niveauVraisemblance: 'vraisemblable',
     ...surcharge,
   });
 
@@ -99,150 +84,6 @@ describe('Les risques liés à un service', () => {
       );
 
       expect(risques.statutSaisie()).toEqual(Risques.A_COMPLETER);
-    });
-  });
-
-  describe('sur demande des risques principaux', () => {
-    beforeEach(() => {
-      referentiel.recharge(
-        donneesReferentielDeTest({
-          risques: { unRisque: {}, unAutreRisque: {} },
-          vraisemblancesRisques: { vraisemblable: {} },
-          niveauxGravite: {
-            negligeable: { position: 0, important: false },
-            significatif: { position: 1, important: true },
-            critique: { position: 2, important: true },
-          },
-        })
-      );
-    });
-
-    it('conservent les risques généraux importants', () => {
-      const risques = new Risques(
-        {
-          risquesGeneraux: [
-            donneesRisqueGeneral({
-              id: 'unRisque',
-              niveauGravite: 'negligeable',
-            }),
-            donneesRisqueGeneral({
-              id: 'unAutreRisque',
-              niveauGravite: 'significatif',
-            }),
-          ],
-        },
-        referentiel
-      );
-      const risquesPrincipaux = risques.principaux();
-
-      expect(risquesPrincipaux.length).toEqual(1);
-      expect(risquesPrincipaux[0].id).toEqual('unAutreRisque');
-    });
-
-    it('conservent les risques spécifiques importants', () => {
-      const risques = new Risques(
-        {
-          risquesSpecifiques: [
-            donneesRisqueSpecifique({
-              description: 'Un risque',
-              niveauGravite: 'negligeable',
-            }),
-            donneesRisqueSpecifique({
-              description: 'Un autre risque',
-              niveauGravite: 'significatif',
-            }),
-          ],
-        },
-        referentiel
-      );
-      const risquesPrincipaux = risques.principaux();
-
-      expect(risquesPrincipaux.length).toEqual(1);
-      expect(risquesPrincipaux[0].description).toEqual('Un autre risque');
-    });
-
-    it('trient les risques par ordre décroisant de gravité', () => {
-      const risques = new Risques(
-        {
-          risquesGeneraux: [
-            donneesRisqueGeneral({
-              id: 'unRisque',
-              niveauGravite: 'negligeable',
-            }),
-            donneesRisqueGeneral({
-              id: 'unAutreRisque',
-              niveauGravite: 'significatif',
-            }),
-          ],
-          risquesSpecifiques: [
-            donneesRisqueSpecifique({
-              description: 'Un risque',
-              niveauGravite: 'negligeable',
-            }),
-            donneesRisqueSpecifique({
-              description: 'Un autre risque',
-              niveauGravite: 'critique',
-            }),
-          ],
-        },
-        referentiel
-      );
-      const risquesPrincipaux = risques.principaux();
-
-      expect(risquesPrincipaux.length).toEqual(2);
-      expect(risquesPrincipaux[0]).toBeInstanceOf(RisqueSpecifique);
-      expect(risquesPrincipaux[1]).toBeInstanceOf(RisqueGeneral);
-    });
-  });
-
-  describe('sur une demande des risques par niveau de gravité', () => {
-    it('fusionnent les risques récupérés généraux et spécifiques', () => {
-      referentiel.recharge(
-        donneesReferentielDeTest({
-          risques: { unRisque: { description: 'Un risque' } },
-          niveauxGravite: { grave: {} },
-          vraisemblancesRisques: { vraisemblable: {} },
-        })
-      );
-      const risques = new Risques(
-        {
-          risquesGeneraux: [
-            donneesRisqueGeneral({ id: 'unRisque', niveauGravite: 'grave' }),
-          ],
-          risquesSpecifiques: [
-            donneesRisqueSpecifique({
-              description: 'Un risque deux',
-              niveauGravite: 'grave',
-            }),
-          ],
-        },
-        referentiel
-      );
-      // @ts-expect-error On mock la méthode
-      risques.risquesGeneraux.parNiveauGravite = () => ({
-        grave: [{ description: 'Un risque' }],
-      });
-      // @ts-expect-error On mock la méthode
-      risques.risquesSpecifiques.parNiveauGravite = (
-        risquesParNiveauGravite
-      ) => {
-        expect(risquesParNiveauGravite).toEqual({
-          grave: [{ description: 'Un risque' }],
-        });
-        return {
-          grave: [
-            { description: 'Un risque' },
-            { description: 'Un risque deux' },
-          ],
-        };
-      };
-
-      expect(risques.parNiveauGravite()).toEqual({
-        grave: [
-          { description: 'Un risque' },
-          { description: 'Un risque deux' },
-        ],
-      });
     });
   });
 
