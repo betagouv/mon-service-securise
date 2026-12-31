@@ -1,16 +1,16 @@
-import EvenementServiceRattacheAPrestataire from '../../modeles/journalMSS/evenementServiceRattacheAPrestataire.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
+import EvenementServiceRattacheAPrestataireJournal from '../../modeles/journalMSS/evenementServiceRattacheAPrestataire.js';
+import { EvenementServiceRattacheAPrestataire } from '../evenementServiceRattacheAPrestataire.js';
 
-function consigneRattachementDeServiceAPrestataireDansJournal({
-  adaptateurJournal,
-}) {
-  return async ({ idService, codePrestataire }) => {
-    const evenementJournal = new EvenementServiceRattacheAPrestataire({
+export const consigneRattachementDeServiceAPrestataireDansJournal =
+  new ConsigneurJournal({
+    gardes: ['idService', 'codePrestataire'],
+    traduis: ({
       idService,
       codePrestataire,
-    });
-
-    await adaptateurJournal.consigneEvenement(evenementJournal.toJSON());
-  };
-}
-
-export { consigneRattachementDeServiceAPrestataireDansJournal };
+    }: EvenementServiceRattacheAPrestataire) =>
+      new EvenementServiceRattacheAPrestataireJournal({
+        idService,
+        codePrestataire,
+      }),
+  }).consigne;

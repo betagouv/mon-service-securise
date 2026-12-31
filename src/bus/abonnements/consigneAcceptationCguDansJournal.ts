@@ -1,16 +1,12 @@
-import EvenementCGUAcceptees from '../../modeles/journalMSS/evenementCguAcceptees.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
+import EvenementCguAcceptees from '../../modeles/journalMSS/evenementCguAcceptees.js';
+import { EvenementCguAccepteesParUtilisateur } from '../evenementCguAccepteesParUtilisateur.js';
 
-function consigneAcceptationCguDansJournal({ adaptateurJournal }) {
-  return async ({ idUtilisateur, cguAcceptees }) => {
-    const profilUtilisateurModifie = new EvenementCGUAcceptees({
-      idUtilisateur,
-      cguAcceptees,
-    });
-
-    await adaptateurJournal.consigneEvenement(
-      profilUtilisateurModifie.toJSON()
-    );
-  };
-}
-
-export { consigneAcceptationCguDansJournal };
+export const consigneAcceptationCguDansJournal = new ConsigneurJournal({
+  gardes: ['idUtilisateur', 'cguAcceptees'],
+  traduis: ({
+    idUtilisateur,
+    cguAcceptees,
+  }: EvenementCguAccepteesParUtilisateur) =>
+    new EvenementCguAcceptees({ idUtilisateur, cguAcceptees }),
+}).consigne;
