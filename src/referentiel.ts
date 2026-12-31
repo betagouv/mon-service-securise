@@ -257,19 +257,6 @@ const creeReferentiel = (
         trancheCourante: verifieIndiceEstDansTranche(indiceCyber, tranche),
       }));
 
-  const infosNiveauxGravite = (ordreInverse = false) => {
-    const niveaux = Object.keys(niveauxGravite()).map((clef) => ({
-      identifiant: clef,
-      ...niveauGravite(clef as IdNiveauGravite),
-    }));
-    return ordreInverse ? niveaux.reverse() : niveaux;
-  };
-
-  const infosNiveauxGraviteConcernes = (ordreInverse: boolean) =>
-    infosNiveauxGravite(ordreInverse).filter(
-      (niveau) => !('nonConcerne' in niveau && niveau.nonConcerne)
-    );
-
   const localisationDonnees = (identifiant?: IdLocalisationDonnees) => {
     if (!identifiant) return 'Localisation des données non renseignée';
     return localisationsDonnees()[identifiant].description;
@@ -553,8 +540,6 @@ const creeReferentiel = (
     identifiantNumeriqueRisque,
     identifiantsRisques,
     identifiantsStatutsMesures,
-    infosNiveauxGravite,
-    infosNiveauxGraviteConcernes,
     localisationDonnees,
     localisationsDonnees,
     matriceNiveauxRisques,

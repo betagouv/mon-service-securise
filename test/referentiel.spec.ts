@@ -497,69 +497,6 @@ describe('Le référentiel', () => {
     ]);
   });
 
-  describe('sur demande des infos sur les niveaux de gravité des risques', () => {
-    it('retourne les informations', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-        },
-      });
-
-      expect(referentiel.infosNiveauxGravite()).toEqual([
-        { identifiant: 'niveauUn', position: 0 },
-        { identifiant: 'niveauDeux', position: 1 },
-      ]);
-    });
-
-    it("sait retourner les informations dans l'ordre inverse", () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-        },
-      });
-
-      expect(referentiel.infosNiveauxGravite(true)).toEqual([
-        { identifiant: 'niveauDeux', position: 1 },
-        { identifiant: 'niveauUn', position: 0 },
-      ]);
-    });
-  });
-
-  describe('sur demande des infos sur les niveaux de gravité concernés des risques', () => {
-    it('sait retourner les infos en ordre inverse', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0, nonConcerne: true },
-          niveauDeux: { position: 1 },
-          niveauTrois: { position: 2 },
-        },
-      });
-
-      const positions = referentiel
-        .infosNiveauxGraviteConcernes(true)
-        .map((info) => info.position);
-
-      expect(positions).toEqual([2, 1]);
-    });
-
-    it('inclut les identifiants dans les informations', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-          niveauTrois: { position: 2 },
-        },
-      });
-
-      const identifiants = referentiel
-        .infosNiveauxGraviteConcernes()
-        .map((info) => info.identifiant);
-      expect(identifiants).toEqual(['niveauUn', 'niveauDeux', 'niveauTrois']);
-    });
-  });
-
   it('connaît la liste des départements', () => {
     const referentiel = unReferentielAvec({
       departements: [
