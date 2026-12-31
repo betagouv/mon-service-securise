@@ -16,9 +16,10 @@ const initialiseComportementFormulaire = (
 ) => {
   const $bouton = $(selecteurBouton);
   const identifiantService = $bouton.attr('idService');
-  const requete = identifiantService
-    ? { method: 'put', url: `/api/service/${identifiantService}` }
-    : { method: 'post', url: '/api/service' };
+  const requete = {
+    method: 'put',
+    url: `/api/service/${identifiantService}`,
+  };
   const $form = $(selecteurFormulaire);
 
   $form.on(EVENEMENT_FORMULAIRE_MULTIPLE_VALIDE, async () => {
