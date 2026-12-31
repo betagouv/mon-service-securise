@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import ContenuTiroir from '../../ui/tiroirs/ContenuTiroir.svelte';
   import ActionsTiroir from '../../ui/tiroirs/ActionsTiroir.svelte';
-  import CreerTag from './CreerTag.svelte';
+  import CreerTag from '../../ui/CreerTag.svelte';
   import {
     appliqueTagsDesServices,
     lisTagsUtilisateur,
