@@ -33,15 +33,3 @@ mixin inputChoix({ type, nom, titre, description, items, objetDonnees = service,
         .exemple= exemple
         br
     .message-erreur=messageErreur
-
-mixin inputOuiNon({ nom, titre, objetDonnees, messageErreur, exempleOui, exempleNon, requis, lectureSeule = false })
-  +inputChoix({
-    nom,
-    titre,
-    objetDonnees,
-    messageErreur,
-    requis,
-    type: 'radio',
-    items: { oui: { description: 'Oui', exemple: exempleOui }, non: { description: 'Non', exemple: exempleNon } },
-    lectureSeule
-  })
