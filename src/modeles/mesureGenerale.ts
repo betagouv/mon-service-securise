@@ -46,10 +46,6 @@ class MesureGenerale<TVersion extends IdMesureV1 | IdMesureV2> extends Mesure {
     );
   }
 
-  estRecommandee() {
-    return !this.estIndispensable();
-  }
-
   statutRenseigne() {
     return Mesure.statutRenseigne(this.statut);
   }

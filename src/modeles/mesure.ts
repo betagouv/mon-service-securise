@@ -1,6 +1,6 @@
 /*
    eslint class-methods-use-this:
-     ["error", { "exceptMethods": ["estIndispensable", "estRecommandee"] }]
+     ["error", { "exceptMethods": ["estIndispensable"] }]
 */
 
 import InformationsService from './informationsService.js';
@@ -43,10 +43,6 @@ abstract class Mesure extends InformationsService {
   responsables!: UUID[];
 
   estIndispensable() {
-    return false;
-  }
-
-  estRecommandee() {
     return false;
   }
 

@@ -142,7 +142,7 @@ describe('Une mesure de sécurité', () => {
     expect(mesureIndispensable.estIndispensable()).toBe(true);
   });
 
-  it('sait si elle est seulement recommandée', () => {
+  it("sait si elle n'est pas indispensable selon l'ANSSI", () => {
     expect(
       // @ts-expect-error on utilise un id de mesure factice
       referentiel.mesures().identifiantMesure.indispensable
@@ -152,7 +152,7 @@ describe('Une mesure de sécurité', () => {
       { id: 'identifiantMesure', statut: 'fait' },
       referentiel
     );
-    expect(mesure.estRecommandee()).toBe(true);
+    expect(mesure.estIndispensable()).toBe(false);
   });
 
   it('peut être rendue indispensable, même si le référentiel dit le contraire', () => {
