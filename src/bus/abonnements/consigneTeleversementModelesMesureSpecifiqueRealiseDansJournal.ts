@@ -1,26 +1,16 @@
-import EvenementModelesMesureSpecifiqueImportes from '../../modeles/journalMSS/evenementModelesMesureSpecifiqueImportes.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
+import EvenementModelesMesureSpecifiqueImportesJournal from '../../modeles/journalMSS/evenementModelesMesureSpecifiqueImportes.js';
+import EvenementModelesMesureSpecifiqueImportes from '../evenementModelesMesureSpecifiqueImportes.js';
 
-function consigneTeleversementModelesMesureSpecifiqueRealiseDansJournal({
-  adaptateurJournal,
-}) {
-  return async ({ idUtilisateur, nbModelesMesureSpecifiqueImportes }) => {
-    if (!idUtilisateur)
-      throw new Error(
-        "Impossible de consigner la réalisation d'un téléversement de modèles de mesure spécifique sans avoir l'identifiant de l'utilisateur en paramètre."
-      );
-
-    if (!nbModelesMesureSpecifiqueImportes)
-      throw new Error(
-        "Impossible de consigner la réalisation d'un téléversement de modèles de mesure spécifique sans avoir le nombre de modèles de mesure spécifique importés en paramètre."
-      );
-
-    const modelesImportes = new EvenementModelesMesureSpecifiqueImportes({
+export const consigneTeleversementModelesMesureSpecifiqueRealiseDansJournal =
+  new ConsigneurJournal({
+    gardes: ['idUtilisateur', 'nbModelesMesureSpecifiqueImportes'],
+    traduis: ({
       idUtilisateur,
       nbModelesMesureSpecifiqueImportes,
-    });
-
-    await adaptateurJournal.consigneEvenement(modelesImportes.toJSON());
-  };
-}
-
-export { consigneTeleversementModelesMesureSpecifiqueRealiseDansJournal };
+    }: EvenementModelesMesureSpecifiqueImportes) =>
+      new EvenementModelesMesureSpecifiqueImportesJournal({
+        idUtilisateur,
+        nbModelesMesureSpecifiqueImportes,
+      }),
+  }).consigne;

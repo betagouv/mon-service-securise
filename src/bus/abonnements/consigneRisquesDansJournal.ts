@@ -1,19 +1,12 @@
+import { ConsigneurJournal } from './consigneurJournal.js';
 import EvenementRisquesServiceModifies from '../../modeles/journalMSS/evenementRisquesServiceModifies.js';
+import Service from '../../modeles/service.js';
+import { UUID } from '../../typesBasiques.js';
 
-function consigneRisquesDansJournal({ adaptateurJournal }) {
-  return async (evenement) => {
-    const { service, idUtilisateur } = evenement;
-    if (!service)
-      throw new Error(
-        `Impossible de consigner les risques dans le journal MSS sans avoir le service en paramètre.`
-      );
+type EvenementSurRisques = { service: Service; idUtilisateur?: UUID };
 
-    const risques = new EvenementRisquesServiceModifies({
-      service,
-      idUtilisateur,
-    });
-    await adaptateurJournal.consigneEvenement(risques.toJSON());
-  };
-}
-
-export { consigneRisquesDansJournal };
+export const consigneRisquesDansJournal = new ConsigneurJournal({
+  gardes: ['service'],
+  traduis: ({ service, idUtilisateur }: EvenementSurRisques) =>
+    new EvenementRisquesServiceModifies({ service, idUtilisateur }),
+}).consigne;

@@ -1,24 +1,16 @@
+import { ConsigneurJournal } from './consigneurJournal.js';
 import EvenementCompletudeServiceModifiee from '../../modeles/journalMSS/evenementCompletudeServiceModifiee.js';
+import Service from '../../modeles/service.js';
+import Utilisateur from '../../modeles/utilisateur.js';
+import { UUID } from '../../typesBasiques.js';
 
-const leveException = (raison) => {
-  throw new Error(
-    `Impossible de consigner la complétude dans le journal MSS sans avoir le ${raison} en paramètre.`
-  );
-};
+type EvenementSurService = { service: Service; utilisateur?: Utilisateur };
 
-function consigneCompletudeDansJournal({ adaptateurJournal }) {
-  return async (evenement) => {
-    const { service, utilisateur } = evenement;
-
-    if (!service) leveException('service');
-
-    const completude = new EvenementCompletudeServiceModifiee({
+export const consigneCompletudeDansJournal = new ConsigneurJournal({
+  gardes: ['service'],
+  traduis: ({ service, utilisateur }: EvenementSurService) =>
+    new EvenementCompletudeServiceModifiee({
       service,
-      idUtilisateur: utilisateur?.id,
-    });
-
-    await adaptateurJournal.consigneEvenement(completude.toJSON());
-  };
-}
-
-export { consigneCompletudeDansJournal };
+      idUtilisateur: utilisateur?.id as UUID | undefined,
+    }),
+}).consigne;
