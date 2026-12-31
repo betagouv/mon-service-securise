@@ -47,7 +47,7 @@ const nouvelAdaptateur = (
 
   const supprimeTeleversementServices = async (idUtilisateur) => {
     donnees.televersements.services = donnees.televersements.services.filter(
-      (s) => s.idUtilisateur === idUtilisateur
+      (s) => s.idUtilisateur !== idUtilisateur
     );
   };
 

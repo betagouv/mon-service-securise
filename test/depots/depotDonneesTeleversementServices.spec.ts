@@ -68,4 +68,17 @@ describe('Le dépôt de données des téléversements de services', () => {
       expect(t).toBeInstanceOf(TeleversementServicesV2);
     });
   });
+
+  it("supprime uniquement le téléversement de l'utilisateur", async () => {
+    const services = await chiffrement.chiffre([
+      { nom: 'Mairie A', siret: '12345678912345' },
+    ]);
+    await persistance.ajouteTeleversementServices(unUUID('1'), services);
+    await persistance.ajouteTeleversementServices(unUUID('2'), services);
+
+    await depot.supprimeTeleversementServices(unUUID('1'));
+
+    expect(await depot.lisTeleversementServices(unUUID('1'))).toBeUndefined();
+    expect(await depot.lisTeleversementServices(unUUID('2'))).toBeDefined();
+  });
 });
