@@ -1,17 +1,15 @@
-import { AdaptateurJournalMSS } from '../../adaptateurs/adaptateurJournalMSS.interface.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
 import EvenementCleApiRevoqueeJournal from '../../modeles/journalMSS/evenementCleApiRevoquee.js';
 import { EvenementCleApiRevoquee } from '../evenementCleApiRevoquee.js';
 
-export const consigneCleApiRevoqueeDansJournal =
-  ({ adaptateurJournal }: { adaptateurJournal: AdaptateurJournalMSS }) =>
-  async ({ cle }: EvenementCleApiRevoquee) => {
+export const consigneCleApiRevoqueeDansJournal = new ConsigneurJournal({
+  gardes: ['cle'],
+  traduis: ({ cle }: EvenementCleApiRevoquee) => {
     const { id, idUtilisateur, dateRevocation } = cle.donnees();
-
-    const evenement = new EvenementCleApiRevoqueeJournal({
+    return new EvenementCleApiRevoqueeJournal({
       idCle: id,
       idUtilisateur,
       dateRevocation: dateRevocation!,
     });
-
-    await adaptateurJournal.consigneEvenement(evenement.toJSON());
-  };
+  },
+}).consigne;
