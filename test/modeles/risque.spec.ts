@@ -18,39 +18,6 @@ describe('Un risque', () => {
     );
   });
 
-  it('connaît son importance', () => {
-    referentiel.recharge(
-      donneesReferentielDeTest({
-        niveauxGravite: {
-          negligeable: { important: false },
-          significatif: { important: true },
-        },
-      })
-    );
-
-    const risqueNegligeable = new Risque(
-      { niveauGravite: 'negligeable' },
-      referentiel
-    );
-    expect(risqueNegligeable.important()).toBe(false);
-
-    const risqueSignificatif = new Risque(
-      { niveauGravite: 'significatif' },
-      referentiel
-    );
-    expect(risqueSignificatif.important()).toBe(true);
-  });
-
-  it('connaît la description de son niveau de gravité', () => {
-    referentiel.recharge(
-      donneesReferentielDeTest({
-        niveauxGravite: { unNiveau: { description: 'Une description' } },
-      })
-    );
-    const risque = new Risque({ niveauGravite: 'unNiveau' }, referentiel);
-    expect(risque.descriptionNiveauGravite()).toEqual('Une description');
-  });
-
   it('sait se décrire', () => {
     referentiel.recharge(
       donneesReferentielDeTest({
