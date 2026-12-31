@@ -48,7 +48,7 @@ const appliqueLaMiseAJour = async (idService: UUID, donnees: MiseAJour) => {
 };
 
 export const fileMAJSimulation = creeFileMisesAJour(() =>
-  toasterStore.erreur('Une erreur est survenue', 'Merci de recharger la page')
+  toasterStore.erreurRechargerLaPage()
 );
 
 export const metsAJourSimulation = async (
@@ -71,10 +71,7 @@ export const niveauSecuriteMinimalRequis = async (
     ).data.niveauDeSecuriteMinimal as IdNiveauDeSecurite;
   } catch (e) {
     if (isAxiosError(e) && e.response?.status === 422) {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        'Merci de recharger la page'
-      );
+      toasterStore.erreurRechargerLaPage();
     }
     throw e;
   }

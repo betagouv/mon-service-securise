@@ -61,10 +61,7 @@
       await modelesMesureSpecifique.rafraichis();
     } catch {
       elementModale?.ferme();
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        'Merci de recharger la page'
-      );
+      toasterStore.erreurRechargerLaPage();
     } finally {
       etatModale = 'IDLE';
     }

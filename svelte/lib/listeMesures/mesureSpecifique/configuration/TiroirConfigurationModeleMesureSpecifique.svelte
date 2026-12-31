@@ -61,10 +61,7 @@
         `Vous avez modifié la mesure ${modeleMesure.description} sur ${idsServices.length} service${pluriel}.`
       );
     } catch {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-      );
+      toasterStore.erreurInattendue();
     } finally {
       enCoursDenvoi = false;
       tiroirStore.ferme();
@@ -154,10 +151,7 @@
       etapeServicesAssocies = 1;
       idsServicesSelectionnes = [];
     } catch {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-      );
+      toasterStore.erreurInattendue();
     } finally {
       enCoursDenvoi = false;
     }
@@ -174,10 +168,7 @@
       );
       tiroirStore.ferme();
     } catch {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-      );
+      toasterStore.erreurInattendue();
     } finally {
       enCoursDenvoi = false;
     }

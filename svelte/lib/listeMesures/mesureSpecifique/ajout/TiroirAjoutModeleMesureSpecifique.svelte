@@ -56,10 +56,7 @@
       });
       toasterStore.succes('Succès', 'La mesure a été créée');
     } catch {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-      );
+      toasterStore.erreurInattendue();
     } finally {
       enCoursDenvoi = false;
     }

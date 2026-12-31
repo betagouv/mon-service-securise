@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InputDSFR from '../../ui/InputDSFR.svelte';
+  import InputDSFR from './InputDSFR.svelte';
 
   interface Props {
     onSubmit: (tag: string) => void;

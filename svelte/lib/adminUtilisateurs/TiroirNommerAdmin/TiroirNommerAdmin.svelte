@@ -124,10 +124,7 @@
           `L'administrateur est seul contributeur d'un des services concernés : il ne peut pas être supprimé.`
         );
       } else {
-        toasterStore.erreur(
-          'Une erreur est survenue',
-          "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-        );
+        toasterStore.erreurInattendue();
       }
       etape = 'SELECTION';
     }

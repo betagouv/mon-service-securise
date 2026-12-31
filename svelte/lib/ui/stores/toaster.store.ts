@@ -62,6 +62,16 @@ export const toasterStore = {
   ) => {
     afficheToast(titre, contenu, 'erreur', avecInterpolationHTMLDangereuse);
   },
+  erreurInattendue: () =>
+    toasterStore.erreur(
+      'Une erreur est survenue',
+      "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
+    ),
+  erreurRechargerLaPage: () =>
+    toasterStore.erreur(
+      'Une erreur est survenue',
+      'Merci de recharger la page'
+    ),
   afficheToastChangementStatutMesure: (
     mesure: MesureGenerale | MesureSpecifique,
     statuts: Record<StatutMesure, string>
