@@ -1,20 +1,19 @@
-import { AdaptateurJournalMSS } from '../../adaptateurs/adaptateurJournalMSS.interface.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
 import EvenementServicesDuGroupeModifiesJournal from '../../modeles/journalMSS/evenementServicesDuGroupeModifies.js';
 import { EvenementServicesDuGroupeModifies } from '../evenementServicesDuGroupeModifies.js';
 
 export const consigneServicesDuGroupeModifiesDansJournal =
-  ({ adaptateurJournal }: { adaptateurJournal: AdaptateurJournalMSS }) =>
-  async ({
-    groupe,
-    nombreServicesAssocies,
-  }: EvenementServicesDuGroupeModifies) => {
-    const { id, idUtilisateur } = groupe.donnees();
-
-    const evenement = new EvenementServicesDuGroupeModifiesJournal({
-      idGroupe: id,
-      idUtilisateur,
+  new ConsigneurJournal({
+    gardes: ['groupe'],
+    traduis: ({
+      groupe,
       nombreServicesAssocies,
-    });
-
-    await adaptateurJournal.consigneEvenement(evenement.toJSON());
-  };
+    }: EvenementServicesDuGroupeModifies) => {
+      const { id, idUtilisateur } = groupe.donnees();
+      return new EvenementServicesDuGroupeModifiesJournal({
+        idGroupe: id,
+        idUtilisateur,
+        nombreServicesAssocies,
+      });
+    },
+  }).consigne;

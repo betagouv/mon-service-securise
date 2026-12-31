@@ -1,19 +1,17 @@
-import { AdaptateurJournalMSS } from '../../adaptateurs/adaptateurJournalMSS.interface.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
 import EvenementCleApiCreeeJournal from '../../modeles/journalMSS/evenementCleApiCreee.js';
 import { EvenementCleApiCreee } from '../evenementCleApiCreee.js';
 
-export const consigneCleApiCreeeDansJournal =
-  ({ adaptateurJournal }: { adaptateurJournal: AdaptateurJournalMSS }) =>
-  async ({ cle, dureeValiditeEnJours }: EvenementCleApiCreee) => {
+export const consigneCleApiCreeeDansJournal = new ConsigneurJournal({
+  gardes: ['cle', 'dureeValiditeEnJours'],
+  traduis: ({ cle, dureeValiditeEnJours }: EvenementCleApiCreee) => {
     const { id, idUtilisateur, dateCreation, dateExpiration } = cle.donnees();
-
-    const evenement = new EvenementCleApiCreeeJournal({
+    return new EvenementCleApiCreeeJournal({
       idCle: id,
       idUtilisateur,
       dureeValiditeEnJours,
       dateCreation,
       dateExpiration,
     });
-
-    await adaptateurJournal.consigneEvenement(evenement.toJSON());
-  };
+  },
+}).consigne;
