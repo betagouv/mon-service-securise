@@ -56,8 +56,6 @@ describe('Le serveur MSS des routes /api/service/*', () => {
     beforeEach(() => {
       testeur.depotDonnees().ajouteRolesResponsabilitesAService = () =>
         Promise.resolve();
-      testeur.depotDonnees().ajouteEntitesExternesAHomologation = () =>
-        Promise.resolve();
     });
 
     it('recherche le service correspondant', async () => {
