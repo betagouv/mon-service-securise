@@ -43,7 +43,7 @@ const appliqueLaMiseAJour = async (idBrouillon: UUID, donnees: MiseAJour) => {
 };
 
 export const fileMAJBrouillon = creeFileMisesAJour(() =>
-  toasterStore.erreur('Une erreur est survenue', 'Merci de recharger la page')
+  toasterStore.erreurRechargerLaPage()
 );
 
 export const metsAJourBrouillonService = async (
@@ -75,10 +75,7 @@ export const niveauSecuriteMinimalRequis = async (
     return reponse.data.niveauDeSecuriteMinimal as IdNiveauDeSecurite;
   } catch (e) {
     if (isAxiosError(e) && e.response?.status === 422) {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        'Merci de recharger la page'
-      );
+      toasterStore.erreurRechargerLaPage();
     }
     throw e;
   }

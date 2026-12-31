@@ -78,10 +78,7 @@
       );
       onTermine();
     } catch {
-      toasterStore.erreur(
-        'Une erreur est survenue',
-        "Veuillez réessayer. Si l'erreur persiste, merci de contacter le support."
-      );
+      toasterStore.erreurInattendue();
     } finally {
       enregistrementEnCours = false;
     }
