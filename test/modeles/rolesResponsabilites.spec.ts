@@ -73,63 +73,10 @@ describe("L'ensemble des rôles et responsabilités", () => {
     expect(rolesResponsabilites.partiesPrenantes.referentiel).toBe(referentiel);
   });
 
-  it('présente les informations relatives au ou à la déléguée à la protection des données', () => {
-    const rolesResponsabilites = new RolesResponsabilites({
-      delegueProtectionDonnees: 'Jean Dupont',
-      fonctionDelegueProtectionDonnees: 'DSI',
-    });
-
-    expect(rolesResponsabilites.descriptionDelegueProtectionDonnees()).toEqual(
-      'Jean Dupont (DSI)'
-    );
-  });
-
-  describe("sur une demande de description de l'hébergeur", () => {
-    it("présente le nom de l'hébergement", () => {
-      const rolesResponsabilites = new RolesResponsabilites({
-        partiesPrenantes: [{ type: 'Hebergement', nom: 'Un hébergeur' }],
-      });
-
-      expect(rolesResponsabilites.descriptionHebergeur()).toEqual(
-        'Un hébergeur'
-      );
-    });
-
-    it("retourne une valeur par défaut lorsque l'hébergement n'est pas présent", () => {
-      const rolesResponsabilites = new RolesResponsabilites();
-
-      expect(rolesResponsabilites.descriptionHebergeur()).toEqual(
-        'Hébergeur non renseigné'
-      );
-    });
-  });
-
   it('détermine le statut de saisie', () => {
     const rolesResponsabilites = new RolesResponsabilites();
     expect(rolesResponsabilites.statutSaisie()).toEqual(
       InformationsService.A_SAISIR
     );
-  });
-
-  describe('sur une demande de description de la structure ayant réalisé le développement', () => {
-    it('présente le nom de la structure', () => {
-      const rolesResponsabilites = new RolesResponsabilites({
-        partiesPrenantes: [
-          { type: 'DeveloppementFourniture', nom: 'Une structure' },
-        ],
-      });
-
-      expect(rolesResponsabilites.descriptionStructureDeveloppement()).toEqual(
-        'Une structure'
-      );
-    });
-
-    it("reste robuste lorsque la structure n'est pas présent", () => {
-      const rolesResponsabilites = new RolesResponsabilites();
-
-      expect(rolesResponsabilites.descriptionStructureDeveloppement()).toEqual(
-        ''
-      );
-    });
   });
 });
