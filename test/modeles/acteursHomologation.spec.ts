@@ -10,12 +10,4 @@ describe("Les acteurs de l'homologation", () => {
     });
     expect(acteursHomologation.nombre()).toEqual(2);
   });
-
-  it("donnent la liste des propriétés de l'acteur", () => {
-    expect(ActeursHomologation.proprietesItem()).toEqual([
-      'role',
-      'nom',
-      'fonction',
-    ]);
-  });
 });

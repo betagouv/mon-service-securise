@@ -23,8 +23,4 @@ describe('Les items avec descriptions', () => {
       'Une autre description',
     ]);
   });
-
-  it("donnent la liste des propriétés de l'item", () => {
-    expect(ItemsAvecDescription.proprietesItem()).toEqual(['description']);
-  });
 });

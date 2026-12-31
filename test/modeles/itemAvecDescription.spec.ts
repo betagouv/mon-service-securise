@@ -8,8 +8,4 @@ describe('Un item avec description', () => {
 
     expect(itemAvecDescription.description).toEqual('Une description');
   });
-
-  it('donne la clé de sa propriété', () => {
-    expect(ItemAvecDescription.proprietes()).toEqual(['description']);
-  });
 });

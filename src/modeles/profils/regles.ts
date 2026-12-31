@@ -11,10 +11,6 @@ class Regles {
     return this.regles.length === 0;
   }
 
-  sontMultiples(): boolean {
-    return this.regles.length > 1;
-  }
-
   toutes(): Regle[] {
     return this.regles;
   }

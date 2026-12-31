@@ -15,10 +15,6 @@ class ActeurHomologation extends InformationsService {
     super({ proprietesAtomiquesRequises: ['role', 'nom', 'fonction'] });
     this.renseigneProprietes(donnees);
   }
-
-  static proprietes() {
-    return ['role', 'nom', 'fonction'];
-  }
 }
 
 export default ActeurHomologation;

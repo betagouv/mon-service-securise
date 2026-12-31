@@ -6,19 +6,6 @@ describe('Les règles', () => {
     expect(new Regles([]).sontVides()).toBe(true);
   });
 
-  it('savent si elles sont multiples', () => {
-    expect(
-      new Regles([
-        { presence: ['achat'] },
-        { presence: ['banque'] },
-      ]).sontMultiples()
-    ).toBe(true);
-  });
-
-  it('savent si elles ne sont pas multiples', () => {
-    expect(new Regles([{ presence: ['achat'] }]).sontMultiples()).toBe(false);
-  });
-
   it('peuvent renvoyer une liste de toutes les règles', () => {
     expect(new Regles([{ presence: ['achat'] }]).toutes()).toEqual([
       new Regle({ presence: ['achat'] }),
