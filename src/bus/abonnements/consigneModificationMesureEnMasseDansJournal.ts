@@ -1,30 +1,24 @@
-import { EvenementMesureModifieeEnMasse } from '../../modeles/journalMSS/evenementMesureModifieeEnMasse.js';
+import { ConsigneurJournal } from './consigneurJournal.js';
+import { EvenementMesureModifieeEnMasse as EvenementMesureModifieeEnMasseJournal } from '../../modeles/journalMSS/evenementMesureModifieeEnMasse.js';
+import EvenementMesureModifieeEnMasse from '../evenementMesureModifieeEnMasse.js';
 
-function consigneModificationMesureEnMasseDansJournal({ adaptateurJournal }) {
-  return async ({
-    type,
-    idMesure,
-    utilisateur,
-    statutModifie,
-    modalitesModifiees,
-    nombreServicesConcernes,
-  }) => {
-    if (!utilisateur)
-      throw new Error(
-        `Impossible de consigner la mise à jour en masse d'une mesure sans avoir l'utilisateur en paramètre.`
-      );
-
-    const evenemementDuJournal = new EvenementMesureModifieeEnMasse({
+export const consigneModificationMesureEnMasseDansJournal =
+  new ConsigneurJournal({
+    gardes: ['utilisateur'],
+    traduis: ({
       type,
       idMesure,
+      utilisateur,
       statutModifie,
       modalitesModifiees,
       nombreServicesConcernes,
-      idUtilisateur: utilisateur.id,
-    });
-
-    await adaptateurJournal.consigneEvenement(evenemementDuJournal.toJSON());
-  };
-}
-
-export { consigneModificationMesureEnMasseDansJournal };
+    }: EvenementMesureModifieeEnMasse) =>
+      new EvenementMesureModifieeEnMasseJournal({
+        type,
+        idMesure,
+        statutModifie,
+        modalitesModifiees,
+        nombreServicesConcernes,
+        idUtilisateur: utilisateur.id,
+      }),
+  }).consigne;

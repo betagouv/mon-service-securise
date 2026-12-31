@@ -1,35 +1,38 @@
+import { ConsigneurJournal } from './consigneurJournal.js';
+import { AdaptateurJournalMSS } from '../../adaptateurs/adaptateurJournalMSS.interface.js';
 import EvenementNouvelleHomologationCreee from '../../modeles/journalMSS/evenementNouvelleHomologationCreee.js';
+import Dossier from '../../modeles/dossier.js';
+import { TousReferentiels } from '../../referentiel.interface.js';
+import { UUID } from '../../typesBasiques.js';
 
-function consigneNouvelleHomologationCreeeDansJournal({
-  adaptateurJournal,
-  referentiel,
-}) {
-  return async ({ idService, idUtilisateur, dossier, importe }) => {
-    if (!idService)
-      throw new Error(
-        "Impossible de consigner la finalisation d'un dossier d'homologation sans avoir l'ID du service en paramètre."
-      );
+type EvenementSurDossier = {
+  idService: UUID;
+  idUtilisateur: UUID;
+  dossier: Dossier;
+  importe?: boolean;
+};
 
-    if (!dossier)
-      throw new Error(
-        "Impossible de consigner la finalisation d'un dossier d'homologation sans avoir le dossier en paramètre."
-      );
+type Dependances = {
+  adaptateurJournal: AdaptateurJournalMSS;
+  referentiel: TousReferentiels;
+};
 
-    const nouvelleHomologationCreee = new EvenementNouvelleHomologationCreee({
-      idService,
-      idUtilisateur,
-      dateHomologation: dossier.decision.dateHomologation,
-      dureeHomologationMois: referentiel.nbMoisDecalage(
-        dossier.decision.dureeValidite
-      ),
-      refusee: dossier.decision.refusee,
-      importe,
-    });
+export const consigneNouvelleHomologationCreeeDansJournal =
+  new ConsigneurJournal({
+    gardes: ['idService', 'dossier'],
+    traduis: (
+      { idService, idUtilisateur, dossier, importe }: EvenementSurDossier,
+      { referentiel }: Dependances
+    ) => {
+      const { dateHomologation, dureeValidite, refusee } = dossier.decision;
 
-    await adaptateurJournal.consigneEvenement(
-      nouvelleHomologationCreee.toJSON()
-    );
-  };
-}
-
-export { consigneNouvelleHomologationCreeeDansJournal };
+      return new EvenementNouvelleHomologationCreee({
+        idService,
+        idUtilisateur,
+        dateHomologation,
+        dureeHomologationMois: referentiel.nbMoisDecalage(dureeValidite!),
+        refusee,
+        importe,
+      });
+    },
+  }).consigne;
