@@ -163,8 +163,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
   const supprimeToutesActivitesMesure = async (idService) =>
     knex('activites_mesure').where({ id_service: idService }).delete();
 
-  const arreteTout = () => knex.destroy();
-
   const serviceExisteAvecHashNom = async (
     idUtilisateur,
     hashNomService,
@@ -1020,7 +1018,6 @@ const nouvelAdaptateur = ({ knexSurcharge }) => {
     ajouteTeleversementModelesMesureSpecifique,
     ajouteTeleversementServices,
     ajouteUtilisateur,
-    arreteTout,
     associeModeleMesureSpecifiqueAuxServices,
     associeModelesMesureSpecifiqueAuService,
     autorisation,
