@@ -1759,15 +1759,6 @@ const donnees = {
   },
   departements,
   versionActuelleCgu: 'v3_2026-10-05',
-  optionsFiltrageDate: {
-    aujourdhui: "Aujourd'hui",
-    hier: 'Hier',
-    septDerniersJours: '7 derniers jours',
-    trenteDerniersJours: '30 derniers jours',
-    unDernierMois: 'Le mois dernier',
-    troisDerniersMois: '3 derniers mois',
-    douzeDerniersMois: '12 derniers mois',
-  },
   modelesMesureSpecifique: {
     nombreMaximumParUtilisateur: 40,
   },
