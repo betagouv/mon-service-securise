@@ -5,21 +5,28 @@ import {
 
 type Dependances = { adaptateurJournal: AdaptateurJournalMSS };
 
-type Configuration<TEvenementBus> = {
+type Configuration<TEvenementBus, TDependances> = {
   gardes: Array<keyof TEvenementBus & string>;
-  traduis: (evenement: TEvenementBus) => { toJSON(): EvenementJournal };
+  traduis: (
+    evenement: TEvenementBus,
+    dependances: TDependances
+  ) => { toJSON(): EvenementJournal };
 };
 
-export class ConsigneurJournal<TEvenementBus> {
-  constructor(private readonly configuration: Configuration<TEvenementBus>) {}
+export class ConsigneurJournal<
+  TEvenementBus,
+  TDependances extends Dependances = Dependances,
+> {
+  constructor(
+    private readonly configuration: Configuration<TEvenementBus, TDependances>
+  ) {}
 
   consigne =
-    ({ adaptateurJournal }: Dependances) =>
-    async (evenement: TEvenementBus) => {
+    (dependances: TDependances) => async (evenement: TEvenementBus) => {
       this.verifieLesGardes(evenement);
 
-      await adaptateurJournal.consigneEvenement(
-        this.configuration.traduis(evenement).toJSON()
+      await dependances.adaptateurJournal.consigneEvenement(
+        this.configuration.traduis(evenement, dependances).toJSON()
       );
     };
 

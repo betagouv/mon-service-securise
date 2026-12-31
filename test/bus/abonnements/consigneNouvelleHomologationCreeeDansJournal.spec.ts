@@ -1,23 +1,25 @@
-import expect from 'expect.js';
 import * as AdaptateurJournalMSSMemoire from '../../../src/adaptateurs/adaptateurJournalMSSMemoire.js';
+import {
+  AdaptateurJournalMSS,
+  EvenementJournal,
+} from '../../../src/adaptateurs/adaptateurJournalMSS.interface.js';
 import { consigneNouvelleHomologationCreeeDansJournal } from '../../../src/bus/abonnements/consigneNouvelleHomologationCreeeDansJournal.js';
 import { unDossier } from '../../constructeurs/constructeurDossier.js';
-import * as Referentiel from '../../../src/referentiel.js';
+import { creeReferentiel } from '../../../src/referentiel.js';
+import { TousReferentiels } from '../../../src/referentiel.interface.js';
+import { unUUID } from '../../constructeurs/UUID.js';
 
 describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un dossier d'homologation", () => {
-  let adaptateurJournal;
-  let referentiel;
+  let adaptateurJournal: AdaptateurJournalMSS;
+  let referentiel: TousReferentiels;
 
   beforeEach(() => {
     adaptateurJournal = AdaptateurJournalMSSMemoire.nouvelAdaptateur();
-    referentiel = Referentiel.creeReferentiel({
-      echeancesRenouvellement: { unAn: { nbMoisDecalage: 12 } },
-      statutsAvisDossierHomologation: { favorable: {} },
-    });
+    referentiel = creeReferentiel();
   });
 
   it('consigne un événement de "nouvelle homologation créée"', async () => {
-    let evenementRecu = {};
+    let evenementRecu: EvenementJournal;
     adaptateurJournal.consigneEvenement = async (evenement) => {
       evenementRecu = evenement;
     };
@@ -26,15 +28,34 @@ describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un d
       adaptateurJournal,
       referentiel,
     })({
-      idService: '123',
+      idService: unUUID('S'),
+      idUtilisateur: unUUID('U'),
       dossier: unDossier(referentiel).quiEstComplet().quiEstActif().construis(),
     });
 
-    expect(evenementRecu.type).to.be('NOUVELLE_HOMOLOGATION_CREEE');
+    expect(evenementRecu!.type).toBe('NOUVELLE_HOMOLOGATION_CREEE');
+  });
+
+  it("consigne la durée de l'homologation en mois", async () => {
+    let evenementRecu: EvenementJournal;
+    adaptateurJournal.consigneEvenement = async (evenement) => {
+      evenementRecu = evenement;
+    };
+
+    await consigneNouvelleHomologationCreeeDansJournal({
+      adaptateurJournal,
+      referentiel,
+    })({
+      idService: unUUID('S'),
+      idUtilisateur: unUUID('U'),
+      dossier: unDossier(referentiel).quiEstComplet().quiEstActif().construis(),
+    });
+
+    expect(evenementRecu!.donnees.dureeHomologationMois).toBe(12);
   });
 
   it("consigne l'utilisateur à l'origine de l'homologation", async () => {
-    let evenementRecu = {};
+    let evenementRecu: EvenementJournal;
     adaptateurJournal.consigneEvenement = async (evenement) => {
       evenementRecu = evenement;
     };
@@ -43,16 +64,16 @@ describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un d
       adaptateurJournal,
       referentiel,
     })({
-      idService: '123',
-      idUtilisateur: 'U1',
+      idService: unUUID('S'),
+      idUtilisateur: unUUID('U'),
       dossier: unDossier(referentiel).quiEstComplet().quiEstActif().construis(),
     });
 
-    expect(evenementRecu.donnees.idUtilisateur).to.be.ok();
+    expect(evenementRecu!.donnees.idUtilisateur).toBeDefined();
   });
 
   it('peut consigner un événement de "nouvelle homologation `importee`"', async () => {
-    let evenementRecu = {};
+    let evenementRecu: EvenementJournal;
     adaptateurJournal.consigneEvenement = async (evenement) => {
       evenementRecu = evenement;
     };
@@ -61,17 +82,18 @@ describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un d
       adaptateurJournal,
       referentiel,
     })({
-      idService: '123',
+      idService: unUUID('S'),
+      idUtilisateur: unUUID('U'),
       dossier: unDossier(referentiel).quiEstComplet().quiEstActif().construis(),
       importe: true,
     });
 
-    expect(evenementRecu.type).to.be('NOUVELLE_HOMOLOGATION_CREEE');
-    expect(evenementRecu.donnees.importe).to.be(true);
+    expect(evenementRecu!.type).toBe('NOUVELLE_HOMOLOGATION_CREEE');
+    expect(evenementRecu!.donnees.importe).toBe(true);
   });
 
   it('peut consigner un événement de "nouvelle homologation `refusee`"', async () => {
-    let evenementRecu = {};
+    let evenementRecu: EvenementJournal;
     adaptateurJournal.consigneEvenement = async (evenement) => {
       evenementRecu = evenement;
     };
@@ -80,36 +102,13 @@ describe("L'abonnement qui consigne (dans le journal MSS) la finalisation d'un d
       adaptateurJournal,
       referentiel,
     })({
-      idService: '123',
+      idService: unUUID('S'),
+      idUtilisateur: unUUID('U'),
       dossier: unDossier(referentiel).quiEstRefuse('2026-04-29').construis(),
     });
 
-    expect(evenementRecu.type).to.be('NOUVELLE_HOMOLOGATION_CREEE');
-    expect(evenementRecu.donnees.dateHomologation).to.be('2026-04-29');
-    expect(evenementRecu.donnees.refusee).to.be(true);
-  });
-
-  [
-    { propriete: 'idService', nom: "l'ID du service" },
-    { propriete: 'dossier', nom: 'le dossier' },
-  ].forEach(({ propriete, nom }) => {
-    const donnees = {
-      idService: '123',
-      dossier: {},
-    };
-    it(`lève une exception s'il ne reçoit pas ${nom}`, async () => {
-      try {
-        delete donnees[propriete];
-        await consigneNouvelleHomologationCreeeDansJournal({
-          adaptateurJournal,
-          referentiel,
-        })(donnees);
-        expect().fail("L'instanciation aurait dû lever une exception.");
-      } catch (e) {
-        expect(e.message).to.be(
-          `Impossible de consigner la finalisation d'un dossier d'homologation sans avoir ${nom} en paramètre.`
-        );
-      }
-    });
+    expect(evenementRecu!.type).toBe('NOUVELLE_HOMOLOGATION_CREEE');
+    expect(evenementRecu!.donnees.dateHomologation).toBe('2026-04-29');
+    expect(evenementRecu!.donnees.refusee).toBe(true);
   });
 });

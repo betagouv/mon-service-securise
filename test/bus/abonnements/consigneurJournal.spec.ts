@@ -43,6 +43,33 @@ describe('Le consigneur dans le journal MSS', () => {
     ]);
   });
 
+  it('transmet les dépendances à la traduction', async () => {
+    type DependancesAvecDuree = {
+      adaptateurJournal: AdaptateurJournalMSS;
+      dureeEnMois: number;
+    };
+    const { consigne } = new ConsigneurJournal({
+      gardes: ['idService'],
+      traduis: (
+        { idService }: EvenementDuBus,
+        { dureeEnMois }: DependancesAvecDuree
+      ) => ({
+        toJSON: () => ({
+          type: 'SERVICE_TESTE',
+          donnees: { idService, dureeEnMois },
+          date,
+        }),
+      }),
+    });
+
+    await consigne({ adaptateurJournal, dureeEnMois: 12 })({ idService: 'S1' });
+
+    expect(evenementsConsignes[0].donnees).toEqual({
+      idService: 'S1',
+      dureeEnMois: 12,
+    });
+  });
+
   it.each([{ idService: undefined }, { idService: null }, {}])(
     "lève une exception, sans rien consigner, s'il manque une propriété gardée : %j",
     async (evenementIncomplet) => {
