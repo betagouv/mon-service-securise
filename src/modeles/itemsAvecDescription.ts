@@ -20,10 +20,6 @@ class ItemsAvecDescription extends ElementsConstructibles<ItemAvecDescription> {
   descriptions() {
     return this.tous().map((item) => item.description);
   }
-
-  static proprietesItem() {
-    return ItemAvecDescription.proprietes();
-  }
 }
 
 export default ItemsAvecDescription;

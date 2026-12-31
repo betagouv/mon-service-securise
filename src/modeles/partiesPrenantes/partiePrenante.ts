@@ -20,19 +20,11 @@ class PartiePrenante extends InformationsService {
     this.renseigneProprietes(donnees);
   }
 
-  estDeType(Type: typeof PartiePrenante | null): boolean {
-    return this.constructor.name === Type?.name;
-  }
-
   toJSON(): Partial<DonneesPartiePrenante> & { type: string } {
     return {
       ...super.toJSON(),
       type: this.constructor.name,
     };
-  }
-
-  static proprietes() {
-    return ['nom', 'natureAcces', 'pointContact'];
   }
 }
 

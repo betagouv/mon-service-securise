@@ -20,10 +20,6 @@ class ActeursHomologation extends ElementsConstructibles<ActeurHomologation> {
       referentiel
     );
   }
-
-  static proprietesItem() {
-    return ActeurHomologation.proprietes();
-  }
 }
 
 export default ActeursHomologation;

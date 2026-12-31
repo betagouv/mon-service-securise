@@ -79,10 +79,6 @@ const fabriqueMoteurDeRegles = (
 };
 
 class Service {
-  static NIVEAU_SECURITE_BON = 'bon';
-  static NIVEAU_SECURITE_SATISFAISANT = 'satisfaisant';
-  static NIVEAU_SECURITE_A_RENFORCER = 'aRenforcer';
-  static NIVEAU_SECURITE_INSUFFISANT = 'insuffisant';
   static ACTIONS_RECOMMANDEES = ToutesActionsRecommandees;
 
   readonly id: UUID;
@@ -355,10 +351,6 @@ class Service {
     return this.rolesResponsabilites.fonctionAutoriteHomologation;
   }
 
-  hebergeur() {
-    return this.rolesResponsabilites.descriptionHebergeur();
-  }
-
   localisationDonnees() {
     return this.descriptionService.identifiantLocalisationDonnees();
   }
@@ -440,10 +432,6 @@ class Service {
     return this.risques.risquesGeneraux;
   }
 
-  risquesPrincipaux() {
-    return this.risques.principaux();
-  }
-
   risquesSpecifiques() {
     return this.risques.risquesSpecifiques;
   }
@@ -474,10 +462,6 @@ class Service {
 
   statutSaisie(nomInformationsService: NomInformationsService) {
     return this[nomInformationsService].statutSaisie();
-  }
-
-  structureDeveloppement() {
-    return this.rolesResponsabilites.descriptionStructureDeveloppement();
   }
 
   supprimeDossierCourant() {

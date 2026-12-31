@@ -124,11 +124,6 @@ describe('Une mesure spécifique', () => {
     expect(mesure.estIndispensable()).toBe(false);
   });
 
-  it("n'est pas recommandée par l'ANSSI", () => {
-    const mesure = new MesureSpecifique();
-    expect(mesure.estRecommandee()).toBe(false);
-  });
-
   it('sait si son statut est renseigné', () => {
     const mesure = new MesureSpecifique({ statut: 'fait' });
     expect(mesure.statutRenseigne()).toBe(true);

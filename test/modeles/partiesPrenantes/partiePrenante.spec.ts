@@ -2,8 +2,6 @@ import PartiePrenante from '../../../src/modeles/partiesPrenantes/partiePrenante
 import InformationsService from '../../../src/modeles/informationsService.js';
 
 describe('Une partie prenante', () => {
-  const LaPartiePrenante = class LaPartiePrenante extends PartiePrenante {};
-
   it('est complète quand elle a un nom', () => {
     const partiePrenante = new PartiePrenante({ nom: 'hébergeur' });
 
@@ -38,24 +36,5 @@ describe('Une partie prenante', () => {
     });
 
     expect(partiePrenante.pointContact).toEqual('point de contact');
-  });
-
-  it('indique si son type est le même que celui demandé', () => {
-    const partiePrenante = new LaPartiePrenante();
-
-    expect(partiePrenante.estDeType(LaPartiePrenante)).toBe(true);
-  });
-
-  it("indique si son type n'est pas le même que celui demandé", () => {
-    const partiePrenante = new PartiePrenante();
-
-    expect(partiePrenante.estDeType(LaPartiePrenante)).toBe(false);
-  });
-
-  it('reste robuste face à une demande avec un type non valide', () => {
-    const LaPartiePrenanteNonValide = null;
-    const partiePrenante = new PartiePrenante();
-
-    expect(partiePrenante.estDeType(LaPartiePrenanteNonValide)).toBe(false);
   });
 });

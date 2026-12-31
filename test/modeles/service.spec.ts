@@ -409,7 +409,7 @@ describe('Un service', () => {
     );
   });
 
-  it('connaît les rôles et responsabilités de ses acteurs et parties prenantes', () => {
+  it('connaît les rôles et responsabilités de ses acteurs', () => {
     const service = new Service(
       donneesServiceDeTest({
         id: '123',
@@ -419,10 +419,6 @@ describe('Un service', () => {
           delegueProtectionDonnees: 'Rémi Fassol',
           piloteProjet: 'Sylvie Martin',
           expertCybersecurite: 'Anna Dubreuil',
-          partiesPrenantes: [
-            { type: 'Hebergement', nom: 'Hébergeur' },
-            { type: 'DeveloppementFourniture', nom: 'Une structure' },
-          ],
         },
       })
     );
@@ -432,8 +428,6 @@ describe('Un service', () => {
     expect(service.delegueProtectionDonnees()).toEqual('Rémi Fassol');
     expect(service.piloteProjet()).toEqual('Sylvie Martin');
     expect(service.expertCybersecurite()).toEqual('Anna Dubreuil');
-    expect(service.hebergeur()).toEqual('Hébergeur');
-    expect(service.structureDeveloppement()).toEqual('Une structure');
   });
 
   it('transmet son référentiel à ses rôles et responsabilités', () => {

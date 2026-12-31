@@ -18,12 +18,4 @@ describe("Un acteur de l'homologation", () => {
   it('connaît sa fonction', () => {
     expect(acteurHomologation.fonction).toEqual('Maire');
   });
-
-  it('donne les clés de ses propriétés', () => {
-    expect(ActeurHomologation.proprietes()).toEqual([
-      'role',
-      'nom',
-      'fonction',
-    ]);
-  });
 });

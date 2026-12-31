@@ -1,6 +1,8 @@
 import InformationsService from './informationsService.js';
-import NiveauGravite from './niveauGravite.js';
-import { ErreurNiveauVraisemblanceInconnu } from '../erreurs.js';
+import {
+  ErreurNiveauGraviteInconnu,
+  ErreurNiveauVraisemblanceInconnu,
+} from '../erreurs.js';
 import { TousReferentiels } from '../referentiel.interface.js';
 import { creeReferentielVide } from '../referentiel.js';
 import {
@@ -15,12 +17,23 @@ export type DonneesRisque = {
   commentaire?: string;
 };
 
+const valideNiveauGravite = (
+  idNiveau: string,
+  referentiel: TousReferentiels
+) => {
+  const identifiantsNiveauxGravite = referentiel.identifiantsNiveauxGravite();
+  if (idNiveau && !identifiantsNiveauxGravite.includes(idNiveau)) {
+    throw new ErreurNiveauGraviteInconnu(
+      `Le niveau de gravité "${idNiveau}" n'est pas répertorié`
+    );
+  }
+};
+
 class Risque extends InformationsService {
   readonly id!: string;
   readonly niveauGravite!: IdNiveauGravite;
   readonly niveauVraisemblance!: IdVraisemblanceRisque;
   readonly commentaire?: string;
-  private readonly objetNiveauGravite: NiveauGravite;
   readonly referentiel: TousReferentiels;
 
   constructor(
@@ -37,23 +50,8 @@ class Risque extends InformationsService {
     });
 
     this.renseigneProprietes(donneesRisque);
-    this.objetNiveauGravite = new NiveauGravite(
-      this.niveauGravite,
-      referentiel
-    );
+    valideNiveauGravite(this.niveauGravite, referentiel);
     this.referentiel = referentiel;
-  }
-
-  descriptionNiveauGravite() {
-    return this.objetNiveauGravite.descriptionNiveau();
-  }
-
-  important() {
-    return this.objetNiveauGravite.niveauImportant();
-  }
-
-  positionNiveauGravite() {
-    return this.objetNiveauGravite.position;
   }
 
   niveauRisque() {

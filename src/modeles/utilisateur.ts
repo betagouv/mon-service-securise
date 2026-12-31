@@ -195,20 +195,6 @@ class Utilisateur extends Base {
     validePresenceProprieteListes(['postes']);
   }
 
-  static nomsProprietesBase() {
-    return [
-      'prenom',
-      'nom',
-      'email',
-      'telephone',
-      'cguAcceptees',
-      'infolettreAcceptee',
-      'transactionnelAccepte',
-      'postes.*',
-      'estimationNombreServices.*',
-    ];
-  }
-
   private static preferencesCompletes(
     donnees: DonneesUtilisateur
   ): PreferencesRecapitulatif {

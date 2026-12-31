@@ -18,18 +18,6 @@ export type DonneesRolesResponsabilites = {
   partiesPrenantes: Array<Partial<DonneesPartiePrenante> & { type: string }>;
 };
 
-const descriptionRole = (nomPrenom?: string, fonction?: string): string => {
-  const description: string[] = [];
-  if (nomPrenom) {
-    description.push(nomPrenom);
-    description.push(fonction ? `(${fonction})` : '(fonction non renseignée)');
-  }
-
-  return description.length === 0
-    ? 'Information non renseignée'
-    : description.join(' ');
-};
-
 class RolesResponsabilites extends InformationsService {
   readonly autoriteHomologation!: string;
   readonly fonctionAutoriteHomologation!: string;
@@ -64,23 +52,6 @@ class RolesResponsabilites extends InformationsService {
     });
 
     this.renseigneProprietes(donneesRolesResponsabilites, referentiel);
-  }
-
-  descriptionDelegueProtectionDonnees() {
-    return descriptionRole(
-      this.delegueProtectionDonnees,
-      this.fonctionDelegueProtectionDonnees
-    );
-  }
-
-  descriptionHebergeur() {
-    return (
-      this.partiesPrenantes.hebergement()?.nom || 'Hébergeur non renseigné'
-    );
-  }
-
-  descriptionStructureDeveloppement() {
-    return this.partiesPrenantes.developpementFourniture()?.nom || '';
   }
 }
 

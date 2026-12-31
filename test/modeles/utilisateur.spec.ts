@@ -300,21 +300,6 @@ describe('Un utilisateur', () => {
     expect(utilisateur.dateCreation).toEqual(dateCreation);
   });
 
-  it('connaît la liste des noms de ses propriétés de base', () => {
-    const nomsProprietes = [
-      'prenom',
-      'nom',
-      'email',
-      'telephone',
-      'cguAcceptees',
-      'infolettreAcceptee',
-      'transactionnelAccepte',
-      'postes.*',
-      'estimationNombreServices.*',
-    ];
-    expect(Utilisateur.nomsProprietesBase()).toEqual(nomsProprietes);
-  });
-
   it("initialise les postes s'ils ne sont pas définis", () => {
     const utilisateur = new Utilisateur(
       donneesUtilisateur({
