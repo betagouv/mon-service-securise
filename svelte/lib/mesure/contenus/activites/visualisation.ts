@@ -7,8 +7,7 @@ import ActiviteMiseAJourStatut from './ActiviteMiseAJourStatut.svelte';
 import ActiviteAjoutEcheance from './ActiviteAjoutEcheance.svelte';
 import ActiviteMiseAJourEcheance from './ActiviteMiseAJourEcheance.svelte';
 import ActiviteSuppressionEcheance from './ActiviteSuppressionEcheance.svelte';
-import ActiviteAjoutResponsable from './ActiviteAjoutResponsable.svelte';
-import ActiviteSuppressionResponsable from './ActiviteSuppressionResponsable.svelte';
+import ActiviteResponsable from './ActiviteResponsable.svelte';
 import ActiviteAjoutCommentaire from './ActiviteAjoutCommentaire.svelte';
 
 export type VisualisationActivite = {
@@ -55,11 +54,11 @@ const visualisationsParType: Record<TypeActiviteMesure, VisualisationActivite> =
     },
     ajoutResponsable: {
       titre: 'Attribution à un·e responsable',
-      composantContenu: ActiviteAjoutResponsable,
+      composantContenu: ActiviteResponsable,
     },
     suppressionResponsable: {
       titre: "Suppression de l'attribution",
-      composantContenu: ActiviteSuppressionResponsable,
+      composantContenu: ActiviteResponsable,
     },
     ajoutCommentaire: {
       titre: 'Commentaire',
