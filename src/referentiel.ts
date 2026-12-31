@@ -143,10 +143,6 @@ const creeReferentiel = (
   const localisationsDonnees = () => donnees.localisationsDonnees;
   const identifiantsLocalisationsDonnees = () =>
     Object.keys(localisationsDonnees());
-  const mesureIndispensable = (idMesure: IdMesure) => {
-    const mesure = donnees.mesures[idMesure];
-    return 'indispensable' in mesure && mesure.indispensable;
-  };
   const mesures = () => structuredClone(donnees.mesures);
   const estIdentifiantMesureConnu = (id: IdMesure) =>
     Object.keys(donnees.mesures).includes(id);
@@ -172,7 +168,6 @@ const creeReferentiel = (
   const niveauVraisemblance = (idNiveau: IdVraisemblanceRisque) =>
     niveauxVraisemblance()[idNiveau] || {};
   const niveauxRisque = () => donnees.niveauxRisques || {};
-  const optionsFiltrageDate = () => donnees.optionsFiltrageDate || {};
   const identifiantsNiveauxGravite = () => Object.keys(niveauxGravite() || {});
   const identifiantsNiveauxVraisemblance = () =>
     Object.keys(niveauxVraisemblance() || {});
@@ -458,9 +453,6 @@ const creeReferentiel = (
   const notificationTransactionnelle = (id: IdNotificationTransactionnelle) =>
     donnees.notificationsTransactionnelles[id];
 
-  const estStatutMesureConnu = (statut: IdStatutMesure) =>
-    identifiantsStatutsMesures().includes(statut);
-
   const nombreMaximumDeModelesMesureSpecifiqueParUtilisateur = () =>
     donnees.modelesMesureSpecifique.nombreMaximumParUtilisateur;
 
@@ -517,7 +509,6 @@ const creeReferentiel = (
     estIdentifiantMesureConnu,
     estIdentifiantStatutAvisDossierHomologationConnu,
     estimationNombreServices,
-    estStatutMesureConnu,
     etapeDossierAutorisee,
     etapeExiste,
     etapesParcoursHomologation,
@@ -538,7 +529,6 @@ const creeReferentiel = (
     localisationsDonnees,
     matriceNiveauxRisques,
     mesure,
-    mesureIndispensable,
     mesures,
     nbMoisDecalage,
     nbMoisBientotExpire,
@@ -556,7 +546,6 @@ const creeReferentiel = (
     notificationTransactionnelle,
     nouvellesFonctionnalites,
     numeroEtape,
-    optionsFiltrageDate,
     positionsGravite,
     positionsVraisemblance,
     prioritesMesures,

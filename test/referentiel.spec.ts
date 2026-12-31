@@ -279,18 +279,6 @@ describe('Le référentiel', () => {
     });
   });
 
-  it('sait si une mesure est indispensable', () => {
-    const referentiel = unReferentielAvec({
-      mesures: {
-        mesureIndispensable: { indispensable: true },
-        mesureRecommandee: {},
-      },
-    });
-
-    expect(referentiel.mesureIndispensable('mesureIndispensable')).toBe(true);
-    expect(referentiel.mesureIndispensable('mesureRecommandee')).toBe(false);
-  });
-
   it('connaît la liste des catégories de mesures', () => {
     const referentiel = unReferentielAvec({
       categoriesMesures: { uneClef: 'une valeur' },
