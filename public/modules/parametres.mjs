@@ -1,5 +1,3 @@
-import { capitalise, decapitalise } from './manipulationTexte.mjs';
-
 const avecPremierElementCommeValeurs = (params, nomsParamsAtomiques) => {
   const resultat = params;
   Object.keys(params).forEach((clef) => {
@@ -64,36 +62,5 @@ const modifieParametresAvecItemsExtraits = (
   return Object.assign(params, donneesItems);
 };
 
-const modifieParametresGroupementElements = (
-  params,
-  nomListe,
-  nomParametre
-) => {
-  const donneesFormatees = {};
-
-  Object.keys(params)
-    .filter((param) => !!param.match(new RegExp(`^${nomParametre}\\w*$`)))
-    .forEach((param) => {
-      if (params[param]) {
-        const resultat = param.match(new RegExp(`^${nomParametre}(\\w*)$`));
-        const propriete = decapitalise(resultat[1]);
-        donneesFormatees[nomParametre] = donneesFormatees[nomParametre] || {};
-        donneesFormatees[nomParametre][propriete] = params[param];
-      }
-      delete params[param];
-    });
-
-  const listeFormatee = Object.keys(donneesFormatees).map((cle) => ({
-    ...donneesFormatees[cle],
-    type: capitalise(cle),
-  }));
-
-  params[nomListe] = [...(params[nomListe] || []), ...listeFormatee];
-  return params;
-};
-
 export default parametres;
-export {
-  modifieParametresAvecItemsExtraits,
-  modifieParametresGroupementElements,
-};
+export { modifieParametresAvecItemsExtraits };

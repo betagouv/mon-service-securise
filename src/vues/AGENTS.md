@@ -24,8 +24,8 @@ Consignes à appliquer quand je touche aux vues Pug du projet. Tout ce qui suit 
 - Les mixins partagés vivent dans `fragments/`. Un fragment exporte un ou plusieurs `mixin` et rien d'autre (pas de markup au niveau racine).
 - Inclure avec `include ../fragments/NOM` (pas d'extension nécessaire) **avant** le premier `block`.
 - Appeler un mixin avec `+nomDuMixin(...)`.
-- Pour un mixin avec beaucoup d'options, préférer un **objet déstructuré** en argument (cf. `inputChoix`, `inputOuiNon`) plutôt qu'une longue liste positionnelle.
-- Un mixin **purement local** à une page peut être défini en haut de la page (cf. `home.pug` : `contenuAvantage`, `etape`, `carteCarrousel`…). Le déplacer dans `fragments/` seulement s'il est réutilisé.
+- Pour un mixin avec beaucoup d'options, préférer un **objet déstructuré** en argument (cf. `inputChoix`) plutôt qu'une longue liste positionnelle.
+- Un mixin **purement local** à une page peut être défini en haut de la page (cf. `home.pug` : `chiffreCle`, `carteCarrousel`…). Le déplacer dans `fragments/` seulement s'il est réutilisé.
 
 ## Composants Svelte
 

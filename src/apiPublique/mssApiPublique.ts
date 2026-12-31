@@ -1,5 +1,4 @@
 import express, { NextFunction, Request, Response } from 'express';
-import { Server } from 'http';
 import helmet from 'helmet';
 import { authentificationParCleApi } from './middlewares/authentificationParCleApi.js';
 import { limiteDeDebitParCleApi } from './middlewares/limiteDeDebitParCleApi.js';
@@ -76,15 +75,9 @@ export const creeServeurApiPublique = ({
     }
   );
 
-  let serveur: Server;
-
   const ecoute = (port: number | string, succes: () => void) => {
-    serveur = app.listen(port, succes);
+    app.listen(port, succes);
   };
 
-  const arreteEcoute = () => {
-    serveur.close();
-  };
-
-  return { ecoute, arreteEcoute, app };
+  return { ecoute, app };
 };

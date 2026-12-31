@@ -53,8 +53,6 @@ const creeServeur = ({
     process.env.NODE_ENV
   ),
 }) => {
-  let serveur;
-
   adaptateurGestionErreur.initialise('backend');
 
   const app = express();
@@ -247,14 +245,10 @@ const creeServeur = ({
   }
 
   const ecoute = (port, succes) => {
-    serveur = app.listen(port, succes);
+    app.listen(port, succes);
   };
 
-  const arreteEcoute = () => {
-    serveur.close();
-  };
-
-  return { ecoute, arreteEcoute, app };
+  return { ecoute, app };
 };
 
 export { creeServeur };

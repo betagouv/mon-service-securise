@@ -6,22 +6,6 @@ block variables
   - const meta_description = 'Pilotez la sécurité de vos services numériques en équipe et homologuez les rapidement avec MonServiceSécurisé. Découvrez maintenant !'
   - const ongletActif = 'accueil'
 
-mixin contenuAvantage(titre, description)
-  .contenu-avantage
-    h4= titre
-    p= description
-
-mixin etape(numero, titre, description, afficheChemin = true)
-  .etape
-    img.taille-maximale.tres-petite-marge-basse(loading="lazy" src=`/statique/assets/images/home/illustration_etape_${numero}.svg` alt='')
-    .numero-etape.tres-petite-marge-basse(class=`numero-${numero}`)
-      span= numero
-    .contenu-texte-etape
-      h4.alignement-gauche= titre
-      p.alignement-gauche= description
-    if afficheChemin
-      img.visible-uniquement-desktop.chemin(src='/statique/assets/images/home/chemin_etape_gauche.svg' alt='')
-
 mixin chiffreCle(chiffre, description)
   .chiffre-cle
     h4.centre-tablette= chiffre

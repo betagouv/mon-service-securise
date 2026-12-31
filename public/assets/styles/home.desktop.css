@@ -24,10 +24,6 @@
     display: none;
   }
 
-  #home .visible-uniquement-desktop {
-    display: flex;
-  }
-
   #home .conteneur-titre {
     display: flex;
     flex-direction: row-reverse;
@@ -208,11 +204,5 @@
 
   #home #resultats dsfr-button {
     width: fit-content;
-  }
-}
-
-@media screen and (max-width: 1199px) {
-  #home .visible-uniquement-desktop {
-    display: none;
   }
 }
