@@ -512,26 +512,6 @@ describe('Le référentiel', () => {
     ]);
   });
 
-  it('connaît la liste des codes des départements', () => {
-    const referentiel = unReferentielAvec({
-      departements: [
-        { nom: 'Ain', code: '01' },
-        { nom: 'Aisne', code: '02' },
-      ],
-    });
-
-    expect(referentiel.codeDepartements()).toEqual(['01', '02']);
-  });
-
-  it('sait si un code de département est dans la liste des codes des départements', () => {
-    const referentiel = unReferentielAvec({
-      departements: [{ nom: 'Ain', code: '01' }],
-    });
-
-    expect(referentiel.estCodeDepartement('01')).toEqual(true);
-    expect(referentiel.estCodeDepartement('02')).toEqual(false);
-  });
-
   it("trouve le nom d'un département grace à son code", () => {
     const referentiel = unReferentielAvec({
       departements: [{ nom: 'Ain', code: '01' }],
@@ -545,7 +525,6 @@ describe('Le référentiel', () => {
 
     expect(referentiel.departements()).toEqual([]);
     expect(referentiel.departement('01')).toEqual(undefined);
-    expect(referentiel.codeDepartements()).toEqual(undefined);
   });
 
   describe('sur demande de la derniére étape du parcours Homologation', () => {

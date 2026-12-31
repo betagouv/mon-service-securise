@@ -201,10 +201,6 @@ const creeReferentiel = (
     statutsMesures()[idStatut];
   const prioritesMesures = () => donnees.prioritesMesures;
   const departements = () => donneesReferentiel.departements || [];
-  const codeDepartements = () =>
-    donneesReferentiel.departements?.map((departement) => departement.code);
-  const estCodeDepartement = (code: string) =>
-    codeDepartements()?.includes(code);
   const departement = (code: string) =>
     donneesReferentiel.departements?.find(
       (unDepartement) => unDepartement.code === code
@@ -492,7 +488,6 @@ const creeReferentiel = (
     categorieMesureParLabel,
     categoriesRisque,
     categoriesMesures,
-    codeDepartements,
     coefficientIndiceCyberMesuresIndispensables,
     coefficientIndiceCyberMesuresRecommandees,
     coefficientIndiceCyberStatutPartiel,
@@ -518,7 +513,6 @@ const creeReferentiel = (
     echeanceRenouvellementParDescription,
     echeancesRenouvellement,
     enrichis,
-    estCodeDepartement,
     estIdentifiantEcheanceRenouvellementConnu,
     estIdentifiantMesureConnu,
     estIdentifiantStatutAvisDossierHomologationConnu,
