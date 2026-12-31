@@ -285,12 +285,6 @@ const creeReferentiel = (
   const numeroEtape = (idEtape: IdEtapeHomologation) =>
     etapesParcoursHomologation().find((e) => e.id === idEtape)?.numero;
 
-  const libelleEtape = (idEtape: IdEtapeHomologation) =>
-    etapesParcoursHomologation().find((e) => e.id === idEtape)?.libelle;
-
-  const premiereEtapeParcours = () =>
-    etapesParcoursHomologation().find((e) => e.numero === 1);
-
   const derniereEtapeParcours = (peutHomologuer = true) =>
     etapesParcoursHomologation(peutHomologuer).find(
       (e) =>
@@ -306,14 +300,6 @@ const creeReferentiel = (
     etapesParcoursHomologation()
       .map((e) => e.id)
       .includes(idEtape);
-
-  const idEtapeSuivante = (idEtape: IdEtapeHomologation) => {
-    const actuel = numeroEtape(idEtape);
-    if (!actuel) return undefined;
-    const numeroSuivant = actuel + 1;
-    return etapesParcoursHomologation().find((e) => e.numero === numeroSuivant)
-      ?.id;
-  };
 
   const etapeSuffisantePourDossierDecision = (idEtape: IdEtapeHomologation) => {
     const numeroEtapeSuffisante = numeroEtape(
@@ -567,10 +553,8 @@ const creeReferentiel = (
     identifiantNumeriqueRisque,
     identifiantsRisques,
     identifiantsStatutsMesures,
-    idEtapeSuivante,
     infosNiveauxGravite,
     infosNiveauxGraviteConcernes,
-    libelleEtape,
     localisationDonnees,
     localisationsDonnees,
     matriceNiveauxRisques,
@@ -596,7 +580,6 @@ const creeReferentiel = (
     optionsFiltrageDate,
     positionsGravite,
     positionsVraisemblance,
-    premiereEtapeParcours,
     prioritesMesures,
     provenancesService,
     recharge,

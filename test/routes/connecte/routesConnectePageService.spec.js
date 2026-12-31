@@ -612,10 +612,6 @@ describe('Le serveur MSS des routes /service/*', () => {
   });
 
   describe('quand requête GET sur `/service/:id/dossiers`', () => {
-    beforeEach(() => {
-      testeur.referentiel().premiereEtapeParcours = async () => ({ id: 1 });
-    });
-
     it('recherche le service correspondant', async () => {
       await testeur
         .middleware()

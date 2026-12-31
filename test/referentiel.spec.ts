@@ -611,15 +611,6 @@ describe('Le référentiel', () => {
     expect(referentiel.codeDepartements()).toEqual(undefined);
   });
 
-  it('connaît la première étape du parcours Homologation', () => {
-    const premiereEtape = { id: 'premiere', numero: 1 };
-    const referentiel = unReferentielAvec({
-      etapesParcoursHomologation: [premiereEtape],
-    });
-
-    expect(referentiel.premiereEtapeParcours()).toEqual(premiereEtape);
-  });
-
   describe('sur demande de la derniére étape du parcours Homologation', () => {
     it('connaît la dernière étape du parcours Homologation', () => {
       const premiereEtape = { id: 'premiere', numero: 1 };
@@ -661,19 +652,6 @@ describe('Le référentiel', () => {
       });
 
       expect(referentiel.numeroEtape('inconnue')).toBe(undefined);
-    });
-  });
-
-  describe("sur demande de l'ID d'une « étape suivante » du parcours Homologation", () => {
-    it("sait retrouver l'ID de l'étape suivant une étape donnée", () => {
-      const referentiel = unReferentielAvec({
-        etapesParcoursHomologation: [
-          { id: 'premiere', numero: 1 },
-          { id: 'deuxieme', numero: 2 },
-        ],
-      });
-
-      expect(referentiel.idEtapeSuivante('premiere')).toEqual('deuxieme');
     });
   });
 
