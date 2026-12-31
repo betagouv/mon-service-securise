@@ -156,8 +156,10 @@ describe('Une mesure de sécurité', () => {
   });
 
   it('peut être rendue indispensable, même si le référentiel dit le contraire', () => {
-    // @ts-expect-error on utilise un id de mesure factice
-    expect(referentiel.mesureIndispensable('identifiantMesure')).toBe(false);
+    expect(
+      // @ts-expect-error on utilise un id de mesure factice
+      referentiel.mesures().identifiantMesure.indispensable
+    ).toBeUndefined();
 
     const mesure = new MesureGenerale(
       { id: 'identifiantMesure', statut: 'fait', rendueIndispensable: true },

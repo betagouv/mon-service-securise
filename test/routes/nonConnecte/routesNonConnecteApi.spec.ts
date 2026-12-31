@@ -451,10 +451,6 @@ describe('Le serveur MSS des routes publiques /api/*', () => {
   });
 
   describe('quand requête GET sur `/api/annuaire/organisations`', () => {
-    beforeEach(() => {
-      testeur.referentiel().estCodeDepartement = () => true;
-    });
-
     it.each([{ valeurIncorrecte: '7500' }, { valeurIncorrecte: 'abcd' }])(
       'renvoie une erreur 400 car $valeurErronee est une valeur invalide pour le département',
       async ({ valeurIncorrecte }) => {

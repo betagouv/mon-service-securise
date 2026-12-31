@@ -279,18 +279,6 @@ describe('Le référentiel', () => {
     });
   });
 
-  it('sait si une mesure est indispensable', () => {
-    const referentiel = unReferentielAvec({
-      mesures: {
-        mesureIndispensable: { indispensable: true },
-        mesureRecommandee: {},
-      },
-    });
-
-    expect(referentiel.mesureIndispensable('mesureIndispensable')).toBe(true);
-    expect(referentiel.mesureIndispensable('mesureRecommandee')).toBe(false);
-  });
-
   it('connaît la liste des catégories de mesures', () => {
     const referentiel = unReferentielAvec({
       categoriesMesures: { uneClef: 'une valeur' },
@@ -497,69 +485,6 @@ describe('Le référentiel', () => {
     ]);
   });
 
-  describe('sur demande des infos sur les niveaux de gravité des risques', () => {
-    it('retourne les informations', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-        },
-      });
-
-      expect(referentiel.infosNiveauxGravite()).toEqual([
-        { identifiant: 'niveauUn', position: 0 },
-        { identifiant: 'niveauDeux', position: 1 },
-      ]);
-    });
-
-    it("sait retourner les informations dans l'ordre inverse", () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-        },
-      });
-
-      expect(referentiel.infosNiveauxGravite(true)).toEqual([
-        { identifiant: 'niveauDeux', position: 1 },
-        { identifiant: 'niveauUn', position: 0 },
-      ]);
-    });
-  });
-
-  describe('sur demande des infos sur les niveaux de gravité concernés des risques', () => {
-    it('sait retourner les infos en ordre inverse', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0, nonConcerne: true },
-          niveauDeux: { position: 1 },
-          niveauTrois: { position: 2 },
-        },
-      });
-
-      const positions = referentiel
-        .infosNiveauxGraviteConcernes(true)
-        .map((info) => info.position);
-
-      expect(positions).toEqual([2, 1]);
-    });
-
-    it('inclut les identifiants dans les informations', () => {
-      const referentiel = unReferentielAvec({
-        niveauxGravite: {
-          niveauUn: { position: 0 },
-          niveauDeux: { position: 1 },
-          niveauTrois: { position: 2 },
-        },
-      });
-
-      const identifiants = referentiel
-        .infosNiveauxGraviteConcernes()
-        .map((info) => info.identifiant);
-      expect(identifiants).toEqual(['niveauUn', 'niveauDeux', 'niveauTrois']);
-    });
-  });
-
   it('connaît la liste des départements', () => {
     const referentiel = unReferentielAvec({
       departements: [
@@ -575,26 +500,6 @@ describe('Le référentiel', () => {
     ]);
   });
 
-  it('connaît la liste des codes des départements', () => {
-    const referentiel = unReferentielAvec({
-      departements: [
-        { nom: 'Ain', code: '01' },
-        { nom: 'Aisne', code: '02' },
-      ],
-    });
-
-    expect(referentiel.codeDepartements()).toEqual(['01', '02']);
-  });
-
-  it('sait si un code de département est dans la liste des codes des départements', () => {
-    const referentiel = unReferentielAvec({
-      departements: [{ nom: 'Ain', code: '01' }],
-    });
-
-    expect(referentiel.estCodeDepartement('01')).toEqual(true);
-    expect(referentiel.estCodeDepartement('02')).toEqual(false);
-  });
-
   it("trouve le nom d'un département grace à son code", () => {
     const referentiel = unReferentielAvec({
       departements: [{ nom: 'Ain', code: '01' }],
@@ -608,16 +513,6 @@ describe('Le référentiel', () => {
 
     expect(referentiel.departements()).toEqual([]);
     expect(referentiel.departement('01')).toEqual(undefined);
-    expect(referentiel.codeDepartements()).toEqual(undefined);
-  });
-
-  it('connaît la première étape du parcours Homologation', () => {
-    const premiereEtape = { id: 'premiere', numero: 1 };
-    const referentiel = unReferentielAvec({
-      etapesParcoursHomologation: [premiereEtape],
-    });
-
-    expect(referentiel.premiereEtapeParcours()).toEqual(premiereEtape);
   });
 
   describe('sur demande de la derniére étape du parcours Homologation', () => {
@@ -661,19 +556,6 @@ describe('Le référentiel', () => {
       });
 
       expect(referentiel.numeroEtape('inconnue')).toBe(undefined);
-    });
-  });
-
-  describe("sur demande de l'ID d'une « étape suivante » du parcours Homologation", () => {
-    it("sait retrouver l'ID de l'étape suivant une étape donnée", () => {
-      const referentiel = unReferentielAvec({
-        etapesParcoursHomologation: [
-          { id: 'premiere', numero: 1 },
-          { id: 'deuxieme', numero: 2 },
-        ],
-      });
-
-      expect(referentiel.idEtapeSuivante('premiere')).toEqual('deuxieme');
     });
   });
 

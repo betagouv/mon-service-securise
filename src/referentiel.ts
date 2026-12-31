@@ -143,10 +143,6 @@ const creeReferentiel = (
   const localisationsDonnees = () => donnees.localisationsDonnees;
   const identifiantsLocalisationsDonnees = () =>
     Object.keys(localisationsDonnees());
-  const mesureIndispensable = (idMesure: IdMesure) => {
-    const mesure = donnees.mesures[idMesure];
-    return 'indispensable' in mesure && mesure.indispensable;
-  };
   const mesures = () => structuredClone(donnees.mesures);
   const estIdentifiantMesureConnu = (id: IdMesure) =>
     Object.keys(donnees.mesures).includes(id);
@@ -172,7 +168,6 @@ const creeReferentiel = (
   const niveauVraisemblance = (idNiveau: IdVraisemblanceRisque) =>
     niveauxVraisemblance()[idNiveau] || {};
   const niveauxRisque = () => donnees.niveauxRisques || {};
-  const optionsFiltrageDate = () => donnees.optionsFiltrageDate || {};
   const identifiantsNiveauxGravite = () => Object.keys(niveauxGravite() || {});
   const identifiantsNiveauxVraisemblance = () =>
     Object.keys(niveauxVraisemblance() || {});
@@ -201,10 +196,6 @@ const creeReferentiel = (
     statutsMesures()[idStatut];
   const prioritesMesures = () => donnees.prioritesMesures;
   const departements = () => donneesReferentiel.departements || [];
-  const codeDepartements = () =>
-    donneesReferentiel.departements?.map((departement) => departement.code);
-  const estCodeDepartement = (code: string) =>
-    codeDepartements()?.includes(code);
   const departement = (code: string) =>
     donneesReferentiel.departements?.find(
       (unDepartement) => unDepartement.code === code
@@ -257,19 +248,6 @@ const creeReferentiel = (
         trancheCourante: verifieIndiceEstDansTranche(indiceCyber, tranche),
       }));
 
-  const infosNiveauxGravite = (ordreInverse = false) => {
-    const niveaux = Object.keys(niveauxGravite()).map((clef) => ({
-      identifiant: clef,
-      ...niveauGravite(clef as IdNiveauGravite),
-    }));
-    return ordreInverse ? niveaux.reverse() : niveaux;
-  };
-
-  const infosNiveauxGraviteConcernes = (ordreInverse: boolean) =>
-    infosNiveauxGravite(ordreInverse).filter(
-      (niveau) => !('nonConcerne' in niveau && niveau.nonConcerne)
-    );
-
   const localisationDonnees = (identifiant?: IdLocalisationDonnees) => {
     if (!identifiant) return 'Localisation des données non renseignée';
     return localisationsDonnees()[identifiant].description;
@@ -284,12 +262,6 @@ const creeReferentiel = (
 
   const numeroEtape = (idEtape: IdEtapeHomologation) =>
     etapesParcoursHomologation().find((e) => e.id === idEtape)?.numero;
-
-  const libelleEtape = (idEtape: IdEtapeHomologation) =>
-    etapesParcoursHomologation().find((e) => e.id === idEtape)?.libelle;
-
-  const premiereEtapeParcours = () =>
-    etapesParcoursHomologation().find((e) => e.numero === 1);
 
   const derniereEtapeParcours = (peutHomologuer = true) =>
     etapesParcoursHomologation(peutHomologuer).find(
@@ -306,14 +278,6 @@ const creeReferentiel = (
     etapesParcoursHomologation()
       .map((e) => e.id)
       .includes(idEtape);
-
-  const idEtapeSuivante = (idEtape: IdEtapeHomologation) => {
-    const actuel = numeroEtape(idEtape);
-    if (!actuel) return undefined;
-    const numeroSuivant = actuel + 1;
-    return etapesParcoursHomologation().find((e) => e.numero === numeroSuivant)
-      ?.id;
-  };
 
   const etapeSuffisantePourDossierDecision = (idEtape: IdEtapeHomologation) => {
     const numeroEtapeSuffisante = numeroEtape(
@@ -467,31 +431,6 @@ const creeReferentiel = (
     return matrice[positionVraisemblance][positionGravite];
   };
 
-  const recupereDescriptions = (
-    proprietes: Record<string, { description: string }>
-  ) => Object.values(proprietes).map((v) => v.description);
-
-  const descriptionsTypeService = () =>
-    recupereDescriptions(donnees.typesService);
-
-  const descriptionsProvenanceService = () =>
-    recupereDescriptions(donnees.provenancesService);
-
-  const descriptionsStatutDeploiement = () =>
-    recupereDescriptions(donnees.statutsDeploiement);
-
-  const descriptionLocalisationDonnees = () =>
-    recupereDescriptions(donnees.localisationsDonnees);
-
-  const descriptionsDelaiAvantImpactCritique = () =>
-    recupereDescriptions(donnees.delaisAvantImpactCritique);
-
-  const descriptionsEcheanceRenouvellement = () =>
-    recupereDescriptions(donnees.echeancesRenouvellement);
-
-  const labelsNombreOrganisationsUtilisatrices = () =>
-    Object.values(donnees.nombreOrganisationsUtilisatrices).map((v) => v.label);
-
   const proprieteParDescription = (
     proprietes: Record<string, { description: string }>,
     description: string
@@ -499,21 +438,6 @@ const creeReferentiel = (
     Object.entries(proprietes).find(
       ([, valeur]) => valeur.description === description
     )?.[0];
-
-  const typeServiceParDescription = (description: string) =>
-    proprieteParDescription(donnees.typesService, description);
-
-  const provenanceServiceParDescription = (description: string) =>
-    proprieteParDescription(donnees.provenancesService, description);
-
-  const statutDeploiementParDescription = (description: string) =>
-    proprieteParDescription(donnees.statutsDeploiement, description);
-
-  const localisationDonneesParDescription = (description: string) =>
-    proprieteParDescription(donnees.localisationsDonnees, description);
-
-  const delaiAvantImpactCritiqueParDescription = (description: string) =>
-    proprieteParDescription(donnees.delaisAvantImpactCritique, description);
 
   const echeanceRenouvellementParDescription = (description: string) =>
     proprieteParDescription(donnees.echeancesRenouvellement, description);
@@ -523,26 +447,11 @@ const creeReferentiel = (
       ([, leLabel]) => label === leLabel
     );
 
-  const nombreOrganisationsUtilisatricesParLabel = (label: string) => {
-    const nombreAvecLabel = donnees.nombreOrganisationsUtilisatrices.find(
-      (description) => description.label === label
-    );
-    if (!nombreAvecLabel) return undefined;
-
-    return {
-      borneBasse: nombreAvecLabel.borneBasse,
-      borneHaute: nombreAvecLabel.borneHaute,
-    };
-  };
-
   const identifiantsNotificationsTransactionnelles = () =>
     Object.keys(donnees.notificationsTransactionnelles);
 
   const notificationTransactionnelle = (id: IdNotificationTransactionnelle) =>
     donnees.notificationsTransactionnelles[id];
-
-  const estStatutMesureConnu = (statut: IdStatutMesure) =>
-    identifiantsStatutsMesures().includes(statut);
 
   const nombreMaximumDeModelesMesureSpecifiqueParUtilisateur = () =>
     donnees.modelesMesureSpecifique.nombreMaximumParUtilisateur;
@@ -571,14 +480,12 @@ const creeReferentiel = (
     categorieMesureParLabel,
     categoriesRisque,
     categoriesMesures,
-    codeDepartements,
     coefficientIndiceCyberMesuresIndispensables,
     coefficientIndiceCyberMesuresRecommandees,
     coefficientIndiceCyberStatutPartiel,
     indiceCyberNoteMax,
     indiceCyberAvecLibellesCategories,
     definitionRisque,
-    delaiAvantImpactCritiqueParDescription,
     delaisAvantImpactCritique,
     departement,
     departements,
@@ -598,12 +505,10 @@ const creeReferentiel = (
     echeanceRenouvellementParDescription,
     echeancesRenouvellement,
     enrichis,
-    estCodeDepartement,
     estIdentifiantEcheanceRenouvellementConnu,
     estIdentifiantMesureConnu,
     estIdentifiantStatutAvisDossierHomologationConnu,
     estimationNombreServices,
-    estStatutMesureConnu,
     etapeDossierAutorisee,
     etapeExiste,
     etapesParcoursHomologation,
@@ -620,17 +525,10 @@ const creeReferentiel = (
     identifiantNumeriqueRisque,
     identifiantsRisques,
     identifiantsStatutsMesures,
-    idEtapeSuivante,
-    infosNiveauxGravite,
-    infosNiveauxGraviteConcernes,
-    libelleEtape,
-    labelsNombreOrganisationsUtilisatrices,
     localisationDonnees,
-    localisationDonneesParDescription,
     localisationsDonnees,
     matriceNiveauxRisques,
     mesure,
-    mesureIndispensable,
     mesures,
     nbMoisDecalage,
     nbMoisBientotExpire,
@@ -645,17 +543,13 @@ const creeReferentiel = (
     niveauxVraisemblance,
     nombreMaximumDeModelesMesureSpecifiqueParUtilisateur,
     nombreOrganisationsUtilisatrices,
-    nombreOrganisationsUtilisatricesParLabel,
     notificationTransactionnelle,
     nouvellesFonctionnalites,
     numeroEtape,
-    optionsFiltrageDate,
     positionsGravite,
     positionsVraisemblance,
-    premiereEtapeParcours,
     prioritesMesures,
     provenancesService,
-    provenanceServiceParDescription,
     recharge,
     referentielsExternesDeMesure,
     reglesPersonnalisation,
@@ -664,7 +558,6 @@ const creeReferentiel = (
     descriptionStatutDeploiement,
     statutsAvisDossierHomologation,
     statutsDeploiement,
-    statutDeploiementParDescription,
     statutDeploiementValide,
     statutHomologation,
     statutsHomologation,
@@ -673,19 +566,12 @@ const creeReferentiel = (
     trancheIndiceCyber,
     typeService,
     porteursSinguliersDeMesure,
-    typeServiceParDescription,
     typesService,
     verifieCategoriesMesuresSontRepertoriees,
     versionServiceParDefaut,
     natureTachesService,
     natureSuggestionAction,
     versionActuelleCgu,
-    descriptionsTypeService,
-    descriptionsProvenanceService,
-    descriptionsStatutDeploiement,
-    descriptionLocalisationDonnees,
-    descriptionsDelaiAvantImpactCritique,
-    descriptionsEcheanceRenouvellement,
     thematiqueDeMesure,
     vecteursRisquesV2,
     categoriesObjectifsVises,
