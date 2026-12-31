@@ -32,8 +32,16 @@ class Identite {
     );
   }
 
+  private nomComplet() {
+    return [this.prenom, this.nom].join(' ').trim();
+  }
+
+  aUnNomRenseigne() {
+    return this.nomComplet() !== '';
+  }
+
   prenomNom() {
-    return [this.prenom, this.nom].join(' ').trim() || this.email;
+    return this.nomComplet() || this.email;
   }
 
   posteDetaille() {

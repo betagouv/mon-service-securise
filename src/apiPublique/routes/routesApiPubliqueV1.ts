@@ -12,6 +12,7 @@ import { serialiseIndiceCyberPourAPIPublique } from '../mappers/indiceCyber.mapp
 import { serialiseMesuresPourAPIPublique } from '../mappers/mesures.mapper.js';
 import { serialiseHomologationPourAPIPublique } from '../mappers/homologation.mapper.js';
 import { serialiseRisquesPourAPIPublique } from '../mappers/risques.mapper.js';
+import { serialiseContributeursPourAPIPublique } from '../mappers/contributeurs.mapper.js';
 import { VersionService } from '../../modeles/versionService.js';
 
 const {
@@ -88,6 +89,19 @@ export const routesApiPubliqueV1 = ({
       const avecRisquesV2 = service.version() === VersionService.v2;
 
       reponse.json(serialiseRisquesPourAPIPublique(service, { avecRisquesV2 }));
+    }
+  );
+
+  routes.get(
+    '/services/:id/contributeurs',
+    serviceAccessible({}),
+    (requete: RequeteServiceApiPublique, reponse: Response) => {
+      reponse.json(
+        serialiseContributeursPourAPIPublique(
+          requete.service!,
+          requete.autorisation!
+        )
+      );
     }
   );
 

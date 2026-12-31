@@ -23,6 +23,14 @@ describe('Un contributeur', () => {
     expect(contributeur.idUtilisateur).toBe(id);
   });
 
+  it('connaît son email', () => {
+    const contributeur = new Contributeur(
+      donneesContributeur({ email: 'jean.dujardin@beta.gouv.fr' })
+    );
+
+    expect(contributeur.email()).toBe('jean.dujardin@beta.gouv.fr');
+  });
+
   it('connaît son « prénom / nom »', () => {
     const contributeur = new Contributeur(
       donneesContributeur({ prenom: 'Jean', nom: 'Dujardin' })

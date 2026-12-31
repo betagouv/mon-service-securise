@@ -2,11 +2,13 @@ import { NextFunction, Response } from 'express';
 import { z } from 'zod';
 import { RequeteApiPublique } from './authentificationParCleApi.js';
 import { DepotDonnees } from '../../depotDonnees.interface.js';
+import { Autorisation } from '../../modeles/autorisations/autorisation.js';
 import { Droits } from '../../modeles/autorisations/gestionDroits.js';
 import Service from '../../modeles/service.js';
 
 export type RequeteServiceApiPublique = RequeteApiPublique & {
   service?: Service;
+  autorisation?: Autorisation;
 };
 
 export const chargeServiceAccessible =
@@ -39,5 +41,6 @@ export const chargeServiceAccessible =
     }
 
     requete.service = service;
+    requete.autorisation = autorisation;
     suite();
   };
